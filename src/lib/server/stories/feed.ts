@@ -106,7 +106,8 @@ export async function getStoriesFeed(viewerId: string): Promise<StoryBundle[]> {
 	const bundlesMap = new Map<string, StoryBundle>();
 
 	for (const row of activeStories) {
-		const isViewed = row.story.authorId === viewerId || viewedSet.has(row.story.id);
+		const isAuthor = row.story.authorId === viewerId;
+		const isViewed = isAuthor || viewedSet.has(row.story.id);
 		const storyItem: StoryItem = {
 			id: row.story.id,
 			authorId: row.story.authorId,
@@ -118,8 +119,8 @@ export async function getStoriesFeed(viewerId: string): Promise<StoryBundle[]> {
 			groupName: row.group?.name || null,
 			groupColor: row.group?.color || null,
 			groupIcon: row.group?.icon || null,
-			viewsCount: row.story.viewsCount,
-			likesCount: row.story.likesCount ?? 0,
+			viewsCount: isAuthor ? row.story.viewsCount : undefined,
+			likesCount: isAuthor ? (row.story.likesCount ?? 0) : undefined,
 			expiresAt: row.story.expiresAt.toISOString(),
 			createdAt: row.story.createdAt.toISOString(),
 			isViewed,
@@ -319,25 +320,28 @@ export async function getStoryBundleForStory(
 				)
 		).length > 0;
 
-	const storyItems: StoryItem[] = authorStories.map((row) => ({
-		id: row.story.id,
-		authorId: row.story.authorId,
-		mediaUrl: row.story.mediaUrl,
-		mediaType: row.story.mediaType as 'image' | 'video',
-		caption: row.story.caption,
-		visibility: row.story.visibility,
-		groupId: row.story.groupId,
-		groupName: row.group?.name || null,
-		groupColor: row.group?.color || null,
-		groupIcon: row.group?.icon || null,
-		viewsCount: row.story.viewsCount,
-		likesCount: row.story.likesCount ?? 0,
-		expiresAt: row.story.expiresAt.toISOString(),
-		createdAt: row.story.createdAt.toISOString(),
-		isViewed: row.story.authorId === viewerId || viewedSet.has(row.story.id),
-		isLiked: likedSet.has(row.story.id),
-		isArchived: row.story.isArchived ?? true
-	}));
+	const storyItems: StoryItem[] = authorStories.map((row) => {
+		const isAuthor = row.story.authorId === viewerId;
+		return {
+			id: row.story.id,
+			authorId: row.story.authorId,
+			mediaUrl: row.story.mediaUrl,
+			mediaType: row.story.mediaType as 'image' | 'video',
+			caption: row.story.caption,
+			visibility: row.story.visibility,
+			groupId: row.story.groupId,
+			groupName: row.group?.name || null,
+			groupColor: row.group?.color || null,
+			groupIcon: row.group?.icon || null,
+			viewsCount: isAuthor ? row.story.viewsCount : undefined,
+			likesCount: isAuthor ? (row.story.likesCount ?? 0) : undefined,
+			expiresAt: row.story.expiresAt.toISOString(),
+			createdAt: row.story.createdAt.toISOString(),
+			isViewed: isAuthor || viewedSet.has(row.story.id),
+			isLiked: likedSet.has(row.story.id),
+			isArchived: row.story.isArchived ?? true
+		};
+	});
 
 	const initialStoryIndex = Math.max(
 		0,
@@ -437,25 +441,28 @@ export async function getUserStoryBundle(
 				)
 		).length > 0;
 
-	const storyItems: StoryItem[] = authorStories.map((row) => ({
-		id: row.story.id,
-		authorId: row.story.authorId,
-		mediaUrl: row.story.mediaUrl,
-		mediaType: row.story.mediaType as 'image' | 'video',
-		caption: row.story.caption,
-		visibility: row.story.visibility,
-		groupId: row.story.groupId,
-		groupName: row.group?.name || null,
-		groupColor: row.group?.color || null,
-		groupIcon: row.group?.icon || null,
-		viewsCount: row.story.viewsCount,
-		likesCount: row.story.likesCount ?? 0,
-		expiresAt: row.story.expiresAt.toISOString(),
-		createdAt: row.story.createdAt.toISOString(),
-		isViewed: row.story.authorId === viewerId || viewedSet.has(row.story.id),
-		isLiked: likedSet.has(row.story.id),
-		isArchived: row.story.isArchived ?? true
-	}));
+	const storyItems: StoryItem[] = authorStories.map((row) => {
+		const isAuthor = row.story.authorId === viewerId;
+		return {
+			id: row.story.id,
+			authorId: row.story.authorId,
+			mediaUrl: row.story.mediaUrl,
+			mediaType: row.story.mediaType as 'image' | 'video',
+			caption: row.story.caption,
+			visibility: row.story.visibility,
+			groupId: row.story.groupId,
+			groupName: row.group?.name || null,
+			groupColor: row.group?.color || null,
+			groupIcon: row.group?.icon || null,
+			viewsCount: isAuthor ? row.story.viewsCount : undefined,
+			likesCount: isAuthor ? (row.story.likesCount ?? 0) : undefined,
+			expiresAt: row.story.expiresAt.toISOString(),
+			createdAt: row.story.createdAt.toISOString(),
+			isViewed: isAuthor || viewedSet.has(row.story.id),
+			isLiked: likedSet.has(row.story.id),
+			isArchived: row.story.isArchived ?? true
+		};
+	});
 
 	const firstAuthor = authorStories[0].author;
 	const primaryGroup = authorStories.find((s) => s.story.groupId && s.group?.color);

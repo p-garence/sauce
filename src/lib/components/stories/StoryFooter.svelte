@@ -71,7 +71,7 @@
 
 	{#if isAuthor}
 		<!-- Stats pour le propriétaire de la story : affichées en bas à droite uniquement si > 0 -->
-		{#if currentStory.likesCount > 0}
+		{#if (currentStory.likesCount ?? 0) > 0}
 			<div class="author-stats">
 				<button
 					type="button"
@@ -136,9 +136,6 @@
 						color={currentStory.isLiked ? '#ef4444' : 'white'}
 					/>
 				</span>
-				{#if currentStory.likesCount > 0}
-					<span class="like-count">{currentStory.likesCount}</span>
-				{/if}
 			</button>
 
 			<!-- Bouton Message direct -->
@@ -353,13 +350,13 @@
 		border: 1px solid rgba(255, 255, 255, 0.3);
 		color: #fff;
 		height: 38px;
-		padding: 0 10px;
+		width: 38px;
 		min-width: 38px;
-		border-radius: 20px;
+		border-radius: 50%;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 4px;
+		padding: 0;
 		font-size: 1.05rem;
 		cursor: pointer;
 		backdrop-filter: blur(8px);
@@ -382,11 +379,6 @@
 
 	.btn-like.liked .like-heart {
 		animation: like-pop 0.25s ease-out;
-	}
-
-	.like-count {
-		font-size: 0.8rem;
-		font-weight: 700;
 	}
 
 	@keyframes like-pop {

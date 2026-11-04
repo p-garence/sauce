@@ -97,12 +97,14 @@
 			.filter((bundle) => bundle.stories.length > 0);
 	}
 
-	function handleStoryLiked(storyId: string, isLiked: boolean, likesCount: number) {
+	function handleStoryLiked(storyId: string, isLiked: boolean, likesCount?: number) {
 		for (const bundle of bundles) {
 			const story = bundle.stories.find((s) => s.id === storyId);
 			if (story) {
 				story.isLiked = isLiked;
-				story.likesCount = likesCount;
+				if (typeof likesCount === 'number') {
+					story.likesCount = likesCount;
+				}
 				break;
 			}
 		}

@@ -125,12 +125,14 @@
 		}
 	}
 
-	function handleStoryLiked(storyId: string, isLiked: boolean, likesCount: number) {
+	function handleStoryLiked(storyId: string, isLiked: boolean, likesCount?: number) {
 		if (!storyBundle) return;
 		const st = storyBundle.stories.find((s) => s.id === storyId);
 		if (st) {
 			st.isLiked = isLiked;
-			st.likesCount = likesCount;
+			if (typeof likesCount === 'number') {
+				st.likesCount = likesCount;
+			}
 		}
 	}
 </script>

@@ -356,8 +356,8 @@ export type StoryItem = {
 	groupName?: string | null;
 	groupColor?: string | null;
 	groupIcon?: string | null;
-	viewsCount: number;
-	likesCount: number;
+	viewsCount?: number;
+	likesCount?: number;
 	expiresAt: string;
 	createdAt: string;
 	isViewed: boolean;

@@ -56,7 +56,7 @@ export async function toggleStoryLike(
 	storyId: string,
 	userId: string,
 	action?: 'like' | 'unlike'
-): Promise<{ success: boolean; isLiked: boolean; likesCount: number }> {
+): Promise<{ success: boolean; isLiked: boolean; likesCount?: number }> {
 	await assertCanSeeStory(userId, storyId);
 
 	const targetStory = await db.query.stories.findFirst({
@@ -71,6 +71,7 @@ export async function toggleStoryLike(
 	});
 
 	const shouldLike = action ? action === 'like' : !existing;
+	const isAuthor = targetStory.authorId === userId;
 
 	if (shouldLike) {
 		const inserted = await db
@@ -91,7 +92,7 @@ export async function toggleStoryLike(
 			}
 
 			// Notification à l'auteur de la story (si ce n'est pas soi-même)
-			if (targetStory.authorId !== userId) {
+			if (!isAuthor) {
 				await sendNotification({
 					recipientId: targetStory.authorId,
 					actorId: userId,
@@ -105,7 +106,7 @@ export async function toggleStoryLike(
 		return {
 			success: true,
 			isLiked: true,
-			likesCount
+			...(isAuthor ? { likesCount } : {})
 		};
 	} else {
 		const deleted = await db
@@ -134,7 +135,7 @@ export async function toggleStoryLike(
 		return {
 			success: true,
 			isLiked: false,
-			likesCount
+			...(isAuthor ? { likesCount } : {})
 		};
 	}
 }

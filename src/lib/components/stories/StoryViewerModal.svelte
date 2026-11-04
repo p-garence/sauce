@@ -31,7 +31,7 @@
 		onStoryViewed?: (storyId: string) => void;
 		onStoryDeleted?: (storyId: string) => void;
 		onStoryUpdated?: (updatedStory: StoryItem) => void;
-		onStoryLiked?: (storyId: string, isLiked: boolean, likesCount: number) => void;
+		onStoryLiked?: (storyId: string, isLiked: boolean, likesCount?: number) => void;
 	}
 
 	let {
@@ -331,11 +331,12 @@
 
 		const story = currentStory;
 		const nextLiked = !story.isLiked;
-		const nextCount = nextLiked ? story.likesCount + 1 : Math.max(0, story.likesCount - 1);
 
 		story.isLiked = nextLiked;
-		story.likesCount = nextCount;
-		onStoryLiked?.(story.id, nextLiked, nextCount);
+		if (isAuthor && typeof story.likesCount === 'number') {
+			story.likesCount = nextLiked ? story.likesCount + 1 : Math.max(0, story.likesCount - 1);
+		}
+		onStoryLiked?.(story.id, nextLiked, story.likesCount);
 		isLiking = true;
 
 		try {
@@ -347,17 +348,23 @@
 			const data = await res.json();
 			if (data.success) {
 				story.isLiked = data.isLiked;
-				story.likesCount = data.likesCount;
-				onStoryLiked?.(story.id, data.isLiked, data.likesCount);
+				if (isAuthor && typeof data.likesCount === 'number') {
+					story.likesCount = data.likesCount;
+				}
+				onStoryLiked?.(story.id, data.isLiked, story.likesCount);
 			} else {
 				story.isLiked = !nextLiked;
-				story.likesCount = !nextLiked ? story.likesCount + 1 : Math.max(0, story.likesCount - 1);
+				if (isAuthor && typeof story.likesCount === 'number') {
+					story.likesCount = !nextLiked ? story.likesCount + 1 : Math.max(0, story.likesCount - 1);
+				}
 				onStoryLiked?.(story.id, story.isLiked, story.likesCount);
 			}
 		} catch (err) {
 			console.error('Erreur like story:', err);
 			story.isLiked = !nextLiked;
-			story.likesCount = !nextLiked ? story.likesCount + 1 : Math.max(0, story.likesCount - 1);
+			if (isAuthor && typeof story.likesCount === 'number') {
+				story.likesCount = !nextLiked ? story.likesCount + 1 : Math.max(0, story.likesCount - 1);
+			}
 			onStoryLiked?.(story.id, story.isLiked, story.likesCount);
 		} finally {
 			isLiking = false;
@@ -562,7 +569,7 @@
 
 			<StoryLikesDrawer
 				isOpen={showInteractionsDrawer}
-				likesCount={currentStory.likesCount}
+				likesCount={currentStory.likesCount ?? 0}
 				likes={interactionsData?.likes || null}
 				isLoading={isLoadingInteractions}
 				onClose={closeInteractions}
