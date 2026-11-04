@@ -447,4 +447,31 @@ export async function deleteStoryByAdmin(adminUserId: string, storyId: string) {
 	return { success: true, deletedStoryId: storyId };
 }
 
+/**
+ * Archive a story by admin: expires it immediately (if active) and marks it as archived,
+ * moving it from the public feed to the author's media archive.
+ */
+export async function archiveStoryByAdmin(adminUserId: string, storyId: string) {
+	const existing = await db.query.stories.findFirst({
+		where: eq(stories.id, storyId)
+	});
+
+	if (!existing) {
+		throw new Error('Story introuvable.');
+	}
+
+	const now = new Date();
+	const newExpiresAt = existing.expiresAt > now ? new Date(Date.now() - 1000) : existing.expiresAt;
+
+	await db
+		.update(stories)
+		.set({
+			isArchived: true,
+			expiresAt: newExpiresAt
+		})
+		.where(eq(stories.id, storyId));
+
+	return { success: true, archivedStoryId: storyId };
+}
+
 export * from './admin/seeding';

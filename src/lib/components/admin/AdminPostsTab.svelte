@@ -12,8 +12,10 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { untrack } from 'svelte';
+	import { untrack, tick } from 'svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
+	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
+	import type { MenuAction } from '$lib/types';
 
 	export interface AdminPostAuthor {
 		id?: string;
@@ -49,6 +51,37 @@
 	let postsList = $state(untrack(() => [...initialPosts]));
 	let postsCursor = $state(untrack(() => initialCursor));
 	let isLoadingMorePosts = $state(false);
+
+	let hiddenActionForm = $state<HTMLFormElement>();
+	let selectedPostId = $state('');
+
+	function submitAction(postId: string, confirmMessage?: string) {
+		if (confirmMessage && !confirm(confirmMessage)) return;
+		selectedPostId = postId;
+		tick().then(() => {
+			hiddenActionForm?.requestSubmit();
+		});
+	}
+
+	function getPostActions(post: AdminPostItem): MenuAction[] {
+		const list: MenuAction[] = [];
+		if (post.canView !== false) {
+			list.push({
+				label: 'Voir la publication',
+				onClick: () => {
+					window.open(resolve(`/post/${post.id}`), '_blank');
+				}
+			});
+		}
+		list.push({
+			label: 'Supprimer',
+			variant: 'danger',
+			onClick: () => {
+				submitAction(post.id, 'Supprimer définitivement cette publication ?');
+			}
+		});
+		return list;
+	}
 
 	$effect(() => {
 		postsList = [...initialPosts];
@@ -88,6 +121,20 @@
 </script>
 
 <section class="tab-section">
+	<form
+		method="POST"
+		action="?/deletePost"
+		use:enhance={() => {
+			return async ({ update }) => {
+				await update();
+			};
+		}}
+		bind:this={hiddenActionForm}
+		class="hidden-form"
+	>
+		<input type="hidden" name="postId" value={selectedPostId} />
+	</form>
+
 	<div class="section-toolbar">
 		<input
 			type="search"
@@ -109,7 +156,7 @@
 					<th>Visibilité</th>
 					<th>Interactions</th>
 					<th>Date</th>
-					<th>Actions</th>
+					<th class="actions-header">Actions</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -117,7 +164,7 @@
 					<tr>
 						<td>
 							{#if post.isSystem}
-								<span class="badge badge-system"> 🖥️ Le serveur </span>
+								<span class="badge badge-system">Le serveur</span>
 								<br />
 								<span class="sub-text">Post Système</span>
 							{:else}
@@ -159,28 +206,9 @@
 							<FormattedDate date={post.createdAt} class="sub-text" />
 						</td>
 						<td class="actions-cell">
-							{#if post.canView !== false}
-								<a
-									href={resolve(`/post/${post.id}`)}
-									class="btn btn-gray"
-									target="_blank"
-									rel="noopener noreferrer">Voir ↗</a
-								>
-							{:else}
-								<span class="badge badge-disabled" title="Non accessible">Masqué</span>
-							{/if}
-
-							<form
-								method="POST"
-								action="?/deletePost"
-								use:enhance
-								onsubmit={(e) => {
-									if (!confirm('Supprimer définitivement cette publication ?')) e.preventDefault();
-								}}
-							>
-								<input type="hidden" name="postId" value={post.id} />
-								<button class="btn btn-red">Supprimer</button>
-							</form>
+							<div class="actions-wrapper">
+								<ActionMenu actions={getPostActions(post)} />
+							</div>
 						</td>
 					</tr>
 				{/each}
@@ -303,51 +331,28 @@
 		border: 1px solid #fecaca;
 	}
 
-	.badge-disabled {
-		background: #e5e7eb;
-		color: #6b7280;
-		font-size: 0.8rem;
-		padding: 4px 8px;
-		border-radius: 6px;
-		display: inline-block;
-	}
-
 	.private-content-warning {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 	}
 
+	.hidden-form {
+		display: none;
+	}
+
+	.actions-header {
+		text-align: right;
+		width: 80px;
+	}
+
 	.actions-cell {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
+		text-align: right;
 	}
 
-	.btn {
-		padding: 6px 10px;
-		border: none;
-		border-radius: 6px;
-		font-size: 0.8rem;
-		font-weight: 600;
-		cursor: pointer;
-		color: white;
-		text-decoration: none;
+	.actions-wrapper {
 		display: inline-flex;
-		align-items: center;
-		transition: opacity 0.15s ease;
-	}
-
-	.btn:hover {
-		opacity: 0.9;
-	}
-
-	.btn-gray {
-		background: #6b7280;
-	}
-
-	.btn-red {
-		background: #dc2626;
+		justify-content: flex-end;
 	}
 
 	.pagination-footer {

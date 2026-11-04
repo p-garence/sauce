@@ -5,7 +5,13 @@
 
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { assertAdmin, getAdminStories, getAdminStats, deleteStoryByAdmin } from '$lib/server/admin';
+import {
+	assertAdmin,
+	getAdminStories,
+	getAdminStats,
+	deleteStoryByAdmin,
+	archiveStoryByAdmin
+} from '$lib/server/admin';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { encodeCursor } from '$lib/server/cursor';
 
@@ -39,6 +45,18 @@ export const actions: Actions = {
 		const storyId = form.get('storyId') as string;
 		try {
 			await deleteStoryByAdmin(locals.user!.id, storyId);
+			return { success: true };
+		} catch (err) {
+			return fail(400, { message: getErrorMessage(err) });
+		}
+	},
+
+	archiveStory: async ({ request, locals }) => {
+		assertAdmin(locals.user);
+		const form = await request.formData();
+		const storyId = form.get('storyId') as string;
+		try {
+			await archiveStoryByAdmin(locals.user!.id, storyId);
 			return { success: true };
 		} catch (err) {
 			return fail(400, { message: getErrorMessage(err) });

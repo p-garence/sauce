@@ -12,8 +12,10 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { untrack } from 'svelte';
+	import { untrack, tick } from 'svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
+	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
+	import type { MenuAction } from '$lib/types';
 
 	export interface AdminStoryAuthor {
 		id?: string;
@@ -52,6 +54,67 @@
 	let storiesList = $state(untrack(() => [...initialStories]));
 	let storiesCursor = $state(untrack(() => initialCursor));
 	let isLoadingMoreStories = $state(false);
+
+	let hiddenActionForm = $state<HTMLFormElement>();
+	let targetActionUrl = $state('?/deleteStory');
+	let selectedStoryId = $state('');
+
+	function submitAction(actionName: string, storyId: string, confirmMessage?: string) {
+		if (confirmMessage && !confirm(confirmMessage)) return;
+		selectedStoryId = storyId;
+		targetActionUrl = `?/${actionName}`;
+		tick().then(() => {
+			hiddenActionForm?.requestSubmit();
+		});
+	}
+
+	function getStoryActions(story: AdminStoryItem): MenuAction[] {
+		const list: MenuAction[] = [];
+		const isExpired = new Date(story.expiresAt) <= new Date();
+
+		if (story.canView !== false) {
+			list.push({
+				label: 'Voir la story',
+				onClick: () => {
+					window.open(resolve(`/story/${story.id}`), '_blank');
+				}
+			});
+		}
+
+		if (!isExpired) {
+			list.push({
+				label: 'Archiver',
+				onClick: () => {
+					submitAction(
+						'archiveStory',
+						story.id,
+						'Archiver immédiatement cette story active ? Elle sera retirée du flux public et conservée dans les archives.'
+					);
+				}
+			});
+		} else if (!story.isArchived) {
+			list.push({
+				label: 'Archiver',
+				onClick: () => {
+					submitAction(
+						'archiveStory',
+						story.id,
+						'Archiver cette story ? Elle sera conservée dans les archives.'
+					);
+				}
+			});
+		}
+
+		list.push({
+			label: 'Supprimer',
+			variant: 'danger',
+			onClick: () => {
+				submitAction('deleteStory', story.id, 'Supprimer définitivement cette story ?');
+			}
+		});
+
+		return list;
+	}
 
 	$effect(() => {
 		storiesList = [...initialStories];
@@ -99,6 +162,20 @@
 </script>
 
 <section class="tab-section">
+	<form
+		method="POST"
+		action={targetActionUrl}
+		use:enhance={() => {
+			return async ({ update }) => {
+				await update();
+			};
+		}}
+		bind:this={hiddenActionForm}
+		class="hidden-form"
+	>
+		<input type="hidden" name="storyId" value={selectedStoryId} />
+	</form>
+
 	<div class="section-toolbar">
 		<input
 			type="search"
@@ -155,7 +232,7 @@
 					<th>Statut</th>
 					<th>Vues / Likes</th>
 					<th>Date</th>
-					<th>Actions</th>
+					<th class="actions-header">Actions</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -213,7 +290,7 @@
 							{:else if story.isArchived}
 								<span class="badge badge-archived">Archivée</span>
 							{:else}
-								<span class="badge badge-expired">⏰ Expirée</span>
+								<span class="badge badge-expired">Expirée</span>
 							{/if}
 						</td>
 						<td>
@@ -225,28 +302,9 @@
 							<FormattedDate date={story.createdAt} class="sub-text" />
 						</td>
 						<td class="actions-cell">
-							{#if story.canView !== false}
-								<a
-									href={resolve(`/story/${story.id}`)}
-									class="btn btn-gray"
-									target="_blank"
-									rel="noopener noreferrer">Voir ↗</a
-								>
-							{:else}
-								<span class="badge badge-disabled" title="Non accessible">Masqué</span>
-							{/if}
-
-							<form
-								method="POST"
-								action="?/deleteStory"
-								use:enhance
-								onsubmit={(e) => {
-									if (!confirm('Supprimer définitivement cette story ?')) e.preventDefault();
-								}}
-							>
-								<input type="hidden" name="storyId" value={story.id} />
-								<button class="btn btn-red">Supprimer</button>
-							</form>
+							<div class="actions-wrapper">
+								<ActionMenu actions={getStoryActions(story)} />
+							</div>
 						</td>
 					</tr>
 				{/each}
@@ -422,15 +480,6 @@
 		border: 1px solid #fecaca;
 	}
 
-	.badge-disabled {
-		background: #e5e7eb;
-		color: #6b7280;
-		font-size: 0.8rem;
-		padding: 4px 8px;
-		border-radius: 6px;
-		display: inline-block;
-	}
-
 	.private-content-warning,
 	.archived-content-notice,
 	.expired-content-notice {
@@ -439,36 +488,22 @@
 		gap: 4px;
 	}
 
+	.hidden-form {
+		display: none;
+	}
+
+	.actions-header {
+		text-align: right;
+		width: 80px;
+	}
+
 	.actions-cell {
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
+		text-align: right;
 	}
 
-	.btn {
-		padding: 6px 10px;
-		border: none;
-		border-radius: 6px;
-		font-size: 0.8rem;
-		font-weight: 600;
-		cursor: pointer;
-		color: white;
-		text-decoration: none;
+	.actions-wrapper {
 		display: inline-flex;
-		align-items: center;
-		transition: opacity 0.15s ease;
-	}
-
-	.btn:hover {
-		opacity: 0.9;
-	}
-
-	.btn-gray {
-		background: #6b7280;
-	}
-
-	.btn-red {
-		background: #dc2626;
+		justify-content: flex-end;
 	}
 
 	.pagination-footer {
