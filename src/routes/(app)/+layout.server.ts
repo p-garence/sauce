@@ -28,8 +28,11 @@ export const load: LayoutServerLoad = async ({ parent, url }) => {
 		.where(eq(userTable.id, session.user.id))
 		.limit(1);
 
-	if (!dbUser || dbUser.isBanned) {
+	if (!dbUser) {
 		throw redirect(302, '/login');
+	}
+	if (dbUser.isBanned) {
+		throw redirect(302, '/banned');
 	}
 
 	const myGroups: UserGroup[] = await db

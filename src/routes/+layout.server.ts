@@ -30,6 +30,10 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const sessionUser = locals.user;
 	const rawSession = locals.session;
 
+	if (sessionUser?.isBanned && url.pathname !== '/banned') {
+		throw redirect(302, '/banned');
+	}
+
 	if (sessionUser && !sessionUser.hasCompletedSetup && url.pathname !== '/setup') {
 		throw redirect(302, '/setup');
 	}
@@ -45,11 +49,22 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 
 	if (!sessionUser) {
 		if (isPrivateInstance) {
-			if (url.pathname !== '/login' && url.pathname !== '/admin-setup') {
+			if (
+				url.pathname !== '/login' &&
+				url.pathname !== '/admin-setup' &&
+				url.pathname !== '/banned'
+			) {
 				throw redirect(302, '/login');
 			}
 		} else {
-			const publicRoutes = ['/', '/calendrier', '/login', '/admin-setup'];
+			const publicRoutes = [
+				'/',
+				'/calendrier',
+				'/login',
+				'/admin-setup',
+				'/banned',
+				'/reinitialiser-mot-de-passe'
+			];
 			const isPublicPostRoute = url.pathname.startsWith('/post/');
 			if (!isPublicPostRoute && !publicRoutes.some((route) => url.pathname === route)) {
 				throw redirect(302, '/');

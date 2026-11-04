@@ -62,14 +62,22 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const authDuration = performance.now() - authStartTime;
 
 	if (session) {
-		// SÉCURITÉ : Si l'utilisateur est banni, on révoque immédiatement sa session
+		// SÉCURITÉ : Si l'utilisateur est banni, bloquer l'accès à l'application et rediriger vers /banned
 		if (session.user.isBanned) {
-			await db
-				.delete(sessionTable)
-				.where(eq(sessionTable.userId, session.user.id))
-				.catch(() => {});
-			event.locals.session = null;
-			event.locals.user = null;
+			if (event.url.pathname !== '/banned' && !event.url.pathname.startsWith('/api/auth/')) {
+				if (event.url.pathname.startsWith('/api/')) {
+					return new Response(JSON.stringify({ error: 'Compte banni', isBanned: true }), {
+						status: 403,
+						headers: { 'Content-Type': 'application/json' }
+					});
+				}
+				return new Response(null, {
+					status: 302,
+					headers: { Location: '/banned' }
+				});
+			}
+			event.locals.session = session.session;
+			event.locals.user = session.user;
 		} else {
 			event.locals.session = session.session;
 			event.locals.user = session.user;

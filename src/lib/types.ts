@@ -323,6 +323,12 @@ export type MessageReactionStreamEvent = {
 	};
 };
 
+// Événement déclenché quand l'utilisateur est banni
+export type UserBannedStreamEvent = {
+	type: 'user_banned';
+	data: { userId: string };
+};
+
 // L'union de tous les événements possibles
 export type StreamEvent =
 	| MessageStreamEvent
@@ -331,7 +337,8 @@ export type StreamEvent =
 	| MessageReactionStreamEvent
 	| NotificationStreamEvent
 	| ChatSeenStreamEvent
-	| NotificationDeletedStreamEvent;
+	| NotificationDeletedStreamEvent
+	| UserBannedStreamEvent;
 
 export type { IconId } from './icons/types';
 

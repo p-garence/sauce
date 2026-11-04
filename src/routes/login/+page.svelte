@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client';
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 
 	let { form } = $props();
@@ -48,7 +49,12 @@
 			if (res?.error) {
 				error = 'Identifiant ou mot de passe incorrect.';
 			} else if (res?.data) {
-				window.location.href = resolve('/');
+				const loggedUser = res.data.user as { isBanned?: boolean } | undefined;
+				if (loggedUser?.isBanned) {
+					await goto(resolve('/banned'), { replaceState: true });
+				} else {
+					await goto(resolve('/'), { replaceState: true });
+				}
 			} else {
 				error = 'Identifiant ou mot de passe incorrect.';
 			}

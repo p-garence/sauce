@@ -13,6 +13,7 @@
 
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
 	import { authClient } from '$lib/auth-client';
 
 	const token = $derived(page.url.searchParams.get('token') || '');
@@ -58,8 +59,8 @@
 				}
 			} else {
 				success = true;
-				setTimeout(() => {
-					window.location.href = resolve('/login');
+				setTimeout(async () => {
+					await goto(resolve('/login'), { replaceState: true });
 				}, 2200);
 			}
 		} catch {

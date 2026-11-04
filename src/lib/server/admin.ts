@@ -4,7 +4,7 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db, client } from '$lib/server/db';
 import {
 	user,
 	posts,
@@ -107,9 +107,14 @@ export async function toggleUserBan(adminUserId: string, targetUserId: string, i
 
 	await db.update(user).set({ isBanned: newBanStatus }).where(eq(user.id, targetUserId));
 
-	// Si l'utilisateur est banni, on invalide toutes ses sessions actives
+	// Si l'utilisateur est banni, on le notifie immédiatement en temps réel via son canal SSE
 	if (newBanStatus) {
-		await db.delete(session).where(eq(session.userId, targetUserId));
+		const channelName = `events_user_${targetUserId.replace(/-/g, '_')}`;
+		const banPayload = JSON.stringify({
+			type: 'user_banned',
+			data: { userId: targetUserId }
+		});
+		await client.notify(channelName, banPayload).catch(() => {});
 	}
 
 	return { success: true, userId: targetUserId, isBanned: newBanStatus };

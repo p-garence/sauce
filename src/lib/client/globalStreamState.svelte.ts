@@ -127,6 +127,11 @@ class GlobalStreamState {
 					this.updateAppBadge();
 					break;
 				}
+				case 'user_banned':
+					if (browser) {
+						window.location.href = '/banned';
+					}
+					break;
 			}
 		};
 	}
