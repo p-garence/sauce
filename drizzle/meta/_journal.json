@@ -141,6 +141,13 @@
       "when": 1793409021754,
       "tag": "0019_wealthy_black_panther",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794515235682,
+      "tag": "0020_brainy_boomerang",
+      "breakpoints": true
     }
   ]
 }

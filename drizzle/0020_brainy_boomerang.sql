@@ -1,0 +1,1 @@
+ALTER TABLE "chats" ADD COLUMN "is_encrypted" boolean DEFAULT false NOT NULL;
