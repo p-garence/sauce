@@ -52,16 +52,19 @@ export async function getMessagePermission(
 }
 
 /**
- * Trouve ou crée une conversation directe entre deux utilisateurs.
+ * Trouve ou crée une conversation directe (classique ou chiffrée) entre deux utilisateurs,
+ * en précisant si elle vient d'être créée.
  *
  * @param currentUserId Identifiant de l'utilisateur courant
  * @param targetUsername Nom d'utilisateur de la cible
- * @returns Identifiant du chat
+ * @param isEncrypted Indique s'il s'agit de la discussion chiffrée dédiée
+ * @returns Objet contenant l'identifiant du chat et le booléen isNew
  */
-export async function getOrCreateDirectChat(
+export async function getOrCreateDirectChatWithDetails(
 	currentUserId: string,
-	targetUsername: string
-): Promise<string> {
+	targetUsername: string,
+	isEncrypted: boolean = false
+): Promise<{ chatId: string; isNew: boolean }> {
 	const targetUser = await db.query.user.findFirst({
 		where: eq(userTable.username, targetUsername)
 	});
@@ -77,7 +80,7 @@ export async function getOrCreateDirectChat(
 		throw error(403, 'Vous ne pouvez pas contacter cette personne.');
 	}
 
-	// 1. Cherche si un chat direct existe déjà entre CES DEUX utilisateurs
+	// 1. Cherche si un chat direct de ce type (chiffré ou non) existe déjà entre CES DEUX utilisateurs
 	const existing = await db
 		.select({ id: chats.id })
 		.from(chats)
@@ -85,6 +88,7 @@ export async function getOrCreateDirectChat(
 		.where(
 			and(
 				eq(chats.type, 'direct'),
+				eq(chats.isEncrypted, isEncrypted),
 				inArray(chatParticipants.userId, [currentUserId, targetUser.id])
 			)
 		)
@@ -93,23 +97,98 @@ export async function getOrCreateDirectChat(
 		.limit(1);
 
 	if (existing.length > 0) {
-		return existing[0].id;
+		await db
+			.update(chatParticipants)
+			.set({ isHidden: false })
+			.where(
+				and(eq(chatParticipants.chatId, existing[0].id), eq(chatParticipants.userId, currentUserId))
+			);
+		const firstMsg = await db.query.messages.findFirst({
+			where: eq(messages.chatId, existing[0].id),
+			columns: { id: true }
+		});
+		return { chatId: existing[0].id, isNew: !firstMsg };
 	}
 
 	// 2. Le chat n'existe pas : on récupère le statut cible
 	const status = await getMessagePermission(currentUserId, targetUser.id);
 
 	// 3. On crée le chat dans une transaction atomique
-	return await db.transaction(async (tx) => {
-		const [newChat] = await tx.insert(chats).values({ type: 'direct' }).returning();
+	// Le destinataire démarre avec isHidden: true tant qu'aucun message n'a été envoyé
+	const chatId = await db.transaction(async (tx) => {
+		const [newChat] = await tx.insert(chats).values({ type: 'direct', isEncrypted }).returning();
 
 		await tx.insert(chatParticipants).values([
-			{ chatId: newChat.id, userId: currentUserId, isAdmin: false, status: 'accepted' },
-			{ chatId: newChat.id, userId: targetUser.id, isAdmin: false, status: status }
+			{
+				chatId: newChat.id,
+				userId: currentUserId,
+				isAdmin: false,
+				status: 'accepted',
+				isHidden: false
+			},
+			{
+				chatId: newChat.id,
+				userId: targetUser.id,
+				isAdmin: false,
+				status: status,
+				isHidden: true
+			}
 		]);
 
 		return newChat.id;
 	});
+
+	return { chatId, isNew: true };
+}
+
+/**
+ * Trouve ou crée une conversation directe entre deux utilisateurs.
+ *
+ * @param currentUserId Identifiant de l'utilisateur courant
+ * @param targetUsername Nom d'utilisateur de la cible
+ * @param isEncrypted Indique s'il s'agit de la discussion chiffrée dédiée
+ * @returns Identifiant du chat
+ */
+export async function getOrCreateDirectChat(
+	currentUserId: string,
+	targetUsername: string,
+	isEncrypted: boolean = false
+): Promise<string> {
+	const res = await getOrCreateDirectChatWithDetails(currentUserId, targetUsername, isEncrypted);
+	return res.chatId;
+}
+
+/**
+ * Cherche l'identifiant du chat direct jumeau (chiffré ou classique) s'il existe et est actif pour l'utilisateur.
+ *
+ * @param currentUserId Identifiant de l'utilisateur courant
+ * @param otherUserId Identifiant de l'autre utilisateur
+ * @param targetIsEncrypted Type de chiffrement recherché
+ * @returns Identifiant du chat jumeau ou null
+ */
+export async function getPairedDirectChatId(
+	currentUserId: string,
+	otherUserId: string,
+	targetIsEncrypted: boolean
+): Promise<string | null> {
+	const existing = await db
+		.select({ id: chats.id })
+		.from(chats)
+		.innerJoin(chatParticipants, eq(chats.id, chatParticipants.chatId))
+		.where(
+			and(
+				eq(chats.type, 'direct'),
+				eq(chats.isEncrypted, targetIsEncrypted),
+				inArray(chatParticipants.userId, [currentUserId, otherUserId])
+			)
+		)
+		.groupBy(chats.id)
+		.having(
+			sql`count(distinct ${chatParticipants.userId}) = 2 AND bool_or(${chatParticipants.userId} = ${currentUserId} AND ${chatParticipants.isHidden} = false)`
+		)
+		.limit(1);
+
+	return existing.length > 0 ? existing[0].id : null;
 }
 
 /**
@@ -118,12 +197,14 @@ export async function getOrCreateDirectChat(
  * @param creatorId Identifiant du créateur
  * @param name Nom du groupe
  * @param usernames Noms d'utilisateurs invités
+ * @param isEncrypted Indique si le groupe est chiffré de bout en bout
  * @returns Identifiant du nouveau chat groupe
  */
 export async function createGroupChat(
 	creatorId: string,
 	name: string,
-	usernames: string[]
+	usernames: string[],
+	isEncrypted: boolean = false
 ): Promise<string> {
 	const invitedUsers = await db
 		.select({ id: userTable.id, username: userTable.username })
@@ -144,7 +225,7 @@ export async function createGroupChat(
 	return await db.transaction(async (tx) => {
 		const [newChat] = await tx
 			.insert(chats)
-			.values({ type: 'group', name: name.trim() })
+			.values({ type: 'group', name: name.trim(), isEncrypted })
 			.returning();
 
 		const participants: {
@@ -172,9 +253,10 @@ export async function createGroupChat(
  * @param userId Identifiant de l'utilisateur
  */
 export async function softDeleteChat(chatId: string, userId: string): Promise<void> {
+	const now = new Date();
 	await db
 		.update(chatParticipants)
-		.set({ isHidden: true, clearedAt: new Date() })
+		.set({ isHidden: true, clearedAt: now, lastReadAt: now })
 		.where(and(eq(chatParticipants.chatId, chatId), eq(chatParticipants.userId, userId)));
 }
 
@@ -211,7 +293,7 @@ export async function rejectChatInvitation(chatId: string, userId: string): Prom
 }
 
 /**
- * Bloque un utilisateur dans un chat et globalement.
+ * Bloque un utilisateur dans un chat et globalement (ainsi que dans le chat jumeau chiffré/classique).
  *
  * @param chatId Identifiant de la conversation
  * @param userId Identifiant de l'utilisateur qui bloque
@@ -229,6 +311,13 @@ export async function blockChatUser(chatId: string, userId: string): Promise<voi
 		});
 		if (other) {
 			await blockUserGlobal(userId, other.userId);
+			const pairedId = await getPairedDirectChatId(userId, other.userId, !chatInfo.isEncrypted);
+			if (pairedId) {
+				await db
+					.update(chatParticipants)
+					.set({ status: 'blocked' })
+					.where(and(eq(chatParticipants.chatId, pairedId), eq(chatParticipants.userId, userId)));
+			}
 		}
 	}
 }
@@ -252,6 +341,13 @@ export async function unblockChatUser(chatId: string, userId: string): Promise<v
 		});
 		if (other) {
 			await unblockUserGlobal(userId, other.userId);
+			const pairedId = await getPairedDirectChatId(userId, other.userId, !chatInfo.isEncrypted);
+			if (pairedId) {
+				await db
+					.update(chatParticipants)
+					.set({ status: 'accepted' })
+					.where(and(eq(chatParticipants.chatId, pairedId), eq(chatParticipants.userId, userId)));
+			}
 		}
 	}
 }

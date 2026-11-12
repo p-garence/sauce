@@ -5,15 +5,7 @@
 
 import { error } from '@sveltejs/kit';
 import { db, client } from '$lib/server/db';
-import {
-	user,
-	posts,
-	comments,
-	instances,
-	session,
-	stories,
-	messages
-} from '$lib/server/db/schema';
+import { user, posts, comments, instances, stories, messages } from '$lib/server/db/schema';
 import { eq, or, sql, count, lt, and, type SQL } from 'drizzle-orm';
 import { deleteMediaFiles } from '$lib/server/media';
 import { canSeePost } from '$lib/server/posts';

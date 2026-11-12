@@ -36,6 +36,8 @@
 		currentUsername?: string;
 		/** Type de chat : direct ou groupe */
 		chatType: 'direct' | 'group';
+		/** Vrai si le message chiffré n'a pas encore pu être déchiffré faute de clé locale */
+		isLocked?: boolean;
 		/** Vrai si ce message est actuellement en mode édition */
 		isEditing?: boolean;
 		/** Vrai si l'enregistrement de l'édition est en cours */
@@ -63,6 +65,7 @@
 		currentUserId,
 		currentUsername = '',
 		chatType,
+		isLocked = false,
 		isEditing = false,
 		isSavingEdit = false,
 		menuDirection = 'auto',
@@ -184,10 +187,12 @@
 			}
 		];
 		if (isMe) {
-			list.push({
-				label: 'Modifier',
-				onClick: () => onStartEdit(message)
-			});
+			if (!isLocked) {
+				list.push({
+					label: 'Modifier',
+					onClick: () => onStartEdit(message)
+				});
+			}
 			list.push({
 				label: 'Supprimer',
 				variant: 'danger',
@@ -204,9 +209,9 @@
 
 <div
 	bind:this={messageElementRef}
-	class="message {isMe ? 'sent' : 'received'} {isMentioned ? 'mentioned' : ''} {isDeleted
-		? 'deleted'
-		: ''} {isEditing ? 'editing' : ''}"
+	class="message {isMe ? 'sent' : 'received'} {isMentioned && !isLocked
+		? 'mentioned'
+		: ''} {isDeleted ? 'deleted' : ''} {isEditing ? 'editing' : ''}"
 	class:has-reactions={totalReactionsCount > 0}
 	class:reaction-bar-active={showReactionBar}
 	role="group"
@@ -224,6 +229,11 @@
 
 	{#if isDeleted}
 		<p class="message-deleted-text"><em>Message supprimé</em></p>
+	{:else if isLocked}
+		<p class="message-locked-text">
+			<Icon name="status.lock" size={14} />
+			<em>Message chiffré</em>
+		</p>
 	{:else if isEditing}
 		{#if message.mediaUrl}
 			<div class="message-media-container">
@@ -542,6 +552,13 @@
 		margin: 0;
 		font-size: 0.95rem;
 		line-height: 1.4;
+	}
+
+	.message-locked-text {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		opacity: 0.85;
 	}
 
 	.message .time {

@@ -9,67 +9,83 @@ export const GET: RequestHandler = async ({ request }) => {
 	const channelName = `events_user_${session.user.id.replace(/-/g, '_')}`;
 
 	let listenConnection: { unlisten: () => Promise<void> } | undefined;
-	let keepAliveInterval: NodeJS.Timeout;
-	let isClosed = false; // Sécurité pour éviter d'écrire dans un flux fermé
+	let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
+	let isClosed = false;
+
+	const cleanup = () => {
+		if (isClosed) return;
+		isClosed = true;
+		if (keepAliveInterval) {
+			clearInterval(keepAliveInterval);
+			keepAliveInterval = undefined;
+		}
+		if (listenConnection) {
+			const conn = listenConnection;
+			listenConnection = undefined;
+			conn.unlisten().catch((err) => {
+				console.error('Erreur lors du unlisten:', err);
+			});
+		}
+	};
+
+	const safeEnqueue = (controller: ReadableStreamDefaultController, chunk: string) => {
+		if (isClosed) return;
+		try {
+			controller.enqueue(chunk);
+		} catch {
+			cleanup();
+		}
+	};
 
 	const stream = new ReadableStream({
 		async start(controller) {
+			// Envoi immédiat d'un commentaire initial pour forcer Node/SvelteKit à flusher
+			// les en-têtes HTTP 200 immédiatement (sinon EventSource reste en CONNECTING pendant 25s)
+			safeEnqueue(controller, `: connected\n\n`);
+
 			// 1. Abonnement à Postgres
 			try {
 				listenConnection = await client.listen(channelName, (payload) => {
-					if (!isClosed) {
-						controller.enqueue(`data: ${payload}\n\n`);
-					}
+					safeEnqueue(controller, `data: ${payload}\n\n`);
 				});
 				if (isClosed && listenConnection) {
-					await listenConnection.unlisten().catch(() => {});
+					const conn = listenConnection;
+					listenConnection = undefined;
+					await conn.unlisten().catch(() => {});
 					return;
 				}
 			} catch (err) {
 				console.error('Erreur SSE (Postgres Listen):', err);
-				controller.error(err);
+				cleanup();
+				try {
+					controller.error(err);
+				} catch {
+					// Ignorer si déjà fermé
+				}
 				return;
 			}
 
-			// 2. NOUVEAU : Heartbeat (Ping) toutes les 25 secondes
-			// Un commentaire SSE (qui commence par ":" sans "data:") est ignoré par
-			// le navigateur (EventSource), mais maintient la connexion réseau ouverte !
+			// 2. Heartbeat (Ping) toutes les 25 secondes
 			keepAliveInterval = setInterval(() => {
-				if (!isClosed) {
-					controller.enqueue(`: ping\n\n`);
-				}
+				safeEnqueue(controller, `: ping\n\n`);
 			}, 25000);
 
-			// 3. CORRECTION : Gestion propre de la déconnexion
-			request.signal.addEventListener('abort', async () => {
-				isClosed = true;
-				clearInterval(keepAliveInterval);
-
-				if (listenConnection) {
-					try {
-						await listenConnection.unlisten();
-					} catch (err) {
-						console.error('Erreur lors du unlisten:', err);
-					}
-				}
-			});
+			// 3. Gestion propre de la déconnexion
+			request.signal.addEventListener('abort', cleanup);
 		},
 
-		// 4. NOUVEAU : Le runtime peut aussi demander une annulation "douce"
+		// 4. Annulation du flux par le runtime (fermeture d'onglet / navigation / refresh)
 		cancel() {
-			isClosed = true;
-			clearInterval(keepAliveInterval);
-			if (listenConnection) {
-				listenConnection.unlisten().catch(() => {});
-			}
+			cleanup();
 		}
 	});
 
 	return new Response(stream, {
 		headers: {
 			'Content-Type': 'text/event-stream',
-			'Cache-Control': 'no-cache',
-			Connection: 'keep-alive'
+			'Cache-Control': 'no-cache, no-transform',
+			Connection: 'keep-alive',
+			'X-Accel-Buffering': 'no'
 		}
 	});
 };

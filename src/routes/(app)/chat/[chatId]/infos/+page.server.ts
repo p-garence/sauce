@@ -9,14 +9,21 @@ import {
 	toggleGroupAdmin,
 	removeGroupMember,
 	leaveGroupChat,
-	toggleChatMute
+	toggleChatMute,
+	softDeleteChat,
+	blockChatUser,
+	unblockChatUser
 } from '$lib/server/chat';
+import { isValidUuid } from '$lib/utils/validation';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
-	// ... Gardez tout le code de la fonction load tel quel (inchangé)
 	const { sessionUser } = await parent();
 	const chatId = params.chatId;
+
+	if (!isValidUuid(chatId)) {
+		throw error(404, 'Conversation introuvable');
+	}
 
 	const chatInfo = await db.query.chats.findFirst({
 		where: eq(chats.id, chatId),
@@ -24,24 +31,62 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 			participants: {
 				with: {
 					user: {
-						columns: { id: true, name: true, username: true, image: true }
+						columns: {
+							id: true,
+							name: true,
+							username: true,
+							image: true,
+							bio: true,
+							profileVisibility: true
+						}
 					}
 				}
 			}
 		}
 	});
 
-	if (!chatInfo) throw error(404, 'Groupe introuvable');
-	if (chatInfo.type !== 'group') throw redirect(303, `/chat/${chatId}`);
+	if (!chatInfo) throw error(404, 'Conversation introuvable');
 
 	const currentParticipant = chatInfo.participants.find((p) => p.userId === sessionUser.id);
 	if (!currentParticipant) throw error(403, 'Accès refusé');
 
 	const adminsCount = chatInfo.participants.filter((p) => p.isAdmin).length;
+	const isEncrypted = Boolean(chatInfo.isEncrypted);
+
+	let otherUser: {
+		id: string;
+		name: string | null;
+		username: string;
+		image: string | null;
+		bio: string | null;
+	} | null = null;
+
+	if (chatInfo.type === 'direct') {
+		const otherParticipant = chatInfo.participants.find((p) => p.userId !== sessionUser.id);
+		if (otherParticipant?.user) {
+			const u = otherParticipant.user;
+			const canSeeBio = u.profileVisibility?.bio !== false;
+			otherUser = {
+				id: u.id,
+				name: u.name,
+				username: u.username || '',
+				image: u.image,
+				bio: canSeeBio ? u.bio : null
+			};
+		}
+	}
+
+	const amIBlocked =
+		currentParticipant.status === 'blocked' || currentParticipant.status === 'refused';
 
 	return {
-		chat: chatInfo,
+		chat: {
+			...chatInfo,
+			isEncrypted
+		},
 		participants: chatInfo.participants,
+		otherUser,
+		amIBlocked,
 		isAdmin: currentParticipant.isAdmin,
 		isOnlyAdmin: currentParticipant.isAdmin && adminsCount === 1,
 		isMuted: currentParticipant.isMuted,
@@ -49,7 +94,6 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	};
 };
 
-// Fonction utilitaire pour attraper les erreurs proprement
 function handleError(err: unknown) {
 	if (isHttpError(err)) return { error: err.body.message };
 	return { error: 'Une erreur est survenue' };
@@ -143,6 +187,32 @@ export const actions: Actions = {
 		try {
 			const isMuted = await toggleChatMute(params.chatId, session.user.id, mute);
 			return { success: true, isMuted };
+		} catch (err) {
+			return handleError(err);
+		}
+	},
+
+	clearChat: async ({ request, params }) => {
+		const session = await requireSession(request);
+		try {
+			await softDeleteChat(params.chatId, session.user.id);
+		} catch (err) {
+			return handleError(err);
+		}
+		throw redirect(303, '/chat');
+	},
+
+	toggleBlock: async ({ request, params }) => {
+		const session = await requireSession(request);
+		const data = await request.formData();
+		const action = data.get('action')?.toString();
+		try {
+			if (action === 'unblock') {
+				await unblockChatUser(params.chatId, session.user.id);
+			} else {
+				await blockChatUser(params.chatId, session.user.id);
+			}
+			return { success: true };
 		} catch (err) {
 			return handleError(err);
 		}

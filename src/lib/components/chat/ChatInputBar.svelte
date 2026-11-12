@@ -13,6 +13,7 @@
 
 	import { enhance } from '$app/forms';
 	import { formatBytes } from '$lib/utils/format';
+	import { encryptChatMessage } from '$lib/client/chatEncryption';
 	import type { EmojiItem, Message } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
@@ -26,6 +27,10 @@
 	interface Props {
 		/** Identifiant du chat actif */
 		chatId: string;
+		/** Indique si la discussion est chiffrée de bout en bout */
+		isEncrypted?: boolean;
+		/** Clé de chiffrement locale active (absente si verrouillé) */
+		encryptionKey?: string | null;
 		/** Fichier actuellement sélectionné pour l'envoi (bindable) */
 		selectedFile?: File | null;
 		/** URL de données base64 pour la prévisualisation de l'image (bindable) */
@@ -42,6 +47,8 @@
 
 	let {
 		chatId,
+		isEncrypted = false,
+		encryptionKey = null,
 		selectedFile = $bindable(null),
 		selectedFilePreview = $bindable(null),
 		recordedAudioUrl = $bindable(null),
@@ -51,12 +58,15 @@
 	}: Props = $props();
 
 	let messageContent = $state('');
+	let payloadToSubmit = $state('');
 	let messageInputElement = $state<HTMLDivElement | null>(null);
 	let messageFormRef = $state<HTMLFormElement | null>(null);
 	let fileInputRef = $state<HTMLInputElement | null>(null);
 	let mentionSuggestionsRef: MentionSuggestions | undefined = $state();
 	let isSubmitting = $state(false);
 	let savedSelectionRange: Range | null = null;
+
+	let isEncryptionLocked = $derived(Boolean(isEncrypted && !encryptionKey));
 
 	let isVoiceSelected = $derived(
 		Boolean(
@@ -66,8 +76,26 @@
 		)
 	);
 
-	export function submitForm() {
+	async function triggerSubmit() {
+		if (isSubmitting || isEncryptionLocked || (!messageContent.trim() && !selectedFile)) return;
+		if (isEncrypted) {
+			if (!encryptionKey) return;
+			isSubmitting = true;
+			try {
+				payloadToSubmit = await encryptChatMessage(messageContent.trim(), encryptionKey);
+			} catch {
+				isSubmitting = false;
+				alert('Erreur lors du chiffrement du message.');
+				return;
+			}
+		} else {
+			payloadToSubmit = messageContent;
+		}
 		messageFormRef?.requestSubmit();
+	}
+
+	export function submitForm() {
+		triggerSubmit();
 	}
 
 	function serializeEditorNode(node: Node): string {
@@ -235,33 +263,37 @@
 	{/if}
 
 	<div class="chat-toolbar">
-		<button
-			type="button"
-			class="toolbar-tool-btn"
-			title="Joindre un fichier ou une photo"
-			onclick={() => fileInputRef?.click()}
-			disabled={isSubmitting || isRecording}
-			aria-label="Joindre un fichier"
-		>
-			<Icon name="action.attachment" size={18} />
-		</button>
+		{#if !isEncrypted}
+			<button
+				type="button"
+				class="toolbar-tool-btn"
+				title="Joindre un fichier ou une photo"
+				onclick={() => fileInputRef?.click()}
+				disabled={isSubmitting || isRecording}
+				aria-label="Joindre un fichier"
+			>
+				<Icon name="action.attachment" size={18} />
+			</button>
+		{/if}
 		<EmojiButton
 			onSelect={insertEmoji}
-			disabled={isSubmitting || isRecording}
+			disabled={isSubmitting || isRecording || isEncryptionLocked}
 			variant="toolbar"
 			align="left"
 		/>
-		<button
-			type="button"
-			class="toolbar-tool-btn mic-btn"
-			class:recording-active={isRecording}
-			title={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message vocal'}
-			onclick={onToggleVoiceRecording}
-			disabled={isSubmitting}
-			aria-label="Enregistrer un message vocal"
-		>
-			<Icon name="action.mic" size={18} />
-		</button>
+		{#if !isEncrypted}
+			<button
+				type="button"
+				class="toolbar-tool-btn mic-btn"
+				class:recording-active={isRecording}
+				title={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message vocal'}
+				onclick={onToggleVoiceRecording}
+				disabled={isSubmitting}
+				aria-label="Enregistrer un message vocal"
+			>
+				<Icon name="action.mic" size={18} />
+			</button>
+		{/if}
 	</div>
 
 	<form
@@ -270,10 +302,15 @@
 		action="?/sendMessage"
 		class="message-form"
 		enctype="multipart/form-data"
-		use:enhance={({ formData }) => {
+		use:enhance={({ formData, cancel }) => {
+			if (isEncrypted && !payloadToSubmit) {
+				cancel();
+				triggerSubmit();
+				return;
+			}
 			isSubmitting = true;
-			formData.set('content', messageContent);
-			if (selectedFile) {
+			formData.set('content', isEncrypted ? payloadToSubmit : messageContent);
+			if (selectedFile && !isEncrypted) {
 				formData.set('file', selectedFile);
 			}
 			return async ({ result, update }) => {
@@ -287,6 +324,7 @@
 				}
 				await update({ reset: true });
 				messageContent = '';
+				payloadToSubmit = '';
 				if (messageInputElement) {
 					messageInputElement.innerHTML = '';
 				}
@@ -302,40 +340,55 @@
 			class="sr-only"
 			tabindex="-1"
 		/>
-		<input type="hidden" name="content" value={messageContent} />
-		<div class="input-wrapper">
-			<MentionSuggestions
-				bind:this={mentionSuggestionsRef}
-				bind:value={messageContent}
-				inputElement={messageInputElement}
-				{chatId}
-			/>
+		<input type="hidden" name="content" value={payloadToSubmit || messageContent} />
+		<div class="input-wrapper" class:locked={isEncryptionLocked}>
+			{#if !isEncrypted}
+				<MentionSuggestions
+					bind:this={mentionSuggestionsRef}
+					bind:value={messageContent}
+					inputElement={messageInputElement}
+					{chatId}
+				/>
+			{/if}
 			<div
 				bind:this={messageInputElement}
 				class="rich-chat-input"
-				contenteditable={isSubmitting ? 'false' : 'true'}
+				class:locked={isEncryptionLocked}
+				contenteditable={isSubmitting || isEncryptionLocked ? 'false' : 'true'}
 				role="textbox"
-				tabindex="0"
+				tabindex={isSubmitting || isEncryptionLocked ? -1 : 0}
+				aria-disabled={isSubmitting || isEncryptionLocked}
 				aria-multiline="false"
-				data-placeholder={selectedFile
-					? 'Ajouter un message (optionnel)...'
-					: 'Écrire un message...'}
+				data-placeholder={isEncryptionLocked
+					? 'Entrez la clé dans les infos pour écrire...'
+					: selectedFile
+						? 'Ajouter un message (optionnel)...'
+						: 'Écrire un message...'}
 				oninput={handleRichEditorInput}
 				onkeyup={saveEditorSelection}
 				onmouseup={saveEditorSelection}
 				onpaste={handleRichEditorPaste}
 				onkeydown={(e) => {
-					if (mentionSuggestionsRef?.handleKeydown(e)) return;
+					if (isEncryptionLocked) {
+						e.preventDefault();
+						return;
+					}
+					if (!isEncrypted && mentionSuggestionsRef?.handleKeydown(e)) return;
 					if (e.key === 'Enter' && !e.shiftKey) {
 						e.preventDefault();
-						if (!isSubmitting && (messageContent.trim() || selectedFile)) {
-							messageFormRef?.requestSubmit();
-						}
+						triggerSubmit();
 					}
 				}}
 			></div>
 		</div>
-		<button type="submit" disabled={isSubmitting || (!messageContent.trim() && !selectedFile)}>
+		<button
+			type="submit"
+			onclick={(e) => {
+				e.preventDefault();
+				triggerSubmit();
+			}}
+			disabled={isSubmitting || isEncryptionLocked || (!messageContent.trim() && !selectedFile)}
+		>
 			Envoyer
 		</button>
 	</form>
@@ -485,6 +538,10 @@
 		min-width: 0;
 	}
 
+	.input-wrapper.locked {
+		cursor: not-allowed;
+	}
+
 	.rich-chat-input {
 		width: 100%;
 		min-height: 44px;
@@ -503,8 +560,16 @@
 		white-space: pre-wrap;
 	}
 
-	.rich-chat-input:focus {
+	.rich-chat-input:focus:not(.locked) {
 		border-color: #0ea5e9;
+	}
+
+	.rich-chat-input.locked {
+		background: #f8fafc;
+		color: #94a3b8;
+		pointer-events: none;
+		user-select: none;
+		cursor: not-allowed;
 	}
 
 	.rich-chat-input:empty::before {

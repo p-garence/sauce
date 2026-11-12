@@ -16,7 +16,8 @@ import {
 	deleteChatMessage,
 	updateChatMessage,
 	assertCanSendChatMessage,
-	formatMessageReactions
+	formatMessageReactions,
+	getPairedDirectChatId
 } from '$lib/server/chat';
 import { saveChatFile, getUserMediaUsage, formatBytes } from '$lib/server/media';
 import { isValidUuid } from '$lib/utils/validation';
@@ -78,7 +79,7 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 
 	await db
 		.update(chatParticipants)
-		.set({ lastReadAt: new Date(), isHidden: false })
+		.set({ lastReadAt: new Date() })
 		.where(
 			and(eq(chatParticipants.chatId, params.chatId), eq(chatParticipants.userId, currentUserId))
 		);
@@ -100,6 +101,8 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	let otherUserId = null;
 	let otherUserStatus: string | null = null;
 	let otherUserUsername: string | null = null;
+	let pairedChatId: string | null = null;
+	const isEncrypted = Boolean(chat.isEncrypted);
 
 	if (chat.type === 'direct') {
 		const other = chat.participants.find((p) => p.userId !== currentUserId);
@@ -109,12 +112,15 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 			otherUserId = other.user.id;
 			otherUserStatus = other.status;
 			otherUserUsername = other.user.username;
+			pairedChatId = await getPairedDirectChatId(currentUserId, otherUserId, !isEncrypted);
 		}
 	}
 
 	return {
 		chatId: params.chatId,
 		type: chat.type,
+		isEncrypted,
+		pairedChatId,
 		title: title || 'Groupe',
 		description: chat.type === 'group' ? chat.description : null,
 		image,
@@ -145,7 +151,14 @@ export const actions: Actions = {
 		if (!hasText && !hasFile) return { success: false, error: 'Message vide' };
 
 		try {
-			await assertCanSendChatMessage(session.user.id, params.chatId);
+			const { chatInfo } = await assertCanSendChatMessage(session.user.id, params.chatId);
+
+			if (chatInfo.isEncrypted && hasFile) {
+				return {
+					success: false,
+					error: 'Les pièces jointes ne sont pas autorisées dans une discussion chiffrée.'
+				};
+			}
 
 			let savedMedia = null;
 			if (hasFile && file) {

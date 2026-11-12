@@ -18,7 +18,8 @@ export const auth = betterAuth({
 		resetPasswordTokenExpiresIn: 900, // 15 minutes (900 secondes)
 		revokeSessionsOnPasswordReset: true,
 		async sendResetPassword({ user, token }) {
-			const resetUrl = `${env.ORIGIN}/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`;
+			const baseOrigin = (env.ORIGIN || '').replace(/\/+$/, '');
+			const resetUrl = `${baseOrigin}/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`;
 			await sendPasswordResetEmail({
 				to: user.email,
 				name: user.name || (user as { username?: string }).username || undefined,

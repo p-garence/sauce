@@ -35,10 +35,10 @@ export const load: PageServerLoad = async ({ parent }) => {
 
 	const contacts = myParticipations
 		.filter((p) => {
-			// Pour les conversations directes, si aucun message n'a encore été envoyé,
-			// on ne l'affiche pas dans la liste des conversations (notamment pour le destinataire).
 			if (p.chat.type === 'direct' && p.chat.messages.length === 0) {
-				return false;
+				if (!p.chat.isEncrypted || p.status === 'pending') {
+					return false;
+				}
 			}
 			return true;
 		})
@@ -98,6 +98,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 				image,
 				status: p.status,
 				isMuted: p.isMuted,
+				isEncrypted: Boolean(chat.isEncrypted),
 				lastMessageTime: displayMessage ? displayMessage.createdAt.getTime() : p.joinedAt.getTime(),
 				lastMessageContent: lastMessageText,
 				isLastMessageFromMe: displayMessage ? displayMessage.senderId === currentUserId : false,
@@ -129,8 +130,9 @@ export const actions: Actions = {
 
 	clearChat: async ({ request, url }) => {
 		const session = await requireSession(request);
-		const chatId = url.searchParams.get('chatId');
-		if (chatId) await softDeleteChat(chatId, session.user.id); // 👈 Code mutualisé !
+		const formData = await request.formData().catch(() => null);
+		const chatId = formData?.get('chatId')?.toString() || url.searchParams.get('chatId');
+		if (chatId) await softDeleteChat(chatId, session.user.id);
 		return { success: true };
 	},
 

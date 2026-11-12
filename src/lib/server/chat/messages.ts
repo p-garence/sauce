@@ -4,7 +4,7 @@
  */
 
 import { db, client } from '$lib/server/db';
-import { chatParticipants, user as userTable, messages } from '$lib/server/db/schema';
+import { chats, chatParticipants, user as userTable, messages } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import { notifyMentions } from '$lib/server/mentions';
@@ -33,7 +33,11 @@ export async function sendChatMessage(
 		size: number;
 	} | null
 ) {
-	await assertCanSendChatMessage(senderId, chatId);
+	const { chatInfo } = await assertCanSendChatMessage(senderId, chatId);
+
+	if (chatInfo.isEncrypted && media) {
+		throw error(400, 'Les pièces jointes ne sont pas autorisées dans une discussion chiffrée.');
+	}
 
 	// 1. On insère le message
 	const [newMessage] = await db
@@ -97,19 +101,22 @@ export async function sendChatMessage(
 					senderInfo?.name ||
 					(senderInfo?.username ? `@${senderInfo.username}` : 'Nouveau message');
 
-				let preview = content;
-				if (!preview && media) {
-					if (media.type === 'image') preview = '📷 Photo';
-					else if (media.type === 'video') preview = '🎥 Vidéo';
-					else if (media.type === 'audio') preview = '🎤 Message vocal';
-					else preview = `📎 Fichier : ${media.name}`;
-				} else if (preview && media) {
-					if (media.type === 'image') preview = `📷 ${preview}`;
-					else if (media.type === 'video') preview = `🎥 ${preview}`;
-					else if (media.type === 'audio') preview = `🎤 ${preview}`;
-					else preview = `📎 ${preview}`;
+				let finalPreview = 'Nouveau message chiffré';
+				if (!chatInfo.isEncrypted) {
+					let preview = content;
+					if (!preview && media) {
+						if (media.type === 'image') preview = '📷 Photo';
+						else if (media.type === 'video') preview = '🎥 Vidéo';
+						else if (media.type === 'audio') preview = '🎤 Message vocal';
+						else preview = `📎 Fichier : ${media.name}`;
+					} else if (preview && media) {
+						if (media.type === 'image') preview = `📷 ${preview}`;
+						else if (media.type === 'video') preview = `🎥 ${preview}`;
+						else if (media.type === 'audio') preview = `🎤 ${preview}`;
+						else preview = `📎 ${preview}`;
+					}
+					finalPreview = preview.length > 100 ? preview.slice(0, 97) + '...' : preview;
 				}
-				const finalPreview = preview.length > 100 ? preview.slice(0, 97) + '...' : preview;
 
 				sendPushNotification(p.userId, {
 					title: senderDisplayName,
@@ -125,9 +132,9 @@ export async function sendChatMessage(
 			.catch((err) => console.error('[ChatPush] Erreur lecture destinataire:', err));
 	}
 
-	// Notifications spécifiques pour les mentions @username parmi les membres du chat
+	// Notifications spécifiques pour les mentions @username parmi les membres du chat (uniquement si non chiffré)
 	const participantIds = participantsList.map((p) => p.userId);
-	if (content) {
+	if (content && !chatInfo.isEncrypted) {
 		await notifyMentions({
 			actorId: senderId,
 			text: content,
@@ -161,6 +168,11 @@ export async function updateChatMessage(messageId: string, userId: string, conte
 		throw error(400, 'Le message ne peut pas être vide');
 	}
 
+	const chatInfo = await db.query.chats.findFirst({
+		where: eq(chats.id, msg.chatId),
+		columns: { isEncrypted: true }
+	});
+
 	const [updated] = await db
 		.update(messages)
 		.set({
@@ -182,7 +194,7 @@ export async function updateChatMessage(messageId: string, userId: string, conte
 		where: eq(chatParticipants.chatId, msg.chatId)
 	});
 	const participantIds = participantsList.map((p) => p.userId);
-	if (trimmed) {
+	if (trimmed && !chatInfo?.isEncrypted) {
 		await notifyMentions({
 			actorId: userId,
 			text: trimmed,

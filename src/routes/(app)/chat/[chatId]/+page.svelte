@@ -19,11 +19,22 @@
 		apiDeleteChatMessage,
 		apiToggleChatMessageReaction
 	} from '$lib/client/api';
+	import {
+		getStoredChatKey,
+		setStoredChatKey,
+		removeStoredChatKey,
+		generateSecureChatKey,
+		encryptChatMessage,
+		decryptChatMessage,
+		getDeleteChatConfirmMessage
+	} from '$lib/client/chatEncryption';
 	import type { PageData } from './$types';
 	import type { MenuAction, StoryBundle, ChatMessage } from '$lib/types';
 	import type { StoryReplyData } from '$lib/stories';
+	import Icon from '$lib/components/ui/Icon.svelte';
 	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
 	import ChatHeader from '$lib/components/chat/ChatHeader.svelte';
+	import ChatEncryptionBanner from '$lib/components/chat/ChatEncryptionBanner.svelte';
 	import ChatMessageItem from '$lib/components/chat/ChatMessageItem.svelte';
 	import ChatAudioRecorder from '$lib/components/chat/ChatAudioRecorder.svelte';
 	import ChatMessageRequestsBanner from '$lib/components/chat/ChatMessageRequestsBanner.svelte';
@@ -37,6 +48,17 @@
 	let messageOverrides = $state<Record<string, Partial<ChatMessage>>>({});
 	let editingMessageId = $state<string | null>(null);
 	let isSavingEdit = $state(false);
+	let isDeletingChat = false;
+
+	// Chiffrement E2EE
+	let encryptionKey = $state<string | null>(
+		typeof window !== 'undefined' && untrack(() => data.isEncrypted)
+			? getStoredChatKey(untrack(() => data.chatId))
+			: null
+	);
+	let decryptedMap = $state<Record<string, string | null>>({});
+	let decryptedSourceMap: Record<string, string> = {};
+	let currentChatIdTracker = $state<string>('');
 
 	// Pièces jointes & audio
 	let selectedFile = $state<File | null>(null);
@@ -51,7 +73,9 @@
 	let messagesContainerRef = $state<HTMLDivElement | null>(null);
 	let messagesEndRef = $state<HTMLDivElement | null>(null);
 	let canGoBack = $state(false);
-	let lastProcessedMsgId = $state<string | null>(null);
+	let lastProcessedMsgId = $state<string | null>(
+		untrack(() => globalStream.latestMessage?.id ?? null)
+	);
 	let isLoadingMore = $state(false);
 	let hasMore = $state(untrack(() => data.hasMore));
 
@@ -69,6 +93,29 @@
 	let targetPending = $derived(isDirect && data.otherUserStatus === 'pending');
 	let amIPending = $derived(isDirect && data.myStatus === 'pending');
 	let canWrite = $derived(data.type === 'group' ? !data.adminOnlyMessaging || data.isAdmin : true);
+
+	// Réinitialisation de l'état local lors d'un changement de conversation (ex: bascule vers chat secret)
+	$effect(() => {
+		const activeId = data.chatId;
+		const serverHasMore = data.hasMore;
+		untrack(() => {
+			if (currentChatIdTracker && currentChatIdTracker !== activeId) {
+				historyMessages = [];
+				liveMessages = [];
+				messageOverrides = {};
+				editingMessageId = null;
+				decryptedMap = {};
+				decryptedSourceMap = {};
+				hasMore = serverHasMore;
+			}
+			currentChatIdTracker = activeId;
+			if (data.isEncrypted) {
+				encryptionKey = getStoredChatKey(activeId);
+			} else {
+				encryptionKey = null;
+			}
+		});
+	});
 
 	// Visualisation story
 	let previewStoryBundle = $state<StoryBundle[]>([]);
@@ -120,6 +167,44 @@
 	});
 
 	let hasSentMessages = $derived(chatMessages.some((m) => m.senderId === data.currentUserId));
+	let hasReceivedMessages = $derived(
+		chatMessages.some(
+			(m) =>
+				m.senderId !== data.currentUserId &&
+				m.content !== '[deleted]' &&
+				(!data.isEncrypted || Boolean(decryptedMap[m.id]))
+		)
+	);
+
+	// Déchiffrement réactif des messages (100% client)
+	$effect(() => {
+		const isEnc = data.isEncrypted;
+		const key = encryptionKey;
+		const msgs = chatMessages;
+
+		if (!isEnc || !key) {
+			untrack(() => {
+				if (Object.keys(decryptedMap).length > 0) {
+					decryptedMap = {};
+					decryptedSourceMap = {};
+				}
+			});
+			return;
+		}
+
+		for (const msg of msgs) {
+			if (!msg.content || msg.content === '[deleted]') continue;
+			const cacheToken = `${key}:${msg.content}`;
+			if (decryptedSourceMap[msg.id] === cacheToken) continue;
+
+			decryptedSourceMap[msg.id] = cacheToken;
+			decryptChatMessage(msg.content, key).then((plain) => {
+				if (decryptedSourceMap[msg.id] === cacheToken) {
+					decryptedMap[msg.id] = plain;
+				}
+			});
+		}
+	});
 
 	// 2. SYNCHRONISATION SSE STREAM
 	$effect(() => {
@@ -196,6 +281,7 @@
 	});
 
 	async function markAsRead() {
+		if (isDeletingChat) return;
 		try {
 			await fetch('/api/chat/read', {
 				method: 'POST',
@@ -234,7 +320,17 @@
 	}
 
 	afterNavigate(({ from }) => {
-		if (from) canGoBack = true;
+		const fromPath = from?.url.pathname || '';
+		if (
+			from &&
+			!fromPath.startsWith('/creer_discussion') &&
+			!fromPath.endsWith('/infos') &&
+			!fromPath.startsWith('/chat/')
+		) {
+			canGoBack = true;
+		} else {
+			canGoBack = false;
+		}
 	});
 
 	async function scrollToBottom() {
@@ -244,7 +340,48 @@
 		}
 	}
 
+	async function navigateToPairedDirectChat(targetEncrypted: boolean) {
+		if (!data.otherUserUsername) {
+			if (data.pairedChatId) {
+				goto(resolve(`/chat/${data.pairedChatId}`));
+			}
+			return;
+		}
+		try {
+			const res = await fetch(`/api/chat/direct/${encodeURIComponent(data.otherUserUsername)}`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ isEncrypted: targetEncrypted })
+			});
+			if (res.ok) {
+				const d = await res.json();
+				if (targetEncrypted && d.isNew && d.chatId && !getStoredChatKey(d.chatId)) {
+					const newKey = generateSecureChatKey();
+					setStoredChatKey(d.chatId, newKey);
+				}
+				if (d.chatId) {
+					goto(resolve(`/chat/${d.chatId}`));
+				}
+			}
+		} catch (e) {
+			console.error('Erreur ouverture discussion associée:', e);
+		}
+	}
+
 	let chatActions: MenuAction[] = $derived([
+		...(isDirect
+			? [
+					{
+						label: data.isEncrypted
+							? 'Aller sur le chat classique'
+							: data.pairedChatId
+								? 'Aller sur le chat secret'
+								: 'Démarrer un chat secret',
+						dividerBelow: true,
+						onClick: () => navigateToPairedDirectChat(!data.isEncrypted)
+					}
+				]
+			: []),
 		{
 			label: data.isMuted ? 'Rétablir le son' : 'Mettre en sourdine',
 			onClick: async () => {
@@ -261,15 +398,21 @@
 		{
 			label: 'Supprimer la discussion',
 			variant: 'danger',
-			dividerBelow: true,
+			dividerBelow: isDirect,
 			onClick: async () => {
-				if (!confirm('Voulez-vous vraiment effacer cette conversation de votre côté ?')) return;
+				if (!confirm(getDeleteChatConfirmMessage(data.isEncrypted))) return;
+				isDeletingChat = true;
+				if (data.isEncrypted) {
+					removeStoredChatKey(data.chatId);
+				}
+				globalStream.markChatAsRead(data.chatId);
 				const formData = new FormData();
-				await fetch(resolve(`/chat?/clearChat&chatId=${data.chatId}`), {
+				formData.set('chatId', data.chatId);
+				await fetch(resolve(`/chat/${data.chatId}?/clearChat`), {
 					method: 'POST',
 					body: formData
 				});
-				goto(resolve('/chat'));
+				await goto(resolve('/chat'), { invalidateAll: true });
 			}
 		},
 		...(isDirect
@@ -300,8 +443,21 @@
 
 		isSavingEdit = true;
 		try {
-			const res = await apiUpdateChatMessage(msg.id, trimmed);
+			let payload = trimmed;
+			if (data.isEncrypted) {
+				if (!encryptionKey) {
+					alert('Clé de chiffrement manquante.');
+					return;
+				}
+				payload = await encryptChatMessage(trimmed, encryptionKey);
+			}
+			const res = await apiUpdateChatMessage(msg.id, payload);
 			if (res.success && res.message) {
+				if (data.isEncrypted && encryptionKey) {
+					const cacheToken = `${encryptionKey}:${res.message.content}`;
+					decryptedSourceMap[msg.id] = cacheToken;
+					decryptedMap[msg.id] = trimmed;
+				}
 				messageOverrides[msg.id] = {
 					content: res.message.content,
 					updatedAt: res.message.updatedAt
@@ -426,11 +582,19 @@
 		document.documentElement.classList.add('chat-lock');
 		document.body.classList.add('chat-lock');
 
+		if (data.isEncrypted) {
+			encryptionKey = getStoredChatKey(data.chatId);
+		}
+
 		globalStream.markChatAsRead(data.chatId);
 		markAsRead();
 		scrollToBottom();
 
 		const refreshChat = async () => {
+			if (isDeletingChat) return;
+			if (data.isEncrypted) {
+				encryptionKey = getStoredChatKey(data.chatId);
+			}
 			await invalidateAll();
 			markAsRead();
 			scrollToBottom();
@@ -440,12 +604,18 @@
 			if (document.visibilityState === 'visible') refreshChat();
 		};
 		const handleWindowFocus = () => refreshChat();
+		const handleStorage = () => {
+			if (data.isEncrypted) {
+				encryptionKey = getStoredChatKey(data.chatId);
+			}
+		};
 		const handleSwMessage = (event: MessageEvent) => {
 			if (event.data?.type === 'NOTIFICATION_CLICK') refreshChat();
 		};
 
 		document.addEventListener('visibilitychange', handleVisibilityChange);
 		window.addEventListener('focus', handleWindowFocus);
+		window.addEventListener('storage', handleStorage);
 		if ('serviceWorker' in navigator && navigator.serviceWorker) {
 			navigator.serviceWorker.addEventListener('message', handleSwMessage);
 		}
@@ -491,6 +661,7 @@
 		return () => {
 			document.removeEventListener('visibilitychange', handleVisibilityChange);
 			window.removeEventListener('focus', handleWindowFocus);
+			window.removeEventListener('storage', handleStorage);
 			document.removeEventListener('focusin', handleFocusIn);
 			if ('serviceWorker' in navigator && navigator.serviceWorker) {
 				navigator.serviceWorker.removeEventListener('message', handleSwMessage);
@@ -532,10 +703,19 @@
 		image={data.image}
 		description={data.description}
 		isMuted={data.isMuted}
+		isEncrypted={data.isEncrypted}
 		otherUserId={data.otherUserId}
-		otherUserUsername={data.otherUserUsername}
 		{canGoBack}
 		{chatActions}
+	/>
+
+	<ChatEncryptionBanner
+		chatId={data.chatId}
+		title={data.title}
+		chatType={data.type}
+		isEncrypted={data.isEncrypted}
+		{encryptionKey}
+		{hasReceivedMessages}
 	/>
 
 	<div class="messages-container" bind:this={messagesContainerRef}>
@@ -548,11 +728,19 @@
 		{/if}
 
 		{#each chatMessages as msg, idx (msg.id)}
+			{@const isMsgLocked = Boolean(
+				data.isEncrypted && msg.content !== '[deleted]' && (!encryptionKey || !decryptedMap[msg.id])
+			)}
+			{@const displayMsg =
+				data.isEncrypted && msg.content !== '[deleted]' && decryptedMap[msg.id]
+					? { ...msg, content: decryptedMap[msg.id]! }
+					: msg}
 			<ChatMessageItem
-				message={msg}
+				message={displayMsg}
 				currentUserId={data.currentUserId}
 				currentUsername={data.currentUsername ?? undefined}
 				chatType={data.type}
+				isLocked={isMsgLocked}
 				isEditing={editingMessageId === msg.id}
 				{isSavingEdit}
 				menuDirection={idx >= chatMessages.length - 2 ? 'up' : 'auto'}
@@ -566,8 +754,14 @@
 			/>
 		{/each}
 
-		{#if data.messages.length === 0}
+		{#if chatMessages.length === 0}
 			<div class="empty-state">
+				{#if data.isEncrypted}
+					<div class="empty-encrypted-pill">
+						<Icon name="status.lock" size={14} />
+						<span>Chiffrement de bout en bout (AES-256-GCM)</span>
+					</div>
+				{/if}
 				<p>Début de la conversation avec {data.title}</p>
 			</div>
 		{/if}
@@ -579,6 +773,8 @@
 	{#if amIBlocked || targetBlocked || amIRefused || targetRefused || (targetPending && !amIPending) || amIPending || !canWrite}
 		<ChatMessageRequestsBanner
 			title={data.title}
+			isEncrypted={data.isEncrypted}
+			{encryptionKey}
 			{amIBlocked}
 			{targetBlocked}
 			{amIRefused}
@@ -593,15 +789,19 @@
 			}}
 		/>
 	{:else}
-		<ChatAudioRecorder
-			bind:this={recorderRef}
-			bind:isRecording
-			onRecordingComplete={handleAudioComplete}
-		/>
+		{#if !data.isEncrypted}
+			<ChatAudioRecorder
+				bind:this={recorderRef}
+				bind:isRecording
+				onRecordingComplete={handleAudioComplete}
+			/>
+		{/if}
 
 		<ChatInputBar
 			bind:this={inputBarRef}
 			chatId={data.chatId}
+			isEncrypted={data.isEncrypted}
+			{encryptionKey}
 			bind:selectedFile
 			bind:selectedFilePreview
 			bind:recordedAudioUrl
@@ -678,5 +878,22 @@
 		text-align: center;
 		color: #94a3b8;
 		margin-top: 20px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.empty-encrypted-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 5px 12px;
+		border-radius: 999px;
+		background: #f0fdf4;
+		border: 1px solid #bbf7d0;
+		color: #15803d;
+		font-size: 0.78rem;
+		font-weight: 600;
 	}
 </style>

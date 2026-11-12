@@ -3,9 +3,6 @@ import type { Handle } from '@sveltejs/kit';
 import { building } from '$app/environment';
 import { auth } from '$lib/server/auth';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
-import { db } from '$lib/server/db';
-import { session as sessionTable } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
 
 import { cleanupExpiredStories } from '$lib/server/stories';
 import { ensureOptimizationIndexes } from '$lib/server/db/indexes';

@@ -48,12 +48,17 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 	const isPrivateInstance = !instanceSettingsData.privacySettings.isPublicInstance;
 
 	if (!sessionUser) {
+		const normalizedPath =
+			url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
+
 		if (isPrivateInstance) {
-			if (
-				url.pathname !== '/login' &&
-				url.pathname !== '/admin-setup' &&
-				url.pathname !== '/banned'
-			) {
+			const allowedPrivateRoutes = [
+				'/login',
+				'/admin-setup',
+				'/banned',
+				'/reinitialiser-mot-de-passe'
+			];
+			if (!allowedPrivateRoutes.includes(normalizedPath)) {
 				throw redirect(302, '/login');
 			}
 		} else {
@@ -65,8 +70,8 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 				'/banned',
 				'/reinitialiser-mot-de-passe'
 			];
-			const isPublicPostRoute = url.pathname.startsWith('/post/');
-			if (!isPublicPostRoute && !publicRoutes.some((route) => url.pathname === route)) {
+			const isPublicPostRoute = normalizedPath.startsWith('/post/');
+			if (!isPublicPostRoute && !publicRoutes.includes(normalizedPath)) {
 				throw redirect(302, '/');
 			}
 		}

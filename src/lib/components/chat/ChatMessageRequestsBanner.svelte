@@ -11,6 +11,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
+	import { encryptChatMessage } from '$lib/client/chatEncryption';
 	import type { Message } from '$lib/types';
 
 	type ChatMessage = Message & {
@@ -20,6 +21,10 @@
 	interface Props {
 		/** Nom ou titre de l'interlocuteur */
 		title: string;
+		/** Indique si la discussion est chiffrée de bout en bout */
+		isEncrypted?: boolean;
+		/** Clé de chiffrement locale active */
+		encryptionKey?: string | null;
 		/** L'utilisateur courant a-t-il bloqué l'interlocuteur */
 		amIBlocked?: boolean;
 		/** L'interlocuteur a-t-il bloqué l'utilisateur courant */
@@ -42,6 +47,8 @@
 
 	let {
 		title,
+		isEncrypted = false,
+		encryptionKey = null,
 		amIBlocked = false,
 		targetBlocked = false,
 		amIRefused = false,
@@ -54,6 +61,28 @@
 	}: Props = $props();
 
 	let isSubmitting = $state(false);
+	let introText = $state('');
+	let encryptedIntroPayload = $state('');
+	let introFormRef = $state<HTMLFormElement | null>(null);
+	let isEncryptionLocked = $derived(Boolean(isEncrypted && !encryptionKey));
+
+	async function handleIntroSubmit() {
+		if (isSubmitting || isEncryptionLocked || !introText.trim()) return;
+		if (isEncrypted) {
+			if (!encryptionKey) return;
+			isSubmitting = true;
+			try {
+				encryptedIntroPayload = await encryptChatMessage(introText.trim(), encryptionKey);
+			} catch {
+				isSubmitting = false;
+				alert('Erreur lors du chiffrement du message.');
+				return;
+			}
+		} else {
+			encryptedIntroPayload = introText.trim();
+		}
+		introFormRef?.requestSubmit();
+	}
 </script>
 
 {#if amIBlocked}
@@ -76,28 +105,54 @@
 			</p>
 		</div>
 		<form
+			bind:this={introFormRef}
 			method="POST"
 			action="?/sendMessage"
 			class="message-form"
-			use:enhance={() => {
+			use:enhance={({ formData, cancel }) => {
+				if (isEncrypted && !encryptedIntroPayload) {
+					cancel();
+					handleIntroSubmit();
+					return;
+				}
 				isSubmitting = true;
+				formData.set('content', isEncrypted ? encryptedIntroPayload : introText.trim());
 				return async ({ result, update }) => {
 					if (result.type === 'success' && result.data?.newMessage && onIntroSent) {
 						onIntroSent(result.data.newMessage as ChatMessage);
 					}
 					await update({ reset: true });
+					introText = '';
+					encryptedIntroPayload = '';
 					isSubmitting = false;
 				};
 			}}
 		>
 			<input
 				type="text"
-				name="content"
-				placeholder="Écrire votre message d'introduction..."
+				bind:value={introText}
+				placeholder={isEncryptionLocked
+					? 'Entrez la clé dans les infos pour écrire...'
+					: "Écrire votre message d'introduction..."}
 				required
-				disabled={isSubmitting}
+				disabled={isSubmitting || isEncryptionLocked}
+				onkeydown={(e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						handleIntroSubmit();
+					}
+				}}
 			/>
-			<button type="submit" disabled={isSubmitting}>Envoyer</button>
+			<button
+				type="submit"
+				onclick={(e) => {
+					e.preventDefault();
+					handleIntroSubmit();
+				}}
+				disabled={isSubmitting || isEncryptionLocked || !introText.trim()}
+			>
+				Envoyer
+			</button>
 		</form>
 	{/if}
 {:else if amIPending}

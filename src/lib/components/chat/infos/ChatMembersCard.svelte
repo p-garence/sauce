@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * @component ChatGroupMembersList
+	 * @component ChatMembersCard
 	 * @domain chat
 	 * @description Liste des membres d'un groupe avec recherche d'utilisateurs, attribution des droits administrateur et exclusion.
 	 *
@@ -12,6 +12,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import UserSearch from '$lib/components/profile/UserSearch.svelte';
 	import type { UserSearchResult } from '$lib/types';
@@ -96,7 +97,10 @@
 	<div class="members-list">
 		{#each participants as p (p.userId)}
 			<div class="member-item">
-				<div class="member-info">
+				<a
+					href={p.user?.username ? resolve(`/profil/${p.user.username}`) : resolve('/chat')}
+					class="member-info"
+				>
 					{#if p.user?.image}
 						<img src={p.user.image} alt={p.user.username} class="avatar-small" />
 					{:else}
@@ -110,7 +114,7 @@
 							<span class="badge admin">Admin</span>
 						{/if}
 					</div>
-				</div>
+				</a>
 
 				{#if isAdmin && p.userId !== currentUserId}
 					<div class="member-actions">
@@ -218,6 +222,8 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		text-decoration: none;
+		color: inherit;
 	}
 
 	.avatar-small,

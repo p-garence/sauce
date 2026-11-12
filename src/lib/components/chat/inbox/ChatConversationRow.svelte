@@ -16,6 +16,7 @@
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
+	import { getStoredChatKey, decryptChatMessage } from '$lib/client/chatEncryption';
 
 	interface Props {
 		/** Contact / conversation à afficher */
@@ -25,6 +26,34 @@
 	}
 
 	let { contact, actions = [] }: Props = $props();
+
+	let decryptedPreview = $state<string | null>(null);
+
+	$effect(() => {
+		const raw = contact.lastMessageContent;
+		if (!contact.isEncrypted) {
+			decryptedPreview = raw;
+			return;
+		}
+		if (raw === 'Nouvelle conversation' || raw === 'Message supprimé') {
+			decryptedPreview = raw;
+			return;
+		}
+		const key = getStoredChatKey(contact.id);
+		if (!key) {
+			decryptedPreview = null;
+			return;
+		}
+		let cancelled = false;
+		decryptChatMessage(raw, key).then((res) => {
+			if (!cancelled) {
+				decryptedPreview = res;
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	});
 </script>
 
 <div class="contact-row">
@@ -41,6 +70,11 @@
 		<div class="contact-info">
 			<div class="contact-title-row">
 				<span class="username {contact.isUnread ? 'unread-text' : ''}">{contact.title}</span>
+				{#if contact.isEncrypted}
+					<span class="encrypted-badge" title="Discussion chiffrée">
+						<Icon name="status.lock" size={14} />
+					</span>
+				{/if}
 				{#if contact.isMuted}
 					<span class="mute-badge" title="En sourdine">
 						<Icon name="status.mute" size={14} />
@@ -48,14 +82,18 @@
 				{/if}
 			</div>
 			<span class="last-message {contact.isUnread ? 'unread-text' : ''}">
-				{#if contact.isLastMessageFromMe}
-					<span style="font-weight: 500; opacity: 0.7;">Vous : </span>
-				{:else if contact.type === 'group' && contact.lastMessageSenderName}
-					<span style="font-weight: 500; opacity: 0.7;">
-						{contact.lastMessageSenderName} :
-					</span>
+				{#if contact.isEncrypted && decryptedPreview === null}
+					<span class="encrypted-preview-placeholder">Message chiffré</span>
+				{:else}
+					{#if contact.isLastMessageFromMe}
+						<span style="font-weight: 500; opacity: 0.7;">Vous : </span>
+					{:else if contact.type === 'group' && contact.lastMessageSenderName}
+						<span style="font-weight: 500; opacity: 0.7;">
+							{contact.lastMessageSenderName} :
+						</span>
+					{/if}
+					<RichContent content={decryptedPreview ?? contact.lastMessageContent} />
 				{/if}
-				<RichContent content={contact.lastMessageContent} />
 			</span>
 		</div>
 		{#if contact.isUnread}
@@ -151,6 +189,14 @@
 		color: #333;
 	}
 
+	.encrypted-badge {
+		color: #16a34a;
+		line-height: 1;
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+	}
+
 	.mute-badge {
 		font-size: 0.85rem;
 		opacity: 0.65;
@@ -175,6 +221,11 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.encrypted-preview-placeholder {
+		font-style: italic;
+		color: #64748b;
 	}
 
 	.unread-text {

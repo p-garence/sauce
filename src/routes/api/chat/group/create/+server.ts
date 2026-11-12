@@ -18,9 +18,9 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		// On délègue toute la logique complexe au Hub !
-		const chatId = await createGroupChat(session.user.id, body.name, body.usernames);
-		return json({ chatId });
+		const isEncrypted = Boolean(body.isEncrypted);
+		const chatId = await createGroupChat(session.user.id, body.name, body.usernames, isEncrypted);
+		return json({ chatId, isNew: true });
 	} catch (err) {
 		if (isHttpError(err)) {
 			return json({ error: err.body.message }, { status: err.status });

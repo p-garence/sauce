@@ -1,0 +1,195 @@
+<script lang="ts">
+	/**
+	 * @component ChatDangerCard
+	 * @domain chat
+	 * @description Zone des actions critiques d'une conversation (effacer la discussion, bloquer/débloquer en 1v1, ou quitter le groupe).
+	 *
+	 * @responsibilities
+	 * - Proposer l'effacement de la conversation pour l'utilisateur courant (`?/clearChat`).
+	 * - En 1v1 : proposer le blocage ou déblocage de l'interlocuteur (`?/toggleBlock`).
+	 * - En groupe : proposer de quitter le groupe (`?/leaveGroup`) avec gestion des erreurs (ex: dernier admin).
+	 */
+
+	import { enhance } from '$app/forms';
+	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '$lib/client/chatEncryption';
+	import { globalStream } from '$lib/client/globalStreamState.svelte';
+
+	interface Props {
+		/** Identifiant de la conversation */
+		chatId: string;
+		/** Type de conversation */
+		chatType: 'direct' | 'group';
+		/** Indique si la conversation est chiffrée de bout en bout */
+		isEncrypted?: boolean;
+		/** En 1v1, indique si l'interlocuteur est actuellement bloqué par nous */
+		amIBlocked?: boolean;
+	}
+
+	let { chatId, chatType, isEncrypted = false, amIBlocked = false }: Props = $props();
+
+	let actionError = $state('');
+</script>
+
+<section class="danger-zone">
+	{#if actionError}
+		<div class="error-msg" style="margin-bottom: 12px;">{actionError}</div>
+	{/if}
+
+	<div class="danger-actions">
+		<form
+			method="POST"
+			action="?/clearChat"
+			use:enhance={() => {
+				actionError = '';
+				if (isEncrypted) {
+					removeStoredChatKey(chatId);
+				}
+				globalStream.markChatAsRead(chatId);
+				return async ({ result, update }) => {
+					if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
+						actionError = result.data?.error as string;
+					}
+					await update({ reset: false });
+				};
+			}}
+		>
+			<button
+				type="submit"
+				class="btn-danger-outline"
+				onclick={(e) => {
+					if (!confirm(getDeleteChatConfirmMessage(isEncrypted))) {
+						e.preventDefault();
+					}
+				}}
+			>
+				Supprimer la discussion
+			</button>
+		</form>
+
+		{#if chatType === 'direct'}
+			<form
+				method="POST"
+				action="?/toggleBlock"
+				use:enhance={() => {
+					actionError = '';
+					return async ({ result, update }) => {
+						if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
+							actionError = result.data?.error as string;
+						}
+						await update({ reset: false });
+					};
+				}}
+			>
+				<input type="hidden" name="action" value={amIBlocked ? 'unblock' : 'block'} />
+				<button
+					type="submit"
+					class={amIBlocked ? 'btn-neutral' : 'btn-danger'}
+					onclick={(e) => {
+						const label = amIBlocked ? 'débloquer' : 'bloquer';
+						if (!confirm(`Voulez-vous vraiment ${label} cette personne ?`)) {
+							e.preventDefault();
+						}
+					}}
+				>
+					{amIBlocked ? 'Débloquer cet utilisateur' : 'Bloquer cet utilisateur'}
+				</button>
+			</form>
+		{:else}
+			<form
+				method="POST"
+				action="?/leaveGroup"
+				use:enhance={() => {
+					actionError = '';
+					if (isEncrypted) {
+						removeStoredChatKey(chatId);
+					}
+					globalStream.markChatAsRead(chatId);
+					return async ({ result, update }) => {
+						if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
+							actionError = result.data?.error as string;
+						}
+						await update({ reset: false });
+					};
+				}}
+			>
+				<button
+					type="submit"
+					class="btn-danger"
+					onclick={(e) => {
+						if (!confirm('Voulez-vous vraiment quitter ce groupe ?')) {
+							e.preventDefault();
+						}
+					}}
+				>
+					Quitter le groupe
+				</button>
+			</form>
+		{/if}
+	</div>
+</section>
+
+<style>
+	.danger-zone {
+		margin-top: auto;
+		padding-top: 24px;
+		border-top: 1px solid #fee2e2;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.danger-actions {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.btn-danger,
+	.btn-danger-outline,
+	.btn-neutral {
+		width: 100%;
+		padding: 13px;
+		font-weight: 700;
+		font-size: 0.96rem;
+		border-radius: 8px;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.btn-danger {
+		background: white;
+		color: #ef4444;
+		border: 2px solid #ef4444;
+	}
+
+	.btn-danger:hover {
+		background: #ef4444;
+		color: white;
+	}
+
+	.btn-danger-outline {
+		background: #fff1f2;
+		color: #be123c;
+		border: 1px solid #fecdd3;
+	}
+
+	.btn-danger-outline:hover {
+		background: #ffe4e6;
+	}
+
+	.btn-neutral {
+		background: #f1f5f9;
+		color: #0f172a;
+		border: 1px solid #cbd5e1;
+	}
+
+	.btn-neutral:hover {
+		background: #e2e8f0;
+	}
+
+	.error-msg {
+		color: #ef4444;
+		font-size: 0.9rem;
+		font-weight: 600;
+		text-align: center;
+	}
+</style>

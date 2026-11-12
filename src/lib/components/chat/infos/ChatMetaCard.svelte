@@ -1,46 +1,69 @@
 <script lang="ts">
 	/**
-	 * @component ChatGroupMetaCard
+	 * @component ChatMetaCard
 	 * @domain chat
-	 * @description Présentation et modification des métadonnées d'un groupe de discussion (nom, description, restriction d'écriture admin-only et sourdine).
+	 * @description Présentation et gestion des métadonnées d'une conversation (directe 1v1 ou groupe) et de la sourdine.
 	 *
 	 * @responsibilities
-	 * - Afficher l'avatar, le nom, la description et les restrictions de messagerie du groupe.
-	 * - Fournir le formulaire d'édition pour les administrateurs via `?/updateGroup`.
+	 * - En 1v1 : afficher l'avatar, le nom, le pseudo, la bio et le bouton "Voir le profil".
+	 * - En groupe : afficher et permettre de modifier le nom, la description et le mode lecture seule.
 	 * - Permettre l'activation/désactivation de la sourdine des notifications via `?/toggleMute`.
 	 */
 
 	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
 	import { globalStream } from '$lib/client/globalStreamState.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import FollowButton from '$lib/components/profile/FollowButton.svelte';
 
 	interface Props {
-		/** Métadonnées du groupe */
+		/** Métadonnées de la conversation */
 		chat: {
 			id: string;
+			type: 'direct' | 'group';
 			name: string | null;
 			description: string | null;
 			adminOnlyMessaging?: boolean;
+			isEncrypted?: boolean;
 		};
-		/** L'utilisateur courant est-il administrateur du groupe */
+		/** Informations de l'interlocuteur (pour une conversation directe) */
+		otherUser?: {
+			id: string;
+			name: string | null;
+			username: string;
+			image: string | null;
+			bio: string | null;
+		} | null;
+		/** L'utilisateur courant est-il administrateur (pour un groupe) */
 		isAdmin?: boolean;
-		/** Le groupe est-il actuellement en sourdine pour cet utilisateur */
+		/** La discussion est-elle actuellement en sourdine pour cet utilisateur */
 		isMuted?: boolean;
 	}
 
-	let { chat, isAdmin = false, isMuted = false }: Props = $props();
+	let { chat, otherUser = null, isAdmin = false, isMuted = false }: Props = $props();
 
 	let isEditingInfos = $state(false);
 	let isSubmitting = $state(false);
 	let errorMessage = $state('');
+
+	let displayTitle = $derived(
+		chat.type === 'direct'
+			? otherUser?.name || otherUser?.username || 'Utilisateur'
+			: chat.name || 'Groupe'
+	);
+	let displayImage = $derived(chat.type === 'direct' ? otherUser?.image : null);
 </script>
 
 <section class="info-section">
 	<div class="avatar-large">
-		<div class="avatar-placeholder">{(chat.name || '?').charAt(0).toUpperCase()}</div>
+		{#if displayImage}
+			<img src={displayImage} alt={displayTitle} class="avatar-img" />
+		{:else}
+			<div class="avatar-placeholder">{displayTitle.charAt(0).toUpperCase()}</div>
+		{/if}
 	</div>
 
-	{#if isAdmin && isEditingInfos}
+	{#if chat.type === 'group' && isAdmin && isEditingInfos}
 		<form
 			method="POST"
 			action="?/updateGroup"
@@ -98,23 +121,47 @@
 			</div>
 		</form>
 	{:else}
-		<div class="group-display">
-			<h2 class="group-name">{chat.name}</h2>
-			<p class="group-desc">{chat.description || 'Aucune description.'}</p>
-			{#if chat.adminOnlyMessaging}
-				<div class="readonly-badge">Lecture seule (Seuls les admins peuvent écrire)</div>
-			{/if}
+		<div class="meta-display">
+			<div class="title-row">
+				<h2 class="chat-name">{displayTitle}</h2>
+				{#if chat.isEncrypted}
+					<span class="encrypted-pill" title="Discussion chiffrée">
+						<Icon name="status.lock" size={14} />
+						<span>Chiffré</span>
+					</span>
+				{/if}
+			</div>
 
-			{#if isAdmin}
-				<button type="button" class="btn-edit" onclick={() => (isEditingInfos = true)}>
-					<span class="icon"><Icon name="action.edit" size={16} /></span> Modifier les infos
-				</button>
+			{#if chat.type === 'direct' && otherUser}
+				<span class="user-handle">@{otherUser.username}</span>
+				{#if otherUser.bio}
+					<p class="chat-desc">{otherUser.bio}</p>
+				{/if}
+
+				<div class="direct-actions-row">
+					<a href={resolve(`/profil/${otherUser.username}`)} class="btn-profile">
+						<Icon name="action.external" size={15} />
+						<span>Voir le profil</span>
+					</a>
+					<FollowButton targetId={otherUser.id} variant="profile" />
+				</div>
+			{:else}
+				<p class="chat-desc">{chat.description || 'Aucune description.'}</p>
+				{#if chat.adminOnlyMessaging}
+					<div class="readonly-badge">Lecture seule (Seuls les admins peuvent écrire)</div>
+				{/if}
+
+				{#if isAdmin}
+					<button type="button" class="btn-edit" onclick={() => (isEditingInfos = true)}>
+						<span class="icon"><Icon name="action.edit" size={16} /></span> Modifier les infos
+					</button>
+				{/if}
 			{/if}
 		</div>
 	{/if}
 </section>
 
-<!-- SOURDINE DU GROUPE -->
+<!-- SOURDINE DE LA DISCUSSION -->
 <section class="mute-section">
 	<form
 		method="POST"
@@ -136,9 +183,15 @@
 					{isMuted ? 'Sourdine activée' : 'Notifications normales'}
 				</span>
 				<span class="mute-sublabel">
-					{isMuted
-						? 'Aucune alerte pour ce groupe sauf si vous êtes mentionné (@)'
-						: 'Vous recevez les alertes pour tous les messages du groupe'}
+					{#if chat.type === 'group'}
+						{isMuted
+							? 'Aucune alerte pour ce groupe sauf si vous êtes mentionné (@)'
+							: 'Vous recevez les alertes pour tous les messages du groupe'}
+					{:else}
+						{isMuted
+							? 'Aucune notification pour les messages de cette conversation'
+							: 'Vous recevez les notifications pour cette conversation'}
+					{/if}
 				</span>
 			</div>
 			<span class="mute-action-pill" class:is-muted={isMuted}>
@@ -168,6 +221,12 @@
 		flex-shrink: 0;
 	}
 
+	.avatar-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
 	.avatar-placeholder {
 		width: 100%;
 		height: 100%;
@@ -179,25 +238,83 @@
 		color: #94a3b8;
 	}
 
-	.group-display {
+	.meta-display {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 8px;
+		width: 100%;
 	}
 
-	.group-name {
+	.title-row {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.chat-name {
 		margin: 0;
 		font-size: 1.5rem;
 		font-weight: 800;
 		text-align: center;
+		color: #0f172a;
 	}
 
-	.group-desc {
-		margin: 0;
-		font-size: 1rem;
+	.encrypted-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 3px 10px;
+		border-radius: 16px;
+		background: #dcfce7;
+		color: #166534;
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.user-handle {
+		font-size: 0.92rem;
 		color: #64748b;
+		font-weight: 500;
+	}
+
+	.chat-desc {
+		margin: 0;
+		font-size: 0.96rem;
+		color: #475569;
 		text-align: center;
+		max-width: 460px;
+		line-height: 1.45;
+	}
+
+	.direct-actions-row {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		margin-top: 8px;
+		flex-wrap: wrap;
+	}
+
+	.btn-profile {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 16px;
+		border-radius: 20px;
+		background: #f1f5f9;
+		color: #0f172a;
+		border: 1px solid #cbd5e1;
+		font-size: 0.88rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: all 0.2s;
+	}
+
+	.btn-profile:hover {
+		background: #e2e8f0;
 	}
 
 	.readonly-badge {

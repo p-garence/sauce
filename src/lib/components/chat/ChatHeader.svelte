@@ -31,10 +31,10 @@
 		description?: string | null;
 		/** Indique si les notifications sont en sourdine */
 		isMuted?: boolean;
+		/** Indique si la conversation est chiffrée de bout en bout */
+		isEncrypted?: boolean;
 		/** Identifiant de l'interlocuteur direct */
 		otherUserId?: string | null;
-		/** Nom d'utilisateur de l'interlocuteur direct */
-		otherUserUsername?: string | null;
 		/** Indique si un retour dans l'historique de navigation est possible */
 		canGoBack?: boolean;
 		/** Actions du menu de conversation */
@@ -50,8 +50,8 @@
 		image = null,
 		description = null,
 		isMuted = false,
+		isEncrypted = false,
 		otherUserId = null,
-		otherUserUsername = null,
 		canGoBack = false,
 		chatActions = [],
 		onBack
@@ -66,14 +66,6 @@
 			else goto(resolve('/chat'));
 		}
 	}
-
-	function handleProfileClick(e: MouseEvent) {
-		if (type === 'group') return;
-		e.preventDefault();
-		if (otherUserUsername) {
-			goto(resolve(`/profil/${otherUserUsername}`), { state: { showBack: true } });
-		}
-	}
 </script>
 
 <header class="chat-header">
@@ -81,13 +73,7 @@
 		<span class="icon"><Icon name="action.back" size={20} /></span>
 	</a>
 
-	<a
-		href={type === 'direct'
-			? resolve(`/profil/${otherUserUsername || ''}`)
-			: resolve(`/chat/${chatId}/infos`)}
-		class="chat-user-info"
-		onclick={type === 'direct' ? handleProfileClick : undefined}
-	>
+	<a href={resolve(`/chat/${chatId}/infos`)} class="chat-user-info">
 		{#if image}
 			<img src={image} alt={title} class="avatar-small" />
 		{:else}
@@ -98,6 +84,11 @@
 		<div class="header-text-container">
 			<div class="header-title-row">
 				<h1 class="header-username">{title}</h1>
+				{#if isEncrypted}
+					<span class="encrypted-header-badge" title="Discussion chiffrée">
+						<Icon name="status.lock" size={15} />
+					</span>
+				{/if}
 				{#if isMuted}
 					<span class="mute-header-badge" title="En sourdine">
 						<Icon name="status.mute" size={14} />
@@ -201,6 +192,12 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.encrypted-header-badge {
+		color: #16a34a;
+		display: flex;
+		align-items: center;
 	}
 
 	.mute-header-badge {

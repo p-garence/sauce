@@ -5,6 +5,11 @@ import { env } from '$env/dynamic/private';
 
 if (!env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
 
-export const client = postgres(env.DATABASE_URL);
+const globalForDb = globalThis as unknown as {
+	__saucePgClient?: ReturnType<typeof postgres>;
+};
+
+export const client = globalForDb.__saucePgClient ?? postgres(env.DATABASE_URL);
+globalForDb.__saucePgClient = client;
 
 export const db = drizzle(client, { schema });

@@ -1,46 +1,67 @@
 <script lang="ts">
 	/**
-	 * @component ChatGroupInfosPage
+	 * @component ChatInfosPage
 	 * @domain chat
-	 * @description Page de consultation et de gestion des paramètres et participants d'un groupe de discussion.
+	 * @description Page unifiée de consultation et de configuration d'une discussion (1v1 ou groupe) et du chiffrement de bout en bout.
 	 *
 	 * @responsibilities
-	 * - Orchestrer les cartes modulaires d'informations générales, de membres et d'actions critiques.
+	 * - Orchestrer les cartes modulaires de métadonnées/profil, chiffrement, membres (groupe) et actions critiques.
 	 * - Proposer le retour direct vers le chat actif.
 	 */
 
 	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
 	import type { PageData } from './$types';
-	import ChatGroupMetaCard from '$lib/components/chat/group-infos/ChatGroupMetaCard.svelte';
-	import ChatGroupMembersList from '$lib/components/chat/group-infos/ChatGroupMembersList.svelte';
-	import ChatGroupDangerCard from '$lib/components/chat/group-infos/ChatGroupDangerCard.svelte';
+	import ChatMetaCard from '$lib/components/chat/infos/ChatMetaCard.svelte';
+	import ChatEncryptionCard from '$lib/components/chat/infos/ChatEncryptionCard.svelte';
+	import ChatMembersCard from '$lib/components/chat/infos/ChatMembersCard.svelte';
+	import ChatDangerCard from '$lib/components/chat/infos/ChatDangerCard.svelte';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	let pageTitle = $derived(
+		data.chat.type === 'group' ? 'Infos du groupe' : 'Infos de la conversation'
+	);
 </script>
 
-<div class="group-infos-page">
-	<PageHeader title="Infos du groupe" back_location={`/chat/${data.chat.id}`} />
+<div class="chat-infos-page">
+	<PageHeader title={pageTitle} back_location={`/chat/${data.chat.id}`} />
 
 	<div class="content">
-		<ChatGroupMetaCard chat={data.chat} isAdmin={data.isAdmin} isMuted={data.isMuted} />
-
-		<ChatGroupMembersList
-			chatId={data.chat.id}
-			participants={data.participants}
+		<ChatMetaCard
+			chat={data.chat}
+			otherUser={data.otherUser}
 			isAdmin={data.isAdmin}
-			currentUserId={data.currentUserId}
+			isMuted={data.isMuted}
 		/>
 
-		<ChatGroupDangerCard />
+		{#if data.chat.isEncrypted}
+			<ChatEncryptionCard chatId={data.chat.id} isEncrypted={data.chat.isEncrypted} />
+		{/if}
+
+		{#if data.chat.type === 'group'}
+			<ChatMembersCard
+				chatId={data.chat.id}
+				participants={data.participants}
+				isAdmin={data.isAdmin}
+				currentUserId={data.currentUserId}
+			/>
+		{/if}
+
+		<ChatDangerCard
+			chatId={data.chat.id}
+			chatType={data.chat.type}
+			isEncrypted={data.chat.isEncrypted}
+			amIBlocked={data.amIBlocked}
+		/>
 	</div>
 </div>
 
 <style>
-	.group-infos-page {
+	.chat-infos-page {
 		width: 100%;
 		max-width: var(--max-content-width, 600px);
 		margin: 0 auto;
@@ -57,7 +78,7 @@
 		padding: 16px;
 		display: flex;
 		flex-direction: column;
-		gap: 32px;
+		gap: 28px;
 		overflow-y: auto;
 		flex: 1;
 	}

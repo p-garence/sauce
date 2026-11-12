@@ -248,6 +248,7 @@ export type ChatContact = {
 	lastMessageSenderName: string | null;
 	isUnread?: boolean; // Optionnel car ajouté par le store côté client
 	isMuted?: boolean;
+	isEncrypted?: boolean;
 };
 
 // ==========================================

@@ -6,6 +6,8 @@
 export {
 	getMessagePermission,
 	getOrCreateDirectChat,
+	getOrCreateDirectChatWithDetails,
+	getPairedDirectChatId,
 	createGroupChat,
 	softDeleteChat,
 	acceptChatInvitation,

@@ -28,12 +28,16 @@
 		});
 	});
 
-	onMount(() => {
-		// On initialise le stream global en local
-		if (data.sessionUser?.id) {
-			globalStream.init(data.sessionUser.id);
+	$effect(() => {
+		const userId = data.sessionUser?.id;
+		if (userId) {
+			untrack(() => {
+				globalStream.init(userId);
+			});
 		}
+	});
 
+	onMount(() => {
 		if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 			const handleSwMessage = (event: MessageEvent) => {
 				if (event.data?.type === 'NOTIFICATION_CLICK') {

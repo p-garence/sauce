@@ -34,8 +34,19 @@
 			{/if}
 		</div>
 		<div class="contact-info">
-			<span class="username unread-text">{contact.title}</span>
-			<span class="last-message">Souhaite vous envoyer un message</span>
+			<div class="contact-title-row">
+				<span class="username unread-text">{contact.title}</span>
+				{#if contact.isEncrypted}
+					<span class="encrypted-badge" title="Discussion chiffrée">
+						<Icon name="status.lock" size={14} />
+					</span>
+				{/if}
+			</div>
+			<span class="last-message">
+				{contact.isEncrypted
+					? 'Souhaite démarrer une discussion chiffrée'
+					: 'Souhaite vous envoyer un message'}
+			</span>
 		</div>
 	</a>
 	{#if contact.status === 'pending'}
@@ -110,6 +121,20 @@
 		flex-direction: column;
 		overflow: hidden;
 		flex: 1;
+	}
+
+	.contact-title-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.encrypted-badge {
+		color: #16a34a;
+		line-height: 1;
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
 	}
 
 	.username {

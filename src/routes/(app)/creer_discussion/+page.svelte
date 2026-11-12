@@ -5,8 +5,14 @@
 	import UserSearch from '$lib/components/profile/UserSearch.svelte';
 	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import {
+		generateSecureChatKey,
+		getStoredChatKey,
+		setStoredChatKey
+	} from '$lib/client/chatEncryption';
 
 	let mode = $state<'direct' | 'group'>('direct');
+	let isEncrypted = $state(false);
 
 	// État pour la création de groupe
 	let groupName = $state('');
@@ -16,13 +22,18 @@
 	async function handleUserSelect(user: UserSearchResult) {
 		if (mode === 'direct') {
 			try {
-				// On interroge l'API silencieusement. Fetch suit la redirection tout seul.
-				const res = await fetch(resolve(`/api/chat/direct/${user.username}`));
-				if (res.url) {
-					// On extrait l'URL finale (ex: /chat/12345) et on y va proprement !
-					const finalUrl = new URL(res.url).pathname;
-					// @ts-expect-error no way to implement this with good types
-					goto(resolve(finalUrl));
+				const res = await fetch(resolve(`/api/chat/direct/${user.username}`), {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ isEncrypted })
+				});
+				if (res.ok) {
+					const { chatId, isNew } = await res.json();
+					if (isEncrypted && isNew && !getStoredChatKey(chatId)) {
+						setStoredChatKey(chatId, generateSecureChatKey());
+					}
+					goto(resolve(`/chat/${chatId}`));
+					return;
 				}
 			} catch (e) {
 				console.error('Erreur lors de la création du chat', e);
@@ -44,17 +55,21 @@
 		isSubmitting = true;
 
 		try {
-			const res = await fetch('/api/chat/group/create', {
+			const res = await fetch(resolve('/api/chat/group/create'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					name: groupName.trim(),
-					usernames: selectedUsers.map((u) => u.username)
+					usernames: selectedUsers.map((u) => u.username),
+					isEncrypted
 				})
 			});
 
 			if (res.ok) {
-				const { chatId } = await res.json();
+				const { chatId, isNew } = await res.json();
+				if (isEncrypted && isNew && !getStoredChatKey(chatId)) {
+					setStoredChatKey(chatId, generateSecureChatKey());
+				}
 				goto(resolve(`/chat/${chatId}`));
 			}
 		} catch (e) {
@@ -66,13 +81,20 @@
 </script>
 
 <div class="new-chat-page">
-	<!-- 👇 Utilisation du composant PageHeader -->
 	<PageHeader title="Nouvelle discussion" back_location="/chat" />
 
 	<div class="mode-tabs">
 		<button class:active={mode === 'direct'} onclick={() => (mode = 'direct')}>Message privé</button
 		>
 		<button class:active={mode === 'group'} onclick={() => (mode = 'group')}>Nouveau Groupe</button>
+	</div>
+
+	<div class="encryption-option-bar">
+		<label class="encryption-toggle-label">
+			<input type="checkbox" bind:checked={isEncrypted} />
+			<Icon name="status.lock" size={16} />
+			<span>Discussion chiffrée</span>
+		</label>
 	</div>
 
 	{#if mode === 'group'}
@@ -124,8 +146,6 @@
 		flex: 1;
 	}
 
-	/* 👇 Le CSS du .page-header, .back-btn et du h2 a été totalement supprimé ! */
-
 	.mode-tabs {
 		display: flex;
 		border-bottom: 1px solid var(--border-color, #eaeaea);
@@ -144,6 +164,30 @@
 	.mode-tabs button.active {
 		color: var(--primary, #0ea5e9);
 		border-bottom-color: var(--primary, #0ea5e9);
+	}
+
+	.encryption-option-bar {
+		padding: 12px 16px;
+		background: #f8fafc;
+		border-bottom: 1px solid var(--border-color, #eaeaea);
+	}
+
+	.encryption-toggle-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.92rem;
+		font-weight: 600;
+		color: #0f172a;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.encryption-toggle-label input[type='checkbox'] {
+		width: 18px;
+		height: 18px;
+		margin: 0;
+		cursor: pointer;
 	}
 
 	.group-setup {

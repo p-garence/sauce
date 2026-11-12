@@ -24,12 +24,17 @@ class GlobalStreamState {
 	currentUserId: string | null = null;
 	private eventSource: EventSource | null = null;
 	private visibilityHandler: (() => void) | null = null;
+	private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
 
 	init(userId: string) {
 		if (!browser) return;
+		const isSameUser = this.currentUserId === userId;
 		this.currentUserId = userId;
-		this.syncInitialState();
-		this.connectSSE();
+
+		if (!isSameUser || !this.eventSource || this.eventSource.readyState === EventSource.CLOSED) {
+			this.syncInitialState();
+			this.connectSSE();
+		}
 
 		if (!this.visibilityHandler) {
 			this.visibilityHandler = () => {
@@ -61,32 +66,55 @@ class GlobalStreamState {
 	// Séparé pour plus de clarté
 	private async syncInitialState() {
 		fetch('/api/chat/unread')
-			.then((res) => res.json())
+			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
+				if (!data) return;
 				this.unreadChatIds = data.unreadChatIds || [];
 				this.mutedChatIds = data.mutedChatIds || [];
 				this.updateAppBadge();
-			});
+			})
+			.catch(() => {});
 
 		fetch('/api/notifications')
-			.then((res) => res.json())
+			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
+				if (!data) return;
 				this.notifs = data.notifications || [];
 				this.hasMoreNotifs = data.hasMore ?? false;
 				if (data.unreadCount !== undefined) {
 					this.unreadNotifsCount = data.unreadCount;
 				}
 				this.updateAppBadge();
-			});
+			})
+			.catch(() => {});
 	}
 
 	private connectSSE() {
-		if (this.eventSource) this.eventSource.close();
-		this.eventSource = new EventSource('/api/stream');
+		if (this.reconnectTimeout) {
+			clearTimeout(this.reconnectTimeout);
+			this.reconnectTimeout = null;
+		}
+		if (this.eventSource) {
+			this.eventSource.close();
+			this.eventSource = null;
+		}
+		if (!this.currentUserId) return;
 
-		this.eventSource.onopen = () => this.syncInitialState();
+		const es = new EventSource('/api/stream');
+		this.eventSource = es;
 
-		this.eventSource.onmessage = (event) => {
+		es.onopen = () => this.syncInitialState();
+
+		es.onerror = () => {
+			if (es.readyState === EventSource.CLOSED && this.currentUserId) {
+				if (this.reconnectTimeout) clearTimeout(this.reconnectTimeout);
+				this.reconnectTimeout = setTimeout(() => {
+					if (this.currentUserId) this.connectSSE();
+				}, 2000);
+			}
+		};
+
+		es.onmessage = (event) => {
 			const parsed = JSON.parse(event.data) as StreamEvent;
 			switch (parsed.type) {
 				case 'message':
@@ -231,6 +259,11 @@ class GlobalStreamState {
 	}
 
 	destroy() {
+		this.currentUserId = null;
+		if (this.reconnectTimeout) {
+			clearTimeout(this.reconnectTimeout);
+			this.reconnectTimeout = null;
+		}
 		if (this.visibilityHandler && browser) {
 			document.removeEventListener('visibilitychange', this.visibilityHandler);
 			this.visibilityHandler = null;

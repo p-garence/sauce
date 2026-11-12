@@ -14,6 +14,7 @@
 	import { resolve } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
 	import { globalStream } from '$lib/client/globalStreamState.svelte';
+	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '$lib/client/chatEncryption';
 	import type { PageData } from './$types';
 	import type { ChatContact, ChatMessage, MenuAction } from '$lib/types';
 	import TopNav from '$lib/components/navigation/TopNav.svelte';
@@ -28,7 +29,7 @@
 	let { data }: Props = $props();
 
 	let liveUpdates = $state<ChatMessage[]>([]);
-	let lastProcessedMsgId = '';
+	let lastProcessedMsgId = untrack(() => globalStream.latestMessage?.id ?? '');
 	let currentTab = $state<'active' | 'pending'>('active');
 	let showRefused = $state(false);
 
@@ -49,6 +50,10 @@
 				}
 				updatedContact.lastMessageContent = contentText;
 				updatedContact.isLastMessageFromMe = msg.senderId === data.currentUserId;
+				updatedContact.lastMessageSenderName =
+					msg.senderId !== data.currentUserId
+						? msg.sender?.name || msg.sender?.username || null
+						: null;
 				list.splice(contactIndex, 1);
 				list.unshift(updatedContact);
 			}
@@ -72,11 +77,10 @@
 			lastProcessedMsgId = msg.id;
 			untrack(() => {
 				const exists = data.contacts.some((c) => c.id === msg.chatId);
-				if (!exists) {
-					invalidateAll();
-				} else {
+				if (exists) {
 					liveUpdates.push(msg);
 				}
+				invalidateAll();
 			});
 		}
 	});
@@ -107,6 +111,15 @@
 		}
 	});
 
+	$effect(() => {
+		const resetEvt = globalStream.chatReset;
+		if (resetEvt) {
+			untrack(() => {
+				invalidateAll();
+			});
+		}
+	});
+
 	function getChatActions(contact: ChatContact): MenuAction[] {
 		const isMuted = contact.isMuted ?? false;
 		return [
@@ -128,13 +141,19 @@
 				label: 'Supprimer',
 				variant: 'danger',
 				onClick: async () => {
-					if (!confirm('Voulez-vous vraiment effacer cette conversation ?')) return;
+					if (!confirm(getDeleteChatConfirmMessage(Boolean(contact.isEncrypted)))) return;
+					if (contact.isEncrypted) {
+						removeStoredChatKey(contact.id);
+					}
+					globalStream.markChatAsRead(contact.id);
+					liveUpdates = liveUpdates.filter((m) => m.chatId !== contact.id);
 					const formData = new FormData();
+					formData.set('chatId', contact.id);
 					await fetch(resolve(`/chat?/clearChat&chatId=${contact.id}`), {
 						method: 'POST',
 						body: formData
 					});
-					invalidateAll();
+					await invalidateAll();
 				}
 			}
 		];

@@ -9,14 +9,6 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 
-	interface Props {
-		data?: {
-			session?: unknown;
-		};
-	}
-
-	let { data }: Props = $props();
-
 	let isSigningOut = $state(false);
 	let showTicketNotice = $state(false);
 

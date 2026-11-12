@@ -19,6 +19,7 @@ export const chats = pgTable('chats', {
 	name: varchar('name', { length: 255 }),
 	description: text('description'),
 	adminOnlyMessaging: boolean('admin_only_messaging').default(false).notNull(),
+	isEncrypted: boolean('is_encrypted').default(false).notNull(),
 	createdAt: timestamp('created_at').defaultNow().notNull(),
 	updatedAt: timestamp('updated_at')
 		.defaultNow()

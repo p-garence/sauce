@@ -1,0 +1,249 @@
+<script lang="ts">
+	/**
+	 * @component ChatEncryptionBanner
+	 * @domain chat
+	 * @description Bandeau contextuel de chiffrement de bout en bout affiché en haut d'une conversation chiffrée.
+	 *
+	 * @responsibilities
+	 * - Inviter le destinataire qui n'a pas encore la clé à l'ajouter dans `/infos`.
+	 * - Inviter le créateur (ou les participants tant que l'interlocuteur n'a pas répondu) à copier et transmettre la clé via un canal externe sécurisé.
+	 * - Permettre la copie directe de la clé en 1 clic depuis la conversation ou le masquage du rappel.
+	 */
+
+	import { untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import Icon from '$lib/components/ui/Icon.svelte';
+
+	interface Props {
+		/** Identifiant de la conversation */
+		chatId: string;
+		/** Titre ou nom de l'interlocuteur / groupe */
+		title: string;
+		/** Type de conversation ('direct' | 'group') */
+		chatType: string;
+		/** Indique si la conversation est chiffrée */
+		isEncrypted: boolean;
+		/** Clé de chiffrement présente localement (ou null si absente) */
+		encryptionKey: string | null;
+		/** Indique si au moins un message d'un autre participant a déjà été reçu */
+		hasReceivedMessages: boolean;
+	}
+
+	let { chatId, title, chatType, isEncrypted, encryptionKey, hasReceivedMessages }: Props =
+		$props();
+
+	let isDismissed = $state(false);
+	let keyCopied = $state(false);
+	let lastTrackedKey = $state<string | null>(untrack(() => encryptionKey));
+
+	$effect(() => {
+		const currentKey = encryptionKey;
+		untrack(() => {
+			if (currentKey !== lastTrackedKey) {
+				lastTrackedKey = currentKey;
+				isDismissed = false;
+				keyCopied = false;
+			}
+		});
+	});
+
+	async function handleCopyKey() {
+		if (!encryptionKey) return;
+		try {
+			await navigator.clipboard.writeText(encryptionKey);
+			keyCopied = true;
+			setTimeout(() => {
+				keyCopied = false;
+			}, 2500);
+		} catch {
+			// Ignorer si le presse-papiers n'est pas accessible
+		}
+	}
+</script>
+
+{#if isEncrypted}
+	{#if !encryptionKey}
+		<a href={resolve(`/chat/${chatId}/infos`)} class="encrypted-missing-key-banner">
+			<Icon name="status.lock" size={16} />
+			<span>Le Chat est chiffré, clique ici pour ajouter la clefs de déchiffrement</span>
+		</a>
+	{:else if !hasReceivedMessages && !isDismissed}
+		<div class="encrypted-share-key-banner" role="region" aria-label="Partage de la clé secrète">
+			<div class="share-banner-main">
+				<div class="share-banner-icon">
+					<Icon name="status.lock" size={18} />
+				</div>
+				<div class="share-banner-text">
+					<strong>Transmettez la clé sur un canal sécurisé</strong>
+					<p>
+						Partagez cette clé avec {chatType === 'group' ? 'les membres du groupe' : title} en dehors
+						de l'application pour qu'{chatType === 'group' ? 'ils puissent' : 'il puisse'} déchiffrer
+						vos messages.
+					</p>
+				</div>
+				<button
+					type="button"
+					class="btn-banner-dismiss"
+					onclick={() => (isDismissed = true)}
+					title="Masquer ce rappel"
+					aria-label="Masquer ce rappel"
+				>
+					✕
+				</button>
+			</div>
+
+			<div class="share-banner-actions">
+				<button type="button" class="btn-banner-copy-key" onclick={handleCopyKey}>
+					<Icon name={keyCopied ? 'action.check' : 'action.copy_link'} size={15} />
+					<span>{keyCopied ? 'Clé copiée !' : 'Copier la clé'}</span>
+				</button>
+
+				<a href={resolve(`/chat/${chatId}/infos`)} class="btn-banner-infos">
+					<span>Gérer dans les infos</span>
+				</a>
+			</div>
+		</div>
+	{/if}
+{/if}
+
+<style>
+	.encrypted-missing-key-banner {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		padding: 10px 16px;
+		background: #fffbeb;
+		border-bottom: 1px solid #fde68a;
+		color: #b45309;
+		font-size: 0.85rem;
+		font-weight: 600;
+		text-decoration: none;
+		text-align: center;
+		flex-shrink: 0;
+		transition: background 0.15s ease;
+	}
+
+	.encrypted-missing-key-banner:hover {
+		background: #fef3c7;
+	}
+
+	.encrypted-share-key-banner {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 12px 16px;
+		background: #f0fdf4;
+		border-bottom: 1px solid #bbf7d0;
+		flex-shrink: 0;
+	}
+
+	.share-banner-main {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+	}
+
+	.share-banner-icon {
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		background: #dcfce7;
+		color: #15803d;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		margin-top: 1px;
+	}
+
+	.share-banner-text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.share-banner-text strong {
+		font-size: 0.86rem;
+		font-weight: 700;
+		color: #14532d;
+	}
+
+	.share-banner-text p {
+		margin: 0;
+		font-size: 0.8rem;
+		line-height: 1.35;
+		color: #166534;
+	}
+
+	.btn-banner-dismiss {
+		background: none;
+		border: none;
+		color: #15803d;
+		opacity: 0.65;
+		cursor: pointer;
+		padding: 2px 6px;
+		font-size: 0.9rem;
+		line-height: 1;
+		border-radius: 6px;
+		flex-shrink: 0;
+	}
+
+	.btn-banner-dismiss:hover {
+		opacity: 1;
+		background: #dcfce7;
+	}
+
+	.share-banner-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding-left: 42px;
+		flex-wrap: wrap;
+	}
+
+	.btn-banner-copy-key {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		background: #16a34a;
+		color: #ffffff;
+		border: none;
+		border-radius: 8px;
+		font-size: 0.8rem;
+		font-weight: 700;
+		cursor: pointer;
+		transition: background 0.15s ease;
+	}
+
+	.btn-banner-copy-key:hover {
+		background: #15803d;
+	}
+
+	.btn-banner-infos {
+		display: inline-flex;
+		align-items: center;
+		padding: 6px 10px;
+		background: #ffffff;
+		color: #166534;
+		border: 1px solid #86efac;
+		border-radius: 8px;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background 0.15s ease;
+	}
+
+	.btn-banner-infos:hover {
+		background: #dcfce7;
+	}
+
+	@media (max-width: 480px) {
+		.share-banner-actions {
+			padding-left: 0;
+		}
+	}
+</style>
