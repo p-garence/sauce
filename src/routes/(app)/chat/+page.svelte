@@ -111,15 +111,6 @@
 		}
 	});
 
-	$effect(() => {
-		const resetEvt = globalStream.chatReset;
-		if (resetEvt) {
-			untrack(() => {
-				invalidateAll();
-			});
-		}
-	});
-
 	function getChatActions(contact: ChatContact): MenuAction[] {
 		const isMuted = contact.isMuted ?? false;
 		return [

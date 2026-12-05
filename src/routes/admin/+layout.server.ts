@@ -25,7 +25,7 @@ export const load: LayoutServerLoad = async ({ parent }) => {
 	}
 
 	if ((dbUser as User).role !== 'admin') {
-		throw redirect(302, '/');
+		throw redirect(302, '/flux');
 	}
 
 	return { sessionUser: dbUser as User };

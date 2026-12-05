@@ -8,6 +8,7 @@
 	import { authClient } from '$lib/auth-client';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { env as publicEnv } from '$env/dynamic/public';
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsRow from '$lib/components/settings/ui/SettingsRow.svelte';
 	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
@@ -136,10 +137,14 @@
 		formRef?.requestSubmit();
 	}
 
+	const vitrineCalendrierUrl = publicEnv.PUBLIC_VITRINE_URL
+		? `${publicEnv.PUBLIC_VITRINE_URL.replace(/\/+$/, '')}/calendrier`
+		: '';
+
 	async function handleLogout() {
 		await authClient.signOut();
 		await invalidateAll();
-		await goto(resolve('/'));
+		await goto(resolve('/login'));
 	}
 </script>
 
@@ -354,14 +359,16 @@
 	{/if}
 </SettingsCard>
 
-<SettingsCard
-	title="À propos & Avancement"
-	description="Suivez l'avancement du projet et découvrez les prochaines nouveautés prévues."
->
-	<SettingsButton href={resolve('/parametres/calendrier')} variant="secondary">
-		Voir la feuille de route
-	</SettingsButton>
-</SettingsCard>
+{#if vitrineCalendrierUrl}
+	<SettingsCard
+		title="À propos & Avancement"
+		description="Suivez l'avancement du projet et découvrez les prochaines nouveautés prévues."
+	>
+		<SettingsButton href={vitrineCalendrierUrl} external variant="secondary">
+			Voir la feuille de route
+		</SettingsButton>
+	</SettingsCard>
+{/if}
 
 <form
 	bind:this={formRef}

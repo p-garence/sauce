@@ -70,7 +70,7 @@
 		pollInterval = setInterval(async () => {
 			attempts += 1;
 			try {
-				const res = await fetch(resolve('/api/version' as Parameters<typeof resolve>[0]), {
+				const res = await fetch(resolve('/api/version'), {
 					cache: 'no-store'
 				});
 				if (!res.ok) {

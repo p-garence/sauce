@@ -61,7 +61,7 @@
 			return resolve(`/post/${notifItem.entityId}`);
 		}
 		if (notifItem.actors[0]?.username) return resolve(`/profil/${notifItem.actors[0].username}`);
-		return resolve('/');
+		return resolve('/flux');
 	}
 
 	function getMessage(notifItem: GroupedNotification): string {

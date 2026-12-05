@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	let {
 		href = undefined,
+		external = false,
 		variant = 'primary',
 		type = 'button',
 		disabled = false,
@@ -10,6 +11,7 @@
 		children
 	}: {
 		href?: string;
+		external?: boolean;
 		variant?: 'primary' | 'secondary' | 'danger' | 'info';
 		type?: 'button' | 'submit' | 'reset';
 		disabled?: boolean;
@@ -20,7 +22,14 @@
 
 {#if href}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a {href} class="btn {variant}">{@render children()}</a>
+	<a
+		{href}
+		class="btn {variant}"
+		target={external ? '_blank' : undefined}
+		rel={external ? 'noopener noreferrer' : undefined}
+	>
+		{@render children()}
+	</a>
 {:else}
 	<button {type} class="btn {variant}" {onclick} {disabled}>{@render children()}</button>
 {/if}

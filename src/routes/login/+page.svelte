@@ -53,7 +53,7 @@
 				if (loggedUser?.isBanned) {
 					await goto(resolve('/banned'), { replaceState: true });
 				} else {
-					await goto(resolve('/'), { replaceState: true });
+					await goto(resolve('/flux'), { replaceState: true });
 				}
 			} else {
 				error = 'Identifiant ou mot de passe incorrect.';
@@ -91,8 +91,6 @@
 </script>
 
 <main class="auth-container">
-	<a href={resolve('/')} class="back-link">← Retour à l'accueil</a>
-
 	<div class="auth-box">
 		{#if mode !== 'forgot'}
 			<div class="tabs">
@@ -359,16 +357,6 @@
 	button:disabled {
 		opacity: 0.7;
 		cursor: not-allowed;
-	}
-	.back-link {
-		align-self: flex-start;
-		margin-bottom: 20px;
-		color: #666;
-		text-decoration: none;
-		font-weight: bold;
-	}
-	.back-link:hover {
-		color: #1a1a1a;
 	}
 	.forgot-link-wrapper {
 		display: flex;

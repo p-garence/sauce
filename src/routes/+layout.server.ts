@@ -23,7 +23,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 
 	// Si l'admin existe déjà, on interdit de retourner sur l'installation
 	if (userCount > 0 && url.pathname === '/admin-setup') {
-		throw redirect(302, '/');
+		throw redirect(302, locals.user ? '/flux' : '/login');
 	}
 
 	// 2. Gestion de la session depuis locals (déjà résolue et vérifiée dans hooks.server.ts)
@@ -62,17 +62,10 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 				throw redirect(302, '/login');
 			}
 		} else {
-			const publicRoutes = [
-				'/',
-				'/calendrier',
-				'/login',
-				'/admin-setup',
-				'/banned',
-				'/reinitialiser-mot-de-passe'
-			];
+			const publicRoutes = ['/login', '/admin-setup', '/banned', '/reinitialiser-mot-de-passe'];
 			const isPublicPostRoute = normalizedPath.startsWith('/post/');
 			if (!isPublicPostRoute && !publicRoutes.includes(normalizedPath)) {
-				throw redirect(302, '/');
+				throw redirect(302, '/login');
 			}
 		}
 	}
