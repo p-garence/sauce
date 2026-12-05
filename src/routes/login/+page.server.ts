@@ -3,13 +3,62 @@ import { db } from '$lib/server/db';
 import { user, inviteKeys } from '$lib/server/db/schema';
 import { eq, and, isNull, or } from 'drizzle-orm';
 import { redirect, fail } from '@sveltejs/kit';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 
+const REGISTER_RATE_WINDOW_MS = 15 * 60 * 1000;
+const REGISTER_MAX_FAILED_ATTEMPTS = 10;
+const failedRegisterAttemptsByIp = new Map<string, { count: number; resetAt: number }>();
+
+function isRegisterRateLimited(ip: string): boolean {
+	const now = Date.now();
+	for (const [key, entry] of failedRegisterAttemptsByIp) {
+		if (entry.resetAt <= now) {
+			failedRegisterAttemptsByIp.delete(key);
+		}
+	}
+
+	const current = failedRegisterAttemptsByIp.get(ip);
+	return !!current && current.resetAt > now && current.count >= REGISTER_MAX_FAILED_ATTEMPTS;
+}
+
+function recordFailedRegisterAttempt(ip: string): void {
+	const now = Date.now();
+	const current = failedRegisterAttemptsByIp.get(ip);
+	if (!current || current.resetAt <= now) {
+		failedRegisterAttemptsByIp.set(ip, { count: 1, resetAt: now + REGISTER_RATE_WINDOW_MS });
+		return;
+	}
+	current.count += 1;
+}
+
+export const load: PageServerLoad = async ({ locals }) => {
+	if (locals.user) {
+		if (locals.user.isBanned) {
+			throw redirect(302, '/banned');
+		}
+		throw redirect(302, locals.user.hasCompletedSetup ? '/flux' : '/setup');
+	}
+	return {};
+};
+
 export const actions: Actions = {
 	// L'inscription via clé d'invitation
-	registerWithKey: async ({ request }) => {
+	registerWithKey: async ({ request, getClientAddress }) => {
+		let clientIp = 'unknown';
+		try {
+			clientIp = getClientAddress();
+		} catch {
+			// Ignore si non disponible (ex: tests unitaires)
+		}
+
+		if (isRegisterRateLimited(clientIp)) {
+			return fail(429, {
+				message: 'Trop de tentatives. Veuillez réessayer dans quelques minutes.'
+			});
+		}
+
 		const formData = await request.formData();
 		const email = (formData.get('email') as string) || '';
 		const password = (formData.get('password') as string) || '';
@@ -63,6 +112,7 @@ export const actions: Actions = {
 				);
 
 			if (!validKey) {
+				recordFailedRegisterAttempt(clientIp);
 				return fail(400, { message: "Clé d'invitation invalide ou déjà utilisée." });
 			}
 

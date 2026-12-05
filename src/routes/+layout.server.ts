@@ -1,28 +1,34 @@
 // src/routes/+layout.server.ts
 import { db } from '$lib/server/db';
 import { user } from '$lib/server/db/schema';
-import { count, ne } from 'drizzle-orm';
+import { ne } from 'drizzle-orm';
 import { redirect } from '@sveltejs/kit';
 import { SYSTEM_USER_ID } from '$lib/server/admin';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import type { LayoutServerLoad } from './$types';
 
+let hasRegisteredUser = false;
+
 export const load: LayoutServerLoad = async ({ locals, url }) => {
-	// 1. Vérification du nombre d'utilisateurs réels (hors compte système interne)
-	const [result] = await db
-		.select({ value: count() })
-		.from(user)
-		.where(ne(user.id, SYSTEM_USER_ID))
-		.limit(1);
-	const userCount = result.value;
+	// 1. Vérification rapide de l'existence d'au moins 1 utilisateur réel (hors compte système interne)
+	if (!hasRegisteredUser) {
+		const [existingUser] = await db
+			.select({ id: user.id })
+			.from(user)
+			.where(ne(user.id, SYSTEM_USER_ID))
+			.limit(1);
+		if (existingUser) {
+			hasRegisteredUser = true;
+		}
+	}
 
 	// Si 0 utilisateur, on verrouille tout et on redirige vers l'installation
-	if (userCount === 0 && url.pathname !== '/admin-setup') {
+	if (!hasRegisteredUser && url.pathname !== '/admin-setup') {
 		throw redirect(302, '/admin-setup');
 	}
 
 	// Si l'admin existe déjà, on interdit de retourner sur l'installation
-	if (userCount > 0 && url.pathname === '/admin-setup') {
+	if (hasRegisteredUser && url.pathname === '/admin-setup') {
 		throw redirect(302, locals.user ? '/flux' : '/login');
 	}
 
@@ -52,17 +58,12 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 			url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
 		if (isPrivateInstance) {
-			const allowedPrivateRoutes = [
-				'/login',
-				'/admin-setup',
-				'/banned',
-				'/reinitialiser-mot-de-passe'
-			];
+			const allowedPrivateRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe'];
 			if (!allowedPrivateRoutes.includes(normalizedPath)) {
 				throw redirect(302, '/login');
 			}
 		} else {
-			const publicRoutes = ['/login', '/admin-setup', '/banned', '/reinitialiser-mot-de-passe'];
+			const publicRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe'];
 			const isPublicPostRoute = normalizedPath.startsWith('/post/');
 			if (!isPublicPostRoute && !publicRoutes.includes(normalizedPath)) {
 				throw redirect(302, '/login');

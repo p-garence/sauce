@@ -33,12 +33,27 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
-		const email = formData.get('identifier') as string;
-		const password = formData.get('secretKey') as string;
-		const username = formData.get('username') as string;
+		const email = ((formData.get('identifier') as string) || '').trim();
+		const password = (formData.get('secretKey') as string) || '';
+		const username = ((formData.get('username') as string) || '').trim();
 
 		if (!email || !password || !username) {
 			return fail(400, { message: 'Tous les champs sont requis.' });
+		}
+		if (username.length < 3) {
+			return fail(400, { message: "Le nom d'utilisateur doit contenir au moins 3 caractères." });
+		}
+		if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
+			return fail(400, {
+				message:
+					"Le nom d'utilisateur ne peut contenir que des lettres, chiffres, points, tirets et underscores."
+			});
+		}
+		if (!email.includes('@') || !email.includes('.')) {
+			return fail(400, { message: 'Veuillez saisir une adresse email valide.' });
+		}
+		if (password.length < 8) {
+			return fail(400, { message: 'Le mot de passe doit comporter au moins 8 caractères.' });
 		}
 
 		try {

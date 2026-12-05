@@ -131,13 +131,13 @@ export async function getOptionalSession(request?: Request): Promise<Session | n
 export function generateInviteCode(prefix = 'INV'): string {
 	let randomPart: string;
 	try {
-		randomPart = nodeCrypto.randomBytes(5).toString('hex').toUpperCase();
+		randomPart = nodeCrypto.randomBytes(8).toString('hex').toUpperCase();
 	} catch {
 		randomPart = (
-			Math.random().toString(36).substring(2, 7) + Math.random().toString(36).substring(2, 7)
+			Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 10)
 		)
 			.toUpperCase()
-			.slice(0, 10);
+			.slice(0, 16);
 	}
 	return `${prefix}-${randomPart}`;
 }

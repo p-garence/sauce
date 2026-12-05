@@ -60,9 +60,9 @@ export async function ensureSystemUser() {
  * Ensure the requesting user has the admin role.
  */
 export function assertAdmin(
-	currentUser?: { id: string; role?: string | null } | null
-): asserts currentUser is { id: string; role: 'admin' } {
-	if (!currentUser || currentUser.role !== 'admin') {
+	currentUser?: { id: string; role?: string | null; isBanned?: boolean | null } | null
+): asserts currentUser is { id: string; role: 'admin'; isBanned?: false | null } {
+	if (!currentUser || currentUser.role !== 'admin' || currentUser.isBanned) {
 		throw error(403, 'Accès interdit : privilèges administrateur requis.');
 	}
 }
