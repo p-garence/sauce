@@ -36,7 +36,7 @@ if [ -f ".env" ]; then
 	set +a
 fi
 
-# Déterminer l'hôte du registre depuis UPDATE_SERVER_URL ou DOCKER_IMAGE
+# Déterminer l'hôte du registre depuis PUSH_REGISTRY_HOST, UPDATE_SERVER_URL ou DOCKER_IMAGE
 REGISTRY_HOST=""
 if [ -n "${UPDATE_SERVER_URL:-}" ]; then
 	REGISTRY_HOST="$(echo "$UPDATE_SERVER_URL" | sed -E 's|^https?://||' | sed -E 's|/.*$||')"
@@ -44,9 +44,11 @@ elif [ -n "${DOCKER_IMAGE:-}" ]; then
 	REGISTRY_HOST="$(echo "$DOCKER_IMAGE" | cut -d'/' -f1)"
 fi
 
-if [ -z "$REGISTRY_HOST" ]; then
+PUSH_TARGET="${PUSH_REGISTRY_HOST:-$REGISTRY_HOST}"
+
+if [ -z "$PUSH_TARGET" ]; then
 	echo "Erreur : Impossible de déterminer le registre Docker."
-	echo "Veuillez définir UPDATE_SERVER_URL ou DOCKER_IMAGE dans votre fichier .env."
+	echo "Veuillez définir PUSH_REGISTRY_HOST, UPDATE_SERVER_URL ou DOCKER_IMAGE dans votre fichier .env."
 	exit 1
 fi
 
@@ -59,7 +61,10 @@ SUGGESTED_VERSION="$(node -e "
 
 echo "========================================================"
 echo " Publication d'une nouvelle version (Sauce Social)"
-echo " Registre cible   : ${REGISTRY_HOST}/social"
+echo " Registre cible   : ${PUSH_TARGET}/social"
+if [ -n "$REGISTRY_HOST" ] && [ "$PUSH_TARGET" != "$REGISTRY_HOST" ]; then
+	echo " Registre public  : ${REGISTRY_HOST}/social"
+fi
 echo " Version actuelle : ${CURRENT_VERSION}"
 echo "========================================================"
 echo ""
@@ -145,8 +150,8 @@ node -e "
 " "$TARGET_VERSION" "$BUILD_DATE" "$CHANGELOG"
 
 # 5. Construction de l'image Docker
-IMAGE_VERSION_TAG="${REGISTRY_HOST}/social:${TARGET_VERSION}"
-IMAGE_LATEST_TAG="${REGISTRY_HOST}/social:latest"
+IMAGE_VERSION_TAG="${PUSH_TARGET}/social:${TARGET_VERSION}"
+IMAGE_LATEST_TAG="${PUSH_TARGET}/social:latest"
 
 echo ""
 echo "Construction de l'image Docker (${IMAGE_VERSION_TAG})..."
@@ -160,7 +165,7 @@ docker build \
 
 # 6. Envoi sur le registre Docker
 echo ""
-echo "Envoi de l'image sur le registre ${REGISTRY_HOST}..."
+echo "Envoi de l'image sur le registre ${PUSH_TARGET}..."
 docker push "$IMAGE_VERSION_TAG"
 docker push "$IMAGE_LATEST_TAG"
 
@@ -168,4 +173,7 @@ echo ""
 echo "========================================================"
 echo " Release v${TARGET_VERSION} publiée avec succès !"
 echo " Image : ${IMAGE_VERSION_TAG}"
+if [ -n "$REGISTRY_HOST" ] && [ "$PUSH_TARGET" != "$REGISTRY_HOST" ]; then
+	echo " Public : ${REGISTRY_HOST}/social:${TARGET_VERSION}"
+fi
 echo "========================================================"
