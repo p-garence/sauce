@@ -19,6 +19,7 @@ import { stories, storyViews, storyLikes } from './stories';
 import { iconSets, userSavedIconSets } from './icons';
 import { emojiSets, userSavedEmojiSets } from './emojis';
 import { instanceSettings } from './instanceSettings';
+import { postDrafts } from './drafts';
 
 export const userRelations = relations(user, ({ one, many }) => ({
 	sessions: many(session),
@@ -235,4 +236,10 @@ export const instanceSettingsRelations = relations(instanceSettings, ({ one }) =
 		fields: [instanceSettings.defaultIconSetId],
 		references: [iconSets.id]
 	})
+}));
+
+export const postDraftsRelations = relations(postDrafts, ({ one }) => ({
+	author: one(user, { fields: [postDrafts.authorId], references: [user.id] }),
+	iconSet: one(iconSets, { fields: [postDrafts.iconSetId], references: [iconSets.id] }),
+	emojiSet: one(emojiSets, { fields: [postDrafts.emojiSetId], references: [emojiSets.id] })
 }));

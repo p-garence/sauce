@@ -21,7 +21,7 @@
 </script>
 
 {#if href}
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
 		{href}
 		class="btn {variant}"
@@ -30,6 +30,7 @@
 	>
 		{@render children()}
 	</a>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
 	<button {type} class="btn {variant}" {onclick} {disabled}>{@render children()}</button>
 {/if}

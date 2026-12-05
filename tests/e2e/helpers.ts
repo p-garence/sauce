@@ -44,7 +44,7 @@ export async function registerNewUser(
 	const password = 'Password123!';
 	const name = options.name || `User ${suffix}`;
 
-	await page.goto('/login');
+	await page.goto('/login', { waitUntil: 'networkidle' });
 	await page.click('button:has-text("J\'ai une clé")');
 
 	await page.fill('input#inviteKey', key);
@@ -87,7 +87,7 @@ export async function loginUser(
 	email: string,
 	password = 'Password123!'
 ): Promise<void> {
-	await page.goto('/login');
+	await page.goto('/login', { waitUntil: 'networkidle' });
 	await page.fill('input#identifier', email);
 	await page.fill('input#secretKey', password);
 	await page.click('button[type="submit"]:has-text("Se connecter")');

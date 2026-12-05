@@ -3,6 +3,7 @@ export * from './auth';
 export * from './groups';
 export * from './feeds';
 export * from './posts';
+export * from './drafts';
 export * from './chats';
 export * from './social';
 export * from './tags';

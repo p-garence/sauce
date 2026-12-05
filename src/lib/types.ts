@@ -82,6 +82,7 @@ export type EditorCarouselItem = {
 	type: 'text' | 'image' | 'video';
 	text: string;
 	url: string;
+	poster?: string;
 	file?: File | null;
 	isUploading?: boolean;
 	align?: 'left' | 'center' | 'right';
@@ -492,4 +493,46 @@ export interface InstanceSettingsData {
 	mediaSettings: InstanceMediaSettings;
 	contentDefaults: InstanceContentDefaults;
 	generalSettings: InstanceGeneralSettings;
+}
+
+// ==========================================
+// BROUILLONS DE PUBLICATIONS
+// ==========================================
+
+export type PublishLayoutItem =
+	| { type: 'text'; text: string; align?: 'left' | 'center' | 'right' }
+	| { type: 'media' }
+	| {
+			type: 'existing_media';
+			url: string;
+			mediaType: 'image' | 'video';
+			poster?: string;
+	  };
+
+export interface PostDraftSummary {
+	id: string;
+	caption: string | null;
+	previewText: string;
+	thumbnailUrl: string | null;
+	thumbnailType: 'image' | 'video' | null;
+	slidesCount: number;
+	mediaCount: number;
+	visibility: PostVisibility;
+	hasAttachedPack: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface PostDraftDetail {
+	id: string;
+	caption: string | null;
+	items: CarouselItem[];
+	customTags: string[];
+	removedTags: string[];
+	visibility: PostVisibility;
+	groupId: string | null;
+	iconSetId: string | null;
+	emojiSetId: string | null;
+	createdAt: string;
+	updatedAt: string;
 }

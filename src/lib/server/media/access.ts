@@ -14,7 +14,8 @@ import {
 	iconSets,
 	userSavedIconSets,
 	emojiSets,
-	userSavedEmojiSets
+	userSavedEmojiSets,
+	postDrafts
 } from '$lib/server/db/schema';
 import { sql, eq, and, or, inArray } from 'drizzle-orm';
 import { canSeePostSql, canSeeStorySql } from '$lib/server/permissions';
@@ -275,12 +276,37 @@ export async function canAccessMediaFile(
 					}
 				}
 			} else {
-				// E. Politique Fail-Close : fichier non rattaché en BDD.
-				// Autorisé uniquement pour un utilisateur connecté pendant la fenêtre de brouillon.
-				const graceHours = settings.mediaSettings.orphanGracePeriodHours || 2;
-				const isRecentUpload = Date.now() - fileMtimeMs < graceHours * 60 * 60 * 1000;
-				if (!viewerId || !isRecentUpload) {
-					throw error(403, "Vous n'avez pas accès à ce média.");
+				// D2. Vérification pour les médias de brouillons (strictement privés à l'auteur)
+				const draftOrConditions = [
+					sql`${postDrafts.items} @> ${targetJson}::jsonb`,
+					sql`${postDrafts.items} @> ${targetPosterJson}::jsonb`
+				];
+				if (targetBaseVideoJson) {
+					draftOrConditions.push(sql`${postDrafts.items} @> ${targetBaseVideoJson}::jsonb`);
+				}
+
+				const matchedDrafts = await db
+					.select({ id: postDrafts.id, authorId: postDrafts.authorId })
+					.from(postDrafts)
+					.where(or(...draftOrConditions))
+					.limit(1)
+					.catch(() => []);
+
+				if (matchedDrafts.length > 0) {
+					if (!viewerId) {
+						throw error(401, 'Non autorisé. Vous devez être connecté pour accéder à ce média.');
+					}
+					if (matchedDrafts[0].authorId !== viewerId) {
+						throw error(403, 'Accès interdit. Ce média appartient à un brouillon privé.');
+					}
+				} else {
+					// E. Politique Fail-Close : fichier non rattaché en BDD.
+					// Autorisé uniquement pour un utilisateur connecté pendant la fenêtre de brouillon.
+					const graceHours = settings.mediaSettings.orphanGracePeriodHours || 2;
+					const isRecentUpload = Date.now() - fileMtimeMs < graceHours * 60 * 60 * 1000;
+					if (!viewerId || !isRecentUpload) {
+						throw error(403, "Vous n'avez pas accès à ce média.");
+					}
 				}
 			}
 		}

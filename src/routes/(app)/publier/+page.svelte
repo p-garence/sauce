@@ -12,17 +12,21 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import { onDestroy, untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import type {
 		EditorCarouselItem,
 		EmojiItem,
 		EmojiSet,
 		IconSet,
+		PostDraftDetail,
+		PostDraftSummary,
 		PostVisibility,
 		TrendingTagItem
 	} from '$lib/types';
 	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
+	import { publishComposer } from '$lib/client/publishComposerState.svelte';
 	import { clearProfileState } from '$lib/client/profileMemory.svelte.js';
 	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
 	import { generateId } from '$lib/utils/id';
@@ -36,6 +40,8 @@
 	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
 	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
+	import DraftToolbar from '$lib/components/post/editor/DraftToolbar.svelte';
+	import DraftsModal from '$lib/components/post/editor/DraftsModal.svelte';
 	import StoryCreator from '$lib/components/stories/StoryCreator.svelte';
 
 	interface Props {
@@ -46,24 +52,28 @@
 			initialEmojiSet?: EmojiSet | null;
 			userOwnedIconSets?: IconSet[];
 			userOwnedEmojiSets?: EmojiSet[];
-			sessionUser: { username?: string };
+			initialDrafts?: PostDraftSummary[];
+			sessionUser: { id: string; username?: string };
 		};
 	}
 
 	let { form, data }: Props = $props();
 
 	let errorMessage = $state('');
+	let successMessage = $state('');
 	let loading = $state(false);
+	let isSavingDraft = $state(false);
+	let isDraftModalOpen = $state(false);
+	let isLoadingDrafts = $state(false);
+	let isDraftActionBusy = $state(false);
+	let pendingRemoveIndex = $state<number | null>(null);
+
+	let drafts = $state<PostDraftSummary[]>(untrack(() => data.initialDrafts || []));
 
 	let publishMode = $state<'post' | 'story'>(
 		page.url.searchParams.get('type') === 'story' ? 'story' : 'post'
 	);
 
-	// Pack d'icônes ou d'emojis joint
-	let attachedIconSet = $state<IconSet | null>(untrack(() => data.initialIconSet || null));
-	let attachedEmojiSet = $state<EmojiSet | null>(untrack(() => data.initialEmojiSet || null));
-
-	let caption = $state('');
 	let isPublicInstance = $derived(
 		page.data.instanceSettings?.privacySettings?.isPublicInstance !== false
 	);
@@ -74,15 +84,84 @@
 					: page.data.instanceSettings?.privacySettings?.defaultPostVisibility) || 'followers'
 			: page.data.instanceSettings?.privacySettings?.defaultPostVisibility || 'public'
 	);
-	let visibility = $state<PostVisibility>(untrack(() => defaultVisibility));
+
+	// Synchronisation du pack d'icônes/émojis sélectionné avec le store
+	let attachedIconSet = $state<IconSet | null>(untrack(() => data.initialIconSet || null));
+	let attachedEmojiSet = $state<EmojiSet | null>(untrack(() => data.initialEmojiSet || null));
+
+	function syncPacksFromStore() {
+		const iconId = publishComposer.attachedIconSetId;
+		attachedIconSet = iconId
+			? (data.userOwnedIconSets || []).find((s) => s.id === iconId) ||
+				(data.initialIconSet?.id === iconId ? data.initialIconSet : null)
+			: null;
+
+		const emojiId = publishComposer.attachedEmojiSetId;
+		attachedEmojiSet = emojiId
+			? (data.userOwnedEmojiSets || []).find((s) => s.id === emojiId) ||
+				(data.initialEmojiSet?.id === emojiId ? data.initialEmojiSet : null)
+			: null;
+	}
+
+	onMount(async () => {
+		await publishComposer.initForUser(data.sessionUser.id, defaultVisibility);
+
+		if (data.initialIconSet) {
+			publishComposer.attachedIconSetId = data.initialIconSet.id;
+			publishComposer.attachedEmojiSetId = null;
+			publishComposer.schedulePersist(true);
+		} else if (data.initialEmojiSet) {
+			publishComposer.attachedEmojiSetId = data.initialEmojiSet.id;
+			publishComposer.attachedIconSetId = null;
+			publishComposer.schedulePersist(true);
+		}
+
+		syncPacksFromStore();
+	});
+
 	$effect(() => {
-		if (!isPublicInstance && visibility === 'public') {
-			visibility = defaultVisibility;
+		if (!isPublicInstance && publishComposer.visibility === 'public') {
+			publishComposer.visibility = defaultVisibility;
 		}
 	});
-	let groupId = $state<string | null>(null);
-	let fileInput = $state<HTMLInputElement>();
 
+	// Synchroniser les packs sélectionnés par l'utilisateur dans AttachedAssetPicker vers le store
+	$effect(() => {
+		const nextIconId = attachedIconSet?.id || null;
+		const nextEmojiId = attachedEmojiSet?.id || null;
+		if (
+			publishComposer.initializedForUserId &&
+			!publishComposer.isHydrating &&
+			(publishComposer.attachedIconSetId !== nextIconId ||
+				publishComposer.attachedEmojiSetId !== nextEmojiId)
+		) {
+			publishComposer.attachedIconSetId = nextIconId;
+			publishComposer.attachedEmojiSetId = nextEmojiId;
+		}
+	});
+
+	// Persistance automatique dans IndexedDB pour survivre au F5
+	$effect(() => {
+		const _fingerprint = [
+			publishComposer.activeDraftId,
+			publishComposer.caption,
+			publishComposer.visibility,
+			publishComposer.groupId,
+			publishComposer.currentIndex,
+			publishComposer.attachedIconSetId,
+			publishComposer.attachedEmojiSetId,
+			publishComposer.customTags.join(','),
+			publishComposer.removedTags.join(','),
+			...publishComposer.items.map((i) => `${i.id}:${i.type}:${i.text}:${i.align || ''}:${i.url}`)
+		].join('|');
+		void _fingerprint;
+
+		if (publishComposer.initializedForUserId && !publishComposer.isHydrating) {
+			publishComposer.schedulePersist(false);
+		}
+	});
+
+	let fileInput = $state<HTMLInputElement>();
 	let captionRichInputRef = $state<RichTextInput | null>(null);
 	let captionMentionRef: MentionSuggestions | undefined = $state();
 
@@ -90,24 +169,16 @@
 		captionRichInputRef?.insertEmoji(emoji);
 	}
 
-	let items = $state<EditorCarouselItem[]>([
-		{ id: generateId(), type: 'text', text: '', url: '', file: null, align: 'left' }
-	]);
+	let isSimpleText = $derived(
+		publishComposer.items.length === 1 && publishComposer.items[0].type === 'text'
+	);
 
-	let currentIndex = $state(0);
-	let isSimpleText = $derived(items.length === 1 && items[0].type === 'text');
-
-	onDestroy(() => {
-		for (const item of items) {
-			if (item.url && item.url.startsWith('blob:')) {
-				try {
-					URL.revokeObjectURL(item.url);
-				} catch {
-					/* ignore */
-				}
-			}
-		}
-	});
+	function showTempSuccess(msg: string) {
+		successMessage = msg;
+		setTimeout(() => {
+			if (successMessage === msg) successMessage = '';
+		}, 3500);
+	}
 
 	function handleFileSelect(e: Event) {
 		const target = e.target as HTMLInputElement;
@@ -140,17 +211,22 @@
 			file: croppedFile
 		};
 
-		if (items.length === 1 && items[0].type === 'text' && items[0].text.trim() === '') {
-			items = [newItem];
-			currentIndex = 0;
+		if (
+			publishComposer.items.length === 1 &&
+			publishComposer.items[0].type === 'text' &&
+			publishComposer.items[0].text.trim() === ''
+		) {
+			publishComposer.items = [newItem];
+			publishComposer.currentIndex = 0;
 		} else {
-			items = [...items, newItem];
-			currentIndex = items.length - 1;
+			publishComposer.items = [...publishComposer.items, newItem];
+			publishComposer.currentIndex = publishComposer.items.length - 1;
 		}
+		publishComposer.schedulePersist(true);
 	}
 
 	async function editMediaItem(index: number) {
-		const item = items[index];
+		const item = publishComposer.items[index];
 		if (!item) return;
 
 		let fileToEdit = item.file;
@@ -171,50 +247,58 @@
 				if (item.url && item.url.startsWith('blob:')) {
 					URL.revokeObjectURL(item.url);
 				}
-				items[index] = {
+				publishComposer.items[index] = {
 					...item,
 					file: croppedFile,
 					url: URL.createObjectURL(croppedFile),
+					poster: undefined,
 					type: croppedFile.type.startsWith('video') ? 'video' : 'image'
 				};
+				publishComposer.schedulePersist(true);
 			});
 		}
 	}
 
 	function addTextPanel() {
-		items = [
-			...items,
+		publishComposer.items = [
+			...publishComposer.items,
 			{ id: generateId(), type: 'text', text: '', url: '', file: null, align: 'center' }
 		];
-		currentIndex = items.length - 1;
+		publishComposer.currentIndex = publishComposer.items.length - 1;
+		publishComposer.schedulePersist(true);
 	}
 
-	function removeItem(index: number) {
-		const item = items[index];
-		if (item.url) URL.revokeObjectURL(item.url);
+	function requestRemoveItem(index: number) {
+		const item = publishComposer.items[index];
+		if (!item) return;
 
-		items.splice(index, 1);
-
-		if (items.length === 0) {
-			items = [{ id: generateId(), type: 'text', text: '', url: '', file: null, align: 'left' }];
-			currentIndex = 0;
-		} else if (currentIndex >= items.length) {
-			currentIndex = items.length - 1;
+		if (item.type === 'text' && !item.text.trim()) {
+			publishComposer.removeItemAt(index);
+			return;
 		}
+
+		pendingRemoveIndex = index;
+	}
+
+	function confirmRemoveItem() {
+		if (pendingRemoveIndex === null) return;
+		publishComposer.removeItemAt(pendingRemoveIndex);
+		pendingRemoveIndex = null;
 	}
 
 	function move(index: number, direction: 'left' | 'right') {
 		const newIndex = direction === 'left' ? index - 1 : index + 1;
-		if (newIndex >= 0 && newIndex < items.length) {
-			const temp = items[index];
-			items[index] = items[newIndex];
-			items[newIndex] = temp;
-			currentIndex = newIndex;
+		if (newIndex >= 0 && newIndex < publishComposer.items.length) {
+			const next = [...publishComposer.items];
+			const temp = next[index];
+			next[index] = next[newIndex];
+			next[newIndex] = temp;
+			publishComposer.items = next;
+			publishComposer.currentIndex = newIndex;
+			publishComposer.schedulePersist(true);
 		}
 	}
 
-	let customTags = $state<string[]>([]);
-	let removedTags = $state<string[]>([]);
 	let tagInputValue = $state('');
 
 	function addCustomTag(rawInput: string) {
@@ -225,18 +309,18 @@
 			.filter((t) => t.length > 0);
 
 		for (const token of tokens) {
-			removedTags = removedTags.filter((t) => t !== token);
-			if (!customTags.includes(token)) {
-				customTags = [...customTags, token];
+			publishComposer.removedTags = publishComposer.removedTags.filter((t) => t !== token);
+			if (!publishComposer.customTags.includes(token)) {
+				publishComposer.customTags = [...publishComposer.customTags, token];
 			}
 		}
 		tagInputValue = '';
 	}
 
 	function removeTag(tagName: string) {
-		customTags = customTags.filter((t) => t !== tagName);
-		if (!removedTags.includes(tagName)) {
-			removedTags = [...removedTags, tagName];
+		publishComposer.customTags = publishComposer.customTags.filter((t) => t !== tagName);
+		if (!publishComposer.removedTags.includes(tagName)) {
+			publishComposer.removedTags = [...publishComposer.removedTags, tagName];
 		}
 	}
 
@@ -249,8 +333,8 @@
 
 	let detectedTagsFromText = $derived.by(() => {
 		const text = isSimpleText
-			? items[0].text || ''
-			: `${caption || ''} ${items
+			? publishComposer.items[0].text || ''
+			: `${publishComposer.caption || ''} ${publishComposer.items
 					.filter((i) => i.type === 'text')
 					.map((i) => i.text || '')
 					.join(' ')}`;
@@ -260,10 +344,142 @@
 	});
 
 	let allActiveTags = $derived(
-		Array.from(new Set([...customTags, ...detectedTagsFromText])).filter(
-			(t) => !removedTags.includes(t)
+		Array.from(new Set([...publishComposer.customTags, ...detectedTagsFromText])).filter(
+			(t) => !publishComposer.removedTags.includes(t)
 		)
 	);
+
+	async function refreshDraftsList() {
+		isLoadingDrafts = true;
+		try {
+			const res = await fetch(resolve('/api/drafts'));
+			if (res.ok) {
+				const json = (await res.json()) as { drafts?: PostDraftSummary[] };
+				drafts = json.drafts || [];
+			}
+		} catch {
+			// Conserver la liste existante
+		} finally {
+			isLoadingDrafts = false;
+		}
+	}
+
+	async function openDraftsModal() {
+		isDraftModalOpen = true;
+		await refreshDraftsList();
+	}
+
+	async function saveCurrentDraft(resetAfter = true): Promise<boolean> {
+		if (!publishComposer.hasContent || isSavingDraft) return false;
+		isSavingDraft = true;
+		errorMessage = '';
+
+		try {
+			const { layout, files } = publishComposer.buildFormPayload();
+			const formData = new FormData();
+			if (publishComposer.activeDraftId) {
+				formData.set('draftId', publishComposer.activeDraftId);
+			}
+			formData.set('caption', publishComposer.caption);
+			formData.set('visibility', publishComposer.visibility);
+			if (publishComposer.visibility === 'group' && publishComposer.groupId) {
+				formData.set('groupId', publishComposer.groupId);
+			}
+			formData.set('iconSetId', attachedIconSet?.id || '');
+			formData.set('emojiSetId', attachedEmojiSet?.id || '');
+			formData.set('customTags', JSON.stringify(publishComposer.customTags));
+			formData.set('removedTags', JSON.stringify(publishComposer.removedTags));
+			formData.set('layout', JSON.stringify(layout));
+
+			for (const file of files) {
+				formData.append('media', file);
+			}
+
+			const res = await fetch(resolve('/api/drafts'), {
+				method: 'POST',
+				body: formData
+			});
+			const result = (await res.json()) as {
+				success?: boolean;
+				message?: string;
+				drafts?: PostDraftSummary[];
+			};
+
+			if (!res.ok || !result.success) {
+				errorMessage = result.message || 'Impossible de sauvegarder le brouillon.';
+				return false;
+			}
+
+			if (result.drafts) {
+				drafts = result.drafts;
+			}
+
+			if (resetAfter) {
+				publishComposer.reset(defaultVisibility);
+				attachedIconSet = null;
+				attachedEmojiSet = null;
+				showTempSuccess('Brouillon sauvegardé.');
+			}
+
+			return true;
+		} catch {
+			errorMessage = 'Erreur réseau lors de la sauvegarde du brouillon.';
+			return false;
+		} finally {
+			isSavingDraft = false;
+		}
+	}
+
+	async function handleSelectDraft(draftId: string, saveCurrentFirst: boolean) {
+		isDraftActionBusy = true;
+		errorMessage = '';
+		try {
+			if (saveCurrentFirst) {
+				const saved = await saveCurrentDraft(false);
+				if (!saved) return;
+			}
+
+			const res = await fetch(resolve(`/api/drafts/${draftId}`));
+			if (!res.ok) {
+				errorMessage = 'Ce brouillon est introuvable ou a déjà été supprimé.';
+				await refreshDraftsList();
+				return;
+			}
+
+			const json = (await res.json()) as { draft?: PostDraftDetail };
+			if (json.draft) {
+				publishComposer.loadFromServerDraft(json.draft);
+				syncPacksFromStore();
+				isDraftModalOpen = false;
+			}
+		} catch {
+			errorMessage = 'Impossible de charger ce brouillon.';
+		} finally {
+			isDraftActionBusy = false;
+		}
+	}
+
+	async function handleDeleteDraft(draftId: string) {
+		isDraftActionBusy = true;
+		errorMessage = '';
+		try {
+			const res = await fetch(resolve(`/api/drafts/${draftId}`), { method: 'DELETE' });
+			if (res.ok) {
+				const json = (await res.json()) as { drafts?: PostDraftSummary[] };
+				drafts = json.drafts || drafts.filter((d) => d.id !== draftId);
+				if (publishComposer.activeDraftId === draftId) {
+					publishComposer.activeDraftId = null;
+					publishComposer.schedulePersist(true);
+				}
+			} else {
+				errorMessage = 'Impossible de supprimer ce brouillon.';
+			}
+		} catch {
+			errorMessage = 'Erreur réseau lors de la suppression du brouillon.';
+		} finally {
+			isDraftActionBusy = false;
+		}
+	}
 </script>
 
 <div class="publish-wrapper">
@@ -294,6 +510,12 @@
 		</div>
 	{/if}
 
+	{#if successMessage}
+		<div class="alert-box success">
+			{successMessage}
+		</div>
+	{/if}
+
 	{#if publishMode === 'story'}
 		<StoryCreator />
 	{:else}
@@ -304,39 +526,31 @@
 				loading = true;
 				errorMessage = '';
 
-				let layout = items.map((item) => {
-					if (item.type === 'text')
-						return {
-							type: 'text',
-							text: item.text,
-							align: item.align || (isSimpleText ? 'left' : 'center')
-						};
-					return { type: 'media' };
-				});
+				let { layout, files } = publishComposer.buildFormPayload();
 
 				if (
-					items.length === 1 &&
-					items[0].type === 'text' &&
-					!items[0].text.trim() &&
+					publishComposer.items.length === 1 &&
+					publishComposer.items[0].type === 'text' &&
+					!publishComposer.items[0].text.trim() &&
 					(attachedIconSet || attachedEmojiSet)
 				) {
 					layout = [];
 				}
 
-				formData.append('layout', JSON.stringify(layout));
+				formData.set('layout', JSON.stringify(layout));
 				formData.delete('media');
+				for (const file of files) {
+					formData.append('media', file);
+				}
 
-				items.forEach((item) => {
-					if (item.type !== 'text') formData.append('media', item.file as File);
-				});
-
-				formData.set('caption', caption);
+				formData.set('caption', publishComposer.caption);
 				formData.set('iconSetId', attachedIconSet?.id || '');
 				formData.set('emojiSetId', attachedEmojiSet?.id || '');
+				formData.set('draftId', publishComposer.activeDraftId || '');
 
-				formData.set('visibility', visibility);
-				if (visibility === 'group' && groupId) {
-					formData.set('groupId', groupId);
+				formData.set('visibility', publishComposer.visibility);
+				if (publishComposer.visibility === 'group' && publishComposer.groupId) {
+					formData.set('groupId', publishComposer.groupId);
 				}
 				formData.set('tags', JSON.stringify(allActiveTags));
 
@@ -345,22 +559,38 @@
 					clearProfileState(data.sessionUser.username, 'posts');
 				}
 
-				return async ({ update }) => {
+				return async ({ result, update }) => {
 					clearMainFeedState();
 					if (data.sessionUser.username) {
 						clearProfileState(data.sessionUser.username, 'posts');
+					}
+					if (result.type === 'redirect' || result.type === 'success') {
+						publishComposer.reset(defaultVisibility);
+						attachedIconSet = null;
+						attachedEmojiSet = null;
 					}
 					await update();
 					loading = false;
 				};
 			}}
 		>
-			<CarouselSlideEditor
-				item={items[currentIndex]}
-				{isSimpleText}
-				onRemove={() => removeItem(currentIndex)}
-				onEditMedia={() => editMediaItem(currentIndex)}
+			<DraftToolbar
+				draftsCount={drafts.length}
+				activeDraftId={publishComposer.activeDraftId}
+				canSave={publishComposer.hasContent}
+				isSaving={isSavingDraft}
+				onOpenDrafts={openDraftsModal}
+				onSaveDraft={() => saveCurrentDraft(true)}
 			/>
+
+			{#key publishComposer.items[publishComposer.currentIndex]?.id}
+				<CarouselSlideEditor
+					item={publishComposer.items[publishComposer.currentIndex]}
+					{isSimpleText}
+					onRemove={() => requestRemoveItem(publishComposer.currentIndex)}
+					onEditMedia={() => editMediaItem(publishComposer.currentIndex)}
+				/>
+			{/key}
 
 			<input
 				type="file"
@@ -386,8 +616,8 @@
 
 			{#if !isSimpleText}
 				<CarouselThumbnailsBar
-					bind:currentIndex
-					{items}
+					bind:currentIndex={publishComposer.currentIndex}
+					items={publishComposer.items}
 					onMove={move}
 					onAddMedia={() => fileInput?.click()}
 					onAddText={addTextPanel}
@@ -396,12 +626,12 @@
 				<div class="caption-section">
 					<MentionSuggestions
 						bind:this={captionMentionRef}
-						bind:value={caption}
+						bind:value={publishComposer.caption}
 						inputElement={captionRichInputRef?.getElement()}
 					/>
 					<RichTextInput
 						bind:this={captionRichInputRef}
-						bind:value={caption}
+						bind:value={publishComposer.caption}
 						placeholder="Ajouter une description (optionnelle)..."
 						class="caption-rich-input"
 						onkeydown={(e) => {
@@ -477,14 +707,17 @@
 						<Icon name="status.visibility" size={16} />
 						<span>Visibilité</span>
 					</span>
-					<VisibilitySelect
-						initialVisibility={visibility}
-						initialGroupId={groupId}
-						onToggle={(newVis, newGroupId) => {
-							visibility = newVis;
-							groupId = newGroupId || null;
-						}}
-					/>
+					{#key `${publishComposer.activeDraftId ?? 'new'}-${publishComposer.visibility}-${publishComposer.groupId ?? ''}`}
+						<VisibilitySelect
+							initialVisibility={publishComposer.visibility}
+							initialGroupId={publishComposer.groupId}
+							onToggle={(newVis, newGroupId) => {
+								publishComposer.visibility = newVis;
+								publishComposer.groupId = newGroupId || null;
+								publishComposer.schedulePersist(true);
+							}}
+						/>
+					{/key}
 				</div>
 
 				{#if !isPublicInstance}
@@ -499,7 +732,10 @@
 						type="submit"
 						class="btn-publish"
 						disabled={loading ||
-							(isSimpleText && !items[0].text.trim() && !attachedIconSet && !attachedEmojiSet)}
+							(isSimpleText &&
+								!publishComposer.items[0].text.trim() &&
+								!attachedIconSet &&
+								!attachedEmojiSet)}
 					>
 						{loading ? 'Publication...' : 'Publier'}
 					</button>
@@ -508,6 +744,60 @@
 		</form>
 	{/if}
 </div>
+
+<DraftsModal
+	open={isDraftModalOpen}
+	{drafts}
+	activeDraftId={publishComposer.activeDraftId}
+	hasCurrentContent={publishComposer.hasContent}
+	isLoadingList={isLoadingDrafts}
+	isBusy={isDraftActionBusy || isSavingDraft}
+	onClose={() => (isDraftModalOpen = false)}
+	onSelectDraft={handleSelectDraft}
+	onDeleteDraft={handleDeleteDraft}
+/>
+
+{#if pendingRemoveIndex !== null}
+	{@const itemToRemove = publishComposer.items[pendingRemoveIndex]}
+	<div
+		class="confirm-backdrop"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Confirmer la suppression"
+		tabindex="-1"
+		onclick={(e) => {
+			if (e.target === e.currentTarget) pendingRemoveIndex = null;
+		}}
+		onkeydown={(e) => {
+			if (e.key === 'Escape') pendingRemoveIndex = null;
+		}}
+	>
+		<div class="confirm-card">
+			<h3>
+				{#if itemToRemove?.type === 'image'}
+					Supprimer cette image ?
+				{:else if itemToRemove?.type === 'video'}
+					Supprimer cette vidéo ?
+				{:else}
+					Supprimer ce panneau ?
+				{/if}
+			</h3>
+			<p>Ce contenu sera retiré de votre publication en cours.</p>
+			<div class="confirm-actions">
+				<button
+					type="button"
+					class="btn-confirm-cancel"
+					onclick={() => (pendingRemoveIndex = null)}
+				>
+					Annuler
+				</button>
+				<button type="button" class="btn-confirm-delete" onclick={confirmRemoveItem}>
+					Supprimer
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	.publish-wrapper {
@@ -748,5 +1038,62 @@
 		font-size: 0.82rem;
 		color: #eab308;
 		line-height: 1.4;
+	}
+	.alert-box.success {
+		background: #ecfdf5;
+		color: #065f46;
+		border: 1px solid #a7f3d0;
+	}
+	.confirm-backdrop {
+		position: fixed;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.5);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px;
+		z-index: 1000;
+	}
+	.confirm-card {
+		background: #ffffff;
+		border-radius: 14px;
+		padding: 20px;
+		width: 100%;
+		max-width: 360px;
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+	}
+	.confirm-card h3 {
+		margin: 0 0 8px 0;
+		font-size: 1.05rem;
+		color: #111827;
+	}
+	.confirm-card p {
+		margin: 0 0 18px 0;
+		font-size: 0.9rem;
+		color: #4b5563;
+		line-height: 1.4;
+	}
+	.confirm-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 8px;
+	}
+	.btn-confirm-cancel,
+	.btn-confirm-delete {
+		padding: 8px 14px;
+		border-radius: 8px;
+		font-size: 0.88rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.btn-confirm-cancel {
+		background: #ffffff;
+		color: #374151;
+		border: 1px solid #d1d5db;
+	}
+	.btn-confirm-delete {
+		background: #dc2626;
+		color: #ffffff;
+		border: 1px solid #dc2626;
 	}
 </style>

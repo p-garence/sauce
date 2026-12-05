@@ -28,7 +28,7 @@ export default defineConfig({
 		reuseExistingServer: !process.env.CI,
 		stdout: 'ignore',
 		stderr: 'pipe',
-		env: { DATABASE_URL: TEST_DATABASE_URL }
+		env: { DATABASE_URL: TEST_DATABASE_URL, ORIGIN: 'http://localhost:4173' }
 	},
 
 	// LA MAGIE EST ICI : On sépare en deux projets

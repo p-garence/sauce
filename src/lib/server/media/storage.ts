@@ -1,7 +1,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '$lib/server/db';
-import { user, posts, stories, messages, iconSets, emojiSets } from '$lib/server/db/schema';
+import {
+	user,
+	posts,
+	stories,
+	messages,
+	iconSets,
+	emojiSets,
+	postDrafts
+} from '$lib/server/db/schema';
 import { eq, isNotNull, and } from 'drizzle-orm';
 import type { CarouselItem } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
@@ -212,6 +220,22 @@ export async function getUserMediaUsage(userId: string): Promise<UserMediaUsage>
 			visibility: story.visibility as 'public' | 'network' | 'followers' | 'private' | 'group',
 			groupId: story.groupId
 		});
+	}
+
+	// Comptabilisation des médias stockés dans les brouillons de l'utilisateur
+	const userDrafts = await db
+		.select({ items: postDrafts.items })
+		.from(postDrafts)
+		.where(eq(postDrafts.authorId, userId))
+		.catch(() => []);
+
+	for (const draft of userDrafts) {
+		const draftItems = (draft.items as CarouselItem[] | null) || [];
+		for (const item of draftItems) {
+			if ((item.type === 'image' || item.type === 'video') && item.content) {
+				totalUserBytes += await getMediaFileSize(item.content);
+			}
+		}
 	}
 
 	// Récupération des fichiers envoyés dans les chats par l'utilisateur

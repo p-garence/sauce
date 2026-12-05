@@ -1,0 +1,116 @@
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { getKey, registerNewUser } from './helpers';
+
+test.describe
+	.serial('Administration : Mises à jour (Registry) et Sauvegardes (Export/Inspect)', () => {
+	let adminContext: BrowserContext;
+	let adminPage: Page;
+	let userContext: BrowserContext;
+	let userPage: Page;
+
+	test.beforeAll(async ({ browser }) => {
+		// 1. Connexion du compte administrateur créé par admin.setup.ts
+		adminContext = await browser.newContext();
+		adminPage = await adminContext.newPage();
+		await adminPage.goto('/login', { waitUntil: 'networkidle' });
+		await adminPage.fill('input#identifier', 'admin@admin.com');
+		await adminPage.fill('input#secretKey', 'password123');
+		await adminPage.click('button[type="submit"]:has-text("Se connecter")');
+		await adminPage.waitForURL(/.*\/flux/);
+
+		// 2. Création d'un utilisateur standard pour les tests d'autorisation
+		userContext = await browser.newContext();
+		userPage = await userContext.newPage();
+		await registerNewUser(userPage, getKey(15), {
+			name: 'Utilisateur Standard Ops'
+		});
+	});
+
+	test.afterAll(async () => {
+		await adminContext?.close();
+		await userContext?.close();
+	});
+
+	test('1. Un utilisateur non-admin est bloqué sur /admin/backups, /admin/updates et les APIs associées', async () => {
+		await userPage.goto('/admin/backups');
+		await expect(userPage).toHaveURL(/.*\/flux/);
+
+		await userPage.goto('/admin/updates');
+		await expect(userPage).toHaveURL(/.*\/flux/);
+
+		const exportRes = await userPage.request.get('/api/admin/backups/export');
+		expect(exportRes.status()).toBe(403);
+
+		const statusRes = await userPage.request.get('/api/admin/backups/status');
+		expect(statusRes.status()).toBe(403);
+
+		const importRes = await userPage.request.post('/api/admin/backups/import', {
+			multipart: { action: 'inspect' }
+		});
+		expect(importRes.status()).toBe(403);
+	});
+
+	test('2. Page /admin/updates et endpoint /api/version fonctionnent pour un admin', async () => {
+		const versionRes = await adminPage.request.get('/api/version');
+		expect(versionRes.status()).toBe(200);
+		const versionJson = (await versionRes.json()) as { version?: string };
+		expect(versionJson.version).toMatch(/^\d+\.\d+\.\d+$/);
+
+		await adminPage.goto('/admin/updates');
+		await expect(adminPage).toHaveURL(/.*\/admin\/updates/);
+		await expect(adminPage.locator('body')).toContainText(`v${versionJson.version}`);
+	});
+
+	test('3. Export complet de sauvegarde (.tar.gz) puis inspection avant restauration (cycle non destructif)', async () => {
+		await adminPage.goto('/admin/backups');
+		await expect(adminPage).toHaveURL(/.*\/admin\/backups/);
+
+		// A. Export direct de l'archive complète
+		const exportRes = await adminPage.request.get('/api/admin/backups/export');
+		expect(exportRes.status()).toBe(200);
+
+		const disposition = exportRes.headers()['content-disposition'] || '';
+		expect(disposition).toContain('.tar.gz');
+
+		const archiveBuffer = await exportRes.body();
+		expect(archiveBuffer.length).toBeGreaterThan(100);
+		// Magic bytes GZIP (0x1f 0x8b)
+		expect(archiveBuffer[0]).toBe(0x1f);
+		expect(archiveBuffer[1]).toBe(0x8b);
+
+		// B. Ré-upload sur /api/admin/backups/import avec action=inspect
+		const inspectRes = await adminPage.request.post('/api/admin/backups/import', {
+			headers: { Origin: 'http://localhost:4173' },
+			multipart: {
+				action: 'inspect',
+				files: {
+					name: 'e2e_backup_test.tar.gz',
+					mimeType: 'application/gzip',
+					buffer: archiveBuffer
+				}
+			}
+		});
+
+		expect(inspectRes.status()).toBe(200);
+		const inspectJson = (await inspectRes.json()) as {
+			success: boolean;
+			inspectToken?: string;
+			isEncrypted?: boolean;
+			manifest?: { appVersion?: string; createdAt?: string };
+		};
+		expect(inspectJson.success).toBe(true);
+		expect(inspectJson.inspectToken).toMatch(/^restore_/);
+		expect(inspectJson.isEncrypted).toBe(false);
+		expect(inspectJson.manifest).toBeTruthy();
+
+		// C. Vérifier que le jeton de restauration invalide est bien rejeté
+		const badRestoreRes = await adminPage.request.post('/api/admin/backups/import', {
+			headers: { Origin: 'http://localhost:4173' },
+			multipart: {
+				action: 'restore',
+				inspectToken: 'invalid_token'
+			}
+		});
+		expect(badRestoreRes.status()).toBe(400);
+	});
+});

@@ -4,9 +4,9 @@
  */
 
 import { db } from '$lib/server/db';
-import { posts, userGroups, iconSets, emojiSets } from '$lib/server/db/schema';
+import { posts, postDrafts, userGroups, iconSets, emojiSets } from '$lib/server/db/schema';
 import { and, eq } from 'drizzle-orm';
-import type { CarouselItem, PostVisibility, PostType } from '$lib/types';
+import type { CarouselItem, PostVisibility, PostType, PublishLayoutItem } from '$lib/types';
 import {
 	saveUploadedFile,
 	deleteMediaFiles,
@@ -18,6 +18,7 @@ import {
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { syncPostTags, extractTags } from '$lib/server/tags';
 import { notifyMentions } from '$lib/server/mentions';
+import { isValidUuid } from '$lib/utils/validation';
 import { createPost } from './crud';
 
 export interface PublishPostInput {
@@ -26,12 +27,11 @@ export interface PublishPostInput {
 	explicitTags?: string[];
 	visibility: PostVisibility;
 	groupId?: string | null;
-	layout: Array<
-		{ type: 'text'; text: string; align?: 'left' | 'center' | 'right' } | { type: 'media' }
-	>;
+	layout: PublishLayoutItem[];
 	files: File[];
 	iconSetId?: string | null;
 	emojiSetId?: string | null;
+	draftId?: string | null;
 }
 
 /**
@@ -56,7 +56,8 @@ export async function publishPost(input: PublishPostInput) {
 		layout,
 		files,
 		iconSetId,
-		emojiSetId
+		emojiSetId,
+		draftId
 	} = input;
 
 	const validStandardVisibilities = ['public', 'followers', 'group', 'private', 'network'];
@@ -106,6 +107,26 @@ export async function publishPost(input: PublishPostInput) {
 		}
 	}
 
+	// Chargement du brouillon source (si publication depuis un brouillon serveur)
+	let sourceDraft: typeof postDrafts.$inferSelect | null = null;
+	const allowedDraftMedia = new Map<string, CarouselItem>();
+	if (draftId && isValidUuid(draftId)) {
+		const [found] = await db
+			.select()
+			.from(postDrafts)
+			.where(and(eq(postDrafts.id, draftId), eq(postDrafts.authorId, authorId)))
+			.limit(1);
+		if (found) {
+			sourceDraft = found;
+			const draftItems = (found.items as CarouselItem[] | null) || [];
+			for (const item of draftItems) {
+				if ((item.type === 'image' || item.type === 'video') && item.content) {
+					allowedDraftMedia.set(item.content, item);
+				}
+			}
+		}
+	}
+
 	// Vérification du quota utilisateur (avant / après compression)
 	const hasIncomingFiles = files.some((f) => (f.size || 0) > 0);
 	const usage = hasIncomingFiles ? await getUserMediaUsage(authorId) : null;
@@ -115,6 +136,7 @@ export async function publishPost(input: PublishPostInput) {
 
 	// Reconstruction du carrousel et traitement des médias
 	const finalCarousel: CarouselItem[] = [];
+	const newlyUploadedMedia: CarouselItem[] = [];
 	let fileIndex = 0;
 	let compressedBatchBytes = 0;
 
@@ -132,6 +154,7 @@ export async function publishPost(input: PublishPostInput) {
 
 				const saved = await saveUploadedFile(file);
 				finalCarousel.push(saved);
+				newlyUploadedMedia.push(saved);
 
 				if (usage) {
 					compressedBatchBytes += await getMediaFileSize(saved.content);
@@ -142,6 +165,12 @@ export async function publishPost(input: PublishPostInput) {
 						);
 					}
 				}
+			} else if (item.type === 'existing_media') {
+				const verified = allowedDraftMedia.get(item.url);
+				if (!verified) {
+					throw new Error('Média existant introuvable ou non autorisé pour cette publication.');
+				}
+				finalCarousel.push(verified);
 			}
 		}
 
@@ -176,10 +205,25 @@ export async function publishPost(input: PublishPostInput) {
 				.where(and(eq(emojiSets.id, emojiSetId), eq(emojiSets.ownerId, authorId)));
 		}
 
+		// Si le post provenait d'un brouillon, supprimer le brouillon (en conservant les médias transférés au post)
+		if (sourceDraft) {
+			await db
+				.delete(postDrafts)
+				.where(and(eq(postDrafts.id, sourceDraft.id), eq(postDrafts.authorId, authorId)));
+
+			const previousDraftItems = (sourceDraft.items as CarouselItem[] | null) || [];
+			const unusedDraftMedia = diffRemovedMedia(previousDraftItems, finalCarousel);
+			if (unusedDraftMedia.length > 0) {
+				await deleteMediaFiles(unusedDraftMedia);
+			}
+		}
+
 		return post;
 	} catch (err) {
-		// Rollback physique des fichiers uploadés en cas d'erreur
-		await deleteMediaFiles(finalCarousel);
+		// Rollback physique uniquement des fichiers fraîchement uploadés (jamais ceux du brouillon)
+		if (newlyUploadedMedia.length > 0) {
+			await deleteMediaFiles(newlyUploadedMedia);
+		}
 		throw err;
 	}
 }

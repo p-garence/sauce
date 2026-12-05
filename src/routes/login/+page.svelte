@@ -51,9 +51,9 @@
 			} else if (res?.data) {
 				const loggedUser = res.data.user as { isBanned?: boolean } | undefined;
 				if (loggedUser?.isBanned) {
-					await goto(resolve('/banned'), { replaceState: true });
+					await goto(resolve('/banned'), { replaceState: true, invalidateAll: true });
 				} else {
-					await goto(resolve('/flux'), { replaceState: true });
+					await goto(resolve('/flux'), { replaceState: true, invalidateAll: true });
 				}
 			} else {
 				error = 'Identifiant ou mot de passe incorrect.';

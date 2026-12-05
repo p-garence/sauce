@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '$lib/server/db';
-import { user, posts, messages, comments } from '$lib/server/db/schema';
+import { user, posts, messages, comments, postDrafts } from '$lib/server/db/schema';
 import { isNotNull, ilike, or } from 'drizzle-orm';
 import type { CarouselItem, EmojiItem } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
@@ -168,6 +168,27 @@ export async function getOrphanMedia(gracePeriodMs?: number): Promise<OrphanMedi
 			for (const emoji of emojiList) {
 				if (emoji?.url) {
 					for (const name of extractMediaFilenames(emoji.url)) {
+						referencedFiles.add(name);
+					}
+				}
+			}
+		}
+
+		// I. Brouillons de publications (post_drafts.items JSON)
+		const allDrafts = await db
+			.select({ items: postDrafts.items })
+			.from(postDrafts)
+			.catch(() => []);
+		for (const draft of allDrafts) {
+			const draftItems = (draft.items as CarouselItem[] | null) || [];
+			for (const item of draftItems) {
+				if ((item.type === 'image' || item.type === 'video') && item.content) {
+					for (const name of extractMediaFilenames(item.content)) {
+						referencedFiles.add(name);
+					}
+				}
+				if (item.poster) {
+					for (const name of extractMediaFilenames(item.poster)) {
 						referencedFiles.add(name);
 					}
 				}

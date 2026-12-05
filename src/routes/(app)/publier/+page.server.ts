@@ -1,7 +1,8 @@
 import { fail, redirect, isRedirect } from '@sveltejs/kit';
 import { requireSession } from '$lib/server/auth';
 import { publishPost } from '$lib/server/posts';
-import type { PostVisibility } from '$lib/types';
+import { listUserDrafts } from '$lib/server/drafts';
+import type { PostVisibility, PublishLayoutItem } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 import { getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
@@ -42,7 +43,7 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 		});
 	}
 
-	const [userOwnedIconSets, userOwnedEmojiSets] = await Promise.all([
+	const [userOwnedIconSets, userOwnedEmojiSets, initialDrafts] = await Promise.all([
 		db.query.iconSets.findMany({
 			where: and(eq(iconSets.ownerId, sessionUser.id), eq(iconSets.isDeletedByOwner, false)),
 			with: {
@@ -54,7 +55,8 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 			with: {
 				owner: { columns: { id: true, username: true, name: true, image: true } }
 			}
-		})
+		}),
+		listUserDrafts(sessionUser.id).catch(() => [])
 	]);
 
 	return {
@@ -63,7 +65,8 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 		initialIconSet,
 		initialEmojiSet,
 		userOwnedIconSets,
-		userOwnedEmojiSets
+		userOwnedEmojiSets,
+		initialDrafts
 	};
 };
 
@@ -81,11 +84,10 @@ export const actions: Actions = {
 
 			const iconSetId = (formData.get('iconSetId') as string)?.trim() || null;
 			const emojiSetId = (formData.get('emojiSetId') as string)?.trim() || null;
+			const draftId = (formData.get('draftId') as string)?.trim() || null;
 
 			const layoutJson = formData.get('layout') as string;
-			const layout = JSON.parse(layoutJson || '[]') as Array<
-				{ type: 'text'; text: string } | { type: 'media' }
-			>;
+			const layout = JSON.parse(layoutJson || '[]') as PublishLayoutItem[];
 			const files = formData.getAll('media') as File[];
 
 			await publishPost({
@@ -97,7 +99,8 @@ export const actions: Actions = {
 				layout,
 				files,
 				iconSetId,
-				emojiSetId
+				emojiSetId,
+				draftId
 			});
 		} catch (error) {
 			if (isRedirect(error)) throw error;
