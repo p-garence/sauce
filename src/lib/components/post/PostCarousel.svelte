@@ -7,29 +7,12 @@
 	import type { CarouselItem } from '$lib/types';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import CarouselVideoPlayer from './CarouselVideoPlayer.svelte';
 
 	let { mediaUrls }: { mediaUrls: CarouselItem[] } = $props();
 
 	let carouselElement: HTMLDivElement | undefined = $state();
 	let currentSlide = $state(0);
-
-	function videoObserver(node: HTMLVideoElement) {
-		const observer = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting) node.play().catch(() => {});
-					else node.pause();
-				});
-			},
-			{ threshold: 0.5 }
-		);
-		observer.observe(node);
-		return {
-			destroy() {
-				observer.disconnect();
-			}
-		};
-	}
 
 	function handleScroll() {
 		if (!carouselElement) return;
@@ -57,16 +40,7 @@
 		{#each mediaUrls as media, index (index)}
 			<div class="carousel-item">
 				{#if media.type === 'video'}
-					<video
-						src={media.content}
-						poster={media.poster}
-						loop
-						muted
-						playsinline
-						preload="metadata"
-						controls
-						use:videoObserver
-					></video>
+					<CarouselVideoPlayer src={media.content} poster={media.poster} />
 				{:else if media.type === 'image'}
 					<img src={media.content} alt="Média {index}" loading="lazy" decoding="async" />
 				{:else if media.type === 'text'}
@@ -178,8 +152,7 @@
 		position: relative;
 		overflow: hidden;
 	}
-	.carousel-item img,
-	.carousel-item video {
+	.carousel-item img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
