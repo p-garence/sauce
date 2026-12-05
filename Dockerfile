@@ -15,6 +15,15 @@ RUN npm run build
 # Étape 2 : Production
 FROM node:22-alpine AS runner
 
+ARG APP_VERSION=0.0.1
+ARG BUILD_DATE=""
+ARG APP_CHANGELOG=""
+
+LABEL org.opencontainers.image.title="Sauce Social"
+LABEL org.opencontainers.image.version="${APP_VERSION}"
+LABEL org.opencontainers.image.created="${BUILD_DATE}"
+LABEL org.opencontainers.image.description="${APP_CHANGELOG}"
+
 RUN apk add --no-cache ffmpeg libc6-compat postgresql-client
 
 WORKDIR /app
@@ -23,6 +32,7 @@ ENV PORT=3000
 ENV HOST=0.0.0.0
 
 COPY --chown=node:node package*.json ./
+COPY --chown=node:node version.json ./version.json
 RUN npm ci --omit=dev
 
 COPY --chown=node:node --from=builder /app/build ./build
@@ -33,6 +43,5 @@ USER node
 
 EXPOSE 3000
 
-# NOUVEAU : On chaîne les deux commandes. 
-# Si migrate.js réussit, Node démarre le serveur SvelteKit.
+# On chaîne les deux commandes : si migrate.js réussit, Node démarre le serveur SvelteKit.
 CMD ["sh", "-c", "node migrate.js && node build/index.js"]

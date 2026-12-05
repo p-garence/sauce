@@ -114,6 +114,11 @@
 				<p>Sauvegardes de la base de données PostgreSQL et snapshots médias.</p>
 			</a>
 
+			<a href={resolve('/admin/updates')} class="quick-card">
+				<h3>Mises à jour</h3>
+				<p>Vérification des nouvelles versions sur le registre Docker et mise à jour en un clic.</p>
+			</a>
+
 			<a href={resolve('/admin/actions')} class="quick-card">
 				<h3>Actions globales</h3>
 				<p>Maintenance, purge, outils de test et génération de données.</p>

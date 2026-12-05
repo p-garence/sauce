@@ -87,7 +87,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// SÉCURITÉ MODE PRIVÉ : Si l'instance est privée, bloquer tout accès API / média non authentifié
 	if (!building && !event.locals.user) {
 		const isApiOrMedia =
-			(event.url.pathname.startsWith('/api/') && !event.url.pathname.startsWith('/api/auth/')) ||
+			(event.url.pathname.startsWith('/api/') &&
+				!event.url.pathname.startsWith('/api/auth/') &&
+				event.url.pathname !== '/api/version') ||
 			event.url.pathname.startsWith('/media/');
 
 		if (isApiOrMedia) {

@@ -65,7 +65,7 @@ export const roadmapData: RoadmapCategory[] = [
 			{ title: 'Groupes en mode flux', status: 'done' },
 			{ title: 'Inviation Message et Parametre associé', status: 'done' },
 			{ title: 'Suppression de conversations', status: 'done' },
-			{ title: 'Option chat chiffré de bout en bout', status: 'todo' },
+			{ title: 'Option chat chiffré de bout en bout', status: 'done' },
 			{ title: 'Sourdine', status: 'done' }
 		]
 	},
@@ -106,7 +106,7 @@ export const roadmapData: RoadmapCategory[] = [
 			{ title: 'Mise en place des tests (e2e)', status: 'done' },
 			{ title: 'Documentation technique', status: 'done' },
 			{ title: "Passage sur l'API", status: 'done' },
-			{ title: 'Backup données automatique', status: 'todo' },
+			{ title: 'Backup données automatique', status: 'done' },
 			{ title: 'Déploiement serveur', status: 'todo' },
 			{ title: 'Securisation serveur', status: 'todo' }
 		]

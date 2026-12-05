@@ -7,7 +7,7 @@ services:
       - ${HOST_DATA_PATH}:/app/data
     # On donne les droits sur data_prod et uploads à l'utilisateur 1000 (hôte et node)
     command: sh -c "mkdir -p /app/data/uploads && chown 1000:1000 /app/data && chown -R 1000:1000 /app/data/uploads"
-    
+
   db:
     image: postgres:16-alpine
     container_name: social_db
@@ -22,15 +22,17 @@ services:
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U root -d social -h 127.0.0.1"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-root} -d ${POSTGRES_DB:-social} -h 127.0.0.1"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   app:
+    image: ${DOCKER_IMAGE:-registry.delicieux-squelette.xyz/social:latest}
     build:
       context: .
       dockerfile: Dockerfile
+    pull_policy: missing
     container_name: social_app
     restart: unless-stopped
     depends_on:
@@ -47,6 +49,33 @@ services:
       - NODE_ENV=production
       - HOST_DATA_PATH=/app/data
       - BODY_SIZE_LIMIT=1048576000
+      - UPDATE_SERVER_URL=${UPDATE_SERVER_URL:-}
+      - UPDATE_TOKEN=${UPDATE_TOKEN:-}
+      - UPDATER_API_URL=${UPDATER_API_URL:-http://updater:8080}
     volumes:
       - ${HOST_DATA_PATH}:/app/data
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+      - "com.centurylinklabs.watchtower.scope=social"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/version > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
+  updater:
+    image: containrrr/watchtower:latest
+    container_name: social_updater
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_HTTP_API_UPDATE=true
+      - WATCHTOWER_HTTP_API_TOKEN=${UPDATE_TOKEN:-changez-moi-secret-mise-a-jour}
+      - WATCHTOWER_HTTP_API_PERIODIC_POLLS=false
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_LABEL_ENABLE=true
+      - WATCHTOWER_SCOPE=social
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"

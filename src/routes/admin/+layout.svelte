@@ -46,6 +46,7 @@
 		| '/admin/appearance'
 		| '/admin/storage'
 		| '/admin/backups'
+		| '/admin/updates'
 		| '/admin/actions'
 		| '/admin/docs';
 
@@ -117,6 +118,10 @@
 		{
 			title: 'Système et maintenance',
 			items: [
+				{
+					href: '/admin/updates',
+					label: 'Mises à jour'
+				},
 				{
 					href: '/admin/storage',
 					label: 'Stockage et médias'
