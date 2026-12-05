@@ -6,6 +6,7 @@
 	import { fade } from 'svelte/transition';
 	import { globalStream } from '$lib/client/globalStreamState.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import GlobalToastContainer from '$lib/components/ui/GlobalToastContainer.svelte';
 	import { iconTheme } from '$lib/client/iconTheme.svelte';
 	let { data, children } = $props();
 
@@ -75,6 +76,8 @@
 	<main class="app-content">
 		{@render children()}
 	</main>
+
+	<GlobalToastContainer />
 
 	<nav class="bottom-nav">
 		{#if data.sessionUser}

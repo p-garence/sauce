@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import fs from 'fs';
 import path from 'path';
 import { getKey, registerNewUser, type RegisteredUser } from './helpers';
 
@@ -79,5 +80,61 @@ test.describe.serial('Upload et Traitement des Médias (Images réelles, Modal d
 		// 5. Redirection vers le profil et validation de l'avatar
 		await page.waitForURL(new RegExp(`/profil/${currentUser.username}`));
 		await expect(page.locator('.avatar-container img, .avatar-inner img')).toBeVisible();
+	});
+
+	test('3. Publication asynchrone en arrière-plan (/api/posts/async -> polling -> /post/[id])', async ({
+		browser
+	}) => {
+		const asyncCaption = `Post asynchrone E2E ${Date.now()}`;
+		const pngBuffer = fs.readFileSync(samplePngPath);
+
+		const createRes = await page.request.post('/api/posts/async', {
+			headers: { Origin: 'http://localhost:4173' },
+			multipart: {
+				caption: asyncCaption,
+				visibility: 'public',
+				tags: JSON.stringify(['async']),
+				layout: JSON.stringify([{ type: 'media' }]),
+				media: {
+					name: 'sample.png',
+					mimeType: 'image/png',
+					buffer: pngBuffer
+				}
+			}
+		});
+
+		expect(createRes.status()).toBe(202);
+		const createJson = (await createRes.json()) as { success?: boolean; jobId?: string };
+		expect(createJson.success).toBe(true);
+		expect(createJson.jobId).toBeTruthy();
+
+		// Un visiteur anonyme ne doit pas pouvoir consulter le job
+		const guestContext = await browser.newContext();
+		const guestRes = await guestContext.request.get(`/api/posts/async/${createJson.jobId}`);
+		expect(guestRes.status()).toBe(401);
+		await guestContext.close();
+
+		// Polling jusqu'à la fin du traitement
+		let finalPostId: string | null = null;
+		for (let i = 0; i < 20; i++) {
+			const statusRes = await page.request.get(`/api/posts/async/${createJson.jobId}`);
+			expect(statusRes.status()).toBe(200);
+			const statusJson = (await statusRes.json()) as {
+				job: { status: string; postId: string | null; error: string | null };
+			};
+			if (statusJson.job.status === 'done') {
+				finalPostId = statusJson.job.postId;
+				break;
+			}
+			expect(statusJson.job.status).not.toBe('error');
+			await page.waitForTimeout(250);
+		}
+
+		expect(finalPostId).toBeTruthy();
+
+		// Vérifier que le post est bien accessible avec son média
+		await page.goto(`/post/${finalPostId}`);
+		await expect(page.locator('body')).toContainText(asyncCaption);
+		await expect(page.locator('.carousel-item img')).toBeVisible();
 	});
 });

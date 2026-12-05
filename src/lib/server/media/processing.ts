@@ -15,16 +15,18 @@ import { UPLOAD_DIR } from './config';
  */
 export function compressVideo(inputPath: string, outputPath: string): Promise<void> {
 	return new Promise((resolve, reject) => {
-		// Arguments standards pour le web (compatibilité universelle et compression)
+		// Arguments standards pour le web (compatibilité universelle, plafond 720p/1280px et encodage rapide)
 		const args = [
 			'-i',
 			inputPath,
+			'-vf',
+			"scale='min(1280,iw)':-2",
 			'-vcodec',
 			'libx264',
 			'-crf',
 			'28', // Compression: 0-51 (28 est un bon compromis poids/qualité)
 			'-preset',
-			'fast',
+			'veryfast',
 			'-acodec',
 			'aac',
 			'-pix_fmt',

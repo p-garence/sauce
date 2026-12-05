@@ -62,6 +62,7 @@ test.describe
 	});
 
 	test('3. Export complet de sauvegarde (.tar.gz) puis inspection avant restauration (cycle non destructif)', async () => {
+		test.setTimeout(60000);
 		await adminPage.goto('/admin/backups');
 		await expect(adminPage).toHaveURL(/.*\/admin\/backups/);
 

@@ -12,6 +12,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -27,6 +28,10 @@
 	} from '$lib/types';
 	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
 	import { publishComposer } from '$lib/client/publishComposerState.svelte';
+	import {
+		shouldUseBackgroundPublish,
+		startBackgroundPublish
+	} from '$lib/client/backgroundPublish.svelte';
 	import { clearProfileState } from '$lib/client/profileMemory.svelte.js';
 	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
 	import { generateId } from '$lib/utils/id';
@@ -522,8 +527,7 @@
 		<form
 			method="POST"
 			enctype="multipart/form-data"
-			use:enhance={({ formData }) => {
-				loading = true;
+			use:enhance={({ formData, cancel }) => {
 				errorMessage = '';
 
 				let { layout, files } = publishComposer.buildFormPayload();
@@ -553,6 +557,26 @@
 					formData.set('groupId', publishComposer.groupId);
 				}
 				formData.set('tags', JSON.stringify(allActiveTags));
+
+				// Mode arrière-plan pour les vidéos ou gros fichiers (> 5 Mo)
+				if (shouldUseBackgroundPublish(publishComposer.items)) {
+					cancel();
+					const hasVideo = publishComposer.items.some(
+						(i) => i.type === 'video' || Boolean(i.file?.type.startsWith('video/'))
+					);
+					startBackgroundPublish({
+						formData,
+						username: data.sessionUser.username,
+						hasVideo
+					});
+					publishComposer.reset(defaultVisibility);
+					attachedIconSet = null;
+					attachedEmojiSet = null;
+					void goto(resolve('/flux'));
+					return;
+				}
+
+				loading = true;
 
 				clearMainFeedState();
 				if (data.sessionUser.username) {
