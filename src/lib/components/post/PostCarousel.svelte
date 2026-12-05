@@ -171,18 +171,18 @@
 		flex: 0 0 100%;
 		scroll-snap-align: center;
 		scroll-snap-stop: always;
-		max-height: 70vh;
 		aspect-ratio: 4/5;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		position: relative;
+		overflow: hidden;
 	}
 	.carousel-item img,
 	.carousel-item video {
 		width: 100%;
 		height: 100%;
-		object-fit: contain;
+		object-fit: cover;
 	}
 	.text-slide {
 		width: 100%;

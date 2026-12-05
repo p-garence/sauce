@@ -39,7 +39,7 @@ export interface ShowToastOptions {
 
 export class ToastStore {
 	items = $state<ToastItem[]>([]);
-	private timers = new Map<string, ReturnType<typeof setTimeout>>();
+	private timers: Record<string, ReturnType<typeof setTimeout>> = {};
 
 	show(options: ShowToastOptions): string {
 		const id = options.id || generateId();
@@ -114,7 +114,7 @@ export class ToastStore {
 	}
 
 	clear(): void {
-		for (const id of this.timers.keys()) {
+		for (const id of Object.keys(this.timers)) {
 			this.clearTimer(id);
 		}
 		this.items = [];
@@ -123,18 +123,17 @@ export class ToastStore {
 	private scheduleAutoDismiss(id: string, durationMs: number): void {
 		this.clearTimer(id);
 		if (durationMs > 0) {
-			const timer = setTimeout(() => {
+			this.timers[id] = setTimeout(() => {
 				this.dismiss(id);
 			}, durationMs);
-			this.timers.set(id, timer);
 		}
 	}
 
 	private clearTimer(id: string): void {
-		const timer = this.timers.get(id);
+		const timer = this.timers[id];
 		if (timer) {
 			clearTimeout(timer);
-			this.timers.delete(id);
+			delete this.timers[id];
 		}
 	}
 }
