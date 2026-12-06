@@ -141,9 +141,9 @@ export async function executeRestore(
 			let dbSuccess = false;
 			let dbError: unknown = null;
 
-			// Requête de wipe complet du schéma public
+			// Requête de wipe complet du schéma public (compatible auto-hébergement et PostgreSQL mutualisé)
 			const wipeSql =
-				'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO root; GRANT ALL ON SCHEMA public TO public;';
+				'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO CURRENT_USER; GRANT ALL ON SCHEMA public TO public;';
 
 			// Tentative 1 : psql direct
 			try {

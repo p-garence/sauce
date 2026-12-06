@@ -162,33 +162,44 @@
 		<section class="card">
 			<div class="card-header-row">
 				<h2 class="card-title">Configuration du service</h2>
-				<span class="status-pill" class:ok={canTriggerUpdate} class:warn={!canTriggerUpdate}>
-					{canTriggerUpdate ? 'Opérationnel' : 'Configuration incomplète'}
-				</span>
+				{#if data.configStatus.isManagedHosting}
+					<span class="status-pill ok">Hébergement géré</span>
+				{:else}
+					<span class="status-pill" class:ok={canTriggerUpdate} class:warn={!canTriggerUpdate}>
+						{canTriggerUpdate ? 'Opérationnel' : 'Configuration incomplète'}
+					</span>
+				{/if}
 			</div>
 
-			<dl class="info-list">
-				<div class="info-row">
-					<dt>Serveur de mise à jour (UPDATE_SERVER_URL)</dt>
-					<dd class="mono">
-						{data.configStatus.updateServerUrl || 'Non configuré dans .env'}
-					</dd>
-				</div>
-				<div class="info-row">
-					<dt>Jeton de sécurité (UPDATE_TOKEN)</dt>
-					<dd>
-						{#if data.configStatus.hasUpdateToken}
-							<span class="text-ok">Configuré</span>
-						{:else}
-							<span class="text-err">Manquant dans .env</span>
-						{/if}
-					</dd>
-				</div>
-				<div class="info-row">
-					<dt>Service Watchtower (UPDATER_API_URL)</dt>
-					<dd class="mono">{data.configStatus.updaterApiUrl}</dd>
-				</div>
-			</dl>
+			{#if data.configStatus.isManagedHosting}
+				<p class="card-subtitle">
+					Cette instance est hébergée et maintenue par la plateforme. Les mises à jour de sécurité
+					et de fonctionnalités sont appliquées automatiquement par votre hébergeur.
+				</p>
+			{:else}
+				<dl class="info-list">
+					<div class="info-row">
+						<dt>Serveur de mise à jour (UPDATE_SERVER_URL)</dt>
+						<dd class="mono">
+							{data.configStatus.updateServerUrl || 'Non configuré dans .env'}
+						</dd>
+					</div>
+					<div class="info-row">
+						<dt>Jeton de sécurité (UPDATE_TOKEN)</dt>
+						<dd>
+							{#if data.configStatus.hasUpdateToken}
+								<span class="text-ok">Configuré</span>
+							{:else}
+								<span class="text-err">Manquant dans .env</span>
+							{/if}
+						</dd>
+					</div>
+					<div class="info-row">
+						<dt>Service Watchtower (UPDATER_API_URL)</dt>
+						<dd class="mono">{data.configStatus.updaterApiUrl}</dd>
+					</div>
+				</dl>
+			{/if}
 		</section>
 	</div>
 
@@ -348,8 +359,12 @@
 
 					{#if !canTriggerUpdate}
 						<span class="disabled-reason">
-							Veuillez renseigner UPDATE_SERVER_URL et UPDATE_TOKEN dans votre fichier .env pour
-							activer la mise à jour automatique.
+							{#if data.configStatus.isManagedHosting}
+								Les mises à jour sont déclenchées automatiquement par la plateforme d’hébergement.
+							{:else}
+								Veuillez renseigner UPDATE_SERVER_URL et UPDATE_TOKEN dans votre fichier .env pour
+								activer la mise à jour automatique.
+							{/if}
 						</span>
 					{/if}
 				</div>

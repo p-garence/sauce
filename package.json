@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "npm run docs:build && vite build",
+		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -21,9 +21,6 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
 		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes",
-		"docs:dev": "npm --prefix docs run dev",
-		"docs:build": "ASTRO_TELEMETRY_DISABLED=1 npm --prefix docs run build",
-		"docs:preview": "npm --prefix docs run preview",
 		"audit:bundle": "ANALYZE=true vite build",
 		"audit:lighthouse": "playwright test --config=playwright.audit.config.ts"
 	},

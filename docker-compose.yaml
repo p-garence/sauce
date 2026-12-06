@@ -52,6 +52,8 @@ services:
       - UPDATE_SERVER_URL=${UPDATE_SERVER_URL:-}
       - UPDATE_TOKEN=${UPDATE_TOKEN:-}
       - UPDATER_API_URL=${UPDATER_API_URL:-http://updater:8080}
+      - ADMIN_SETUP_TOKEN=${ADMIN_SETUP_TOKEN:-}
+      - INITIAL_ADMIN_EMAIL=${INITIAL_ADMIN_EMAIL:-}
     volumes:
       - ${HOST_DATA_PATH}:/app/data
     labels:

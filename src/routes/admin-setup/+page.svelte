@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 
-	let { form } = $props();
+	let { data, form } = $props();
 	let loading = $state(false);
 </script>
 
@@ -26,6 +26,21 @@
 				<div class="error-box">{form.message}</div>
 			{/if}
 
+			{#if data.requiresToken}
+				{#if data.hasValidToken}
+					<input type="hidden" name="setupToken" value={data.setupToken} />
+				{:else}
+					<div class="token-notice">
+						Cette instance est protégée par un jeton d'initialisation. Ouvrez le lien fourni dans
+						votre espace hébergeur ou saisissez le jeton ci-dessous.
+					</div>
+					<div class="input-group">
+						<label for="setupToken">Jeton d'initialisation</label>
+						<input id="setupToken" name="setupToken" type="password" required />
+					</div>
+				{/if}
+			{/if}
+
 			<div class="input-group">
 				<label for="username">Nom d'utilisateur</label>
 				<input id="username" name="username" type="text" required />
@@ -34,7 +49,13 @@
 			<div class="input-group">
 				<label for="identifier">Email</label>
 				<!-- On ajoute l'attribut "name" pour que le serveur puisse lire la valeur -->
-				<input id="identifier" name="identifier" type="text" required />
+				<input
+					id="identifier"
+					name="identifier"
+					type="text"
+					value={data.initialEmail || ''}
+					required
+				/>
 			</div>
 
 			<div class="input-group">
@@ -81,6 +102,16 @@
 		padding: 12px;
 		border-radius: 6px;
 		margin-bottom: 16px;
+	}
+	.token-notice {
+		background: #fef3c7;
+		color: #92400e;
+		border: 1px solid #fde68a;
+		padding: 12px;
+		border-radius: 6px;
+		margin-bottom: 16px;
+		font-size: 0.875rem;
+		line-height: 1.45;
 	}
 	.input-group {
 		margin-bottom: 16px;

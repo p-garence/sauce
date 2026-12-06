@@ -3,8 +3,7 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 COPY package*.json ./
-COPY docs/package*.json ./docs/
-RUN npm ci && npm --prefix docs ci
+RUN npm ci
 COPY . .
 ENV DATABASE_URL="postgres://dummy:dummy@localhost:5432/dummy"
 ENV BETTER_AUTH_SECRET="un-faux-secret-tres-long-pour-passer-le-build"
@@ -43,5 +42,5 @@ USER node
 
 EXPOSE 3000
 
-# On chaîne les deux commandes : si migrate.js réussit, Node démarre le serveur SvelteKit.
-CMD ["sh", "-c", "node migrate.js && node build/index.js"]
+# On chaîne les deux commandes : si migrate.js réussit, exec remplace sh par Node (PID 1) pour recevoir SIGTERM immédiatement.
+CMD ["sh", "-c", "node migrate.js && exec node build/index.js"]

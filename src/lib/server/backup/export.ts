@@ -66,7 +66,9 @@ export async function dumpDatabase(
 
 	// 1. Tentative avec pg_dump natif
 	try {
-		await execAsync(`pg_dump --clean --if-exists "${dbUrl}" -f "${targetPath}"`);
+		await execAsync(
+			`pg_dump --clean --if-exists --no-owner --no-privileges "${dbUrl}" -f "${targetPath}"`
+		);
 		dumpSuccess = true;
 	} catch (err) {
 		lastError = err;
@@ -76,7 +78,7 @@ export async function dumpDatabase(
 	if (!dumpSuccess) {
 		try {
 			await execAsync(
-				`docker exec social_db pg_dump -U root -d social --clean --if-exists > "${targetPath}"`
+				`docker exec social_db pg_dump -U root -d social --clean --if-exists --no-owner --no-privileges > "${targetPath}"`
 			);
 			dumpSuccess = true;
 		} catch (err) {

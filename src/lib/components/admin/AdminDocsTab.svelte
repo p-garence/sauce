@@ -2,26 +2,33 @@
 	/**
 	 * @component AdminDocsTab
 	 * @domain Admin / Docs
-	 * @description Onglet de présentation et d'accès rapide à la documentation technique
+	 * @description Onglet de présentation et d'accès rapide au Wiki unifié de la vitrine Sauce Social
 	 * @responsibilities
-	 * - Proposer un lien direct vers la documentation Astro Starlight locale
-	 * - Résumer les points d'architecture clés et commandes CLI utiles pour l'administrateur
+	 * - Proposer un lien direct vers la documentation unifiée hébergée sur la vitrine (/wiki/)
+	 * - Résumer les points d'administration clés de l'instance
 	 */
+	import { env as publicEnv } from '$env/dynamic/public';
+
+	const vitrineBase = (
+		publicEnv.PUBLIC_VITRINE_URL || 'https://sauce-et-ail.delicieux-squelette.xyz'
+	).replace(/\/+$/, '');
+	const wikiUrl = `${vitrineBase}/wiki/`;
 </script>
 
 <section class="tab-section docs-section">
 	<div class="docs-banner">
 		<div>
-			<h2>Documentation du Projet</h2>
+			<h2>Documentation & Wiki Sauce Social</h2>
 			<p class="action-desc">
-				Documentation technique interactive générée avec Astro Starlight (27 pages, recherche plein
-				texte intégrée).
+				Guide d'utilisation, guide d'administration, auto-hébergement et documentation développeur
+				centralisés sur le Wiki officiel.
 			</p>
 		</div>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a href="/wikidev" target="_blank" rel="noopener noreferrer" class="btn btn-blue">
-			Ouvrir le Wiki Dev (/wikidev) ↗
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
+		<a href={wikiUrl} target="_blank" rel="noopener noreferrer" class="btn btn-blue">
+			Ouvrir le Wiki officiel ↗
 		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</div>
 
 	<div class="docs-cards-grid">
@@ -42,20 +49,20 @@
 		</div>
 
 		<div class="doc-card">
-			<h3>Flux & State Memory</h3>
+			<h3>Sauvegardes & Migration</h3>
 			<p>
-				Curseur de pagination opaque en Base64, conservation réactive du scroll et de l'historique
-				lors de la navigation entre profils et onglets.
+				Export complet PostgreSQL + médias en archive portable, sauvegardes automatiques WebDAV et
+				restauration en un clic depuis l'onglet Sauvegardes.
 			</p>
 		</div>
 
 		<div class="doc-card">
-			<h3>Commandes Utiles</h3>
+			<h3>Commandes Utiles (développeur)</h3>
 			<ul class="code-list">
 				<li><code>npm run dev</code> : Serveur de développement SvelteKit</li>
 				<li><code>npm run check</code> : Diagnostic Svelte 5 / TypeScript</li>
-				<li><code>npm run docs:dev</code> : Serveur de documentation Starlight</li>
-				<li><code>npm run docs:build</code> : Build statique de la documentation</li>
+				<li><code>npm run lint</code> : Vérification Prettier & ESLint</li>
+				<li><code>npm run test:e2e</code> : Tests Playwright bout en bout</li>
 			</ul>
 		</div>
 	</div>

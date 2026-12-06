@@ -138,7 +138,7 @@
 	}
 
 	const vitrineCalendrierUrl = publicEnv.PUBLIC_VITRINE_URL
-		? `${publicEnv.PUBLIC_VITRINE_URL.replace(/\/+$/, '')}/calendrier`
+		? `${publicEnv.PUBLIC_VITRINE_URL.replace(/\/+$/, '')}/feuille-de-route`
 		: '';
 
 	async function handleLogout() {

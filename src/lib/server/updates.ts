@@ -31,6 +31,7 @@ export interface UpdaterConfigStatus {
 	hasUpdateToken: boolean;
 	updaterApiUrl: string;
 	dockerImage: string | null;
+	isManagedHosting: boolean;
 }
 
 /**
@@ -123,7 +124,8 @@ export function getUpdaterConfigStatus(): UpdaterConfigStatus {
 		updateServerUrl,
 		hasUpdateToken: Boolean(updateToken),
 		updaterApiUrl,
-		dockerImage
+		dockerImage,
+		isManagedHosting: env.MANAGED_HOSTING === 'true'
 	};
 }
 

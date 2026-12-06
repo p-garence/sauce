@@ -169,6 +169,19 @@ echo "Envoi de l'image sur le registre ${PUSH_TARGET}..."
 docker push "$IMAGE_VERSION_TAG"
 docker push "$IMAGE_LATEST_TAG"
 
+# 7. Création du tag Git annoté (si dépôt Git présent et tag inexistant)
+if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+	GIT_TAG="v${TARGET_VERSION}"
+	if git rev-parse "$GIT_TAG" >/dev/null 2>&1; then
+		echo ""
+		echo "Note : le tag Git ${GIT_TAG} existe déjà."
+	else
+		echo ""
+		echo "Création du tag Git ${GIT_TAG}..."
+		git tag -a "$GIT_TAG" -m "Release ${GIT_TAG} - ${CHANGELOG}"
+	fi
+fi
+
 echo ""
 echo "========================================================"
 echo " Release v${TARGET_VERSION} publiée avec succès !"
@@ -176,4 +189,5 @@ echo " Image : ${IMAGE_VERSION_TAG}"
 if [ -n "$REGISTRY_HOST" ] && [ "$PUSH_TARGET" != "$REGISTRY_HOST" ]; then
 	echo " Public : ${REGISTRY_HOST}/social:${TARGET_VERSION}"
 fi
+echo " Pensez à exécuter : cd ../social_vitrine && npm run docs:sync"
 echo "========================================================"

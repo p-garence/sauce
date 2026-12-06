@@ -5,9 +5,18 @@ import { eq, ne } from 'drizzle-orm';
 import { redirect, fail } from '@sveltejs/kit';
 import { SYSTEM_USER_ID } from '$lib/server/admin';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import {
+	getInitialAdminEmail,
+	isSetupTokenRateLimited,
+	isSetupTokenRequired,
+	recordFailedSetupTokenAttempt,
+	verifySetupToken
+} from '$lib/server/setupToken';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ url, setHeaders }) => {
+	setHeaders({ 'Referrer-Policy': 'no-referrer' });
+
 	// SÉCURITÉ & OPTIMISATION : On cherche juste si 1 utilisateur réel existe (hors compte système)
 	const existingUsers = await db
 		.select({ id: user.id })
@@ -18,11 +27,21 @@ export const load: PageServerLoad = async () => {
 	if (existingUsers.length > 0) {
 		throw redirect(302, '/login');
 	}
-	return {};
+
+	const requiresToken = isSetupTokenRequired();
+	const providedToken = (url.searchParams.get('token') || '').trim();
+	const hasValidToken = !requiresToken || verifySetupToken(providedToken);
+
+	return {
+		requiresToken,
+		hasValidToken,
+		setupToken: requiresToken && hasValidToken ? providedToken : '',
+		initialEmail: getInitialAdminEmail()
+	};
 };
 
 export const actions: Actions = {
-	default: async ({ request }) => {
+	default: async ({ request, url, getClientAddress }) => {
 		const existingUsers = await db
 			.select({ id: user.id })
 			.from(user)
@@ -33,6 +52,31 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
+
+		if (isSetupTokenRequired()) {
+			let clientIp = 'unknown';
+			try {
+				clientIp = getClientAddress();
+			} catch {
+				// Ignore si non disponible
+			}
+
+			if (isSetupTokenRateLimited(clientIp)) {
+				return fail(429, {
+					message: 'Trop de tentatives invalides. Veuillez réessayer dans quelques minutes.'
+				});
+			}
+
+			const submittedToken =
+				((formData.get('setupToken') as string) || '').trim() ||
+				(url.searchParams.get('token') || '').trim();
+
+			if (!verifySetupToken(submittedToken)) {
+				recordFailedSetupTokenAttempt(clientIp);
+				return fail(403, { message: "Jeton d'initialisation invalide ou manquant." });
+			}
+		}
+
 		const email = ((formData.get('identifier') as string) || '').trim();
 		const password = (formData.get('secretKey') as string) || '';
 		const username = ((formData.get('username') as string) || '').trim();
