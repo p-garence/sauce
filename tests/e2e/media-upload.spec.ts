@@ -9,6 +9,7 @@ test.describe.serial('Upload et Traitement des Médias (Images réelles, Modal d
 
 	const samplePngPath = path.join(process.cwd(), 'tests/fixtures/sample.png');
 	const sampleJpgPath = path.join(process.cwd(), 'tests/fixtures/sample.jpg');
+	const sampleMp4Path = path.join(process.cwd(), 'tests/fixtures/sample.mp4');
 
 	test.beforeAll(async ({ browser }) => {
 		page = await browser.newPage();
@@ -136,5 +137,75 @@ test.describe.serial('Upload et Traitement des Médias (Images réelles, Modal d
 		await page.goto(`/post/${finalPostId}`);
 		await expect(page.locator('body')).toContainText(asyncCaption);
 		await expect(page.locator('.carousel-item img')).toBeVisible();
+	});
+
+	test('4. Recadrage 4:5 et découpe temporelle (trim) d’une vidéo dans /publier puis publication', async () => {
+		await page.goto('/publier');
+
+		// 1. Sélection d'un fichier vidéo MP4 (2s)
+		const fileInput = page.locator('input[type="file"][accept*="video"]');
+		await fileInput.setInputFiles(sampleMp4Path);
+
+		// 2. La modale de recadrage & découpe vidéo s'ouvre automatiquement en 4:5
+		const videoCropDialog = page.getByRole('dialog', { name: 'Recadrer et couper la vidéo' });
+		await expect(videoCropDialog).toBeVisible();
+		await expect(videoCropDialog.locator('h3')).toContainText('Recadrer & couper');
+		await expect(videoCropDialog.locator('.dimensions-badge')).toContainText('Format 4:5');
+
+		// 3. Ajustement de la poignée de début et de fin au clavier puis validation
+		const startSlider = videoCropDialog.getByRole('slider', { name: "Début de l'extrait" });
+		const endSlider = videoCropDialog.getByRole('slider', { name: "Fin de l'extrait" });
+		await startSlider.focus();
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('ArrowRight');
+		await endSlider.focus();
+		await page.keyboard.press('ArrowLeft');
+		await page.keyboard.press('ArrowLeft');
+
+		await videoCropDialog.getByRole('button', { name: 'Appliquer' }).click();
+		await expect(videoCropDialog).toBeHidden();
+
+		// 4. L'aperçu recadré et le badge combiné sont visibles dans la slide
+		await expect(page.locator('.video-crop-viewport video')).toBeVisible();
+		await expect(page.locator('.crop-active-badge')).toContainText('Recadrée 4:5');
+		await expect(page.getByRole('button', { name: /Recadrer \/ Couper/i })).toBeVisible();
+
+		// 5. Réouverture rapide pour vérifier la persistance puis fermeture
+		await page.getByRole('button', { name: /Recadrer \/ Couper/i }).click();
+		await expect(videoCropDialog).toBeVisible();
+		await videoCropDialog.getByRole('button', { name: 'Annuler' }).click();
+		await expect(videoCropDialog).toBeHidden();
+
+		// 6. Publication (passe par /api/posts/async en arrière-plan)
+		const asyncResponsePromise = page.waitForResponse(
+			(res) => res.url().includes('/api/posts/async') && res.request().method() === 'POST',
+			{ timeout: 15000 }
+		);
+		await page.locator('button.btn-publish:has-text("Publier")').click();
+		const asyncRes = await asyncResponsePromise;
+		expect(asyncRes.status()).toBe(202);
+		const asyncJson = (await asyncRes.json()) as { success?: boolean; jobId?: string };
+		expect(asyncJson.success).toBe(true);
+		expect(asyncJson.jobId).toBeTruthy();
+
+		// 7. Attendre la fin du traitement FFmpeg côté serveur
+		let finalPostId: string | null = null;
+		for (let i = 0; i < 30; i++) {
+			const statusRes = await page.request.get(`/api/posts/async/${asyncJson.jobId}`);
+			expect(statusRes.status()).toBe(200);
+			const statusJson = (await statusRes.json()) as {
+				job: { status: string; postId: string | null; error: string | null };
+			};
+			if (statusJson.job.status === 'done') {
+				finalPostId = statusJson.job.postId;
+				break;
+			}
+			expect(statusJson.job.status).not.toBe('error');
+			await page.waitForTimeout(300);
+		}
+
+		expect(finalPostId).toBeTruthy();
+		await page.goto(`/post/${finalPostId}`);
+		await expect(page.locator('.carousel-item video')).toBeVisible({ timeout: 10000 });
 	});
 });

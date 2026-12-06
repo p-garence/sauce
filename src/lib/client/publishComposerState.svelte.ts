@@ -93,21 +93,37 @@ export class PublishComposerState {
 				return;
 			}
 
-			const restoredItems: EditorCarouselItem[] = snapshot.items.map((item) => {
-				let url = item.serverUrl || '';
-				if (item.file && browser) {
-					url = URL.createObjectURL(item.file);
-				}
-				return {
-					id: item.id || generateId(),
-					type: item.type,
-					text: item.text || '',
-					url,
-					poster: item.poster,
-					file: item.file || null,
-					align: item.align
-				};
-			});
+			const restoredItems: EditorCarouselItem[] = await Promise.all(
+				snapshot.items.map(async (item) => {
+					let restoredFile = item.file || null;
+					let url = item.serverUrl || '';
+					if (restoredFile && browser) {
+						if (item.type === 'video' || restoredFile.type.startsWith('video/')) {
+							try {
+								const buffer = await restoredFile.arrayBuffer();
+								restoredFile = new File([buffer], restoredFile.name || 'video.mp4', {
+									type: restoredFile.type || 'video/mp4',
+									lastModified: restoredFile.lastModified
+								});
+							} catch {
+								// Garder le File d'origine en repli
+							}
+						}
+						url = URL.createObjectURL(restoredFile);
+					}
+					return {
+						id: item.id || generateId(),
+						type: item.type,
+						text: item.text || '',
+						url,
+						poster: item.poster,
+						file: restoredFile,
+						align: item.align,
+						videoCrop: item.videoCrop ?? null,
+						videoTrim: item.videoTrim ?? null
+					};
+				})
+			);
 
 			this.activeDraftId = snapshot.activeDraftId || null;
 			this.items = restoredItems.length > 0 ? restoredItems : [createEmptyTextItem('left')];
@@ -154,7 +170,21 @@ export class PublishComposerState {
 				serverUrl: item.url && !item.url.startsWith('blob:') ? item.url : '',
 				poster: item.poster,
 				file: item.file || null,
-				align: item.align
+				align: item.align,
+				videoCrop: item.videoCrop
+					? {
+							x: item.videoCrop.x,
+							y: item.videoCrop.y,
+							width: item.videoCrop.width,
+							height: item.videoCrop.height
+						}
+					: null,
+				videoTrim: item.videoTrim
+					? {
+							start: item.videoTrim.start,
+							end: item.videoTrim.end
+						}
+					: null
 			}));
 
 			void saveComposerSnapshot({
@@ -248,7 +278,27 @@ export class PublishComposerState {
 					layout.push({ type: 'text', text: item.text, align: item.align });
 				}
 			} else if (item.file) {
-				layout.push({ type: 'media' });
+				layout.push({
+					type: 'media',
+					...(item.type === 'video' && item.videoCrop
+						? {
+								videoCrop: {
+									x: item.videoCrop.x,
+									y: item.videoCrop.y,
+									width: item.videoCrop.width,
+									height: item.videoCrop.height
+								}
+							}
+						: {}),
+					...(item.type === 'video' && item.videoTrim
+						? {
+								videoTrim: {
+									start: item.videoTrim.start,
+									end: item.videoTrim.end
+								}
+							}
+						: {})
+				});
 				files.push(item.file);
 			} else if (item.url && item.url.startsWith('/media/')) {
 				layout.push({

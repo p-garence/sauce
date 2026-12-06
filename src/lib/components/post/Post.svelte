@@ -289,7 +289,7 @@
 		background-color: var(--bg-surface, #ffffff);
 		border-bottom: 1px solid var(--border-color, #eaeaea);
 		padding: 16px 0;
-		max-width: 600px;
+		max-width: 500px;
 		margin: 0 auto;
 		display: flex;
 		flex-direction: column;

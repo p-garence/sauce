@@ -3,24 +3,40 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import sharp from 'sharp';
-import type { CarouselItem } from '$lib/types';
+import type { CarouselItem, VideoCropRect, VideoTrimRange } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { formatBytes } from '$lib/utils/format';
 import { UPLOAD_DIR } from './config';
+import { buildVideoFilterGraph, buildVideoTrimArgs } from './videoCrop';
+
+export interface CompressVideoOptions {
+	videoCrop?: VideoCropRect | null;
+	videoTrim?: VideoTrimRange | null;
+}
 
 /**
- * Compresse une vidéo en utilisant FFmpeg natif (H.264 / AAC)
+ * Compresse une vidéo en utilisant FFmpeg natif (H.264 / AAC), avec recadrage spatial et découpe temporelle optionnels.
  * @param inputPath Chemin absolu du fichier source
  * @param outputPath Chemin absolu du fichier de destination
+ * @param options Options de recadrage spatial et de découpe temporelle
  */
-export function compressVideo(inputPath: string, outputPath: string): Promise<void> {
+export function compressVideo(
+	inputPath: string,
+	outputPath: string,
+	options?: CompressVideoOptions
+): Promise<void> {
 	return new Promise((resolve, reject) => {
+		const videoFilter = buildVideoFilterGraph(options?.videoCrop);
+		const trimArgs = buildVideoTrimArgs(options?.videoTrim);
+
 		// Arguments standards pour le web (compatibilité universelle, plafond 720p/1280px et encodage rapide)
 		const args = [
+			...trimArgs.preInput,
 			'-i',
 			inputPath,
+			...trimArgs.postInput,
 			'-vf',
-			"scale='min(1280,iw)':-2",
+			videoFilter,
 			'-vcodec',
 			'libx264',
 			'-crf',
@@ -105,11 +121,19 @@ export function extractVideoPoster(inputPath: string, outputPath: string): Promi
 	});
 }
 
+export interface SaveUploadedFileOptions {
+	videoCrop?: VideoCropRect | null;
+	videoTrim?: VideoTrimRange | null;
+}
+
 /**
  * Écrit un fichier uploadé sur le disque, convertit les images en WebP
- * et compresse les vidéos en MP4 optimisé.
+ * et compresse les vidéos en MP4 optimisé (avec recadrage spatial et trim optionnels).
  */
-export async function saveUploadedFile(file: File): Promise<CarouselItem> {
+export async function saveUploadedFile(
+	file: File,
+	options?: SaveUploadedFileOptions
+): Promise<CarouselItem> {
 	const settings = await getInstanceSettings();
 	const maxMediaSizeMb = settings.mediaSettings.maxMediaSizeMb;
 	const maxBytes = maxMediaSizeMb * 1024 * 1024;
@@ -137,8 +161,11 @@ export async function saveUploadedFile(file: File): Promise<CarouselItem> {
 		await fs.writeFile(tempFilePath, buffer);
 
 		try {
-			// 2. Compresser avec FFmpeg
-			await compressVideo(tempFilePath, finalFilePath);
+			// 2. Compresser (et recadrer / couper si demandé) avec FFmpeg
+			await compressVideo(tempFilePath, finalFilePath, {
+				videoCrop: options?.videoCrop,
+				videoTrim: options?.videoTrim
+			});
 			// 3. Extraire une vignette poster WebP
 			await extractVideoPoster(finalFilePath, posterFilePath).catch((err) => {
 				console.warn('Génération poster vidéo ignorée:', err);

@@ -73,6 +73,24 @@ export type CarouselItem = {
 };
 
 /**
+ * Coordonnées de recadrage spatial normalisées (entre 0 et 1) relatives aux dimensions natives de la vidéo.
+ */
+export interface VideoCropRect {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/**
+ * Plage temporelle de découpe vidéo (en secondes).
+ */
+export interface VideoTrimRange {
+	start: number;
+	end: number;
+}
+
+/**
  * Item d'édition utilisé côté client par l'éditeur de carrousel (publier / modifier_post).
  * `file` (création) et `isUploading` (édition) sont optionnels car utilisés
  * différemment selon le contexte : upload différé à la soumission vs upload immédiat.
@@ -86,6 +104,8 @@ export type EditorCarouselItem = {
 	file?: File | null;
 	isUploading?: boolean;
 	align?: 'left' | 'center' | 'right';
+	videoCrop?: VideoCropRect | null;
+	videoTrim?: VideoTrimRange | null;
 };
 
 export type PostVisibility = (typeof postVisibilityEnum.enumValues)[number];
@@ -501,7 +521,7 @@ export interface InstanceSettingsData {
 
 export type PublishLayoutItem =
 	| { type: 'text'; text: string; align?: 'left' | 'center' | 'right' }
-	| { type: 'media' }
+	| { type: 'media'; videoCrop?: VideoCropRect | null; videoTrim?: VideoTrimRange | null }
 	| {
 			type: 'existing_media';
 			url: string;

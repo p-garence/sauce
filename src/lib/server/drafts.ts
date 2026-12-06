@@ -225,7 +225,10 @@ export async function saveUserDraft(input: SavePostDraftInput): Promise<PostDraf
 				const file = files[fileIndex++];
 				if (!file || file.size === 0) continue;
 
-				const saved = await saveUploadedFile(file);
+				const saved = await saveUploadedFile(file, {
+					videoCrop: item.videoCrop,
+					videoTrim: item.videoTrim
+				});
 				finalCarousel.push(saved);
 				newlyUploadedMedia.push(saved);
 

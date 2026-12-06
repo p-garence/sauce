@@ -5,7 +5,7 @@
  */
 
 import { browser } from '$app/environment';
-import type { PostVisibility } from '$lib/types';
+import type { PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
 
 const DB_NAME = 'sauce_social_composer';
 const DB_VERSION = 1;
@@ -20,6 +20,8 @@ export interface PersistedComposerItem {
 	poster?: string;
 	file: File | null;
 	align?: 'left' | 'center' | 'right';
+	videoCrop?: VideoCropRect | null;
+	videoTrim?: VideoTrimRange | null;
 }
 
 export interface PersistedComposerSnapshot {

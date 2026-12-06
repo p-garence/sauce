@@ -32,9 +32,94 @@
 
 	let richInputRef = $state<RichTextInput | null>(null);
 	let mentionRef: MentionSuggestions | undefined = $state();
+	let previewVideoEl = $state<HTMLVideoElement | null>(null);
+	let videoNaturalW = $state(16);
+	let videoNaturalH = $state(9);
+	let isPreviewMuted = $state(true);
+	let isPreviewPaused = $state(false);
+
+	let croppedAspectRatio = $derived.by(() => {
+		if (!item.videoCrop || videoNaturalW <= 0 || videoNaturalH <= 0) return null;
+		const w = videoNaturalW * item.videoCrop.width;
+		const h = videoNaturalH * item.videoCrop.height;
+		return h > 0 ? w / h : null;
+	});
+
+	let canEditMedia = $derived(
+		Boolean(onEditMedia) && (item.type === 'image' || (item.type === 'video' && Boolean(item.file)))
+	);
+
+	function formatShortTime(seconds: number): string {
+		const mins = Math.floor(seconds / 60);
+		const secs = Math.floor(seconds % 60);
+		return `${mins}:${secs.toString().padStart(2, '0')}`;
+	}
+
+	let videoEditBadge = $derived.by(() => {
+		if (item.type !== 'video') return '';
+		const parts: string[] = [];
+		if (item.videoCrop) parts.push('Recadrée 4:5');
+		if (item.videoTrim) {
+			parts.push(
+				`${formatShortTime(item.videoTrim.start)} – ${formatShortTime(item.videoTrim.end)}`
+			);
+		}
+		return parts.join(' · ');
+	});
 
 	function handleEmojiSelect(emoji: EmojiItem) {
 		richInputRef?.insertEmoji(emoji);
+	}
+
+	function handleVideoMetadata(e: Event) {
+		const el = e.currentTarget as HTMLVideoElement;
+		if (el.videoWidth > 0 && el.videoHeight > 0) {
+			videoNaturalW = el.videoWidth;
+			videoNaturalH = el.videoHeight;
+		}
+		if (item.videoTrim && item.videoTrim.start > 0) {
+			el.currentTime = item.videoTrim.start;
+		}
+		isPreviewPaused = el.paused;
+	}
+
+	function handleVideoTimeUpdate(e: Event) {
+		const trim = item.videoTrim;
+		if (!trim) return;
+		const el = e.currentTarget as HTMLVideoElement;
+		if (el.currentTime >= trim.end - 0.03) {
+			el.currentTime = trim.start;
+		}
+	}
+
+	function toggleCroppedVideoPlayback(e?: Event) {
+		e?.stopPropagation();
+		if (!previewVideoEl) return;
+		if (previewVideoEl.paused) {
+			if (previewVideoEl.readyState === 0) {
+				previewVideoEl.load();
+			}
+			if (
+				item.videoTrim &&
+				(previewVideoEl.currentTime < item.videoTrim.start ||
+					previewVideoEl.currentTime >= item.videoTrim.end - 0.05)
+			) {
+				previewVideoEl.currentTime = item.videoTrim.start;
+			}
+			void previewVideoEl.play().catch(() => {
+				isPreviewPaused = true;
+			});
+		} else {
+			previewVideoEl.pause();
+		}
+	}
+
+	function togglePreviewMute(e: MouseEvent) {
+		e.stopPropagation();
+		isPreviewMuted = !isPreviewMuted;
+		if (previewVideoEl) {
+			previewVideoEl.muted = isPreviewMuted;
+		}
 	}
 </script>
 
@@ -77,16 +162,128 @@
 				</div>
 			{/if}
 			{#if item.type === 'video'}
-				<video src={item.url} controls autoplay muted loop playsinline></video>
+				{#if item.videoCrop}
+					<div
+						class="video-crop-viewport"
+						style={`aspect-ratio: ${croppedAspectRatio ?? 0.8}; --crop-x: ${item.videoCrop.x}; --crop-y: ${item.videoCrop.y}; --crop-w: ${item.videoCrop.width}; --crop-h: ${item.videoCrop.height};`}
+						role="button"
+						tabindex="0"
+						aria-label={isPreviewPaused
+							? "Lire l'aperçu vidéo recadré"
+							: "Mettre en pause l'aperçu vidéo recadré"}
+						onclick={toggleCroppedVideoPlayback}
+						onkeydown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								toggleCroppedVideoPlayback();
+							}
+						}}
+					>
+						<!-- svelte-ignore a11y_media_has_caption -->
+						<video
+							bind:this={previewVideoEl}
+							bind:muted={isPreviewMuted}
+							class="cropped-video"
+							src={item.url}
+							autoplay
+							loop
+							playsinline
+							onloadedmetadata={handleVideoMetadata}
+							ontimeupdate={handleVideoTimeUpdate}
+							onplay={() => (isPreviewPaused = false)}
+							onpause={() => (isPreviewPaused = true)}
+						></video>
+
+						{#if isPreviewPaused}
+							<div class="preview-play-indicator" aria-hidden="true">
+								<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+									<polygon points="6 4 20 12 6 20 6 4" />
+								</svg>
+							</div>
+						{/if}
+					</div>
+					<div class="preview-video-controls">
+						<button
+							type="button"
+							class="btn-preview-control"
+							onclick={toggleCroppedVideoPlayback}
+							aria-label={isPreviewPaused ? 'Lire la vidéo' : 'Mettre en pause'}
+						>
+							{#if isPreviewPaused}
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+									<polygon points="6 4 20 12 6 20 6 4" />
+								</svg>
+							{:else}
+								<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+									<rect x="6" y="4" width="4" height="16" rx="1" />
+									<rect x="14" y="4" width="4" height="16" rx="1" />
+								</svg>
+							{/if}
+						</button>
+						<button
+							type="button"
+							class="btn-preview-control"
+							onclick={togglePreviewMute}
+							aria-label={isPreviewMuted ? 'Activer le son' : 'Couper le son'}
+						>
+							{#if isPreviewMuted}
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								>
+									<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+									<line x1="22" y1="9" x2="16" y2="15" />
+									<line x1="16" y1="9" x2="22" y2="15" />
+								</svg>
+							{:else}
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								>
+									<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+									<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+									<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+								</svg>
+							{/if}
+						</button>
+					</div>
+				{:else}
+					<video
+						src={item.url}
+						controls
+						autoplay
+						muted
+						loop
+						playsinline
+						onloadedmetadata={handleVideoMetadata}
+						ontimeupdate={handleVideoTimeUpdate}
+					></video>
+				{/if}
+				{#if videoEditBadge}
+					<span class="crop-active-badge">{videoEditBadge}</span>
+				{/if}
 			{:else}
 				<img src={item.url} alt="Aperçu de la slide" />
 			{/if}
 		</div>
 
 		<div class="media-overlay-actions">
-			{#if (item.type === 'image' || !item.type.startsWith('video')) && onEditMedia}
+			{#if canEditMedia && onEditMedia}
 				<button type="button" class="btn-pill" onclick={onEditMedia}>
-					<Icon name="action.edit" size={14} /> Modifier
+					<Icon name="action.edit" size={14} />
+					{item.type === 'video' ? 'Recadrer / Couper' : 'Modifier'}
 				</button>
 			{/if}
 			{#if onRemove}
@@ -177,6 +374,92 @@
 		height: 100%;
 		object-fit: cover;
 		display: block;
+	}
+
+	.video-crop-viewport {
+		position: relative;
+		overflow: hidden;
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: 100%;
+		background: #000;
+		cursor: pointer;
+	}
+
+	.media-slide video.cropped-video {
+		position: absolute;
+		width: calc(100% / var(--crop-w, 1));
+		height: calc(100% / var(--crop-h, 1));
+		left: calc(-100% * var(--crop-x, 0) / var(--crop-w, 1));
+		top: calc(-100% * var(--crop-y, 0) / var(--crop-h, 1));
+		max-width: none;
+		max-height: none;
+		object-fit: fill;
+		pointer-events: none;
+	}
+
+	.preview-play-indicator {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 52px;
+		height: 52px;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(6px);
+		color: #ffffff;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding-left: 3px;
+		pointer-events: none;
+		z-index: 4;
+	}
+
+	.crop-active-badge {
+		position: absolute;
+		bottom: 12px;
+		left: 12px;
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: rgba(37, 99, 235, 0.85);
+		color: #ffffff;
+		font-size: 0.75rem;
+		font-weight: 600;
+		backdrop-filter: blur(4px);
+		z-index: 10;
+		pointer-events: none;
+	}
+
+	.preview-video-controls {
+		position: absolute;
+		bottom: 12px;
+		right: 12px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		z-index: 10;
+	}
+
+	.btn-preview-control {
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		background: rgba(0, 0, 0, 0.6);
+		color: #ffffff;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		backdrop-filter: blur(4px);
+		transition: background 0.15s ease;
+	}
+
+	.btn-preview-control:hover {
+		background: rgba(0, 0, 0, 0.85);
 	}
 
 	.upload-loader {

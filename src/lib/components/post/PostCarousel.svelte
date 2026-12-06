@@ -73,6 +73,14 @@
 		width: 100%;
 		background-color: #111;
 	}
+	@media (min-width: 600px) {
+		.carousel-wrapper {
+			max-width: min(100%, calc(70dvh * 4 / 5));
+			margin-inline: auto;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+	}
 	.nav-arrow {
 		position: absolute;
 		top: 50%;

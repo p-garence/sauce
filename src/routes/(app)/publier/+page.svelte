@@ -47,6 +47,9 @@
 	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import DraftToolbar from '$lib/components/post/editor/DraftToolbar.svelte';
 	import DraftsModal from '$lib/components/post/editor/DraftsModal.svelte';
+	import VideoCropModal, {
+		type VideoEditResult
+	} from '$lib/components/post/editor/VideoCropModal.svelte';
 	import StoryCreator from '$lib/components/stories/StoryCreator.svelte';
 
 	interface Props {
@@ -72,6 +75,10 @@
 	let isLoadingDrafts = $state(false);
 	let isDraftActionBusy = $state(false);
 	let pendingRemoveIndex = $state<number | null>(null);
+	let videoCropIndex = $state<number | null>(null);
+	let videoCropItem = $derived(
+		videoCropIndex !== null ? (publishComposer.items[videoCropIndex] ?? null) : null
+	);
 
 	let drafts = $state<PostDraftSummary[]>(untrack(() => data.initialDrafts || []));
 
@@ -157,7 +164,10 @@
 			publishComposer.attachedEmojiSetId,
 			publishComposer.customTags.join(','),
 			publishComposer.removedTags.join(','),
-			...publishComposer.items.map((i) => `${i.id}:${i.type}:${i.text}:${i.align || ''}:${i.url}`)
+			...publishComposer.items.map(
+				(i) =>
+					`${i.id}:${i.type}:${i.text}:${i.align || ''}:${i.url}:${i.videoCrop ? `${i.videoCrop.x},${i.videoCrop.y},${i.videoCrop.width},${i.videoCrop.height}` : ''}:${i.videoTrim ? `${i.videoTrim.start},${i.videoTrim.end}` : ''}`
+			)
 		].join('|');
 		void _fingerprint;
 
@@ -200,8 +210,17 @@
 				return true;
 			});
 
-			if (validFiles.length > 0) {
-				mediaEditor.open(validFiles, '4:5', onEditorSave);
+			const imageFiles = validFiles.filter((file) => !file.type.startsWith('video'));
+			const videoFiles = validFiles.filter((file) => file.type.startsWith('video'));
+
+			for (const videoFile of videoFiles) {
+				onEditorSave(videoFile);
+			}
+
+			if (imageFiles.length > 0) {
+				mediaEditor.open(imageFiles, '4:5', onEditorSave);
+			} else if (videoFiles.length === 1) {
+				videoCropIndex = publishComposer.currentIndex;
 			}
 			target.value = '';
 		}
@@ -213,7 +232,9 @@
 			type: croppedFile.type.startsWith('video') ? 'video' : 'image',
 			text: '',
 			url: URL.createObjectURL(croppedFile),
-			file: croppedFile
+			file: croppedFile,
+			videoCrop: null,
+			videoTrim: null
 		};
 
 		if (
@@ -233,6 +254,13 @@
 	async function editMediaItem(index: number) {
 		const item = publishComposer.items[index];
 		if (!item) return;
+
+		if (item.type === 'video') {
+			if (item.file) {
+				videoCropIndex = index;
+			}
+			return;
+		}
 
 		let fileToEdit = item.file;
 		if (!fileToEdit && item.url) {
@@ -262,6 +290,20 @@
 				publishComposer.schedulePersist(true);
 			});
 		}
+	}
+
+	function handleApplyVideoEdit(result: VideoEditResult) {
+		if (videoCropIndex === null) return;
+		const item = publishComposer.items[videoCropIndex];
+		if (item && item.type === 'video') {
+			publishComposer.items[videoCropIndex] = {
+				...item,
+				videoCrop: result.crop,
+				videoTrim: result.trim
+			};
+			publishComposer.schedulePersist(true);
+		}
+		videoCropIndex = null;
 	}
 
 	function addTextPanel() {
@@ -779,6 +821,15 @@
 	onClose={() => (isDraftModalOpen = false)}
 	onSelectDraft={handleSelectDraft}
 	onDeleteDraft={handleDeleteDraft}
+/>
+
+<VideoCropModal
+	open={videoCropIndex !== null && videoCropItem?.type === 'video'}
+	videoUrl={videoCropItem?.url || ''}
+	initialCrop={videoCropItem?.videoCrop ?? null}
+	initialTrim={videoCropItem?.videoTrim ?? null}
+	onCancel={() => (videoCropIndex = null)}
+	onApply={handleApplyVideoEdit}
 />
 
 {#if pendingRemoveIndex !== null}
