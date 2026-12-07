@@ -414,3 +414,59 @@ export async function getFilteredPosts(
 
 	return { posts: fetchedPosts, nextCursor };
 }
+
+/**
+ * Récupère les publications publiques chronologiques de l'instance pour le mode visiteur public
+ * (posts `visibility = 'public'` d'auteurs ayant `isPublicProfile = true`, ainsi que les posts système).
+ */
+export async function getPublicChronologicalPosts(
+	limitCount?: number,
+	cursor?: CursorData | null
+): Promise<{ posts: PostData[]; nextCursor: CursorData | null }> {
+	const settings = await getInstanceSettings();
+	const effectiveLimit = limitCount ?? settings.performanceSettings.postsPerScroll;
+
+	const conditions: SQL[] = [canSeePost(null)];
+	const {
+		conditions: sortConditions,
+		orderByClause,
+		randomSeed
+	} = buildSortStrategy('chrono', cursor);
+	conditions.push(...sortConditions);
+
+	const dbPosts = await db.query.posts.findMany({
+		limit: effectiveLimit,
+		orderBy: orderByClause,
+		where: and(...conditions),
+		extras: {
+			isLiked: sql<boolean>`false`.as('is_liked'),
+			isHidden: sql<boolean>`false`.as('is_hidden'),
+			isFollowingAuthor: sql<boolean>`false`.as('is_following_author')
+		},
+		with: {
+			author: { columns: { id: true, username: true, name: true, image: true } },
+			iconSet: {
+				with: {
+					owner: { columns: { id: true, username: true, name: true, image: true } }
+				}
+			},
+			emojiSet: {
+				with: {
+					owner: { columns: { id: true, username: true, name: true, image: true } }
+				}
+			}
+		}
+	});
+
+	const postIds = dbPosts.map((p) => p.id);
+	const tagsMap = await getTagsForPosts(postIds);
+	const formattedPosts = formatPosts(dbPosts as unknown as DbPostRow[], tagsMap);
+
+	let nextCursor: CursorData | null = null;
+	if (formattedPosts.length === effectiveLimit) {
+		const lastPost = formattedPosts[formattedPosts.length - 1];
+		nextCursor = buildNextCursor(lastPost, 'chrono', randomSeed);
+	}
+
+	return { posts: formattedPosts, nextCursor };
+}

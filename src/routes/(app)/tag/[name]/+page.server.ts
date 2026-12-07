@@ -7,14 +7,16 @@ import type { PostSortMode } from '$lib/types';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const { sessionUser } = await parent();
-	if (!sessionUser) throw redirect(302, '/login');
+	const settings = await getInstanceSettings();
+	if (!sessionUser && !settings.privacySettings.isPublicInstance) {
+		throw redirect(302, '/login');
+	}
 	const tagName = decodeURIComponent(params.name);
 	const sortMode = (url.searchParams.get('sort') as PostSortMode) || 'chrono';
-	const settings = await getInstanceSettings();
 
 	const result = await getPostsByTag(
 		tagName,
-		sessionUser.id,
+		sessionUser?.id ?? null,
 		settings.performanceSettings.postsPerGrid,
 		sortMode,
 		null

@@ -228,26 +228,24 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 
 		// Victor commente le post public d'Inès
 		const commentSecretText = `Commentaire discret de Victor ${Date.now()}`;
-		const commentRes = await pageA.request.post(`/api/posts/${inesPostId}/comments`, {
-			data: { content: commentSecretText }
+		const commentRes = await pageA.request.post('/api/comments', {
+			data: { postId: inesPostId, content: commentSecretText }
 		});
-		expect(commentRes.status()).toBe(201);
+		expect(commentRes.status()).toBe(200);
 
 		// Inès (non abonnée à Victor) récupère les commentaires : placeholder "Profil privé" / "Commentaire privé"
-		const commentsListRes = await pageB.request.get(`/api/posts/${inesPostId}/comments`);
+		const commentsListRes = await pageB.request.get(`/api/comments?postId=${inesPostId}`);
 		expect(commentsListRes.status()).toBe(200);
-		const commentsJson = (await commentsListRes.json()) as {
-			comments: Array<{
-				content: string;
-				isPrivate?: boolean;
-				author?: { name?: string };
-			}>;
-		};
-		const privateComment = commentsJson.comments.find((c) => c.isPrivate);
+		const commentsList = (await commentsListRes.json()) as Array<{
+			content: string;
+			isPrivate?: boolean;
+			author?: { name?: string };
+		}>;
+		const privateComment = commentsList.find((c) => c.isPrivate);
 		expect(privateComment).toBeTruthy();
 		expect(privateComment?.content).toBe('Commentaire privé');
 		expect(privateComment?.author?.name).toBe('Profil privé');
-		expect(JSON.stringify(commentsJson)).not.toContain(commentSecretText);
+		expect(JSON.stringify(commentsList)).not.toContain(commentSecretText);
 	});
 
 	test("11. Profil privé : demande d'abonnement obligatoire puis accès complet après acceptation", async () => {
@@ -276,5 +274,34 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 		await pageB.goto(`/profil/${userA.username}`);
 		await expect(pageB.locator('.private-profile-gate')).toBeHidden();
 		await expect(pageB.locator('body')).toContainText('Post Public de Victor');
+	});
+
+	test('12. Mode visiteur public : /login -> "Voir la partie publique" -> /public -> profil public', async ({
+		browser
+	}) => {
+		const guestContext = await browser.newContext();
+		const guestPage = await guestContext.newPage();
+
+		// 1. Arrivée sur /login : le bouton "Voir la partie publique" est visible
+		await guestPage.goto('/login');
+		const publicLink = guestPage.getByRole('link', { name: 'Voir la partie publique' });
+		await expect(publicLink).toBeVisible();
+
+		// 2. Navigation vers /public
+		await publicLink.click();
+		await guestPage.waitForURL(/\/public/, { timeout: 10000 });
+		await expect(guestPage.locator('.public-pill')).toContainText('Partie publique');
+
+		// 3. Le post public d'Inès (profil public) est visible, mais pas les posts de Victor (profil privé)
+		await expect(guestPage.locator('body')).toContainText('Post Public Inès');
+		await expect(guestPage.locator('body')).not.toContainText('Post Public de Victor');
+		await expect(guestPage.locator('body')).not.toContainText('Post Ultra Secret de Victor');
+
+		// 4. Clic sur le profil public d'Inès -> accessible sans connexion
+		await guestPage.goto(`/profil/${userB.username}`);
+		await expect(guestPage.locator('.private-profile-gate')).toBeHidden();
+		await expect(guestPage.locator('body')).toContainText('Inès Tiers');
+
+		await guestContext.close();
 	});
 });

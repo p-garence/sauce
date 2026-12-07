@@ -144,7 +144,7 @@
 			? 'Profil privé'
 			: data.profile.name || data.profile.username || ''}
 		username={data.isLocked && !data.sessionUser ? '' : data.profile.username || ''}
-		back_location={data.sessionUser ? '/flux' : '/login'}
+		back_location={data.sessionUser ? '/flux' : '/public'}
 	/>
 
 	{#if data.isLocked && !data.sessionUser}

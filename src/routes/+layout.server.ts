@@ -63,10 +63,16 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 				throw redirect(302, '/login');
 			}
 		} else {
-			const publicRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe'];
+			const publicRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe', '/public'];
 			const isPublicPostRoute = normalizedPath.startsWith('/post/');
 			const isPublicProfileRoute = /^\/profil\/[^/]+$/.test(normalizedPath);
-			if (!isPublicPostRoute && !isPublicProfileRoute && !publicRoutes.includes(normalizedPath)) {
+			const isPublicTagRoute = /^\/tag\/[^/]+$/.test(normalizedPath);
+			if (
+				!isPublicPostRoute &&
+				!isPublicProfileRoute &&
+				!isPublicTagRoute &&
+				!publicRoutes.includes(normalizedPath)
+			) {
 				throw redirect(302, '/login');
 			}
 		}

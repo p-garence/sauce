@@ -81,7 +81,7 @@
 </script>
 
 <div class="tag-page">
-	<PageHeader title="#{data.tagName}" back_location="/flux" />
+	<PageHeader title="#{data.tagName}" back_location={data.sessionUser ? '/flux' : '/public'} />
 
 	<header class="tag-header">
 		<div class="tag-icon-circle">#</div>

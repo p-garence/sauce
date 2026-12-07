@@ -3,8 +3,19 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 
 	let { form } = $props();
+
+	let instanceName = $derived(
+		page.data.instanceSettings?.generalSettings?.instanceName?.trim() || ''
+	);
+	let instanceDescription = $derived(
+		page.data.instanceSettings?.generalSettings?.instanceDescription?.trim() || ''
+	);
+	let isPublicInstance = $derived(
+		page.data.instanceSettings?.privacySettings?.isPublicInstance !== false
+	);
 
 	// Modes : 'login' | 'register' | 'forgot'
 	let mode = $state<'login' | 'register' | 'forgot'>('login');
@@ -91,6 +102,17 @@
 </script>
 
 <main class="auth-container">
+	{#if instanceName || instanceDescription}
+		<header class="instance-intro">
+			{#if instanceName}
+				<h1>{instanceName}</h1>
+			{/if}
+			{#if instanceDescription}
+				<p>{instanceDescription}</p>
+			{/if}
+		</header>
+	{/if}
+
 	<div class="auth-box">
 		{#if mode !== 'forgot'}
 			<div class="tabs">
@@ -270,6 +292,13 @@
 			</form>
 		{/if}
 	</div>
+
+	{#if isPublicInstance}
+		<div class="public-access-card">
+			<p>Découvrir les publications publiques sans compte</p>
+			<a href={resolve('/public')} class="btn-public-access">Voir la partie publique</a>
+		</div>
+	{/if}
 </main>
 
 <style>
@@ -281,6 +310,24 @@
 		min-height: 100vh;
 		background: #fafafa;
 	}
+	.instance-intro {
+		width: 100%;
+		max-width: 400px;
+		text-align: center;
+		margin-bottom: 20px;
+	}
+	.instance-intro h1 {
+		margin: 0;
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: #111827;
+	}
+	.instance-intro p {
+		margin: 6px 0 0;
+		font-size: 0.92rem;
+		color: #6b7280;
+		line-height: 1.45;
+	}
 	.auth-box {
 		background: white;
 		padding: 32px;
@@ -289,6 +336,48 @@
 		width: 100%;
 		max-width: 400px;
 		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+	}
+	.public-access-card {
+		margin-top: 16px;
+		width: 100%;
+		max-width: 400px;
+		background: #ffffff;
+		border: 1px solid #eaeaea;
+		border-radius: 12px;
+		padding: 16px 20px;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		box-sizing: border-box;
+	}
+	.public-access-card p {
+		margin: 0;
+		font-size: 0.88rem;
+		color: #4b5563;
+	}
+	.btn-public-access {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		padding: 10px 16px;
+		border-radius: 8px;
+		border: 1px solid #d1d5db;
+		background: #f9fafb;
+		color: #111827;
+		text-decoration: none;
+		font-size: 0.92rem;
+		font-weight: 600;
+		box-sizing: border-box;
+		transition:
+			background 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.btn-public-access:hover {
+		background: #f3f4f6;
+		border-color: #9ca3af;
 	}
 
 	.tabs {

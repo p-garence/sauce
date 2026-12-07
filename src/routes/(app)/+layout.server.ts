@@ -12,11 +12,17 @@ export const load: LayoutServerLoad = async ({ parent, url }) => {
 	const { session } = await parent();
 
 	if (!session) {
-		const isPublicPostRoute = url.pathname.startsWith('/post/');
-		const isPublicProfileRoute = /^\/profil\/[^/]+$/.test(url.pathname);
-		if (isPublicPostRoute || isPublicProfileRoute) {
+		const normalizedPath =
+			url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
+		const isPublicVisitorRoute =
+			normalizedPath === '/public' ||
+			normalizedPath.startsWith('/post/') ||
+			/^\/profil\/[^/]+$/.test(normalizedPath) ||
+			/^\/tag\/[^/]+$/.test(normalizedPath);
+
+		if (isPublicVisitorRoute) {
 			const instanceSettingsData = await getInstanceSettings();
-			if (isPublicProfileRoute && !instanceSettingsData.privacySettings.isPublicInstance) {
+			if (!instanceSettingsData.privacySettings.isPublicInstance) {
 				throw redirect(302, '/login');
 			}
 			return {

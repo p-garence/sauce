@@ -139,8 +139,13 @@
 				<span class="label">Réglages</span>
 			</a>
 		{:else}
-			<a href={resolve('/login')} class="nav-item active">
-				<span class="label">Se connecter pour interagir</span>
+			<a href={resolve('/public')} class="nav-item" class:active={page.url.pathname === '/public'}>
+				<span class="icon"><Icon name="nav.feed" size={22} /></span>
+				<span class="label">Flux public</span>
+			</a>
+			<a href={resolve('/login')} class="nav-item">
+				<span class="icon"><Icon name="status.lock" size={22} /></span>
+				<span class="label">Connexion</span>
 			</a>
 		{/if}
 	</nav>
