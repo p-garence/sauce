@@ -791,6 +791,11 @@
 						L'instance étant configurée en mode privé, les nouvelles publications ne peuvent pas
 						être publiques.
 					</p>
+				{:else if page.data.sessionUser?.profileVisibility?.isPublicProfile === false && publishComposer.visibility === 'public'}
+					<p class="private-instance-note">
+						Votre profil est actuellement privé : ce post public ne sera visible que par vos abonnés
+						tant que vous ne repassez pas votre profil en public.
+					</p>
 				{/if}
 
 				<div class="submit-section">

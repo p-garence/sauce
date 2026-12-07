@@ -61,7 +61,9 @@ export async function toggleFollow(
 				.from(userTable)
 				.where(eq(userTable.id, targetId));
 
-			const requiresRequest = targetUser?.profileVisibility?.requireFollowRequest;
+			const requiresRequest =
+				targetUser?.profileVisibility?.requireFollowRequest ||
+				targetUser?.profileVisibility?.isPublicProfile === false;
 			const newStatus = requiresRequest ? 'pending' : 'accepted';
 
 			// B. Insérer le follow (ou demande)

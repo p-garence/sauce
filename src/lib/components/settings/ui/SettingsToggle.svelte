@@ -4,24 +4,26 @@
 		description = '',
 		checked = $bindable(false),
 		name = '',
+		disabled = false,
 		onchange // 👈 1. On accepte la prop onchange
 	}: {
 		title: string;
 		description?: string;
 		checked?: boolean;
 		name?: string;
+		disabled?: boolean;
 		onchange?: (event: Event) => void; // 👈 2. On type l'événement
 	} = $props();
 </script>
 
-<label class="setting-row">
+<label class="setting-row" class:disabled>
 	<div class="setting-text">
 		<strong>{title}</strong>
 		{#if description}<p>{description}</p>{/if}
 	</div>
 	<div class="switch">
 		<!-- 👇 3. On transmet l'événement au vrai checkbox -->
-		<input type="checkbox" bind:checked {name} {onchange} />
+		<input type="checkbox" bind:checked {name} {disabled} {onchange} />
 		<span class="slider"></span>
 	</div>
 </label>
@@ -36,6 +38,11 @@
 		border-bottom: 1px solid #f1f5f9;
 		cursor: pointer;
 		gap: 16px;
+		transition: opacity 0.15s ease;
+	}
+	.setting-row.disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
 	}
 	.setting-row:last-child {
 		border-bottom: none;

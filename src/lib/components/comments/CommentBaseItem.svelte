@@ -58,15 +58,16 @@
 	let isAdmin = $derived(page.data.sessionUser?.role === 'admin');
 
 	let isDeleted = $derived(comment.content === '[deleted]');
+	let isPrivate = $derived(Boolean(comment.isPrivate));
 
 	let isOwnComment = $derived(
-		Boolean(!isDeleted && currentUserId && comment.author?.id === currentUserId)
+		Boolean(!isDeleted && !isPrivate && currentUserId && comment.author?.id === currentUserId)
 	);
-	let canEdit = $derived(!isDeleted && isOwnComment);
-	let canDelete = $derived(!isDeleted && (isOwnComment || isAdmin));
+	let canEdit = $derived(!isDeleted && !isPrivate && isOwnComment);
+	let canDelete = $derived(!isDeleted && !isPrivate && (isOwnComment || isAdmin));
 
 	let isEdited = $derived.by(() => {
-		if (isDeleted) return false;
+		if (isDeleted || isPrivate) return false;
 		if (!comment.updatedAt || !comment.createdAt) return false;
 		return new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 1000;
 	});
@@ -180,6 +181,12 @@
 		<div class="avatar disabled" class:small={isReply} aria-hidden="true">
 			<div class="avatar-placeholder deleted">?</div>
 		</div>
+	{:else if isPrivate}
+		<div class="avatar disabled" class:small={isReply} aria-hidden="true">
+			<div class="avatar-placeholder deleted">
+				<Icon name="status.lock" size={isReply ? 12 : 14} />
+			</div>
+		</div>
 	{:else}
 		<a
 			href={resolve(`/profil/${comment.author?.username || ''}`)}
@@ -200,6 +207,8 @@
 		<div class="comment-author">
 			{#if isDeleted}
 				<span class="author-deleted"><em>[supprimé]</em></span>
+			{:else if isPrivate}
+				<span class="author-deleted"><em>Profil privé</em></span>
 			{:else}
 				<a href={resolve(`/profil/${comment.author?.username || ''}`)} class="author-link">
 					<strong>{comment.author?.name || comment.author?.username}</strong>
@@ -263,6 +272,8 @@
 					<button class="action-text-btn" onclick={onReply}> Répondre </button>
 				</div>
 			{/if}
+		{:else if isPrivate}
+			<p class="comment-text comment-deleted"><em>Commentaire privé</em></p>
 		{:else}
 			<p class="comment-text"><RichContent content={comment.content} /></p>
 

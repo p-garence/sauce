@@ -1,10 +1,15 @@
 import { error } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
-import { comments, commentLikes, posts, user as userTable } from '$lib/server/db/schema';
+import { comments, commentLikes, follows, posts, user as userTable } from '$lib/server/db/schema';
 import { eq, desc, asc, sql, isNull, and, or } from 'drizzle-orm';
 import { sendNotification } from '$lib/server/notifications';
 import { notifyMentions } from '$lib/server/mentions';
-import { assertCanSeePost, notBlockedSql, isValidUuid } from '$lib/server/permissions';
+import {
+	assertCanSeePost,
+	isUserProfilePublic,
+	notBlockedSql,
+	isValidUuid
+} from '$lib/server/permissions';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { clampLimit } from '$lib/constants';
 import type { NotificationPayload } from '$lib/types';
@@ -88,6 +93,14 @@ export async function getComments(options: CommentFetchOptions) {
 					AND cl.user_id = ${viewerId}
 				)`.as('is_liked')
 				: sql<boolean>`false`.as('is_liked'),
+			isFollowingAuthor: viewerId
+				? sql<boolean>`EXISTS (
+					SELECT 1 FROM ${follows} f
+					WHERE f.follower_id = ${viewerId}
+					AND f.following_id = ${comments.authorId}
+					AND f.status = 'accepted'
+				)`.as('is_following_author')
+				: sql<boolean>`false`.as('is_following_author'),
 			repliesCount: sql<number>`(
 				SELECT count(*)::int 
 				FROM ${comments} c2 
@@ -95,14 +108,18 @@ export async function getComments(options: CommentFetchOptions) {
 			)`.as('replies_count')
 		},
 		with: {
-			author: { columns: { id: true, username: true, image: true, name: true } }
+			author: {
+				columns: { id: true, username: true, image: true, name: true, profileVisibility: true }
+			}
 		}
 	});
 
 	return fetchedComments.map((c) => {
+		const { isFollowingAuthor, author, ...rest } = c;
+
 		if (c.content === '[deleted]') {
 			return {
-				...c,
+				...rest,
 				isLiked: false,
 				author: {
 					id: '',
@@ -112,7 +129,38 @@ export async function getComments(options: CommentFetchOptions) {
 				}
 			};
 		}
-		return c;
+
+		const authorIsPublic = isUserProfilePublic(author?.profileVisibility);
+		const isOwnComment = Boolean(viewerId && c.authorId === viewerId);
+
+		if (!authorIsPublic && !isOwnComment && !isFollowingAuthor) {
+			return {
+				...rest,
+				authorId: '',
+				content: 'Commentaire privé',
+				isPrivate: true,
+				isLiked: false,
+				likesCount: 0,
+				author: {
+					id: '',
+					username: 'privé',
+					image: null,
+					name: 'Profil privé'
+				}
+			};
+		}
+
+		return {
+			...rest,
+			author: author
+				? {
+						id: author.id,
+						username: author.username,
+						image: author.image,
+						name: author.name
+					}
+				: null
+		};
 	});
 }
 

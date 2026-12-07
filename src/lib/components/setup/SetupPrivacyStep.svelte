@@ -15,6 +15,8 @@
 	 * Propriétés du composant SetupPrivacyStep
 	 */
 	interface Props {
+		/** Profil public (visible hors abonnés) */
+		isPublicProfile?: boolean;
 		/** Nécessite une approbation manuelle pour s'abonner */
 		requireFollowRequest: boolean;
 		/** Nécessite une approbation manuelle pour recevoir des messages de non-abonnés */
@@ -30,6 +32,7 @@
 	}
 
 	let {
+		isPublicProfile = $bindable(true),
 		requireFollowRequest = $bindable(false),
 		requireMessageApproval = $bindable(false),
 		showFollowers = $bindable(true),
@@ -37,14 +40,41 @@
 		onPrev,
 		onNext
 	}: Props = $props();
+
+	function handlePublicProfileChange(e: Event) {
+		const nextPublic = (e.target as HTMLInputElement).checked;
+		isPublicProfile = nextPublic;
+		if (!nextPublic) {
+			requireFollowRequest = true;
+		}
+	}
 </script>
 
 <div class="step-content">
 	<h2 class="title">Confidentialité</h2>
 	<p class="subtitle">Ces paramètres restent modifiables à tout moment.</p>
 
-	<div class="privacy-list">
-		<SettingsToggle title="Approuver les abonnés" bind:checked={requireFollowRequest} />
+	<div class="privacy-group">
+		<span class="group-label">Visibilité du profil</span>
+		<SettingsToggle
+			title="Profil public"
+			description="Si désactivé, seuls vos abonnés approuvés peuvent voir votre profil, vos publications et vos commentaires."
+			checked={isPublicProfile}
+			onchange={handlePublicProfileChange}
+		/>
+	</div>
+
+	<div class="privacy-group">
+		<span class="group-label">Interactions & listes</span>
+		<SettingsToggle
+			title="Approuver les abonnés"
+			description={!isPublicProfile ? 'Activé automatiquement en mode profil privé.' : ''}
+			checked={!isPublicProfile ? true : requireFollowRequest}
+			disabled={!isPublicProfile}
+			onchange={(e: Event) => {
+				requireFollowRequest = (e.target as HTMLInputElement).checked;
+			}}
+		/>
 		<SettingsToggle title="Approuver les messages" bind:checked={requireMessageApproval} />
 		<SettingsToggle title="Montrer mes abonnés" bind:checked={showFollowers} />
 		<SettingsToggle title="Montrer mes abonnements" bind:checked={showFollowing} />
@@ -74,11 +104,24 @@
 		line-height: 1.45;
 	}
 
-	.privacy-list {
+	.privacy-group {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
-		margin-bottom: 24px;
+		gap: 4px;
+		margin-bottom: 20px;
+		padding: 12px 14px;
+		border: 1px solid #e5e7eb;
+		border-radius: 10px;
+		background: #fafafa;
+	}
+
+	.group-label {
+		font-size: 0.78rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: #6b7280;
+		margin-bottom: 4px;
 	}
 
 	.actions {

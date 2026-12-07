@@ -176,6 +176,7 @@ export type PostSortMode = 'chrono' | 'oldest' | 'popular' | 'popular_week';
 export type SerializedPost = Omit<PostData, 'createdAt'> & { createdAt: string };
 
 export type ProfileVisibility = {
+	isPublicProfile?: boolean;
 	bio: boolean;
 	site: boolean;
 	age: boolean;
@@ -220,6 +221,7 @@ export type CommentData = {
 	content: string;
 	likesCount: number;
 	isLiked: boolean;
+	isPrivate?: boolean;
 	createdAt: string;
 	updatedAt: string;
 	author: {

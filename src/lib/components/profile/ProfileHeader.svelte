@@ -56,6 +56,10 @@
 		pendingCount?: number;
 		/** Paquet de stories associé à l'utilisateur */
 		storyBundle?: StoryBundle | null;
+		/** Le profil est-il privé et verrouillé pour le spectateur ? */
+		isLocked?: boolean;
+		/** Le spectateur est-il connecté ? */
+		isLoggedIn?: boolean;
 		/** Clic sur l'avatar */
 		onAvatarClick?: () => void;
 		/** Changement d'état du bouton de suivi */
@@ -72,6 +76,8 @@
 		lazyMutuals,
 		pendingCount = 0,
 		storyBundle = null,
+		isLocked = false,
+		isLoggedIn = true,
 		onAvatarClick,
 		onFollowToggle
 	}: Props = $props();
@@ -91,12 +97,14 @@
 					username={profile.username || ''}
 					size={84}
 					borderWidth={3}
-					hasStory={Boolean(storyBundle && storyBundle.stories.length > 0)}
-					unviewed={Boolean(storyBundle?.hasUnviewed)}
-					groupRing={Boolean(storyBundle?.hasGroupStory)}
+					hasStory={Boolean(!isLocked && storyBundle && storyBundle.stories.length > 0)}
+					unviewed={Boolean(!isLocked && storyBundle?.hasUnviewed)}
+					groupRing={Boolean(!isLocked && storyBundle?.hasGroupStory)}
 					groupColor={storyBundle?.primaryGroupColor}
-					onclick={storyBundle && storyBundle.stories.length > 0 ? onAvatarClick : null}
-					title={storyBundle && storyBundle.stories.length > 0
+					onclick={!isLocked && storyBundle && storyBundle.stories.length > 0
+						? onAvatarClick
+						: null}
+					title={!isLocked && storyBundle && storyBundle.stories.length > 0
 						? `Voir la story de ${profile.name || profile.username}`
 						: `Photo de profil de ${profile.name || profile.username}`}
 				/>
@@ -109,7 +117,7 @@
 		<div class="profile-actions">
 			{#if isOwnProfile}
 				<a href={resolve('/modifier_profil')} class="btn-action edit">Modifier</a>
-			{:else}
+			{:else if isLoggedIn}
 				<div class="action-group">
 					<FollowButton
 						targetId={profile.id || ''}
@@ -123,6 +131,8 @@
 						</a>
 					{/if}
 				</div>
+			{:else}
+				<a href={resolve('/login')} class="btn-action edit">Se connecter</a>
 			{/if}
 		</div>
 	</div>
@@ -136,114 +146,130 @@
 		{/if}
 	</div>
 
-	{#if profile.age || profile.genre}
-		<div class="profile-demographics">
-			{#if profile.genre}
-				<div class="demo-item">
-					<span class="demo-label">Pronom(s) :</span>
-					<span class="demo-value">
-						{profile.genre}
-						{#if isOwnProfile && !profile.profileVisibility?.genre}
-							<span class="private-icon" data-tooltip="Visible uniquement par vous">
-								<Icon name="status.lock" size={14} />
-							</span>
-						{/if}
-					</span>
-				</div>
-			{:else}
-				<div></div>
-			{/if}
-
-			{#if profile.age}
-				<div class="demo-item right-align">
-					<span class="demo-label">Âge :</span>
-					<span class="demo-value">
-						{profile.age}
-						{#if isOwnProfile && !profile.profileVisibility?.age}
-							<span class="private-icon" data-tooltip="Visible uniquement par vous">
-								<Icon name="status.lock" size={14} />
-							</span>
-						{/if}
-					</span>
-				</div>
-			{/if}
-		</div>
-	{/if}
-
-	{#if profile.bio}
-		<div class="profile-bio">
-			<p>
-				{profile.bio}
-				{#if isOwnProfile && !profile.profileVisibility?.bio}
-					<span class="private-icon" data-tooltip="Visible uniquement par vous">
-						<Icon name="status.lock" size={14} />
-					</span>
+	{#if !isLocked}
+		{#if profile.age || profile.genre}
+			<div class="profile-demographics">
+				{#if profile.genre}
+					<div class="demo-item">
+						<span class="demo-label">Pronom(s) :</span>
+						<span class="demo-value">
+							{profile.genre}
+							{#if isOwnProfile && !profile.profileVisibility?.genre}
+								<span class="private-icon" data-tooltip="Visible uniquement par vous">
+									<Icon name="status.lock" size={14} />
+								</span>
+							{/if}
+						</span>
+					</div>
+				{:else}
+					<div></div>
 				{/if}
-			</p>
-		</div>
-	{/if}
 
-	<div class="profile-links">
-		{#if profile.contactEmail}
-			<div class="link-item">
-				<span class="icon"><Icon name="action.message" size={16} /></span>
-				<a href="mailto:{profile.contactEmail}">{profile.contactEmail}</a>
+				{#if profile.age}
+					<div class="demo-item right-align">
+						<span class="demo-label">Âge :</span>
+						<span class="demo-value">
+							{profile.age}
+							{#if isOwnProfile && !profile.profileVisibility?.age}
+								<span class="private-icon" data-tooltip="Visible uniquement par vous">
+									<Icon name="status.lock" size={14} />
+								</span>
+							{/if}
+						</span>
+					</div>
+				{/if}
 			</div>
 		{/if}
-		{#if profile.site}
-			<div class="link-item">
-				<span class="icon"><Icon name="action.copy_link" size={16} /></span>
-				<a href={profile.site} target="_blank" rel="noopener noreferrer external">
-					{profile.site.replace(/^https?:\/\//, '')}
-				</a>
+
+		{#if profile.bio}
+			<div class="profile-bio">
+				<p>
+					{profile.bio}
+					{#if isOwnProfile && !profile.profileVisibility?.bio}
+						<span class="private-icon" data-tooltip="Visible uniquement par vous">
+							<Icon name="status.lock" size={14} />
+						</span>
+					{/if}
+				</p>
 			</div>
 		{/if}
-		<div class="link-item text-muted">
-			<span>A rejoint le {formatFullDate(profile.createdAt)}</span>
-		</div>
-	</div>
-</section>
 
-<section class="stats-section">
-	<a href={resolve(`/profil/${profile.username || ''}/abonnes`)} class="stat-box link">
-		<span class="stat-number">{followersCount}</span>
-		<span class="stat-label">Abonnés</span>
-	</a>
-
-	<a href={resolve(`/profil/${profile.username || ''}/abonnements`)} class="stat-box link">
-		<span class="stat-number">{stats.following}</span>
-		<span class="stat-label">Abonnements</span>
-	</a>
-
-	{#if !isOwnProfile}
-		{#if lazyMutuals}
-			{#await lazyMutuals}
-				<div class="stat-box mutuals">
-					<span class="stat-number opacity-50">...</span>
-					<span class="stat-label">En commun</span>
+		<div class="profile-links">
+			{#if profile.contactEmail}
+				<div class="link-item">
+					<span class="icon"><Icon name="action.message" size={16} /></span>
+					<a href="mailto:{profile.contactEmail}">{profile.contactEmail}</a>
 				</div>
-			{:then mutualsCount}
-				{#if mutualsCount > 0}
-					<a
-						href={resolve(`/profil/${profile.username || ''}/en-commun`)}
-						class="stat-box link mutuals"
-					>
-						<span class="stat-number">{mutualsCount}</span>
-						<span class="stat-label">En commun</span>
+			{/if}
+			{#if profile.site}
+				<div class="link-item">
+					<span class="icon"><Icon name="action.copy_link" size={16} /></span>
+					<a href={profile.site} target="_blank" rel="noopener noreferrer external">
+						{profile.site.replace(/^https?:\/\//, '')}
 					</a>
-				{/if}
-			{/await}
-		{/if}
-	{:else if pendingCount > 0}
-		<a
-			href={resolve(`/profil/${profile.username || ''}/invites`)}
-			class="stat-box link pending-box"
-		>
-			<span class="stat-number pending-number">{pendingCount}</span>
-			<span class="stat-label pending-label">En attente</span>
-		</a>
+				</div>
+			{/if}
+			<div class="link-item text-muted">
+				<span>A rejoint le {formatFullDate(profile.createdAt)}</span>
+			</div>
+		</div>
 	{/if}
 </section>
+
+{#if !isLocked}
+	<section class="stats-section">
+		{#if isLoggedIn}
+			<a href={resolve(`/profil/${profile.username || ''}/abonnes`)} class="stat-box link">
+				<span class="stat-number">{followersCount}</span>
+				<span class="stat-label">Abonnés</span>
+			</a>
+
+			<a href={resolve(`/profil/${profile.username || ''}/abonnements`)} class="stat-box link">
+				<span class="stat-number">{stats.following}</span>
+				<span class="stat-label">Abonnements</span>
+			</a>
+		{:else}
+			<div class="stat-box">
+				<span class="stat-number">{followersCount}</span>
+				<span class="stat-label">Abonnés</span>
+			</div>
+
+			<div class="stat-box">
+				<span class="stat-number">{stats.following}</span>
+				<span class="stat-label">Abonnements</span>
+			</div>
+		{/if}
+
+		{#if !isOwnProfile && isLoggedIn}
+			{#if lazyMutuals}
+				{#await lazyMutuals}
+					<div class="stat-box mutuals">
+						<span class="stat-number opacity-50">...</span>
+						<span class="stat-label">En commun</span>
+					</div>
+				{:then mutualsCount}
+					{#if mutualsCount > 0}
+						<a
+							href={resolve(`/profil/${profile.username || ''}/en-commun`)}
+							class="stat-box link mutuals"
+						>
+							<span class="stat-number">{mutualsCount}</span>
+							<span class="stat-label">En commun</span>
+						</a>
+					{/if}
+				{/await}
+			{/if}
+		{:else if isOwnProfile && pendingCount > 0}
+			<a
+				href={resolve(`/profil/${profile.username || ''}/invites`)}
+				class="stat-box link pending-box"
+			>
+				<span class="stat-number pending-number">{pendingCount}</span>
+				<span class="stat-label pending-label">En attente</span>
+			</a>
+		{/if}
+	</section>
+{/if}
 
 <style>
 	.profile-info-section {

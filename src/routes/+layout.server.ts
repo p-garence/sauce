@@ -65,7 +65,8 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		} else {
 			const publicRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe'];
 			const isPublicPostRoute = normalizedPath.startsWith('/post/');
-			if (!isPublicPostRoute && !publicRoutes.includes(normalizedPath)) {
+			const isPublicProfileRoute = /^\/profil\/[^/]+$/.test(normalizedPath);
+			if (!isPublicPostRoute && !isPublicProfileRoute && !publicRoutes.includes(normalizedPath)) {
 				throw redirect(302, '/login');
 			}
 		}

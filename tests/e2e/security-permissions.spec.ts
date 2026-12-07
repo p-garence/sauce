@@ -149,4 +149,132 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 		const resNotFound = await request.get('/media/non-existent-secret-file.webp');
 		expect(resNotFound.status()).toBe(404);
 	});
+
+	test('9. Passage en profil privé : verrouillage automatique de "Approuver les abonnés" et avertissement non-destructif', async () => {
+		test.skip(!userAPostId, 'Post public non créé');
+
+		await pageA.goto('/parametres');
+		await pageA.locator('.tabs-nav button.tab-btn:has-text("Vie Privée")').click();
+
+		const publicToggleLabel = pageA.locator('label.setting-row:has-text("Profil public")').first();
+		const publicToggle = publicToggleLabel.locator('input[type="checkbox"]');
+		const followApprovalToggle = pageA
+			.locator('label.setting-row:has-text("Approuver les abonnés") input[type="checkbox"]')
+			.first();
+
+		// Par défaut le profil est public
+		await expect(publicToggle).toBeChecked();
+
+		// Victor passe son profil en privé et attend la sauvegarde serveur
+		const savePromise = pageA.waitForResponse(
+			(res) => res.url().includes('updatePrivacyToggles') && res.request().method() === 'POST',
+			{ timeout: 10000 }
+		);
+		await publicToggleLabel.click();
+		await savePromise;
+
+		// "Approuver les abonnés" doit automatiquement être coché et grisé (disabled)
+		await expect(followApprovalToggle).toBeChecked();
+		await expect(followApprovalToggle).toBeDisabled();
+		await expect(pageA.locator('body')).toContainText(
+			'Activé automatiquement en mode profil privé.'
+		);
+
+		// Le post public de Victor existe toujours (non-destructif) avec le badge cadenas d'avertissement
+		await pageA.goto(`/post/${userAPostId}`);
+		await expect(pageA.locator('article.post')).toContainText('Post Public de Victor');
+		await expect(pageA.locator('.private-warning-badge')).toBeVisible();
+	});
+
+	test('10. Profil privé : blocage anonyme, écran privé pour non-abonné et placeholder "Commentaire privé"', async ({
+		browser
+	}) => {
+		test.skip(!userAPostId, 'Post public non créé');
+
+		// A. Visiteur non connecté sur /profil/victor -> écran "Ce profil est privé" sans fuite
+		const guestContext = await browser.newContext();
+		const guestPage = await guestContext.newPage();
+
+		await guestPage.goto(`/profil/${userA.username}`);
+		await expect(guestPage.locator('.private-profile-gate')).toContainText('Ce profil est privé');
+		await expect(guestPage.locator('body')).not.toContainText('Post Public de Victor');
+
+		// Visiteur anonyme sur le post public de Victor -> introuvable
+		await guestPage.goto(`/post/${userAPostId}`);
+		await expect(guestPage.locator('body')).toContainText(/introuvable|n'existe pas|privé/i);
+		await guestContext.close();
+
+		// B. Inès (connectée, non abonnée) sur /profil/victor -> écran profil privé + bouton Suivre
+		await pageB.goto(`/profil/${userA.username}`);
+		await expect(pageB.locator('.private-profile-gate')).toContainText('Ce profil est privé');
+		await expect(pageB.locator('body')).not.toContainText('Post Public de Victor');
+
+		// Inès ne peut pas accéder à la liste des abonnés de Victor (403)
+		const followersRes = await pageB.request.get(`/profil/${userA.username}/abonnes`);
+		expect(followersRes.status()).toBe(403);
+
+		// C. Inès publie un post public, Victor (profil privé) le commente -> Inès voit "Profil privé / Commentaire privé"
+		await pageB.goto('/publier');
+		const inesPostText = `Post Public Inès ${Date.now()}`;
+		await pageB.fill('.text-slide-input', inesPostText);
+		await pageB.locator('button:has-text("Publier")').click();
+		await pageB.waitForURL(/\/flux/, { timeout: 15000 });
+
+		const inesPostEl = pageB.locator(`article.post:has-text("${inesPostText}")`).first();
+		await expect(inesPostEl).toBeVisible();
+		const inesPostDomId = await inesPostEl.getAttribute('id');
+		const inesPostId = inesPostDomId?.replace('post-', '') || null;
+		expect(inesPostId).toBeTruthy();
+
+		// Victor commente le post public d'Inès
+		const commentSecretText = `Commentaire discret de Victor ${Date.now()}`;
+		const commentRes = await pageA.request.post(`/api/posts/${inesPostId}/comments`, {
+			data: { content: commentSecretText }
+		});
+		expect(commentRes.status()).toBe(201);
+
+		// Inès (non abonnée à Victor) récupère les commentaires : placeholder "Profil privé" / "Commentaire privé"
+		const commentsListRes = await pageB.request.get(`/api/posts/${inesPostId}/comments`);
+		expect(commentsListRes.status()).toBe(200);
+		const commentsJson = (await commentsListRes.json()) as {
+			comments: Array<{
+				content: string;
+				isPrivate?: boolean;
+				author?: { name?: string };
+			}>;
+		};
+		const privateComment = commentsJson.comments.find((c) => c.isPrivate);
+		expect(privateComment).toBeTruthy();
+		expect(privateComment?.content).toBe('Commentaire privé');
+		expect(privateComment?.author?.name).toBe('Profil privé');
+		expect(JSON.stringify(commentsJson)).not.toContain(commentSecretText);
+	});
+
+	test("11. Profil privé : demande d'abonnement obligatoire puis accès complet après acceptation", async () => {
+		test.skip(!userAPostId, 'Post public non créé');
+
+		// Inès demande à s'abonner à Victor
+		await pageB.goto(`/profil/${userA.username}`);
+		const followBtn = pageB
+			.locator('button:has-text("S\'abonner"), button:has-text("Suivre")')
+			.first();
+		await expect(followBtn).toBeVisible();
+		await followBtn.click();
+
+		// La demande doit rester en attente (approbation forcée en mode profil privé)
+		await expect(
+			pageB.locator('button:has-text("En attente"), button:has-text("Demandé")').first()
+		).toBeVisible({ timeout: 5000 });
+
+		// Victor accepte la demande d'Inès depuis ses invitations
+		await pageA.goto(`/profil/${userA.username}/invites`);
+		const acceptBtn = pageA.locator('button:has-text("Accepter")').first();
+		await expect(acceptBtn).toBeVisible({ timeout: 10000 });
+		await acceptBtn.click();
+
+		// Inès recharge le profil de Victor et accède désormais à ses posts publics
+		await pageB.goto(`/profil/${userA.username}`);
+		await expect(pageB.locator('.private-profile-gate')).toBeHidden();
+		await expect(pageB.locator('body')).toContainText('Post Public de Victor');
+	});
 });

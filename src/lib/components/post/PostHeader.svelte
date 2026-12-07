@@ -39,7 +39,20 @@
 	let isPrivateInstance = $derived(
 		page.data.instanceSettings?.privacySettings?.isPublicInstance === false
 	);
-	let showPrivateWarning = $derived(isPrivateInstance && post.visibility === 'public');
+	let isOwnPrivateProfile = $derived(
+		isOwnPost && page.data.sessionUser?.profileVisibility?.isPublicProfile === false
+	);
+	let showPrivateWarning = $derived(
+		post.visibility === 'public' && (isPrivateInstance || isOwnPrivateProfile)
+	);
+	let privateWarningTitle = $derived.by(() => {
+		if (isPrivateInstance) {
+			return isOwnPost
+				? "L'instance est privée, votre post n'est pas visible publiquement"
+				: "L'instance est privée, ce post n'est pas visible publiquement";
+		}
+		return "Votre profil est privé : ce post public n'est visible que par vos abonnés tant que votre profil reste privé";
+	});
 
 	function goToProfile(e: MouseEvent) {
 		e.preventDefault();
@@ -78,10 +91,8 @@
 					{#if showPrivateWarning}
 						<span
 							class="private-warning-badge"
-							title={isOwnPost
-								? "L'instance est privée, votre post n'est pas visible publiquement"
-								: "L'instance est privée, ce post n'est pas visible publiquement"}
-							aria-label="Publication privée due au mode d'instance restreint"
+							title={privateWarningTitle}
+							aria-label={privateWarningTitle}
 						>
 							<Icon name="status.lock" size={13} />
 						</span>

@@ -35,6 +35,7 @@ export const user = pgTable('user', {
 	profileVisibility: jsonb('profile_visibility')
 		.$type<ProfileVisibility>()
 		.default({
+			isPublicProfile: true,
 			bio: true,
 			site: false,
 			age: false,

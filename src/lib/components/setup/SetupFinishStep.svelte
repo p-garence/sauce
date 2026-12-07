@@ -30,6 +30,8 @@
 		bio: string;
 		/** URL de l'avatar téléversé */
 		finalAvatarUrl: string | null;
+		/** Profil public */
+		isPublicProfile?: boolean;
 		/** Approbation manuelle des abonnés */
 		requireFollowRequest: boolean;
 		/** Approbation manuelle des messages */
@@ -46,6 +48,7 @@
 		name,
 		bio,
 		finalAvatarUrl,
+		isPublicProfile = true,
 		requireFollowRequest,
 		requireMessageApproval,
 		showFollowers,
@@ -132,6 +135,7 @@
 	<input type="hidden" name="name" value={name} />
 	<input type="hidden" name="bio" value={bio} />
 	<input type="hidden" name="avatarUrl" value={finalAvatarUrl || ''} />
+	<input type="hidden" name="isPublicProfile" value={String(isPublicProfile)} />
 	<input type="hidden" name="requireFollowRequest" value={String(requireFollowRequest)} />
 	<input type="hidden" name="requireMessageApproval" value={String(requireMessageApproval)} />
 	<input type="hidden" name="showFollowers" value={String(showFollowers)} />

@@ -48,6 +48,7 @@
 	);
 
 	// 1. Vérité serveur
+	let serverIsPublicProfile = $derived(user.profileVisibility?.isPublicProfile !== false);
 	let serverRequireFollow = $derived(user.profileVisibility?.requireFollowRequest ?? false);
 	let serverRequireMessage = $derived(user.profileVisibility?.requireMessageApproval ?? false);
 	let serverShowFollowers = $derived(user.profileVisibility?.showFollowers ?? true);
@@ -55,6 +56,7 @@
 	let serverAllowMentions = $derived(user.profileVisibility?.allowMentions ?? true);
 
 	// 2. Overrides optimistes locaux
+	let optIsPublicProfile = $state<boolean | null>(null);
 	let optRequireFollow = $state<boolean | null>(null);
 	let optRequireMessage = $state<boolean | null>(null);
 	let optShowFollowers = $state<boolean | null>(null);
@@ -62,6 +64,9 @@
 	let optAllowMentions = $state<boolean | null>(null);
 
 	// 3. Fusion
+	let isPublicProfile = $derived(
+		optIsPublicProfile !== null ? optIsPublicProfile : serverIsPublicProfile
+	);
 	let requireFollowRequest = $derived(
 		optRequireFollow !== null ? optRequireFollow : serverRequireFollow
 	);
@@ -71,6 +76,8 @@
 	let showFollowers = $derived(optShowFollowers !== null ? optShowFollowers : serverShowFollowers);
 	let showFollowing = $derived(optShowFollowing !== null ? optShowFollowing : serverShowFollowing);
 	let allowMentions = $derived(optAllowMentions !== null ? optAllowMentions : serverAllowMentions);
+
+	let effectiveRequireFollow = $derived(!isPublicProfile ? true : requireFollowRequest);
 
 	let formRef = $state<HTMLFormElement | undefined>();
 
@@ -91,7 +98,8 @@
 	method="POST"
 	action="?/updatePrivacyToggles"
 	use:enhance={({ formData }) => {
-		formData.set('requireFollowRequest', String(requireFollowRequest));
+		formData.set('isPublicProfile', String(isPublicProfile));
+		formData.set('requireFollowRequest', String(effectiveRequireFollow));
 		formData.set('showFollowers', String(showFollowers));
 		formData.set('showFollowing', String(showFollowing));
 		formData.set('requireMessageApproval', String(requireMessageApproval));
@@ -99,6 +107,7 @@
 
 		return async ({ update }) => {
 			await update({ reset: false });
+			optIsPublicProfile = null;
 			optRequireFollow = null;
 			optShowFollowers = null;
 			optShowFollowing = null;
@@ -109,11 +118,32 @@
 >
 	<SettingsCard
 		title="Confidentialité du profil"
-		description="Gérez comment les autres peuvent interagir avec votre compte public."
+		description="Choisissez si votre profil est accessible publiquement ou réservé à vos abonnés approuvés."
+	>
+		<SettingsToggle
+			title="Profil public"
+			description="Si désactivé, seuls vos abonnés approuvés peuvent voir votre profil, vos publications et vos commentaires."
+			checked={isPublicProfile}
+			onchange={(e: Event) => {
+				const nextPublic = (e.target as HTMLInputElement).checked;
+				optIsPublicProfile = nextPublic;
+				if (!nextPublic) {
+					optRequireFollow = true;
+				}
+				handleChange();
+			}}
+		/>
+	</SettingsCard>
+
+	<SettingsCard
+		title="Interactions et listes"
+		description="Contrôlez les demandes d'abonnement, les messages directs et les informations visibles."
 	>
 		<SettingsToggle
 			title="Approuver les abonnés"
-			checked={requireFollowRequest}
+			description={!isPublicProfile ? 'Activé automatiquement en mode profil privé.' : ''}
+			checked={effectiveRequireFollow}
+			disabled={!isPublicProfile}
 			onchange={(e: Event) => {
 				optRequireFollow = (e.target as HTMLInputElement).checked;
 				handleChange();

@@ -165,7 +165,10 @@ export const actions: Actions = {
 		}
 		const avatarUrl = rawAvatarUrl || session.user.image;
 
-		const requireFollowRequest = data.get('requireFollowRequest') === 'true';
+		const isPublicProfile = data.get('isPublicProfile') !== 'false';
+		const requireFollowRequest = !isPublicProfile
+			? true
+			: data.get('requireFollowRequest') === 'true';
 		const requireMessageApproval = data.get('requireMessageApproval') === 'true';
 		const showFollowers = data.get('showFollowers') === 'true';
 		const showFollowing = data.get('showFollowing') === 'true';
@@ -186,6 +189,7 @@ export const actions: Actions = {
 
 			const newVisibility = {
 				...(currentUser?.profileVisibility || {}),
+				isPublicProfile,
 				requireFollowRequest,
 				requireMessageApproval,
 				showFollowers,

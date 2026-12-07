@@ -338,9 +338,11 @@ export const actions: Actions = {
 		if (!currentUser) return fail(404, { message: 'Utilisateur introuvable.' });
 
 		const currentVisibility = currentUser.profileVisibility || {};
+		const isPublicProfile = data.get('isPublicProfile') !== 'false';
 		const newVisibility = {
 			...currentVisibility,
-			requireFollowRequest: data.get('requireFollowRequest') === 'true',
+			isPublicProfile,
+			requireFollowRequest: !isPublicProfile ? true : data.get('requireFollowRequest') === 'true',
 			requireMessageApproval: data.get('requireMessageApproval') === 'true',
 			showFollowers: data.get('showFollowers') === 'true',
 			showFollowing: data.get('showFollowing') === 'true',

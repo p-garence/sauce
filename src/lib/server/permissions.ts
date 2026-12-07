@@ -187,39 +187,75 @@ export async function getBlockedUsersList(blockerId: string) {
 }
 
 // ==========================================
-// 2. VISIBILITÉ DES PUBLICATIONS (posts)
+// 2. VISIBILITÉ DES PROFILS & PUBLICATIONS
 // ==========================================
+
+/**
+ * Détermine si un profil utilisateur est public (par défaut `true` si non renseigné).
+ */
+export function isUserProfilePublic(profileVisibility?: Record<string, unknown> | null): boolean {
+	if (!profileVisibility || typeof profileVisibility !== 'object') return true;
+	return profileVisibility.isPublicProfile !== false;
+}
+
+/**
+ * Condition SQL vérifiant que l'utilisateur identifié par `userIdColumn` a un profil public.
+ */
+export function isPublicProfileSql(userIdColumn: AnyPgColumn): SQL {
+	return exists(
+		db
+			.select({ id: userTable.id })
+			.from(userTable)
+			.where(
+				and(
+					eq(userTable.id, userIdColumn),
+					sql`COALESCE((${userTable.profileVisibility}->>'isPublicProfile')::boolean, true) = true`
+				)
+			)
+	);
+}
+
+/**
+ * Condition SQL vérifiant que `viewerId` est abonné accepté à l'utilisateur `authorIdColumn`.
+ */
+export function isAcceptedFollowerSql(viewerId: string, authorIdColumn: AnyPgColumn): SQL {
+	return exists(
+		db
+			.select({ id: follows.followingId })
+			.from(follows)
+			.where(
+				and(
+					eq(follows.followerId, viewerId),
+					eq(follows.followingId, authorIdColumn),
+					eq(follows.status, 'accepted')
+				)
+			)
+	);
+}
 
 /**
  * Filtre SQL Drizzle déterminant si `viewerId` (ou un visiteur anonyme si `null`)
  * est autorisé à voir une publication.
+ * Un post d'un profil privé (`isPublicProfile = false`) n'est visible que par son auteur
+ * et ses abonnés acceptés (ou membres du groupe ciblé).
  */
 export function canSeePostSql(viewerId?: string | null): SQL {
 	const notExpired = or(isNull(posts.expiresAt), gt(posts.expiresAt, sql`now()`))!;
-	const isPublic = or(eq(posts.visibility, 'public'), eq(posts.isSystem, true))!;
+	const isSystem = eq(posts.isSystem, true);
+	const authorIsPublic = isPublicProfileSql(posts.authorId);
 
 	if (!viewerId) {
-		return and(notExpired, isPublic)!;
+		const publicAndVisibleAuthor = and(eq(posts.visibility, 'public'), authorIsPublic)!;
+		return and(notExpired, or(isSystem, publicAndVisibleAuthor)!)!;
 	}
 
 	const isAuthor = eq(posts.authorId, viewerId);
-	const isNetwork = eq(posts.visibility, 'network');
+	const isFollower = isAcceptedFollowerSql(viewerId, posts.authorId);
+	const canViewAuthorGeneralPosts = or(authorIsPublic, isFollower)!;
 
-	const isConnection = and(
-		eq(posts.visibility, 'followers'),
-		exists(
-			db
-				.select({ id: follows.followingId })
-				.from(follows)
-				.where(
-					and(
-						eq(follows.followerId, viewerId),
-						eq(follows.followingId, posts.authorId),
-						eq(follows.status, 'accepted')
-					)
-				)
-		)
-	);
+	const isPublic = and(eq(posts.visibility, 'public'), canViewAuthorGeneralPosts)!;
+	const isNetwork = and(eq(posts.visibility, 'network'), canViewAuthorGeneralPosts)!;
+	const isConnection = and(eq(posts.visibility, 'followers'), isFollower)!;
 
 	const isGroupAllowed = and(
 		eq(posts.visibility, 'group'),
@@ -242,7 +278,14 @@ export function canSeePostSql(viewerId?: string | null): SQL {
 		)
 	);
 
-	const visibilityMatch = or(isAuthor, isPublic, isNetwork, isConnection, isGroupAllowed)!;
+	const visibilityMatch = or(
+		isAuthor,
+		isSystem,
+		isPublic,
+		isNetwork,
+		isConnection,
+		isGroupAllowed
+	)!;
 	return and(notExpired, notBlockedSql(viewerId, posts.authorId), visibilityMatch)!;
 }
 
@@ -285,30 +328,20 @@ export function canSeeStorySql(
 			? or(eq(stories.authorId, viewerId), gt(stories.expiresAt, now))!
 			: gt(stories.expiresAt, now);
 
-	const isPublic = eq(stories.visibility, 'public');
+	const authorIsPublic = isPublicProfileSql(stories.authorId);
 
 	if (!viewerId) {
+		const isPublic = and(eq(stories.visibility, 'public'), authorIsPublic)!;
 		return notExpired ? and(notExpired, isPublic)! : isPublic;
 	}
 
 	const isAuthor = eq(stories.authorId, viewerId);
-	const isNetwork = eq(stories.visibility, 'network');
+	const isFollower = isAcceptedFollowerSql(viewerId, stories.authorId);
+	const canViewAuthorGeneralStories = or(authorIsPublic, isFollower)!;
 
-	const isConnection = and(
-		eq(stories.visibility, 'followers'),
-		exists(
-			db
-				.select({ id: follows.followingId })
-				.from(follows)
-				.where(
-					and(
-						eq(follows.followerId, viewerId),
-						eq(follows.followingId, stories.authorId),
-						eq(follows.status, 'accepted')
-					)
-				)
-		)
-	);
+	const isPublic = and(eq(stories.visibility, 'public'), canViewAuthorGeneralStories)!;
+	const isNetwork = and(eq(stories.visibility, 'network'), canViewAuthorGeneralStories)!;
+	const isConnection = and(eq(stories.visibility, 'followers'), isFollower)!;
 
 	const isGroupAllowed = and(
 		eq(stories.visibility, 'group'),
@@ -456,7 +489,8 @@ export async function assertChatParticipant(
  */
 export function sanitizeUserForViewer<T extends Record<string, unknown>>(
 	target: T,
-	viewerId?: string | null
+	viewerId?: string | null,
+	options?: { isFollowing?: boolean }
 ): Partial<T> {
 	const isSelf = Boolean(viewerId && target.id === viewerId);
 	if (isSelf) {
@@ -464,6 +498,9 @@ export function sanitizeUserForViewer<T extends Record<string, unknown>>(
 	}
 
 	const vis = (target.profileVisibility as Record<string, boolean> | undefined) || {};
+	const isPublicProfile = vis.isPublicProfile !== false;
+	const isLocked = !isPublicProfile && !options?.isFollowing;
+
 	return {
 		id: target.id,
 		username: target.username,
@@ -471,23 +508,24 @@ export function sanitizeUserForViewer<T extends Record<string, unknown>>(
 		image: target.image,
 		createdAt: target.createdAt,
 		role: target.role,
-		followersCount: target.followersCount ?? 0,
-		followingCount: target.followingCount ?? 0,
-		bio: vis.bio !== false ? target.bio : null,
-		site: vis.site ? target.site : null,
-		age: vis.age ? target.age : null,
-		genre: vis.genre ? target.genre : null,
-		contactEmail: vis.contactEmail ? target.contactEmail : null,
+		followersCount: isLocked ? 0 : (target.followersCount ?? 0),
+		followingCount: isLocked ? 0 : (target.followingCount ?? 0),
+		bio: !isLocked && vis.bio !== false ? target.bio : null,
+		site: !isLocked && vis.site ? target.site : null,
+		age: !isLocked && vis.age ? target.age : null,
+		genre: !isLocked && vis.genre ? target.genre : null,
+		contactEmail: !isLocked && vis.contactEmail ? target.contactEmail : null,
 		profileVisibility: {
+			isPublicProfile,
 			bio: Boolean(vis.bio !== false),
 			site: Boolean(vis.site),
 			age: Boolean(vis.age),
 			genre: Boolean(vis.genre),
 			contactEmail: Boolean(vis.contactEmail),
-			requireFollowRequest: Boolean(vis.requireFollowRequest),
+			requireFollowRequest: Boolean(vis.requireFollowRequest || !isPublicProfile),
 			requireMessageApproval: Boolean(vis.requireMessageApproval),
-			showFollowers: vis.showFollowers !== false,
-			showFollowing: vis.showFollowing !== false,
+			showFollowers: !isLocked && vis.showFollowers !== false,
+			showFollowing: !isLocked && vis.showFollowing !== false,
 			allowMentions: vis.allowMentions !== false
 		}
 	} as unknown as Partial<T>;

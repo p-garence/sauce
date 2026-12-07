@@ -12,10 +12,17 @@ export const load: LayoutServerLoad = async ({ parent, url }) => {
 	const { session } = await parent();
 
 	if (!session) {
-		if (url.pathname.startsWith('/post/')) {
+		const isPublicPostRoute = url.pathname.startsWith('/post/');
+		const isPublicProfileRoute = /^\/profil\/[^/]+$/.test(url.pathname);
+		if (isPublicPostRoute || isPublicProfileRoute) {
+			const instanceSettingsData = await getInstanceSettings();
+			if (isPublicProfileRoute && !instanceSettingsData.privacySettings.isPublicInstance) {
+				throw redirect(302, '/login');
+			}
 			return {
 				sessionUser: null as unknown as User,
-				userGroups: [] as UserGroup[]
+				userGroups: [] as UserGroup[],
+				instanceSettings: instanceSettingsData
 			};
 		}
 		throw redirect(302, '/login');

@@ -2,8 +2,12 @@ import { error } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { user as userTable } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
-import { getFollowers } from '$lib/server/follows';
-import { isBlockedBidirectional, sanitizeUserForViewer } from '$lib/server/permissions';
+import { checkFollowStatus, getFollowers } from '$lib/server/follows';
+import {
+	isBlockedBidirectional,
+	isUserProfilePublic,
+	sanitizeUserForViewer
+} from '$lib/server/permissions';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
@@ -22,15 +26,23 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 
 	const visibility = targetUser.profileVisibility;
 
-	// Sécurité : Vérification de la vie privée
-	if (!isOwnProfile && visibility && visibility.showFollowers === false) {
-		throw error(403, "Cette liste d'abonnés est privée.");
+	// Sécurité : Vérification de la vie privée (profil privé ou liste masquée)
+	if (!isOwnProfile) {
+		if (!isUserProfilePublic(visibility)) {
+			const status = await checkFollowStatus(sessionUser.id, targetUser.id);
+			if (!status.isFollowing) {
+				throw error(403, 'Ce profil est privé.');
+			}
+		}
+		if (visibility && visibility.showFollowers === false) {
+			throw error(403, "Cette liste d'abonnés est privée.");
+		}
 	}
 
 	const followersList = await getFollowers(targetUser.id);
 
 	return {
-		profile: sanitizeUserForViewer(targetUser, sessionUser.id),
+		profile: sanitizeUserForViewer(targetUser, sessionUser.id, { isFollowing: true }),
 		users: followersList,
 		currentUserId: sessionUser.id
 	};

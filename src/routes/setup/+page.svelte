@@ -31,6 +31,8 @@
 
 	// Étape 2 : Confidentialité
 	// svelte-ignore state_referenced_locally
+	let isPublicProfile = $state(user.profileVisibility?.isPublicProfile !== false);
+	// svelte-ignore state_referenced_locally
 	let requireFollowRequest = $state(
 		user.profileVisibility?.requireFollowRequest ??
 			data.instanceSettings?.privacySettings?.defaultRequireFollowRequest ??
@@ -88,6 +90,7 @@
 		<!-- ÉTAPE 2 : CONFIDENTIALITÉ -->
 		{#if step === 2}
 			<SetupPrivacyStep
+				bind:isPublicProfile
 				bind:requireFollowRequest
 				bind:requireMessageApproval
 				bind:showFollowers
@@ -115,6 +118,7 @@
 				{name}
 				{bio}
 				{finalAvatarUrl}
+				{isPublicProfile}
 				{requireFollowRequest}
 				{requireMessageApproval}
 				{showFollowers}

@@ -12,8 +12,9 @@
 	import PostGrid from '$lib/components/post/PostGrid.svelte';
 	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
 	import SortSelect from '$lib/components/ui/SortSelect.svelte';
+	import Icon from '$lib/components/ui/Icon.svelte';
 	import { useFeed } from '$lib/client/useFeed.svelte';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
@@ -139,78 +140,106 @@
 
 <div class="profile-page">
 	<PageHeader
-		title={data.profile.name || data.profile.username || ''}
-		username={data.profile.username || ''}
-		back_location="/flux"
+		title={data.isLocked && !data.sessionUser
+			? 'Profil privé'
+			: data.profile.name || data.profile.username || ''}
+		username={data.isLocked && !data.sessionUser ? '' : data.profile.username || ''}
+		back_location={data.sessionUser ? '/flux' : '/login'}
 	/>
 
-	<ProfileHeader
-		profile={data.profile}
-		isOwnProfile={data.isOwnProfile}
-		isFollowing={data.isFollowing}
-		isPending={data.isPending}
-		stats={data.stats}
-		{followersCount}
-		lazyMutuals={data.lazy?.mutuals}
-		pendingCount={data.pendingCount}
-		{storyBundle}
-		onAvatarClick={handleAvatarClick}
-		onFollowToggle={(newState) => {
-			if (newState === 'following') {
-				localFollowersDelta = 1;
-			} else if (newState === 'none') {
-				localFollowersDelta = -1;
-			}
-		}}
-	/>
-
-	{#if data.isOwnProfile}
-		<ProfileNavTabs activeTab={currentTab} onTabChange={(tab) => (currentTab = tab)} />
-	{/if}
-
-	{#if currentTab === 'posts'}
-		<div class="sort-bar">
-			<SortSelect
-				bind:value={postsFeed.sortMode}
-				onChange={handleSortChange}
-				options={[
-					{ value: 'chrono', label: 'Plus récents' },
-					{ value: 'popular', label: 'Plus populaires' },
-					{ value: 'oldest', label: 'Plus anciens' }
-				]}
-			/>
-		</div>
-
-		<PostGrid
-			posts={postsFeed.posts}
-			username={data.profile.username || undefined}
-			sortMode={postsFeed.sortMode}
-			hasMore={postsFeed.hasMore}
-			isLoadingMore={postsFeed.isLoadingMore}
-			onLoadMore={postsFeed.loadMore}
-		/>
+	{#if data.isLocked && !data.sessionUser}
+		<section class="private-profile-gate">
+			<div class="private-lock-icon">
+				<Icon name="status.lock" size={28} />
+			</div>
+			<h2>Ce profil est privé</h2>
+			<p>Connectez-vous pour consulter ce compte ou demander à vous abonner.</p>
+			<a href={resolve('/login')} class="btn-login-gate">Se connecter</a>
+		</section>
 	{:else}
-		<div class="sort-bar">
-			<SortSelect
-				bind:value={likesFeed.sortMode}
-				onChange={handleSortChange}
-				options={[
-					{ value: 'chrono', label: 'Plus récents' },
-					{ value: 'popular', label: 'Plus populaires' },
-					{ value: 'oldest', label: 'Plus anciens' }
-				]}
-			/>
-		</div>
-
-		<PostGrid
-			posts={likesFeed.posts}
-			username={data.profile.username || undefined}
-			feedUrlBase="coeurs"
-			sortMode={likesFeed.sortMode}
-			hasMore={likesFeed.hasMore}
-			isLoadingMore={likesFeed.isLoadingMore}
-			onLoadMore={likesFeed.loadMore}
+		<ProfileHeader
+			profile={data.profile}
+			isOwnProfile={data.isOwnProfile}
+			isFollowing={data.isFollowing}
+			isPending={data.isPending}
+			stats={data.stats}
+			{followersCount}
+			lazyMutuals={data.lazy?.mutuals}
+			pendingCount={data.pendingCount}
+			{storyBundle}
+			isLocked={data.isLocked}
+			isLoggedIn={Boolean(data.sessionUser)}
+			onAvatarClick={handleAvatarClick}
+			onFollowToggle={(newState) => {
+				if (newState === 'following') {
+					localFollowersDelta = 1;
+					if (data.isLocked) {
+						void invalidateAll();
+					}
+				} else if (newState === 'none') {
+					localFollowersDelta = -1;
+				}
+			}}
 		/>
+
+		{#if data.isLocked}
+			<section class="private-profile-gate compact">
+				<div class="private-lock-icon">
+					<Icon name="status.lock" size={24} />
+				</div>
+				<h2>Ce profil est privé</h2>
+				<p>Abonnez-vous pour voir ce profil et ses publications.</p>
+			</section>
+		{:else}
+			{#if data.isOwnProfile}
+				<ProfileNavTabs activeTab={currentTab} onTabChange={(tab) => (currentTab = tab)} />
+			{/if}
+
+			{#if currentTab === 'posts'}
+				<div class="sort-bar">
+					<SortSelect
+						bind:value={postsFeed.sortMode}
+						onChange={handleSortChange}
+						options={[
+							{ value: 'chrono', label: 'Plus récents' },
+							{ value: 'popular', label: 'Plus populaires' },
+							{ value: 'oldest', label: 'Plus anciens' }
+						]}
+					/>
+				</div>
+
+				<PostGrid
+					posts={postsFeed.posts}
+					username={data.profile.username || undefined}
+					sortMode={postsFeed.sortMode}
+					hasMore={postsFeed.hasMore}
+					isLoadingMore={postsFeed.isLoadingMore}
+					onLoadMore={postsFeed.loadMore}
+				/>
+			{:else}
+				<div class="sort-bar">
+					<SortSelect
+						bind:value={likesFeed.sortMode}
+						onChange={handleSortChange}
+						options={[
+							{ value: 'chrono', label: 'Plus récents' },
+							{ value: 'popular', label: 'Plus populaires' },
+							{ value: 'oldest', label: 'Plus anciens' }
+						]}
+					/>
+				</div>
+
+				<PostGrid
+					posts={likesFeed.posts}
+					username={data.profile.username || undefined}
+					feedUrlBase="coeurs"
+					sortMode={likesFeed.sortMode}
+					hasMore={likesFeed.hasMore}
+					isLoadingMore={likesFeed.isLoadingMore}
+					onLoadMore={likesFeed.loadMore}
+				/>
+			{/if}
+		{/if}
 	{/if}
 
 	{#if isStoryViewerOpen && storyBundle}
@@ -243,5 +272,54 @@
 		background: var(--bg-surface, #ffffff);
 		flex: 1;
 		padding-bottom: calc(var(--nav-height, 60px) + env(safe-area-inset-bottom) + 20px);
+	}
+	.private-profile-gate {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding: 56px 24px;
+		gap: 10px;
+		color: var(--text-default, #111827);
+	}
+	.private-profile-gate.compact {
+		padding: 40px 24px;
+		border-top: 1px solid var(--border-color, #eaeaea);
+	}
+	.private-lock-icon {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		background: var(--bg-default, #f3f4f6);
+		color: var(--text-muted, #4b5563);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 4px;
+	}
+	.private-profile-gate h2 {
+		margin: 0;
+		font-size: 1.15rem;
+		font-weight: 600;
+	}
+	.private-profile-gate p {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--text-muted, #6b7280);
+		max-width: 340px;
+		line-height: 1.45;
+	}
+	.btn-login-gate {
+		margin-top: 8px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 10px 20px;
+		border-radius: 999px;
+		background: var(--color-primary, #111827);
+		color: #ffffff;
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 0.9rem;
 	}
 </style>

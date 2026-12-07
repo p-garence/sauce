@@ -61,13 +61,16 @@ export async function canAccessMediaFile(
 
 	const mediaUrl = `/media/${filename}`;
 
-	// A0. Vérification rapide pour les avatars d'utilisateurs (publics par nature)
+	// A0. Vérification rapide pour les avatars d'utilisateurs
 	const [userWithAvatar] = await db
-		.select({ id: userTable.id })
+		.select({ id: userTable.id, profileVisibility: userTable.profileVisibility })
 		.from(userTable)
 		.where(eq(userTable.image, mediaUrl))
 		.limit(1);
 	const isAvatar = Boolean(userWithAvatar);
+	if (isAvatar && !viewerId && userWithAvatar?.profileVisibility?.isPublicProfile === false) {
+		throw error(403, 'Accès interdit. Ce profil est privé.');
+	}
 
 	let isChatAttachment = false;
 	let isPublicPost = false;
