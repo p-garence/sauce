@@ -153,6 +153,9 @@ export type PostData = {
 	tags?: string[];
 	isSystem?: boolean;
 	rssItem?: RssItemData | null;
+	isRemote?: boolean;
+	remoteDomain?: string | null;
+	remoteUrl?: string | null;
 };
 
 export type ApiPost = Omit<Post, 'createdAt' | 'expiresAt' | 'mediaUrls'> & {
@@ -405,7 +408,7 @@ export type StoryBundle = {
 	latestCreatedAt: string;
 };
 
-export type FeedSource = 'public' | 'following' | 'groups' | 'blend' | 'rss';
+export type FeedSource = 'public' | 'following' | 'groups' | 'blend' | 'rss' | 'friends_network';
 export type FeedSortMode = 'chrono' | 'trending' | 'oldest' | 'discussed' | 'random';
 export type FeedTimeWindow = '24h' | '7d' | '30d' | 'all';
 
@@ -500,6 +503,20 @@ export interface InstanceGeneralSettings {
 	maintenanceMode: boolean;
 }
 
+export type FederationFeedCacheStrategy = 'memory' | 'db';
+
+export interface InstanceFederationSettings {
+	enabled: boolean;
+	feedCacheStrategy: FederationFeedCacheStrategy;
+	feedCacheTtlSeconds: number;
+	directorySyncIntervalMinutes: number;
+	remoteFetchTimeoutMs: number;
+	mediaCacheMaxBytes: number;
+	mediaCacheTtlHours: number;
+}
+
+export type FriendshipStatus = 'none' | 'pending_out' | 'pending_in' | 'accepted' | 'rejected';
+
 export interface InstanceSettingsData {
 	id: string;
 	allowedBuiltinIconPacks: string[];
@@ -515,6 +532,7 @@ export interface InstanceSettingsData {
 	mediaSettings: InstanceMediaSettings;
 	contentDefaults: InstanceContentDefaults;
 	generalSettings: InstanceGeneralSettings;
+	federationSettings: InstanceFederationSettings;
 }
 
 // ==========================================

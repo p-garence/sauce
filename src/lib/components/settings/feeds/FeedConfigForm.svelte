@@ -223,6 +223,7 @@
 			<option value="groups">Groupe(s) d'utilisateurice(s)</option>
 			<option value="blend">Fusion de flux</option>
 			<option value="rss">Flux RSS externes</option>
+			<option value="friends_network">Instances amies (Fédération)</option>
 		</select>
 	</div>
 
@@ -410,7 +411,7 @@
 	{/if}
 
 	<!-- PARAMÈTRES POUR LES FLUX NORMAUX -->
-	{#if currentSource !== 'blend' && currentSource !== 'rss'}
+	{#if currentSource !== 'blend' && currentSource !== 'rss' && currentSource !== 'friends_network'}
 		<!-- SECTION FILTRE DE TAGS -->
 		<div class="input-group">
 			<label for={isEditing ? `tag_filter_mode_${feed?.id}` : 'new_tag_filter_mode'}>
@@ -642,7 +643,7 @@
 		{/if}
 	{/if}
 
-	{#if currentSource !== 'rss'}
+	{#if currentSource !== 'rss' && currentSource !== 'friends_network'}
 		<div class="checkbox-group">
 			<input
 				type="checkbox"

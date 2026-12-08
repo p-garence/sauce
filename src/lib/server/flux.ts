@@ -13,7 +13,7 @@ import { parseTagsInput } from '$lib/utils/validation';
 
 export interface FeedConfigInput {
 	name: string;
-	source: 'public' | 'following' | 'groups' | 'blend' | 'rss';
+	source: FeedSource;
 	groupIds?: string[];
 	excludedGroupIds?: string[];
 	contentTypeFilterMode?: 'all' | 'include' | 'exclude';
@@ -40,8 +40,7 @@ export interface FeedConfigInput {
  */
 export function parseFeedFormData(data: FormData): FeedConfigInput {
 	const name = (data.get('name') as string)?.trim() || '';
-	const source = ((data.get('source') as string) || 'public') as
-		'public' | 'following' | 'groups' | 'blend' | 'rss';
+	const source = ((data.get('source') as string) || 'public') as FeedSource;
 
 	const groupIds = data
 		.getAll('groupIds')

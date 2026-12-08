@@ -33,6 +33,8 @@
 			age?: boolean;
 			bio?: boolean;
 		} | null;
+		isRemote?: boolean;
+		homeDomain?: string | null;
 	}
 
 	interface Props {
@@ -115,7 +117,11 @@
 		</div>
 
 		<div class="profile-actions">
-			{#if isOwnProfile}
+			{#if profile.isRemote}
+				<span class="remote-profile-pill" title="Profil fédéré en lecture seule (Phase 2)">
+					Instance amie{profile.homeDomain ? ` · ${profile.homeDomain}` : ''}
+				</span>
+			{:else if isOwnProfile}
 				<a href={resolve('/modifier_profil')} class="btn-action edit">Modifier</a>
 			{:else if isLoggedIn}
 				<div class="action-group">
@@ -479,5 +485,15 @@
 	}
 	.opacity-50 {
 		opacity: 0.5;
+	}
+	.remote-profile-pill {
+		font-size: 0.8rem;
+		font-weight: 600;
+		padding: 6px 12px;
+		border-radius: 999px;
+		background: #eff6ff;
+		color: #1d4ed8;
+		border: 1px solid #bfdbfe;
+		white-space: nowrap;
 	}
 </style>

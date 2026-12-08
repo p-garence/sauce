@@ -89,16 +89,18 @@
 					<Icon name="source.rss" size={12} />
 					Flux RSS ({feed.rssUrls?.length || 0})
 				</span>
+			{:else if feed.source === 'friends_network'}
+				<span class="badge badge-federation">Instances amies</span>
 			{/if}
 
-			{#if feed.source !== 'blend' && feed.source !== 'rss' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
+			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'friends_network' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
 				<span class="badge badge-tag" class:badge-excluded={feed.tagFilterMode === 'exclude'}>
 					{feed.tagFilterMode === 'exclude' ? 'Sans tags :' : 'Tags :'}
 					{feed.includeTags.map((t) => `#${t}`).join(' ')}
 				</span>
 			{/if}
 
-			{#if feed.source !== 'blend' && feed.source !== 'rss'}
+			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'friends_network'}
 				{#if feed.sortMode === 'trending'}
 					<span class="badge badge-trending">Tendance</span>
 				{:else if feed.sortMode === 'oldest'}
@@ -285,6 +287,12 @@
 	.badge-excluded {
 		background: #fee2e2;
 		color: #991b1b;
+		font-weight: 600;
+	}
+
+	.badge-federation {
+		background: #eff6ff;
+		color: #1d4ed8;
 		font-weight: 600;
 	}
 

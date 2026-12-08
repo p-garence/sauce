@@ -4,12 +4,16 @@ import type { RequestHandler } from './$types';
 import { searchOrGetNetworkUsers } from '$lib/server/users';
 import { decodeCursor, encodeCursor } from '$lib/server/cursor';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { syncAllFriendDirectories } from '$lib/server/federation';
 import { clampLimit } from '$lib/constants';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);
 	const settings = await getInstanceSettings();
 	const currentUserId = session.user.id;
+
+	// Synchro périodique légère en arrière-plan (no-op tant que l'intervalle n'est pas écoulé)
+	syncAllFriendDirectories({ fallbackOrigin: url.origin }).catch(() => {});
 
 	const q = url.searchParams.get('q') || '';
 	const cursorStr = url.searchParams.get('cursor');

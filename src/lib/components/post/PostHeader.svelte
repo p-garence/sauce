@@ -88,6 +88,11 @@
 				<strong>{post.author.name}</strong>
 				<div class="date-container">
 					<FormattedDate date={post.createdAt} class="date" />
+					{#if post.isRemote && post.remoteDomain}
+						<span class="remote-domain-badge" title={`Instance amie : ${post.remoteDomain}`}>
+							{post.remoteDomain}
+						</span>
+					{/if}
 					{#if showPrivateWarning}
 						<span
 							class="private-warning-badge"
@@ -102,7 +107,7 @@
 		</a>
 	{/if}
 
-	{#if isLoggedIn}
+	{#if isLoggedIn && !post.isRemote}
 		<div class="header-actions">
 			{#if isSystemPost}
 				<FollowButton
@@ -192,6 +197,15 @@
 		justify-content: center;
 		color: #eab308;
 		cursor: help;
+	}
+	.remote-domain-badge {
+		font-size: 0.72rem;
+		font-weight: 600;
+		padding: 1px 7px;
+		border-radius: 999px;
+		background: #eff6ff;
+		color: #1d4ed8;
+		border: 1px solid #bfdbfe;
 	}
 	.header-actions {
 		display: flex;

@@ -39,6 +39,7 @@ import { getTagsForPosts } from '$lib/server/tags';
 import { canSeePost, notHidden, notSeen, formatPosts } from './helpers';
 import type { DbPostRow } from './types';
 import { getRssFeedPosts } from '$lib/server/rss';
+import { getFriendsNetworkPosts } from '$lib/server/federation';
 import { getBlendedFeedPosts } from './blend';
 import { buildSortStrategy, buildNextCursor } from './sorting';
 
@@ -203,6 +204,21 @@ export async function getFilteredPosts(
 					cursor,
 					forceRefresh
 				);
+			}
+
+			if (feedConfig.source === 'friends_network') {
+				const remoteCursor = cursor?.lastValue ? String(cursor.lastValue) : null;
+				const result = await getFriendsNetworkPosts({
+					limit: effectiveLimit,
+					cursor: remoteCursor,
+					forceRefresh
+				});
+				return {
+					posts: result.posts,
+					nextCursor: result.nextCursor
+						? { type: 'chrono', lastValue: result.nextCursor, lastId: '' }
+						: null
+				};
 			}
 
 			sortMode = (feedConfig.sortMode as FeedSortMode) || 'chrono';

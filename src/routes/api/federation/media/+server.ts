@@ -1,0 +1,22 @@
+import type { RequestHandler } from './$types';
+import { proxyFederatedMedia } from '$lib/server/federation';
+
+export const GET: RequestHandler = async ({ request, url }) => {
+	const domain = url.searchParams.get('domain');
+	const mediaPath = url.searchParams.get('path');
+
+	if (!domain || !mediaPath) {
+		return new Response('Paramètres domain et path requis.', { status: 400 });
+	}
+
+	try {
+		return await proxyFederatedMedia({
+			rawDomain: domain,
+			rawPath: mediaPath,
+			rangeHeader: request.headers.get('range')
+		});
+	} catch (err) {
+		const message = err instanceof Error ? err.message : 'Erreur proxy média fédéré.';
+		return new Response(message, { status: 400 });
+	}
+};

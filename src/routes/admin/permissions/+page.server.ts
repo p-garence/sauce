@@ -7,15 +7,21 @@ import type { PageServerLoad } from './$types';
 import { assertAdmin } from '$lib/server/admin';
 import { db } from '$lib/server/db';
 import { user } from '$lib/server/db/schema';
-import { eq, count } from 'drizzle-orm';
+import { and, eq, count } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);
 
 	// Seuls 'admin' et 'user' existent dans l'enum PostgreSQL actuel (roleEnum)
 	const [adminCountRes, userCountRes] = await Promise.all([
-		db.select({ count: count() }).from(user).where(eq(user.role, 'admin')),
-		db.select({ count: count() }).from(user).where(eq(user.role, 'user'))
+		db
+			.select({ count: count() })
+			.from(user)
+			.where(and(eq(user.role, 'admin'), eq(user.isRemote, false))),
+		db
+			.select({ count: count() })
+			.from(user)
+			.where(and(eq(user.role, 'user'), eq(user.isRemote, false)))
 	]);
 
 	return {

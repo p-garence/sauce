@@ -79,7 +79,12 @@
 						: '')}
 
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href={getPostUrl(post.id)} class="grid-item">
+				<a
+					href={post.isRemote && post.remoteUrl ? post.remoteUrl : getPostUrl(post.id)}
+					target={post.isRemote && post.remoteUrl ? '_blank' : undefined}
+					rel={post.isRemote && post.remoteUrl ? 'noopener noreferrer' : undefined}
+					class="grid-item"
+				>
 					{#if isPureText && firstMedia}
 						<div class="grid-text-preview">
 							<p><RichContent content={firstMedia.content} clickable={false} /></p>

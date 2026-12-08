@@ -25,7 +25,7 @@ export const user = pgTable('user', {
 		.$onUpdate(() => new Date())
 		.notNull(),
 
-	username: varchar('username', { length: 50 }).unique(),
+	username: varchar('username', { length: 255 }).unique(),
 	bio: text('bio'),
 	contactEmail: varchar('contact_email', { length: 255 }),
 	site: varchar('site', { length: 255 }),
@@ -75,7 +75,15 @@ export const user = pgTable('user', {
 	role: roleEnum('role').default('user').notNull(),
 	isBanned: boolean('is_banned').default(false).notNull(),
 	maxInvites: integer('max_invites').default(10).notNull(),
-	storageQuotaBytes: bigint('storage_quota_bytes', { mode: 'number' }).default(2147483648).notNull()
+	storageQuotaBytes: bigint('storage_quota_bytes', { mode: 'number' })
+		.default(2147483648)
+		.notNull(),
+
+	// Fédération (comptes distants mis en cache depuis les instances amies)
+	isRemote: boolean('is_remote').default(false).notNull(),
+	homeDomain: varchar('home_domain', { length: 255 }),
+	remoteActorId: varchar('remote_actor_id', { length: 512 }).unique(),
+	syncedAt: timestamp('synced_at')
 });
 
 export const session = pgTable(

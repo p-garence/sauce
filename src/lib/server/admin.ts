@@ -72,6 +72,7 @@ export function assertAdmin(
  */
 export async function getAdminUsers() {
 	return db.query.user.findMany({
+		where: eq(user.isRemote, false),
 		with: {
 			inviter: {
 				columns: { username: true }
@@ -240,7 +241,10 @@ export async function addInvitesToUser(
  * Retrieve global server statistics.
  */
 export async function getAdminStats() {
-	const [usersCount] = await db.select({ count: count() }).from(user);
+	const [usersCount] = await db
+		.select({ count: count() })
+		.from(user)
+		.where(eq(user.isRemote, false));
 	const [postsCount] = await db.select({ count: count() }).from(posts);
 	const [commentsCount] = await db
 		.select({ count: count() })

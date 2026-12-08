@@ -38,6 +38,7 @@
 	type AdminPath =
 		| '/admin'
 		| '/admin/settings'
+		| '/admin/federation'
 		| '/admin/users'
 		| '/admin/permissions'
 		| '/admin/posts'
@@ -108,6 +109,10 @@
 				{
 					href: '/admin/settings',
 					label: 'Paramètres du serveur'
+				},
+				{
+					href: '/admin/federation',
+					label: 'Fédération'
 				},
 				{
 					href: '/admin/appearance',

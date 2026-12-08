@@ -99,6 +99,15 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 		instanceName: 'Sauce et Ail',
 		instanceDescription: 'Réseau social auto-hébergé respectueux de la vie privée',
 		maintenanceMode: false
+	},
+	federationSettings: {
+		enabled: false,
+		feedCacheStrategy: 'memory',
+		feedCacheTtlSeconds: 120,
+		directorySyncIntervalMinutes: 15,
+		remoteFetchTimeoutMs: 3000,
+		mediaCacheMaxBytes: 512 * 1024 * 1024, // 512 Mo
+		mediaCacheTtlHours: 24
 	}
 };
 
@@ -257,6 +266,10 @@ export async function getInstanceSettings(): Promise<InstanceSettingsData> {
 				generalSettings: {
 					...DEFAULT_INSTANCE_SETTINGS.generalSettings,
 					...(row.generalSettings || {})
+				},
+				federationSettings: {
+					...DEFAULT_INSTANCE_SETTINGS.federationSettings,
+					...(row.federationSettings || {})
 				}
 			};
 		} catch (e) {
@@ -300,6 +313,9 @@ export async function updateInstanceSettingsSection<K extends keyof InstanceSett
 		const oldPublic = current.privacySettings.isPublicInstance;
 		const newPublic = (data as Partial<InstanceSettingsData['privacySettings']>).isPublicInstance;
 		if (typeof newPublic === 'boolean' && oldPublic !== newPublic) {
+			if (!newPublic && current.federationSettings.enabled) {
+				updatePayload.federationSettings = { ...current.federationSettings, enabled: false };
+			}
 			// Diffuser la notification système à tous les membres
 			broadcastInstanceStatusNotification(newPublic).catch((err) =>
 				console.error('Erreur diffusion notification statut instance:', err)
@@ -314,6 +330,7 @@ export async function updateInstanceSettingsSection<K extends keyof InstanceSett
 		mediaSettings: current.mediaSettings,
 		contentDefaults: current.contentDefaults,
 		generalSettings: current.generalSettings,
+		federationSettings: current.federationSettings,
 		[section]: merged,
 		updatedAt: new Date()
 	};

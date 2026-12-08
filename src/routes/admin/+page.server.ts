@@ -8,7 +8,7 @@ import { assertAdmin, getAdminStats } from '$lib/server/admin';
 import { getOrphanMedia, getServerAppStorageStats } from '$lib/server/media';
 import { db } from '$lib/server/db';
 import { user } from '$lib/server/db/schema';
-import { count } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);
@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		getAdminStats(),
 		getOrphanMedia(),
 		getServerAppStorageStats(),
-		db.select({ count: count() }).from(user)
+		db.select({ count: count() }).from(user).where(eq(user.isRemote, false))
 	]);
 
 	return {

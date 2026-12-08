@@ -260,15 +260,16 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 		await followBtn.click();
 
 		// La demande doit rester en attente (approbation forcée en mode profil privé)
-		await expect(
-			pageB.locator('button:has-text("En attente"), button:has-text("Demandé")').first()
-		).toBeVisible({ timeout: 5000 });
+		await expect(pageB.locator('button:has-text("Demande envoyée")').first()).toBeVisible({
+			timeout: 5000
+		});
 
 		// Victor accepte la demande d'Inès depuis ses invitations
 		await pageA.goto(`/profil/${userA.username}/invites`);
-		const acceptBtn = pageA.locator('button:has-text("Accepter")').first();
-		await expect(acceptBtn).toBeVisible({ timeout: 10000 });
-		await acceptBtn.click();
+		const requestRow = pageA.locator(`.request-row:has-text("${userB.username}")`);
+		await expect(requestRow).toBeVisible({ timeout: 10000 });
+		await requestRow.locator('button.btn.accept:has-text("Confirmer")').click();
+		await expect(pageA.locator('.empty-state')).toBeVisible({ timeout: 10000 });
 
 		// Inès recharge le profil de Victor et accède désormais à ses posts publics
 		await pageB.goto(`/profil/${userA.username}`);

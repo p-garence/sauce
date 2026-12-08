@@ -20,6 +20,7 @@ import type { PageServerLoad } from './$types';
 import type { PostData } from '$lib/types';
 import type { CursorData } from '$lib/server/cursor';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { fetchRemoteInstanceFeed, mapFederatedPostToPostData } from '$lib/server/federation';
 import type { PostSortMode } from '$lib/types';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
@@ -68,16 +69,31 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const sanitizedProfile = sanitizeUserForViewer(profileUser, currentUser?.id, { isFollowing });
 	const settings = await getInstanceSettings();
 
-	// 2. On récupère les publications classiques uniquement si le profil n'est pas verrouillé
-	const postsResult: { posts: PostData[]; nextCursor: CursorData | null } = isLocked
-		? { posts: [], nextCursor: null }
-		: await getProfilePosts(
-				currentUser?.id ?? null,
-				profileUser.id,
-				settings.performanceSettings.postsPerGrid,
-				null,
-				sortMode
-			);
+	// 2. On récupère les publications classiques (ou distantes si profil fédéré)
+	let postsResult: { posts: PostData[]; nextCursor: CursorData | null };
+	if (isLocked) {
+		postsResult = { posts: [], nextCursor: null };
+	} else if (profileUser.isRemote && profileUser.homeDomain && profileUser.username) {
+		const localAuthorUsername = profileUser.username.split('@')[0];
+		const remoteItems = await fetchRemoteInstanceFeed({
+			domain: profileUser.homeDomain,
+			limit: settings.performanceSettings.postsPerGrid,
+			authorUsername: localAuthorUsername,
+			fallbackOrigin: url.origin
+		}).catch(() => []);
+		postsResult = {
+			posts: remoteItems.map(mapFederatedPostToPostData),
+			nextCursor: null
+		};
+	} else {
+		postsResult = await getProfilePosts(
+			currentUser?.id ?? null,
+			profileUser.id,
+			settings.performanceSettings.postsPerGrid,
+			null,
+			sortMode
+		);
+	}
 
 	// 3. On récupère les favoris uniquement si c'est son propre profil
 	let likedPostsResult: { posts: PostData[]; nextCursor: CursorData | null } = {
@@ -128,7 +144,9 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 					age: sanitizedProfile.age ?? null,
 					bio: sanitizedProfile.bio ?? null,
 					contactEmail: sanitizedProfile.contactEmail ?? null,
-					site: sanitizedProfile.site ?? null
+					site: sanitizedProfile.site ?? null,
+					isRemote: Boolean(profileUser.isRemote),
+					homeDomain: profileUser.homeDomain ?? null
 				};
 
 	return {

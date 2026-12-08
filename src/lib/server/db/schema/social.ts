@@ -71,7 +71,14 @@ export const notifications = pgTable(
 export const instances = pgTable('instances', {
 	id: uuid('id').defaultRandom().primaryKey(),
 	domain: varchar('domain', { length: 255 }).notNull().unique(),
+	displayName: varchar('display_name', { length: 120 }),
+	description: text('description'),
+	publicKey: text('public_key'),
+	protocolVersion: varchar('protocol_version', { length: 20 }),
 	trustLevel: trustLevelEnum('trust_level').default('known').notNull(),
+	friendshipStatus: varchar('friendship_status', { length: 20 }).default('none').notNull(),
+	lastSeenAt: timestamp('last_seen_at'),
+	lastError: text('last_error'),
 	addedAt: timestamp('added_at').defaultNow().notNull()
 });
 

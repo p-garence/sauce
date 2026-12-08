@@ -223,7 +223,7 @@
 				{/if}
 			</div>
 		{:else if post.mediaUrls && post.mediaUrls.length > 0}
-			{#if isDoubleTapEnabled}
+			{#if isDoubleTapEnabled && !post.isRemote}
 				<DoubleTapDetector showHeartFeedback={!post.isLiked} onDoubleTap={handleDoubleTapLike}>
 					<PostCarousel mediaUrls={post.mediaUrls} />
 				</DoubleTapDetector>
@@ -258,29 +258,49 @@
 			</div>
 		{/if}
 
-		<PostActionsBar
-			postId={post.id}
-			isLiked={post.isLiked}
-			likesCount={post.likesCount}
-			commentsCount={post.commentsCount}
-			authorUsername={post.author.username}
-			onlikechange={(liked, count) => {
-				post.isLiked = liked;
-				post.likesCount = count;
-			}}
-			ontogglecomments={() => (isCommentSectionOpen = !isCommentSectionOpen)}
-		/>
+		{#if post.isRemote}
+			<div class="remote-post-footer">
+				<span class="remote-stats">
+					{post.likesCount} j'aime · {post.commentsCount} commentaire{post.commentsCount > 1
+						? 's'
+						: ''}
+				</span>
+				{#if post.remoteUrl}
+					<a
+						href={post.remoteUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="remote-origin-link"
+					>
+						Voir sur {post.remoteDomain} ↗
+					</a>
+				{/if}
+			</div>
+		{:else}
+			<PostActionsBar
+				postId={post.id}
+				isLiked={post.isLiked}
+				likesCount={post.likesCount}
+				commentsCount={post.commentsCount}
+				authorUsername={post.author.username}
+				onlikechange={(liked, count) => {
+					post.isLiked = liked;
+					post.likesCount = count;
+				}}
+				ontogglecomments={() => (isCommentSectionOpen = !isCommentSectionOpen)}
+			/>
 
-		<CommentSection
-			postId={post.id}
-			bind:isOpen={isCommentSectionOpen}
-			onCommentAdded={() => {
-				post.commentsCount++;
-			}}
-			onCommentDeleted={(deletedCount) => {
-				post.commentsCount = Math.max(0, post.commentsCount - deletedCount);
-			}}
-		/>
+			<CommentSection
+				postId={post.id}
+				bind:isOpen={isCommentSectionOpen}
+				onCommentAdded={() => {
+					post.commentsCount++;
+				}}
+				onCommentDeleted={(deletedCount) => {
+					post.commentsCount = Math.max(0, post.commentsCount - deletedCount);
+				}}
+			/>
+		{/if}
 	</article>
 {/if}
 
@@ -412,5 +432,23 @@
 	.tag-pill:hover {
 		background: #e0f2fe;
 		color: #0284c7;
+	}
+	.remote-post-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 10px 14px;
+		font-size: 0.84rem;
+		color: var(--text-muted, #6b7280);
+		border-top: 1px solid var(--border-color, #f1f5f9);
+	}
+	.remote-origin-link {
+		color: #1d4ed8;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.remote-origin-link:hover {
+		text-decoration: underline;
 	}
 </style>

@@ -5,7 +5,8 @@ import type {
 	InstancePrivacySettings,
 	InstanceMediaSettings,
 	InstanceContentDefaults,
-	InstanceGeneralSettings
+	InstanceGeneralSettings,
+	InstanceFederationSettings
 } from '$lib/types';
 
 export const instanceSettings = pgTable('instance_settings', {
@@ -73,6 +74,17 @@ export const instanceSettings = pgTable('instance_settings', {
 		instanceDescription: 'Réseau social auto-hébergé respectueux de la vie privée',
 		maintenanceMode: false
 	}),
+	federationSettings: jsonb('federation_settings')
+		.$type<InstanceFederationSettings>()
+		.default({
+			enabled: false,
+			feedCacheStrategy: 'memory',
+			feedCacheTtlSeconds: 120,
+			directorySyncIntervalMinutes: 15,
+			remoteFetchTimeoutMs: 3000,
+			mediaCacheMaxBytes: 512 * 1024 * 1024,
+			mediaCacheTtlHours: 24
+		}),
 	updatedAt: timestamp('updated_at')
 		.defaultNow()
 		.$onUpdate(() => new Date())
