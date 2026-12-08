@@ -8,6 +8,9 @@
 	import { authClient } from '$lib/auth-client';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
 
 	let isSigningOut = $state(false);
 	let showTicketNotice = $state(false);
@@ -30,7 +33,10 @@
 </script>
 
 <svelte:head>
-	<title>Compte suspendu - Sauce et Ail</title>
+	<title
+		>Compte suspendu - {data.instanceSettings?.generalSettings?.instanceName?.trim() ||
+			'Sauce et Ail'}</title
+	>
 </svelte:head>
 
 <main class="banned-container">

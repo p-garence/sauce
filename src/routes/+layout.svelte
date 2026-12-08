@@ -3,7 +3,11 @@
 	import { onMount } from 'svelte';
 	import '../app.css';
 	import MediaEditorModal from '$lib/components/media-editor/MediaEditorModal.svelte';
-	let { children } = $props();
+	let { data, children } = $props();
+
+	let instanceName = $derived(
+		data.instanceSettings?.generalSettings?.instanceName?.trim() || 'Sauce et Ail'
+	);
 
 	onMount(() => {
 		sessionStorage.setItem('app_navigated', 'false');
@@ -20,6 +24,11 @@
 		}
 	});
 </script>
+
+<svelte:head>
+	<title>{instanceName}</title>
+	<meta name="apple-mobile-web-app-title" content={instanceName} />
+</svelte:head>
 
 <MediaEditorModal />
 {@render children()}

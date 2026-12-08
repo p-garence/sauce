@@ -160,7 +160,7 @@ export async function syncInstanceDirectory(
 		}
 	}
 
-	let removedCount = 0;
+	let removedCount: number;
 	if (activeActorIds.length > 0) {
 		const removed = await db
 			.delete(userTable)

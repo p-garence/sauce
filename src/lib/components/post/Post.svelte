@@ -266,6 +266,7 @@
 						: ''}
 				</span>
 				{#if post.remoteUrl}
+					<!-- eslint-disable svelte/no-navigation-without-resolve -->
 					<a
 						href={post.remoteUrl}
 						target="_blank"
@@ -274,6 +275,7 @@
 					>
 						Voir sur {post.remoteDomain} ↗
 					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/if}
 			</div>
 		{:else}

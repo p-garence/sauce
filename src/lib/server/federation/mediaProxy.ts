@@ -56,7 +56,7 @@ function getCacheFilePaths(cacheDir: string, domain: string, mediaPath: string) 
 
 async function listCachedEntries(cacheDir: string): Promise<CachedFileEntry[]> {
 	const entries: CachedFileEntry[] = [];
-	let domainDirs: string[] = [];
+	let domainDirs: string[];
 	try {
 		domainDirs = await fs.readdir(cacheDir);
 	} catch {
@@ -65,7 +65,7 @@ async function listCachedEntries(cacheDir: string): Promise<CachedFileEntry[]> {
 
 	for (const sub of domainDirs) {
 		const subPath = path.join(cacheDir, sub);
-		let files: string[] = [];
+		let files: string[];
 		try {
 			files = await fs.readdir(subPath);
 		} catch {

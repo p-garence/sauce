@@ -78,13 +78,14 @@
 						? firstMedia.content.replace(/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i, '_poster.webp$2')
 						: '')}
 
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
-					href={post.isRemote && post.remoteUrl ? post.remoteUrl : getPostUrl(post.id)}
-					target={post.isRemote && post.remoteUrl ? '_blank' : undefined}
-					rel={post.isRemote && post.remoteUrl ? 'noopener noreferrer' : undefined}
+					href={post.isRemote && post.remoteUrl && !username ? post.remoteUrl : getPostUrl(post.id)}
+					target={post.isRemote && post.remoteUrl && !username ? '_blank' : undefined}
+					rel={post.isRemote && post.remoteUrl && !username ? 'noopener noreferrer' : undefined}
 					class="grid-item"
 				>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{#if isPureText && firstMedia}
 						<div class="grid-text-preview">
 							<p><RichContent content={firstMedia.content} clickable={false} /></p>

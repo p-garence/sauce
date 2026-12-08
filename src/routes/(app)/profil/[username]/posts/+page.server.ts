@@ -7,8 +7,10 @@ import { eq } from 'drizzle-orm';
 import { getProfilePosts } from '$lib/server/posts';
 import { encodeCursor } from '$lib/server/cursor';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { fetchRemoteInstanceFeed, mapFederatedPostToPostData } from '$lib/server/federation';
 import type { PageServerLoad } from './$types';
-import type { PostSortMode } from '$lib/types';
+import type { PostData, PostSortMode } from '$lib/types';
+import type { CursorData } from '$lib/server/cursor';
 
 export const load: PageServerLoad = async ({ request, params, url }) => {
 	const session = await requireSession(request);
@@ -29,13 +31,28 @@ export const load: PageServerLoad = async ({ request, params, url }) => {
 	const sortMode = (url.searchParams.get('sort') as PostSortMode) || 'chrono';
 
 	const settings = await getInstanceSettings();
-	const result = await getProfilePosts(
-		session.user.id,
-		targetUser.id,
-		settings.performanceSettings.postsPerScroll,
-		null,
-		sortMode
-	);
+	let result: { posts: PostData[]; nextCursor: CursorData | null };
+	if (targetUser.isRemote && targetUser.homeDomain && targetUser.username) {
+		const localAuthorUsername = targetUser.username.split('@')[0];
+		const remoteItems = await fetchRemoteInstanceFeed({
+			domain: targetUser.homeDomain,
+			limit: Math.max(settings.performanceSettings.postsPerScroll, 20),
+			authorUsername: localAuthorUsername,
+			fallbackOrigin: url.origin
+		}).catch(() => []);
+		result = {
+			posts: remoteItems.map(mapFederatedPostToPostData),
+			nextCursor: null
+		};
+	} else {
+		result = await getProfilePosts(
+			session.user.id,
+			targetUser.id,
+			settings.performanceSettings.postsPerScroll,
+			null,
+			sortMode
+		);
+	}
 
 	return {
 		profile: {
