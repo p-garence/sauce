@@ -28,7 +28,7 @@ for arg in "$@"; do
 	esac
 done
 
-# Charger .env s'il existe
+# Charger .env (dev/tests) puis .env.release (prioritaire pour la cible du registre)
 if [ -f ".env" ]; then
 	set -a
 	# shellcheck disable=SC1091
@@ -36,21 +36,25 @@ if [ -f ".env" ]; then
 	set +a
 fi
 
+if [ -f ".env.release" ]; then
+	set -a
+	# shellcheck disable=SC1091
+	source .env.release
+	set +a
+fi
+
 # Déterminer l'hôte du registre depuis PUSH_REGISTRY_HOST, UPDATE_SERVER_URL ou DOCKER_IMAGE
+DEFAULT_REGISTRY_HOST="registry.sauce-et-ail.org"
 REGISTRY_HOST=""
 if [ -n "${UPDATE_SERVER_URL:-}" ]; then
 	REGISTRY_HOST="$(echo "$UPDATE_SERVER_URL" | sed -E 's|^https?://||' | sed -E 's|/.*$||')"
 elif [ -n "${DOCKER_IMAGE:-}" ]; then
 	REGISTRY_HOST="$(echo "$DOCKER_IMAGE" | cut -d'/' -f1)"
+else
+	REGISTRY_HOST="$DEFAULT_REGISTRY_HOST"
 fi
 
 PUSH_TARGET="${PUSH_REGISTRY_HOST:-$REGISTRY_HOST}"
-
-if [ -z "$PUSH_TARGET" ]; then
-	echo "Erreur : Impossible de déterminer le registre Docker."
-	echo "Veuillez définir PUSH_REGISTRY_HOST, UPDATE_SERVER_URL ou DOCKER_IMAGE dans votre fichier .env."
-	exit 1
-fi
 
 CURRENT_VERSION="$(node -p "require('./version.json').version")"
 SUGGESTED_VERSION="$(node -e "
