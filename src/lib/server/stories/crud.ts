@@ -16,7 +16,7 @@ import {
 } from '$lib/server/media';
 import { assertGroupOwner } from '$lib/server/permissions';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
-import type { StoryItem, PostVisibility } from '$lib/types';
+import type { StoryItem, PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
 
 /**
  * Crée et enregistre une nouvelle story avec expiration paramétrable (24h, 48h, personnalisée, jamais).
@@ -33,6 +33,8 @@ export async function createStory(params: {
 	duration?: '24h' | '48h' | 'custom' | 'never';
 	customHours?: number;
 	isArchived?: boolean;
+	videoCrop?: VideoCropRect | null;
+	videoTrim?: VideoTrimRange | null;
 }): Promise<StoryItem> {
 	const settings = await getInstanceSettings();
 	const {
@@ -43,7 +45,9 @@ export async function createStory(params: {
 		groupId,
 		duration = '24h',
 		customHours = 72,
-		isArchived = true
+		isArchived = true,
+		videoCrop = null,
+		videoTrim = null
 	} = params;
 
 	const visibility: PostVisibility =
@@ -64,7 +68,7 @@ export async function createStory(params: {
 
 	let saved;
 	try {
-		saved = await saveUploadedFile(file);
+		saved = await saveUploadedFile(file, { videoCrop, videoTrim });
 	} catch (err) {
 		throw error(
 			413,

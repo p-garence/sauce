@@ -522,7 +522,6 @@
 	{#if isEditingText && activeText}
 		<TextEditOverlay
 			{activeText}
-			{cropW}
 			onDone={finishTextOverlay}
 			onCancel={cancelTextOverlay}
 			onDelete={deleteActiveText}

@@ -37,6 +37,24 @@ export const POST: RequestHandler = async ({ request }) => {
 			? Number(formData.get('customHours'))
 			: undefined;
 		const isArchived = formData.get('isArchived') !== 'false';
+		const rawVideoCrop = formData.get('videoCrop');
+		const rawVideoTrim = formData.get('videoTrim');
+		let videoCrop = null;
+		let videoTrim = null;
+		if (typeof rawVideoCrop === 'string' && rawVideoCrop.trim()) {
+			try {
+				videoCrop = JSON.parse(rawVideoCrop);
+			} catch {
+				videoCrop = null;
+			}
+		}
+		if (typeof rawVideoTrim === 'string' && rawVideoTrim.trim()) {
+			try {
+				videoTrim = JSON.parse(rawVideoTrim);
+			} catch {
+				videoTrim = null;
+			}
+		}
 
 		const story = await createStory({
 			authorId: session.user.id,
@@ -46,7 +64,9 @@ export const POST: RequestHandler = async ({ request }) => {
 			groupId,
 			duration,
 			customHours,
-			isArchived
+			isArchived,
+			videoCrop,
+			videoTrim
 		});
 
 		return json({ success: true, story });

@@ -25,8 +25,6 @@
 	interface Props {
 		/** Calque de texte en cours d'édition */
 		activeText: TextItem;
-		/** Largeur actuelle du rectangle de cadrage */
-		cropW: number;
 		/** Callback lors de la validation des modifications */
 		onDone: () => void;
 		/** Callback lors de l'annulation */
@@ -35,13 +33,7 @@
 		onDelete?: () => void;
 	}
 
-	let { activeText, cropW, onDone, onCancel, onDelete }: Props = $props();
-
-	let effectiveCropW = $derived(cropW > 50 ? cropW : 360);
-	let boxWidth = $derived(
-		Math.min(Math.round(effectiveCropW * 0.75), Math.round(activeText.relWidth * effectiveCropW))
-	);
-	let boxFontSize = $derived(Math.max(6, Math.round(activeText.relFontSize * effectiveCropW)));
+	let { activeText, onDone, onCancel, onDelete }: Props = $props();
 
 	let richInputRef = $state<RichTextInput | null>(null);
 	let showFontPicker = $state(false);
@@ -345,9 +337,6 @@
 				richInputRef?.focus();
 			}}
 			style="
-                width: {boxWidth}px;
-                max-width: 92vw;
-                font-size: {boxFontSize}px;
                 font-family: {activeText.fontFamily};
                 font-weight: {activeText.fontWeight};
                 color: {activeText.color};
@@ -546,7 +535,13 @@
 	}
 
 	.available-box {
-		padding: 12px 18px;
+		width: min(70vw, 600px);
+		max-width: 90vw;
+		max-height: 100%;
+		overflow-y: auto;
+		font-size: 24px;
+		line-height: 1.35;
+		padding: 14px 20px;
 		border-radius: 12px;
 		border: 1px dashed rgba(255, 255, 255, 0.3);
 		transition: border-color 0.15s;
@@ -554,6 +549,15 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	@media (max-width: 639px) {
+		.available-box {
+			width: 86vw;
+			font-size: 22px;
+		}
 	}
 
 	.available-box.has-bg {

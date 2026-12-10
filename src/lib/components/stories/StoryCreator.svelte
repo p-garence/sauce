@@ -21,7 +21,10 @@
 	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
 	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
 	import VisibilitySelect from '$lib/components/post/VisibilitySelect.svelte';
-	import type { EmojiItem, PostVisibility } from '$lib/types';
+	import VideoCropModal, {
+		type VideoEditResult
+	} from '$lib/components/post/editor/VideoCropModal.svelte';
+	import type { EmojiItem, PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
 
 	interface Props {
 		/** Callback appelé après la publication réussie de la story */
@@ -44,7 +47,20 @@
 		page.data.instanceSettings?.mediaSettings?.storyDurationHours || 24
 	);
 
-	let storyMedia = $state<{ file: File; url: string; type: 'image' | 'video' } | null>(null);
+	let storyMedia = $state<{
+		file: File;
+		url: string;
+		type: 'image' | 'video';
+		videoCrop?: VideoCropRect | null;
+		videoTrim?: VideoTrimRange | null;
+	} | null>(null);
+	let videoCropModalOpen = $state(false);
+	let pendingVideoDraft = $state<{
+		file: File;
+		url: string;
+		crop: VideoCropRect | null;
+		trim: VideoTrimRange | null;
+	} | null>(null);
 	let storyCaption = $state('');
 	let storyVisibility = $state<PostVisibility>(untrack(() => defaultStoryVisibility));
 	$effect(() => {
@@ -72,6 +88,13 @@
 				/* ignore */
 			}
 		}
+		if (pendingVideoDraft?.url && pendingVideoDraft.url !== storyMedia?.url) {
+			try {
+				URL.revokeObjectURL(pendingVideoDraft.url);
+			} catch {
+				/* ignore */
+			}
+		}
 	});
 
 	function insertStoryCaptionEmoji(emoji: EmojiItem) {
@@ -92,9 +115,40 @@
 				return;
 			}
 
-			mediaEditor.open([file], '4:5', onStoryEditorSave);
+			if (file.type.startsWith('video/')) {
+				const url = URL.createObjectURL(file);
+				pendingVideoDraft = { file, url, crop: null, trim: null };
+				videoCropModalOpen = true;
+			} else {
+				mediaEditor.open([file], '4:5', onStoryEditorSave);
+			}
 			target.value = '';
 		}
+	}
+
+	function handleVideoCropApply(result: VideoEditResult) {
+		if (!pendingVideoDraft) return;
+		const draft = pendingVideoDraft;
+		if (storyMedia?.url && storyMedia.url !== draft.url) {
+			URL.revokeObjectURL(storyMedia.url);
+		}
+		storyMedia = {
+			file: draft.file,
+			url: draft.url,
+			type: 'video',
+			videoCrop: result.crop,
+			videoTrim: result.trim
+		};
+		pendingVideoDraft = null;
+		videoCropModalOpen = false;
+	}
+
+	function handleVideoCropCancel() {
+		if (pendingVideoDraft && pendingVideoDraft.url !== storyMedia?.url) {
+			URL.revokeObjectURL(pendingVideoDraft.url);
+		}
+		pendingVideoDraft = null;
+		videoCropModalOpen = false;
 	}
 
 	function onStoryEditorSave(croppedFile: File) {
@@ -124,6 +178,12 @@
 				formData.append('customHours', String(storyCustomHours));
 			}
 			formData.append('isArchived', storyAutoArchive ? 'true' : 'false');
+			if (storyMedia.type === 'video' && storyMedia.videoCrop) {
+				formData.append('videoCrop', JSON.stringify(storyMedia.videoCrop));
+			}
+			if (storyMedia.type === 'video' && storyMedia.videoTrim) {
+				formData.append('videoTrim', JSON.stringify(storyMedia.videoTrim));
+			}
 
 			const res = await fetch('/api/stories', {
 				method: 'POST',
@@ -172,7 +232,18 @@
 					type="button"
 					class="btn-pill"
 					onclick={() => {
-						if (storyMedia) mediaEditor.open([storyMedia.file], '4:5', onStoryEditorSave);
+						if (!storyMedia) return;
+						if (storyMedia.type === 'video') {
+							pendingVideoDraft = {
+								file: storyMedia.file,
+								url: storyMedia.url,
+								crop: storyMedia.videoCrop ?? null,
+								trim: storyMedia.videoTrim ?? null
+							};
+							videoCropModalOpen = true;
+						} else {
+							mediaEditor.open([storyMedia.file], '4:5', onStoryEditorSave);
+						}
 					}}
 				>
 					<Icon name="action.edit" size={14} /> Modifier
@@ -349,6 +420,17 @@
 		</div>
 	{/if}
 </div>
+
+{#if videoCropModalOpen && pendingVideoDraft}
+	<VideoCropModal
+		open={videoCropModalOpen}
+		videoUrl={pendingVideoDraft.url}
+		initialCrop={pendingVideoDraft.crop}
+		initialTrim={pendingVideoDraft.trim}
+		onCancel={handleVideoCropCancel}
+		onApply={handleVideoCropApply}
+	/>
+{/if}
 
 <style>
 	.story-creator {
