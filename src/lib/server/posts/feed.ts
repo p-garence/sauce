@@ -208,16 +208,50 @@ export async function getFilteredPosts(
 
 			if (feedConfig.source === 'friends_network') {
 				const remoteCursor = cursor?.lastValue ? String(cursor.lastValue) : null;
-				const result = await getFriendsNetworkPosts({
-					limit: effectiveLimit,
-					cursor: remoteCursor,
-					forceRefresh
-				});
+				const [localResult, remoteResult] = await Promise.all([
+					getFilteredPosts(
+						userId,
+						null,
+						effectiveLimit,
+						cursor,
+						depth + 1,
+						Boolean(feedConfig.hideSeen),
+						forceRefresh
+					),
+					getFriendsNetworkPosts({
+						limit: effectiveLimit,
+						cursor: remoteCursor,
+						forceRefresh
+					})
+				]);
+
+				const merged = [...localResult.posts, ...remoteResult.posts].sort(
+					(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+				);
+
+				const pagePosts = merged.slice(0, effectiveLimit);
+				const hasMore =
+					merged.length > effectiveLimit ||
+					Boolean(localResult.nextCursor) ||
+					Boolean(remoteResult.nextCursor);
+
+				let nextCursor: CursorData | null = null;
+				if (hasMore && pagePosts.length > 0) {
+					const lastPost = pagePosts[pagePosts.length - 1];
+					const lastIso =
+						lastPost.createdAt instanceof Date
+							? lastPost.createdAt.toISOString()
+							: new Date(lastPost.createdAt).toISOString();
+					nextCursor = {
+						type: 'chrono',
+						lastValue: lastIso,
+						lastId: lastPost.isRemote ? '' : lastPost.id
+					};
+				}
+
 				return {
-					posts: result.posts,
-					nextCursor: result.nextCursor
-						? { type: 'chrono', lastValue: result.nextCursor, lastId: '' }
-						: null
+					posts: pagePosts,
+					nextCursor
 				};
 			}
 

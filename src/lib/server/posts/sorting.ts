@@ -123,12 +123,16 @@ export function buildSortStrategy(
 		if (cursor && cursor.type === 'chrono') {
 			const cursorDate = new Date(cursor.lastValue as string);
 			if (!Number.isNaN(cursorDate.getTime())) {
-				conditions.push(
-					or(
-						lt(posts.createdAt, cursorDate),
-						and(eq(posts.createdAt, cursorDate), lt(posts.id, cursor.lastId))
-					)!
-				);
+				if (cursor.lastId) {
+					conditions.push(
+						or(
+							lt(posts.createdAt, cursorDate),
+							and(eq(posts.createdAt, cursorDate), lt(posts.id, cursor.lastId))
+						)!
+					);
+				} else {
+					conditions.push(lt(posts.createdAt, cursorDate));
+				}
 			}
 		}
 	}
