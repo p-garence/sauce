@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import SettingsGeneral from '$lib/components/settings/SettingsGeneral.svelte';
 	import SettingsReferral from '$lib/components/settings/SettingsReferral.svelte';
 	import SettingsFeeds from '$lib/components/settings/SettingsFeeds.svelte';
@@ -15,6 +16,30 @@
 
 	let { data, form } = $props();
 	let activeTab = $state(page.url.searchParams.get('tab') || 'general');
+	let tabsNavRef = $state<HTMLElement | null>(null);
+	let canScrollLeft = $state(false);
+	let canScrollRight = $state(false);
+
+	function updateScrollIndicators() {
+		if (!tabsNavRef) return;
+		const { scrollLeft, scrollWidth, clientWidth } = tabsNavRef;
+		canScrollLeft = scrollLeft > 4;
+		canScrollRight = scrollLeft + clientWidth < scrollWidth - 4;
+	}
+
+	async function centerActiveTab(smooth = true) {
+		await tick();
+		if (!tabsNavRef) return;
+		const activeBtn = tabsNavRef.querySelector<HTMLElement>('.tab-btn.active');
+		if (activeBtn) {
+			activeBtn.scrollIntoView({
+				behavior: smooth ? 'smooth' : 'auto',
+				inline: 'center',
+				block: 'nearest'
+			});
+		}
+		updateScrollIndicators();
+	}
 
 	// Synchronise automatiquement l'onglet actif quand le paramètre d'URL change
 	$effect(() => {
@@ -24,8 +49,21 @@
 		}
 	});
 
+	// Met à jour les indicateurs de défilement au montage et lors du redimensionnement
+	$effect(() => {
+		if (!tabsNavRef) return;
+		centerActiveTab(false);
+		const onResize = () => updateScrollIndicators();
+		window.addEventListener('resize', onResize);
+		return () => window.removeEventListener('resize', onResize);
+	});
+
 	function selectTab(tabId: string) {
 		activeTab = tabId;
+		centerActiveTab(true);
+		if (typeof window !== 'undefined' && window.scrollY > 80) {
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
 	}
 
 	export const snapshot = {
@@ -51,103 +89,179 @@
 <div class="settings-container">
 	<TopNav title="Paramètres" />
 
-	<nav class="tabs-nav">
-		{#each tabs as tab (tab.id)}
-			<button class="tab-btn" class:active={activeTab === tab.id} onclick={() => selectTab(tab.id)}>
-				<span class="tab-icon"><Icon name={tab.iconId} size={18} /></span>
-				{tab.label}
-			</button>
-		{/each}
-	</nav>
+	<div
+		class="tabs-nav-wrapper"
+		class:can-scroll-left={canScrollLeft}
+		class:can-scroll-right={canScrollRight}
+	>
+		<nav
+			class="tabs-nav"
+			aria-label="Sections des paramètres"
+			bind:this={tabsNavRef}
+			onscroll={updateScrollIndicators}
+		>
+			{#each tabs as tab (tab.id)}
+				<button
+					type="button"
+					class="tab-btn"
+					class:active={activeTab === tab.id}
+					aria-current={activeTab === tab.id ? 'page' : undefined}
+					onclick={() => selectTab(tab.id)}
+				>
+					<span class="tab-icon"><Icon name={tab.iconId} size={17} /></span>
+					<span class="tab-label">{tab.label}</span>
+				</button>
+			{/each}
+		</nav>
+	</div>
 
-	<main class="tab-content">
-		{#if activeTab === 'general'}
-			<SettingsGeneral user={data.user} {form} />
-		{:else if activeTab === 'privacy'}
-			<SettingsPrivacy
-				user={data.user}
-				groups={data.userGroups}
-				blockedUsers={data.blockedUsers}
-				{form}
-			/>
-		{:else if activeTab === 'feeds'}
-			<SettingsFeeds
-				feeds={data.feeds as UserFeed[]}
-				groups={data.userGroups}
-				trendingTags={data.trendingTags}
-				{form}
-			/>
-		{:else if activeTab === 'referral'}
-			<SettingsReferral maxInvites={data.user.maxInvites} keys={data.keys} {form} />
-		{:else if activeTab === 'notifications'}
-			<SettingsNotifications user={data.user} />
-		{:else if activeTab === 'media'}
-			<SettingsMedia
-				mediaUsage={data.mediaUsage}
-				currentUser={data.user}
-				userGroups={data.userGroups}
-			/>
-		{:else if activeTab === 'groups'}
-			<SettingsGroups groups={data.userGroups} />
-		{:else if activeTab === 'icons'}
-			<SettingsIcons />
-		{:else if activeTab === 'emojis'}
-			<SettingsEmojis />
-		{/if}
-	</main>
+	{#key activeTab}
+		<main class="tab-content">
+			{#if activeTab === 'general'}
+				<SettingsGeneral user={data.user} {form} />
+			{:else if activeTab === 'privacy'}
+				<SettingsPrivacy
+					user={data.user}
+					groups={data.userGroups}
+					blockedUsers={data.blockedUsers}
+					{form}
+				/>
+			{:else if activeTab === 'feeds'}
+				<SettingsFeeds
+					feeds={data.feeds as UserFeed[]}
+					groups={data.userGroups}
+					trendingTags={data.trendingTags}
+					{form}
+				/>
+			{:else if activeTab === 'referral'}
+				<SettingsReferral maxInvites={data.user.maxInvites} keys={data.keys} {form} />
+			{:else if activeTab === 'notifications'}
+				<SettingsNotifications user={data.user} />
+			{:else if activeTab === 'media'}
+				<SettingsMedia
+					mediaUsage={data.mediaUsage}
+					currentUser={data.user}
+					userGroups={data.userGroups}
+				/>
+			{:else if activeTab === 'groups'}
+				<SettingsGroups groups={data.userGroups} />
+			{:else if activeTab === 'icons'}
+				<SettingsIcons />
+			{:else if activeTab === 'emojis'}
+				<SettingsEmojis />
+			{/if}
+		</main>
+	{/key}
 </div>
 
 <style>
 	.settings-container {
 		padding: var(--space-4, 16px);
-		width: 100%; /* S'appuie sur .app-content */
-		/* max-width et margin: 0 auto supprimés */
+		width: 100%;
 	}
 
-	/* NAVIGATION - MOBILE FIRST (Empilé / Stack) */
+	/* NAVIGATION - MOBILE FIRST (Barre horizontale scrollable avec fondu sur les bords) */
+	.tabs-nav-wrapper {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		margin: 0 calc(var(--space-4, 16px) * -1) 20px;
+		padding: 10px var(--space-4, 16px);
+		background: var(--bg-page, #ffffff);
+		border-bottom: 1px solid #e2e8f0;
+	}
+
+	.tabs-nav-wrapper::before,
+	.tabs-nav-wrapper::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 1px;
+		width: 36px;
+		pointer-events: none;
+		z-index: 2;
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+
+	.tabs-nav-wrapper::before {
+		left: 0;
+		background: linear-gradient(to right, var(--bg-page, #ffffff) 25%, transparent);
+	}
+
+	.tabs-nav-wrapper::after {
+		right: 0;
+		background: linear-gradient(to left, var(--bg-page, #ffffff) 25%, transparent);
+	}
+
+	.tabs-nav-wrapper.can-scroll-left::before {
+		opacity: 1;
+	}
+
+	.tabs-nav-wrapper.can-scroll-right::after {
+		opacity: 1;
+	}
+
 	.tabs-nav {
 		display: flex;
-		flex-direction: column; /* S'empile sur mobile */
+		flex-direction: row;
+		flex-wrap: nowrap;
 		gap: 8px;
-		margin-bottom: 24px;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		-webkit-overflow-scrolling: touch;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
+	}
+
+	.tabs-nav::-webkit-scrollbar {
+		display: none;
 	}
 
 	.tab-btn {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
-		justify-content: flex-start;
-		gap: 12px; /* Espace fixe entre icône et texte */
-		padding: 14px 16px;
-		border: none;
-		background: #f8f9fa; /* Fond léger sur mobile */
-		border-radius: 12px;
+		justify-content: center;
+		gap: 7px;
+		flex: 0 0 auto;
+		padding: 9px 14px;
+		border: 1px solid #e2e8f0;
+		background: #f8fafc;
+		border-radius: 999px;
 		font-weight: 600;
-		font-size: 1rem;
+		font-size: 0.9rem;
 		color: #475569;
+		white-space: nowrap;
+		scroll-snap-align: center;
 		cursor: pointer;
-		transition: all 0.2s;
-		width: 100%;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease,
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
 	.tab-btn.active {
 		background: #1a1a1a;
+		border-color: #1a1a1a;
 		color: white;
-		box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 	}
 
 	.tab-icon {
-		flex-shrink: 0; /* Empêche l'icône de s'écraser sur petit écran */
-		font-size: 1.2rem;
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
 	}
 
 	.tab-content {
-		animation: fadeIn 0.2s ease-in-out;
+		animation: fadeIn 0.18s ease-out;
 	}
 
 	@keyframes fadeIn {
 		from {
 			opacity: 0;
-			transform: translateY(5px);
+			transform: translateY(6px);
 		}
 		to {
 			opacity: 1;
@@ -155,24 +269,36 @@
 		}
 	}
 
-	/* NAVIGATION - DESKTOP / TABLETTE (Menu horizontal) */
+	/* NAVIGATION - DESKTOP / TABLETTE (Grille horizontale complète) */
 	@media (min-width: 640px) {
+		.tabs-nav-wrapper {
+			position: static;
+			margin: 0 0 24px;
+			padding: 0;
+			background: transparent;
+			border-bottom: none;
+		}
+
+		.tabs-nav-wrapper::before,
+		.tabs-nav-wrapper::after {
+			display: none;
+		}
+
 		.tabs-nav {
-			flex-direction: row;
-			flex-wrap: wrap; /* Passe à la ligne proprement si plus de place */
+			flex-wrap: wrap;
+			overflow-x: visible;
 			background: #f8f9fa;
 			padding: 8px;
 			border-radius: 12px;
 		}
 
 		.tab-btn {
-			flex: 1 1 auto; /* Prend la largeur nécessaire */
-			justify-content: center;
+			flex: 1 1 auto;
+			border: none;
 			background: transparent;
 			padding: 10px 16px;
 			border-radius: 8px;
 			font-size: 0.95rem;
-			width: auto;
 		}
 
 		.tab-btn.active {
