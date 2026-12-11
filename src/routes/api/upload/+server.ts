@@ -17,6 +17,25 @@ export const POST: RequestHandler = async ({ request }) => {
 	const formData = await request.formData();
 	const files = formData.getAll('file') as File[];
 
+	let videoCrop = null;
+	let videoTrim = null;
+	const rawVideoCrop = formData.get('videoCrop');
+	const rawVideoTrim = formData.get('videoTrim');
+	if (typeof rawVideoCrop === 'string' && rawVideoCrop.trim()) {
+		try {
+			videoCrop = JSON.parse(rawVideoCrop);
+		} catch {
+			/* ignore */
+		}
+	}
+	if (typeof rawVideoTrim === 'string' && rawVideoTrim.trim()) {
+		try {
+			videoTrim = JSON.parse(rawVideoTrim);
+		} catch {
+			/* ignore */
+		}
+	}
+
 	if (!files || files.length === 0) {
 		return json({ success: false, message: 'Aucun fichier fourni' }, { status: 400 });
 	}
@@ -42,7 +61,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		for (const file of files) {
 			if (file.size === 0) continue;
 
-			const saved = await saveUploadedFile(file);
+			const saved = await saveUploadedFile(file, { videoCrop, videoTrim });
 			savedItems.push(saved);
 
 			const compressedSize = await getMediaFileSize(saved.content);
@@ -60,7 +79,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				);
 			}
 
-			uploadedMedia.push({ type: saved.type, url: saved.content });
+			uploadedMedia.push({ type: saved.type, url: saved.content, poster: saved.poster });
 		}
 
 		// 4. On renvoie les URLs générées

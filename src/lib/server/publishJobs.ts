@@ -4,7 +4,12 @@
  */
 
 import crypto from 'node:crypto';
-import { publishPost, type PublishPostInput } from '$lib/server/posts';
+import {
+	publishPost,
+	updatePublishedPost,
+	type PublishPostInput,
+	type UpdatePublishedPostInput
+} from '$lib/server/posts';
 
 export type PublishJobStatus = 'processing' | 'done' | 'error';
 
@@ -66,6 +71,47 @@ export function enqueueAsyncPublish(
 			if (!current) return;
 			current.status = 'error';
 			current.error = err instanceof Error ? err.message : 'Erreur lors du traitement du post.';
+			current.updatedAt = Date.now();
+		});
+
+	return job;
+}
+
+/**
+ * Enregistre un job de modification de post et lance `updatePublishedPost` (dont FFmpeg) en arrière-plan.
+ */
+export function enqueueAsyncPostUpdate(
+	input: UpdatePublishedPostInput,
+	runner: (data: UpdatePublishedPostInput) => Promise<{ id: string }> = updatePublishedPost
+): PublishJobRecord {
+	pruneExpiredJobs();
+
+	const now = Date.now();
+	const job: PublishJobRecord = {
+		id: crypto.randomUUID(),
+		authorId: input.authorId,
+		status: 'processing',
+		postId: input.postId,
+		error: null,
+		createdAt: now,
+		updatedAt: now
+	};
+
+	jobs.set(job.id, job);
+
+	void runner(input)
+		.then((post) => {
+			const current = jobs.get(job.id);
+			if (!current) return;
+			current.status = 'done';
+			current.postId = post.id;
+			current.updatedAt = Date.now();
+		})
+		.catch((err: unknown) => {
+			const current = jobs.get(job.id);
+			if (!current) return;
+			current.status = 'error';
+			current.error = err instanceof Error ? err.message : 'Erreur lors de la mise à jour du post.';
 			current.updatedAt = Date.now();
 		});
 

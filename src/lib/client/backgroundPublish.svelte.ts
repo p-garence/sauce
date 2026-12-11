@@ -209,3 +209,197 @@ export function startBackgroundPublish(options: {
 
 	xhr.send(formData);
 }
+
+/**
+ * Lance l'envoi et le traitement en arrière-plan d'une modification de post existant
+ * via XMLHttpRequest avec progression en direct dans le toast global.
+ */
+export function startBackgroundPostUpdate(options: {
+	postId: string;
+	formData: FormData;
+	username?: string;
+	hasVideo?: boolean;
+}): void {
+	const { postId, formData, username, hasVideo = false } = options;
+
+	const toastId = toastStore.show({
+		variant: 'progress',
+		message: 'Enregistrement de la publication…',
+		detail: '0 %',
+		progress: 0,
+		dismissible: false,
+		durationMs: 0
+	});
+
+	const xhr = new XMLHttpRequest();
+	xhr.open('POST', resolve(`/api/posts/${postId}/async`));
+
+	xhr.upload.onprogress = (event) => {
+		if (!event.lengthComputable || event.total === 0) return;
+		const pct = Math.min(99, Math.round((event.loaded / event.total) * 100));
+		toastStore.update(toastId, {
+			message: 'Enregistrement de la publication…',
+			detail: `${pct} %`,
+			progress: pct
+		});
+	};
+
+	xhr.upload.onload = () => {
+		toastStore.update(toastId, {
+			message: hasVideo ? 'Traitement de la vidéo…' : 'Traitement en cours…',
+			detail: 'Finalisation en arrière-plan',
+			progress: undefined
+		});
+	};
+
+	xhr.onload = () => {
+		try {
+			const res = JSON.parse(xhr.responseText || '{}') as {
+				success?: boolean;
+				jobId?: string;
+				message?: string;
+			};
+
+			if (xhr.status >= 200 && xhr.status < 300 && res.success && res.jobId) {
+				pollJobStatus(res.jobId, toastId, username);
+			} else {
+				toastStore.update(toastId, {
+					variant: 'error',
+					message: 'Échec de la mise à jour',
+					detail: res.message || `Erreur serveur (HTTP ${xhr.status}).`,
+					progress: undefined,
+					action:
+						xhr.status >= 500
+							? { label: 'Réessayer', onClick: () => startBackgroundPostUpdate(options) }
+							: undefined,
+					durationMs: 0
+				});
+			}
+		} catch {
+			toastStore.update(toastId, {
+				variant: 'error',
+				message: 'Échec de la mise à jour',
+				detail: `Réponse serveur invalide (HTTP ${xhr.status}).`,
+				progress: undefined,
+				action: { label: 'Réessayer', onClick: () => startBackgroundPostUpdate(options) },
+				durationMs: 0
+			});
+		}
+	};
+
+	xhr.onerror = () => {
+		toastStore.update(toastId, {
+			variant: 'error',
+			message: 'Échec de l’envoi',
+			detail: 'Erreur réseau pendant le téléversement.',
+			progress: undefined,
+			action: { label: 'Réessayer', onClick: () => startBackgroundPostUpdate(options) },
+			durationMs: 0
+		});
+	};
+
+	xhr.send(formData);
+}
+
+/**
+ * Lance l'upload et le traitement d'une story en arrière-plan via XMLHttpRequest
+ * avec progression en direct dans le toast global (même logique unifiée que les posts).
+ */
+export function startBackgroundStoryPublish(options: {
+	formData: FormData;
+	username?: string;
+	hasVideo?: boolean;
+}): void {
+	const { formData, username, hasVideo = false } = options;
+
+	const toastId = toastStore.show({
+		variant: 'progress',
+		message: 'Envoi de la story…',
+		detail: '0 %',
+		progress: 0,
+		dismissible: false,
+		durationMs: 0
+	});
+
+	const xhr = new XMLHttpRequest();
+	xhr.open('POST', resolve('/api/stories'));
+
+	xhr.upload.onprogress = (event) => {
+		if (!event.lengthComputable || event.total === 0) return;
+		const pct = Math.min(99, Math.round((event.loaded / event.total) * 100));
+		toastStore.update(toastId, {
+			message: 'Envoi de la story…',
+			detail: `${pct} %`,
+			progress: pct
+		});
+	};
+
+	xhr.upload.onload = () => {
+		toastStore.update(toastId, {
+			message: hasVideo ? 'Traitement de la vidéo…' : 'Finalisation de la story…',
+			detail: 'Traitement en arrière-plan',
+			progress: undefined
+		});
+	};
+
+	xhr.onload = () => {
+		try {
+			const res = JSON.parse(xhr.responseText || '{}') as {
+				success?: boolean;
+				story?: { id?: string };
+				message?: string;
+			};
+
+			if (xhr.status >= 200 && xhr.status < 300 && res.success) {
+				clearMainFeedState();
+				if (username) {
+					clearProfileState(username, 'posts');
+				}
+
+				const storyId = res.story?.id;
+				toastStore.update(toastId, {
+					variant: 'success',
+					message: 'Story publiée !',
+					detail: undefined,
+					progress: undefined,
+					action: storyId ? { label: 'Voir', href: resolve(`/story/${storyId}`) } : undefined,
+					durationMs: 10000
+				});
+			} else {
+				toastStore.update(toastId, {
+					variant: 'error',
+					message: 'Échec de la publication de la story',
+					detail: res.message || `Erreur serveur (HTTP ${xhr.status}).`,
+					progress: undefined,
+					action:
+						xhr.status >= 500
+							? { label: 'Réessayer', onClick: () => startBackgroundStoryPublish(options) }
+							: undefined,
+					durationMs: 0
+				});
+			}
+		} catch {
+			toastStore.update(toastId, {
+				variant: 'error',
+				message: 'Échec de la publication de la story',
+				detail: `Réponse serveur invalide (HTTP ${xhr.status}).`,
+				progress: undefined,
+				action: { label: 'Réessayer', onClick: () => startBackgroundStoryPublish(options) },
+				durationMs: 0
+			});
+		}
+	};
+
+	xhr.onerror = () => {
+		toastStore.update(toastId, {
+			variant: 'error',
+			message: 'Échec de l’envoi de la story',
+			detail: 'Erreur réseau pendant le téléversement.',
+			progress: undefined,
+			action: { label: 'Réessayer', onClick: () => startBackgroundStoryPublish(options) },
+			durationMs: 0
+		});
+	};
+
+	xhr.send(formData);
+}

@@ -5,11 +5,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-ENV DATABASE_URL="postgres://dummy:dummy@localhost:5432/dummy"
-ENV BETTER_AUTH_SECRET="un-faux-secret-tres-long-pour-passer-le-build"
-ENV BETTER_AUTH_URL="http://localhost:3000"
-ENV ORIGIN="http://localhost:3000"
-RUN npm run build
+RUN DATABASE_URL="postgres://dummy:dummy@localhost:5432/dummy" \
+	BETTER_AUTH_SECRET="un-faux-secret-tres-long-pour-passer-le-build" \
+	BETTER_AUTH_URL="http://localhost:3000" \
+	ORIGIN="http://localhost:3000" \
+	npm run build
 
 # Étape 2 : Production
 FROM node:22-alpine AS runner

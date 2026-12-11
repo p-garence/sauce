@@ -77,7 +77,6 @@
 		.carousel-wrapper {
 			max-width: min(100%, calc(70dvh * 4 / 5));
 			margin-inline: auto;
-			border-radius: 10px;
 			overflow: hidden;
 		}
 	}

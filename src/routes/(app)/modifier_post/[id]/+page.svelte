@@ -14,8 +14,13 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { invalidateAll, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
 	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
+	import {
+		shouldUseBackgroundPublish,
+		startBackgroundPostUpdate
+	} from '$lib/client/backgroundPublish.svelte';
 	import { generateId } from '$lib/utils/id';
 	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
 	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
@@ -26,6 +31,9 @@
 	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
 	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
+	import VideoCropModal, {
+		type VideoEditResult
+	} from '$lib/components/post/editor/VideoCropModal.svelte';
 	import type {
 		CarouselItem as DbCarouselItem,
 		EditorCarouselItem,
@@ -93,7 +101,8 @@
 	let visibility = $state<PostVisibility>(untrack(() => data.post.visibility));
 	let errorMessage = $state('');
 	let isSimpleText = $derived(items.length === 1 && items[0].type === 'text');
-	let isAnyUploading = $derived(items.some((i) => i.isUploading));
+	let videoCropIndex = $state<number | null>(null);
+	let videoCropItem = $derived(videoCropIndex !== null ? items[videoCropIndex] : null);
 
 	onDestroy(() => {
 		for (const item of items) {
@@ -124,21 +133,33 @@
 				return true;
 			});
 
-			if (validFiles.length > 0) {
-				mediaEditor.open(validFiles, '4:5', onEditorSave);
+			const imageFiles = validFiles.filter((file) => !file.type.startsWith('video'));
+			const videoFiles = validFiles.filter((file) => file.type.startsWith('video'));
+
+			for (const videoFile of videoFiles) {
+				onEditorSave(videoFile);
+			}
+
+			if (imageFiles.length > 0) {
+				mediaEditor.open(imageFiles, '4:5', onEditorSave);
+			} else if (videoFiles.length === 1) {
+				videoCropIndex = currentIndex;
 			}
 			target.value = '';
 		}
 	}
 
-	async function onEditorSave(croppedFile: File) {
+	function onEditorSave(croppedFile: File) {
 		const isVideo = croppedFile.type.startsWith('video');
 		const newItem: EditorCarouselItem = {
 			id: generateId(),
 			type: isVideo ? 'video' : 'image',
 			text: '',
 			url: URL.createObjectURL(croppedFile),
-			isUploading: true
+			file: croppedFile,
+			isUploading: false,
+			videoCrop: null,
+			videoTrim: null
 		};
 
 		if (items.length === 1 && items[0].type === 'text' && items[0].text.trim() === '') {
@@ -148,25 +169,19 @@
 			items = [...items, newItem];
 			currentIndex = items.length - 1;
 		}
+	}
 
-		const uploadData = new FormData();
-		uploadData.append('file', croppedFile);
-
-		try {
-			const response = await fetch('/api/upload', { method: 'POST', body: uploadData });
-			const result = await response.json();
-			const target = items.find((i) => i.id === newItem.id);
-			if (target && result.success && result.media.length > 0) {
-				URL.revokeObjectURL(target.url);
-				target.url = result.media[0].url;
-			}
-		} catch (error) {
-			console.error('Erreur upload média:', error);
-			alert("Erreur lors de l'upload du média");
-		} finally {
-			const target = items.find((i) => i.id === newItem.id);
-			if (target) target.isUploading = false;
+	function handleApplyVideoEdit(result: VideoEditResult) {
+		if (videoCropIndex === null || !items[videoCropIndex]) {
+			videoCropIndex = null;
+			return;
 		}
+		items[videoCropIndex] = {
+			...items[videoCropIndex],
+			videoCrop: result.crop,
+			videoTrim: result.trim
+		};
+		videoCropIndex = null;
 	}
 
 	async function editMediaItem(index: number) {
@@ -178,42 +193,43 @@
 			try {
 				const res = await fetch(item.url);
 				const blob = await res.blob();
-				const filename = item.url.split('/').pop() || 'photo.webp';
-				fileToEdit = new File([blob], filename, { type: blob.type || 'image/webp' });
+				const fallbackName = item.type === 'video' ? 'video.mp4' : 'photo.webp';
+				const fallbackType = item.type === 'video' ? 'video/mp4' : 'image/webp';
+				const filename = item.url.split('/').pop() || fallbackName;
+				fileToEdit = new File([blob], filename, { type: blob.type || fallbackType });
 			} catch (e) {
-				console.error("Impossible de charger l'image:", e);
+				console.error('Impossible de charger le média:', e);
 				return;
 			}
 		}
 
-		if (fileToEdit) {
-			mediaEditor.open([fileToEdit], '4:5', async (croppedFile: File) => {
-				const uploadData = new FormData();
-				uploadData.append('file', croppedFile);
-				items[index] = { ...item, isUploading: true };
+		if (!fileToEdit) return;
 
-				try {
-					const response = await fetch('/api/upload', { method: 'POST', body: uploadData });
-					const result = await response.json();
-					if (result.success && result.media.length > 0) {
-						if (item.url && item.url.startsWith('blob:')) {
-							URL.revokeObjectURL(item.url);
-						}
-						items[index] = {
-							...item,
-							url: result.media[0].url,
-							file: croppedFile,
-							isUploading: false
-						};
-					}
-				} catch (err) {
-					console.error('Erreur upload:', err);
-					alert("Erreur lors de l'enregistrement de l'image modifiée");
-				} finally {
-					if (items[index]) items[index].isUploading = false;
-				}
-			});
+		if (item.type === 'video') {
+			if (!item.file) {
+				items[index] = {
+					...item,
+					file: fileToEdit,
+					url: URL.createObjectURL(fileToEdit),
+					poster: undefined
+				};
+			}
+			videoCropIndex = index;
+			return;
 		}
+
+		mediaEditor.open([fileToEdit], '4:5', (croppedFile: File) => {
+			if (item.url && item.url.startsWith('blob:')) {
+				URL.revokeObjectURL(item.url);
+			}
+			items[index] = {
+				...item,
+				url: URL.createObjectURL(croppedFile),
+				file: croppedFile,
+				poster: undefined,
+				isUploading: false
+			};
+		});
 	}
 
 	function addTextPanel() {
@@ -317,7 +333,6 @@
 			form="edit-post-form"
 			class="header-save-btn"
 			disabled={isSaving ||
-				isAnyUploading ||
 				(isSimpleText && !items[0].text.trim() && !attachedIconSet && !attachedEmojiSet)}
 		>
 			{#if isSaving}
@@ -339,16 +354,25 @@
 		<form
 			id="edit-post-form"
 			method="POST"
-			use:enhance={({ formData }) => {
+			enctype="multipart/form-data"
+			use:enhance={({ formData, cancel }) => {
 				isSaving = true;
 
 				let layout = items.map((item) => {
-					if (item.type === 'text')
+					if (item.type === 'text') {
 						return {
 							type: 'text',
 							content: item.text,
 							align: item.align || (isSimpleText ? 'left' : 'center')
 						};
+					}
+					if (item.file) {
+						return {
+							type: 'media',
+							videoCrop: item.videoCrop ?? null,
+							videoTrim: item.videoTrim ?? null
+						};
+					}
 					return { type: item.type, content: item.url };
 				});
 
@@ -361,12 +385,43 @@
 					layout = [];
 				}
 
-				formData.set('layout', JSON.stringify(layout));
-				formData.set('caption', caption);
-				formData.set('iconSetId', attachedIconSet?.id || '');
-				formData.set('emojiSetId', attachedEmojiSet?.id || '');
-				formData.set('visibility', visibility);
-				formData.set('tags', JSON.stringify(allActiveTags));
+				const useBackground = shouldUseBackgroundPublish(items);
+				const targetFormData = useBackground ? new FormData() : formData;
+
+				targetFormData.set('layout', JSON.stringify(layout));
+				targetFormData.set('caption', caption);
+				targetFormData.set('iconSetId', attachedIconSet?.id || '');
+				targetFormData.set('emojiSetId', attachedEmojiSet?.id || '');
+				targetFormData.set('visibility', visibility);
+				targetFormData.set('tags', JSON.stringify(allActiveTags));
+				targetFormData.delete('media');
+
+				let hasLocalVideo = false;
+				for (const item of items) {
+					if (item.type !== 'text' && item.file) {
+						targetFormData.append('media', item.file);
+						if (item.type === 'video' || item.file.type.startsWith('video/')) {
+							hasLocalVideo = true;
+						}
+					}
+				}
+
+				if (useBackground) {
+					cancel();
+					startBackgroundPostUpdate({
+						postId: data.post.id,
+						formData: targetFormData,
+						username: page.data.sessionUser?.username,
+						hasVideo: hasLocalVideo
+					});
+					const hasNavigated = sessionStorage.getItem('app_navigated') === 'true';
+					if (hasNavigated) {
+						window.history.back();
+					} else {
+						goto(resolve(`/post/${data.post.id}`), { replaceState: true });
+					}
+					return;
+				}
 
 				return async ({ result, update }) => {
 					if (result.type === 'success') {
@@ -503,6 +558,15 @@
 		</form>
 	</main>
 </div>
+
+<VideoCropModal
+	open={videoCropIndex !== null && videoCropItem?.type === 'video'}
+	videoUrl={videoCropItem?.url || ''}
+	initialCrop={videoCropItem?.videoCrop ?? null}
+	initialTrim={videoCropItem?.videoTrim ?? null}
+	onCancel={() => (videoCropIndex = null)}
+	onApply={handleApplyVideoEdit}
+/>
 
 <style>
 	.edit-post-page {

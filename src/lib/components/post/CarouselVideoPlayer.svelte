@@ -8,6 +8,8 @@
   - Rester compatible avec DoubleTapDetector (ne bloque pas le double-tap sur la zone vidéo).
 -->
 <script lang="ts">
+	import { videoSoundState } from '$lib/client/videoSoundState.svelte';
+
 	interface Props {
 		src: string;
 		poster?: string;
@@ -17,13 +19,19 @@
 
 	let videoEl = $state<HTMLVideoElement | null>(null);
 	let isPaused = $state(true);
-	let isMuted = $state(true);
+	let isMuted = $derived(videoSoundState.muted);
 	let userPausedManually = $state(false);
 	let currentTime = $state(0);
 	let duration = $state(0);
 	let isHoveringBar = $state(false);
 
 	let progressPercent = $derived(duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0);
+
+	$effect(() => {
+		if (videoEl) {
+			videoEl.muted = isMuted;
+		}
+	});
 
 	function formatTime(seconds: number): string {
 		if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -32,13 +40,25 @@
 		return `${mins}:${secs.toString().padStart(2, '0')}`;
 	}
 
+	function playWithAutoplayFallback(node: HTMLVideoElement) {
+		node.muted = videoSoundState.muted;
+		node.play().catch(() => {
+			// Si le navigateur bloque l'autoplay sonore avant toute interaction utilisateur,
+			// on relance silencieusement en muet sans écraser la préférence sauvegardée.
+			if (!node.muted) {
+				node.muted = true;
+				node.play().catch(() => {});
+			}
+		});
+	}
+
 	function videoObserver(node: HTMLVideoElement) {
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const entry of entries) {
 					if (entry.isIntersecting) {
 						if (!userPausedManually) {
-							node.play().catch(() => {});
+							playWithAutoplayFallback(node);
 						}
 					} else {
 						node.pause();
@@ -61,6 +81,7 @@
 		if (!videoEl) return;
 		if (videoEl.paused) {
 			userPausedManually = false;
+			videoEl.muted = videoSoundState.muted;
 			videoEl.play().catch(() => {});
 		} else {
 			userPausedManually = true;
@@ -71,8 +92,15 @@
 	function toggleMute(e: MouseEvent) {
 		e.stopPropagation();
 		if (!videoEl) return;
-		isMuted = !isMuted;
-		videoEl.muted = isMuted;
+		const nextMuted = videoSoundState.toggle();
+		videoEl.muted = nextMuted;
+	}
+
+	function restartVideo(e: MouseEvent) {
+		e.stopPropagation();
+		if (!videoEl) return;
+		videoEl.currentTime = 0;
+		currentTime = 0;
 	}
 
 	function handleSeek(e: MouseEvent) {
@@ -127,16 +155,17 @@
 				{formatTime(currentTime)}{duration > 0 ? ` / ${formatTime(duration)}` : ''}
 			</span>
 
-			<button
-				type="button"
-				class="mute-btn"
-				onclick={toggleMute}
-				aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
-			>
-				{#if isMuted}
+			<div class="right-controls">
+				<button
+					type="button"
+					class="mute-btn"
+					onclick={restartVideo}
+					aria-label="Revenir au début"
+					title="Revenir au début"
+				>
 					<svg
-						width="16"
-						height="16"
+						width="15"
+						height="15"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
@@ -144,27 +173,51 @@
 						stroke-linecap="round"
 						stroke-linejoin="round"
 					>
-						<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-						<line x1="22" y1="9" x2="16" y2="15" />
-						<line x1="16" y1="9" x2="22" y2="15" />
+						<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+						<path d="M3 3v5h5" />
 					</svg>
-				{:else}
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					>
-						<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-						<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-						<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-					</svg>
-				{/if}
-			</button>
+				</button>
+
+				<button
+					type="button"
+					class="mute-btn"
+					onclick={toggleMute}
+					aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
+					title={isMuted ? 'Activer le son' : 'Couper le son'}
+				>
+					{#if isMuted}
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+							<line x1="22" y1="9" x2="16" y2="15" />
+							<line x1="16" y1="9" x2="22" y2="15" />
+						</svg>
+					{:else}
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+							<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+							<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+						</svg>
+					{/if}
+				</button>
+			</div>
 		</div>
 
 		<div
@@ -254,6 +307,12 @@
 		align-items: center;
 		justify-content: space-between;
 		padding-bottom: 2px;
+	}
+
+	.right-controls {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 	}
 
 	.time-pill {

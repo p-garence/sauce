@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import type { StoryItem } from '$lib/types';
+	import { videoSoundState } from '$lib/client/videoSoundState.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import DoubleTapDetector from '$lib/components/ui/DoubleTapDetector.svelte';
 
@@ -38,6 +39,21 @@
 	}: Props = $props();
 
 	let containerElement = $state<HTMLDivElement | null>(null);
+	let isMuted = $derived(videoSoundState.muted);
+
+	$effect(() => {
+		if (videoElement) {
+			videoElement.muted = isMuted;
+		}
+	});
+
+	function toggleStoryMute(e: MouseEvent) {
+		e.stopPropagation();
+		const nextMuted = videoSoundState.toggle();
+		if (videoElement) {
+			videoElement.muted = nextMuted;
+		}
+	}
 
 	function handleSingleTap(e?: MouseEvent | TouchEvent | PointerEvent) {
 		if (!e) return;
@@ -77,7 +93,7 @@
 							src={currentStory.mediaUrl}
 							autoplay
 							playsinline
-							muted={false}
+							muted={isMuted}
 							onended={onNext}
 						></video>
 					{:else}
@@ -95,7 +111,7 @@
 						src={currentStory.mediaUrl}
 						autoplay
 						playsinline
-						muted={false}
+						muted={isMuted}
 						onended={onNext}
 					></video>
 				{:else}
@@ -110,6 +126,47 @@
 
 		<button type="button" class="tap-zone tap-right" onclick={onNext} aria-label="Story suivante"
 		></button>
+	{/if}
+
+	{#if currentStory.mediaType === 'video'}
+		<button
+			type="button"
+			class="story-mute-btn"
+			onclick={toggleStoryMute}
+			aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
+		>
+			{#if isMuted}
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+					<line x1="22" y1="9" x2="16" y2="15" />
+					<line x1="16" y1="9" x2="22" y2="15" />
+				</svg>
+			{:else}
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				>
+					<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+					<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+					<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+				</svg>
+			{/if}
+		</button>
 	{/if}
 
 	<!-- Boutons flèches visibles sur Desktop -->
@@ -259,5 +316,35 @@
 	.story-caption p {
 		margin: 0;
 		line-height: 1.35;
+	}
+
+	.story-mute-btn {
+		position: absolute;
+		right: 12px;
+		bottom: 84px;
+		z-index: 25;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		border: none;
+		background: rgba(0, 0, 0, 0.52);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+		color: #ffffff;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			transform 0.12s ease;
+	}
+
+	.story-mute-btn:hover {
+		background: rgba(0, 0, 0, 0.75);
+	}
+
+	.story-mute-btn:active {
+		transform: scale(0.92);
 	}
 </style>

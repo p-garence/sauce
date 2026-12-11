@@ -6,7 +6,14 @@
 import { db } from '$lib/server/db';
 import { posts, postDrafts, userGroups, iconSets, emojiSets } from '$lib/server/db/schema';
 import { and, eq } from 'drizzle-orm';
-import type { CarouselItem, PostVisibility, PostType, PublishLayoutItem } from '$lib/types';
+import type {
+	CarouselItem,
+	PostVisibility,
+	PostType,
+	PublishLayoutItem,
+	VideoCropRect,
+	VideoTrimRange
+} from '$lib/types';
 import {
 	saveUploadedFile,
 	deleteMediaFiles,
@@ -243,6 +250,8 @@ export interface UpdatePublishedPostInput {
 		text?: string;
 		content?: string;
 		align?: 'left' | 'center' | 'right';
+		videoCrop?: VideoCropRect | null;
+		videoTrim?: VideoTrimRange | null;
 	}>;
 	files?: File[];
 	iconSetId?: string | null;
@@ -337,8 +346,10 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 
 	// Liste blanche des médias appartenant déjà à ce post
 	const existingMediaItems = (existingPost.mediaUrls as CarouselItem[] | null) || [];
-	const existingMediaUrls = new Set(
-		existingMediaItems.filter((m) => m.type === 'image' || m.type === 'video').map((m) => m.content)
+	const existingMediaByUrl = new Map(
+		existingMediaItems
+			.filter((m) => m.type === 'image' || m.type === 'video')
+			.map((m) => [m.content, m])
 	);
 
 	const finalCarousel: CarouselItem[] = [];
@@ -358,14 +369,22 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 					});
 				}
 			} else if (item.content && item.content.startsWith('/media/')) {
-				if (!existingMediaUrls.has(item.content)) {
+				const existingItem = existingMediaByUrl.get(item.content);
+				if (!existingItem) {
 					throw new Error('Média existant non autorisé.');
 				}
-				finalCarousel.push({ type: item.type as 'image' | 'video', content: item.content });
+				finalCarousel.push({
+					type: item.type as 'image' | 'video',
+					content: item.content,
+					...(existingItem.poster ? { poster: existingItem.poster } : {})
+				});
 			} else if (item.type === 'media' || !item.content) {
 				const file = files[fileIndex++];
 				if (file && file.size > 0) {
-					const saved = await saveUploadedFile(file);
+					const saved = await saveUploadedFile(file, {
+						videoCrop: item.videoCrop ?? null,
+						videoTrim: item.videoTrim ?? null
+					});
 					newlySavedMedia.push(saved);
 					finalCarousel.push(saved);
 
@@ -450,5 +469,5 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 	);
 	await deleteMediaFiles(removedMedia);
 
-	return { success: true };
+	return { success: true, id: postId };
 }

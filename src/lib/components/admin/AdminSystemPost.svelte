@@ -25,6 +25,9 @@
 	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
 	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
+	import VideoCropModal, {
+		type VideoEditResult
+	} from '$lib/components/post/editor/VideoCropModal.svelte';
 
 	interface TrendingTagItem {
 		name: string;
@@ -73,6 +76,9 @@
 		}
 	});
 
+	let videoCropIndex = $state<number | null>(null);
+	let videoCropItem = $derived(videoCropIndex !== null ? items[videoCropIndex] : null);
+
 	function handleFileSelect(e: Event) {
 		const target = e.target as HTMLInputElement;
 		errorMessage = '';
@@ -88,8 +94,17 @@
 				return true;
 			});
 
-			if (validFiles.length > 0) {
-				mediaEditor.open(validFiles, '4:5', onEditorSave);
+			const imageFiles = validFiles.filter((file) => !file.type.startsWith('video'));
+			const videoFiles = validFiles.filter((file) => file.type.startsWith('video'));
+
+			for (const videoFile of videoFiles) {
+				onEditorSave(videoFile);
+			}
+
+			if (imageFiles.length > 0) {
+				mediaEditor.open(imageFiles, '4:5', onEditorSave);
+			} else if (videoFiles.length === 1) {
+				videoCropIndex = currentIndex;
 			}
 			target.value = '';
 		}
@@ -101,7 +116,9 @@
 			type: croppedFile.type.startsWith('video') ? 'video' : 'image',
 			text: '',
 			url: URL.createObjectURL(croppedFile),
-			file: croppedFile
+			file: croppedFile,
+			videoCrop: null,
+			videoTrim: null
 		};
 
 		if (items.length === 1 && items[0].type === 'text' && items[0].text.trim() === '') {
@@ -113,9 +130,29 @@
 		}
 	}
 
+	function handleApplyVideoEdit(result: VideoEditResult) {
+		if (videoCropIndex === null || !items[videoCropIndex]) {
+			videoCropIndex = null;
+			return;
+		}
+		items[videoCropIndex] = {
+			...items[videoCropIndex],
+			videoCrop: result.crop,
+			videoTrim: result.trim
+		};
+		videoCropIndex = null;
+	}
+
 	async function editMediaItem(index: number) {
 		const item = items[index];
 		if (!item) return;
+
+		if (item.type === 'video') {
+			if (item.file) {
+				videoCropIndex = index;
+			}
+			return;
+		}
 
 		let fileToEdit = item.file;
 		if (!fileToEdit && item.url) {
@@ -310,7 +347,11 @@
 
 				const layout = items.map((item) => {
 					if (item.type === 'text') return { type: 'text', text: item.text, align: item.align };
-					return { type: 'media' };
+					return {
+						type: 'media',
+						videoCrop: item.videoCrop ?? null,
+						videoTrim: item.videoTrim ?? null
+					};
 				});
 
 				formData.append('layout', JSON.stringify(layout));
@@ -503,6 +544,15 @@
 		</form>
 	{/if}
 </div>
+
+<VideoCropModal
+	open={videoCropIndex !== null && videoCropItem?.type === 'video'}
+	videoUrl={videoCropItem?.url || ''}
+	initialCrop={videoCropItem?.videoCrop ?? null}
+	initialTrim={videoCropItem?.videoTrim ?? null}
+	onCancel={() => (videoCropIndex = null)}
+	onApply={handleApplyVideoEdit}
+/>
 
 <style>
 	.system-post-card {

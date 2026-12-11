@@ -69,7 +69,12 @@ export const actions: Actions = {
 			// 3. Structure du carrousel et fichiers
 			const layoutJson = formData.get('layout') as string;
 			const layout = JSON.parse(layoutJson || '[]') as Array<
-				{ type: 'text'; text: string } | { type: 'media' }
+				| { type: 'text'; text: string; align?: 'left' | 'center' | 'right' }
+				| {
+						type: 'media';
+						videoCrop?: import('$lib/types').VideoCropRect | null;
+						videoTrim?: import('$lib/types').VideoTrimRange | null;
+				  }
 			>;
 			const files = formData.getAll('media') as File[];
 
@@ -95,12 +100,15 @@ export const actions: Actions = {
 			try {
 				for (const item of layout) {
 					if (item.type === 'text') {
-						finalCarousel.push({ type: 'text', content: item.text });
+						finalCarousel.push({ type: 'text', content: item.text, align: item.align });
 					} else if (item.type === 'media') {
 						const file = files[fileIndex++];
 						if (!file || file.size === 0) continue;
 
-						const saved = await saveUploadedFile(file);
+						const saved = await saveUploadedFile(file, {
+							videoCrop: item.videoCrop ?? null,
+							videoTrim: item.videoTrim ?? null
+						});
 						finalCarousel.push(saved);
 					}
 				}

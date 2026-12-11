@@ -16,7 +16,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
-	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
+	import { startBackgroundStoryPublish } from '$lib/client/backgroundPublish.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
 	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
@@ -35,6 +35,9 @@
 
 	let isPublicInstance = $derived(
 		page.data.instanceSettings?.privacySettings?.isPublicInstance !== false
+	);
+	let isOwnPrivateProfile = $derived(
+		page.data.sessionUser?.profileVisibility?.isPublicProfile === false
 	);
 	let defaultStoryVisibility = $derived<PostVisibility>(
 		!isPublicInstance
@@ -79,6 +82,47 @@
 
 	let loading = $state(false);
 	let errorMessage = $state('');
+
+	let storyVideoCropStyle = $derived.by(() => {
+		const crop = storyMedia?.videoCrop;
+		if (!crop || crop.width <= 0 || crop.height <= 0) return '';
+		const widthPct = (100 / crop.width).toFixed(4);
+		const heightPct = (100 / crop.height).toFixed(4);
+		const leftPct = (-(crop.x / crop.width) * 100).toFixed(4);
+		const topPct = (-(crop.y / crop.height) * 100).toFixed(4);
+		return `position: absolute; width: ${widthPct}%; height: ${heightPct}%; left: ${leftPct}%; top: ${topPct}%; max-width: none; max-height: none; object-fit: fill;`;
+	});
+
+	let storyVideoEditBadge = $derived.by(() => {
+		if (!storyMedia || storyMedia.type !== 'video') return '';
+		const parts: string[] = [];
+		if (storyMedia.videoCrop) parts.push('Recadrée 4:5');
+		if (storyMedia.videoTrim) {
+			const dur = Math.max(0, storyMedia.videoTrim.end - storyMedia.videoTrim.start);
+			parts.push(`Coupée (${dur.toFixed(1)}s)`);
+		}
+		return parts.join(' · ');
+	});
+
+	function handleStoryVideoLoadedMetadata(e: Event) {
+		const video = e.currentTarget as HTMLVideoElement;
+		const trim = storyMedia?.videoTrim;
+		if (trim && trim.start > 0 && video.currentTime < trim.start) {
+			video.currentTime = trim.start;
+		}
+	}
+
+	function handleStoryVideoTimeUpdate(e: Event) {
+		const video = e.currentTarget as HTMLVideoElement;
+		const trim = storyMedia?.videoTrim;
+		if (!trim) return;
+		if (video.currentTime >= trim.end) {
+			video.currentTime = trim.start;
+			if (!video.paused) {
+				video.play().catch(() => {});
+			}
+		}
+	}
 
 	onDestroy(() => {
 		if (storyMedia?.url && storyMedia.url.startsWith('blob:')) {
@@ -161,51 +205,40 @@
 	}
 
 	async function submitStory() {
-		if (!storyMedia) return;
+		if (!storyMedia || loading) return;
 		loading = true;
 		errorMessage = '';
 
-		try {
-			const formData = new FormData();
-			formData.append('file', storyMedia.file);
-			formData.append('caption', storyCaption);
-			formData.append('visibility', storyVisibility);
-			if (storyVisibility === 'group' && storyGroupId) {
-				formData.append('groupId', storyGroupId);
-			}
-			formData.append('duration', storyDuration);
-			if (storyDuration === 'custom') {
-				formData.append('customHours', String(storyCustomHours));
-			}
-			formData.append('isArchived', storyAutoArchive ? 'true' : 'false');
-			if (storyMedia.type === 'video' && storyMedia.videoCrop) {
-				formData.append('videoCrop', JSON.stringify(storyMedia.videoCrop));
-			}
-			if (storyMedia.type === 'video' && storyMedia.videoTrim) {
-				formData.append('videoTrim', JSON.stringify(storyMedia.videoTrim));
-			}
+		const formData = new FormData();
+		formData.append('file', storyMedia.file);
+		formData.append('caption', storyCaption);
+		formData.append('visibility', storyVisibility);
+		if (storyVisibility === 'group' && storyGroupId) {
+			formData.append('groupId', storyGroupId);
+		}
+		formData.append('duration', storyDuration);
+		if (storyDuration === 'custom') {
+			formData.append('customHours', String(storyCustomHours));
+		}
+		formData.append('isArchived', storyAutoArchive ? 'true' : 'false');
+		if (storyMedia.type === 'video' && storyMedia.videoCrop) {
+			formData.append('videoCrop', JSON.stringify(storyMedia.videoCrop));
+		}
+		if (storyMedia.type === 'video' && storyMedia.videoTrim) {
+			formData.append('videoTrim', JSON.stringify(storyMedia.videoTrim));
+		}
 
-			const res = await fetch('/api/stories', {
-				method: 'POST',
-				body: formData
-			});
+		// Publication unifiée en arrière-plan avec progression % dans le toast global
+		startBackgroundStoryPublish({
+			formData,
+			username: page.data.sessionUser?.username ?? undefined,
+			hasVideo: storyMedia.type === 'video'
+		});
 
-			const result = await res.json();
-			if (res.ok && result.success) {
-				clearMainFeedState();
-				if (onPublished) {
-					onPublished();
-				} else {
-					goto(resolve('/flux'));
-				}
-			} else {
-				errorMessage = result.message || 'Erreur lors de la publication de la story';
-			}
-		} catch (err) {
-			console.error(err);
-			errorMessage = 'Erreur réseau lors de la publication';
-		} finally {
-			loading = false;
+		if (onPublished) {
+			onPublished();
+		} else {
+			await goto(resolve('/flux'));
 		}
 	}
 </script>
@@ -219,13 +252,27 @@
 
 	<div class="story-preview-container">
 		{#if storyMedia}
-			<div class="media-slide">
+			<div class="media-slide" class:cropped-video-stage={Boolean(storyVideoCropStyle)}>
 				{#if storyMedia.type === 'video'}
-					<video src={storyMedia.url} controls autoplay muted loop playsinline></video>
+					<video
+						src={storyMedia.url}
+						controls={!storyVideoCropStyle}
+						autoplay
+						muted
+						loop
+						playsinline
+						style={storyVideoCropStyle}
+						onloadedmetadata={handleStoryVideoLoadedMetadata}
+						ontimeupdate={handleStoryVideoTimeUpdate}
+					></video>
 				{:else}
 					<img src={storyMedia.url} alt="Aperçu Story" />
 				{/if}
 			</div>
+
+			{#if storyVideoEditBadge}
+				<span class="video-edit-badge">{storyVideoEditBadge}</span>
+			{/if}
 
 			<div class="story-overlay-actions">
 				<button
@@ -335,6 +382,16 @@
 					}}
 				/>
 			</div>
+
+			{#if isOwnPrivateProfile && storyVisibility === 'public'}
+				<div class="private-profile-warning">
+					<Icon name="status.lock" size={14} />
+					<span>
+						Votre profil est privé : cette story publique ne sera visible que par vos abonnés tant
+						que votre profil reste privé.
+					</span>
+				</div>
+			{/if}
 
 			<div class="setting-row duration-row">
 				<span class="label-title">
@@ -475,10 +532,15 @@
 	.media-slide {
 		width: 100%;
 		height: 100%;
+		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
+	}
+
+	.media-slide.cropped-video-stage {
+		display: block;
 	}
 
 	.media-slide img,
@@ -487,6 +549,34 @@
 		height: 100%;
 		object-fit: contain;
 		display: block;
+	}
+
+	.video-edit-badge {
+		position: absolute;
+		left: 12px;
+		bottom: 12px;
+		z-index: 10;
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.72);
+		color: #fff;
+		font-size: 0.78rem;
+		font-weight: 600;
+		backdrop-filter: blur(4px);
+		border: 1px solid rgba(255, 255, 255, 0.2);
+	}
+
+	.private-profile-warning {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+		padding: 10px 12px;
+		border-radius: 8px;
+		background: #fffbeb;
+		border: 1px solid #fde68a;
+		color: #92400e;
+		font-size: 0.84rem;
+		line-height: 1.4;
 	}
 
 	.story-overlay-actions {

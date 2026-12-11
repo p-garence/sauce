@@ -174,6 +174,7 @@
 				{activeFont}
 				{showFontPicker}
 				{showColorPicker}
+				mode="buttons"
 				onToggleFontPicker={() => {
 					showFontPicker = !showFontPicker;
 					showColorPicker = false;
@@ -239,6 +240,21 @@
 				</button>
 			{/if}
 		</div>
+
+		<!-- Déroulé des polices ou des couleurs en pleine largeur sous la barre d'icônes -->
+		{#if showFontPicker || showColorPicker}
+			<TextStyleControls
+				bind:activeText
+				{activeFont}
+				{showFontPicker}
+				{showColorPicker}
+				mode="panel"
+				onToggleFontPicker={() => (showFontPicker = !showFontPicker)}
+				onToggleColorPicker={() => (showColorPicker = !showColorPicker)}
+				onSelectFont={selectFont}
+				onSelectColor={selectColor}
+			/>
+		{/if}
 
 		<!-- Déroulé des émojis directement sous les boutons du haut -->
 		{#if showEmojiPicker}

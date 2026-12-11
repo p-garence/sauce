@@ -33,6 +33,8 @@
 		onSelectFont: (font: EditorFont) => void;
 		/** Sélection d'une nouvelle couleur */
 		onSelectColor: (color: string) => void;
+		/** Permet d'afficher uniquement les boutons, uniquement les panneaux déroulants, ou les deux */
+		mode?: 'all' | 'buttons' | 'panel';
 	}
 
 	let {
@@ -43,79 +45,84 @@
 		onToggleFontPicker,
 		onToggleColorPicker,
 		onSelectFont,
-		onSelectColor
+		onSelectColor,
+		mode = 'all'
 	}: Props = $props();
 </script>
 
-<div class="style-controls-group">
-	<!-- Bouton Police -->
-	<button
-		type="button"
-		class="btn-picker"
-		class:active={showFontPicker}
-		onpointerdown={(e) => e.preventDefault()}
-		onclick={onToggleFontPicker}
-	>
-		<span class="btn-icon"><Icon name="media.text" size={16} /></span>
-		<span class="btn-label">{activeFont.label}</span>
-		<span class="caret">{showFontPicker ? '▴' : '▾'}</span>
-	</button>
+{#if mode === 'all' || mode === 'buttons'}
+	<div class="style-controls-group">
+		<!-- Bouton Police -->
+		<button
+			type="button"
+			class="btn-picker"
+			class:active={showFontPicker}
+			onpointerdown={(e) => e.preventDefault()}
+			onclick={onToggleFontPicker}
+		>
+			<span class="btn-icon"><Icon name="media.text" size={16} /></span>
+			<span class="btn-label">{activeFont.label}</span>
+			<span class="caret">{showFontPicker ? '▴' : '▾'}</span>
+		</button>
 
-	<!-- Bouton Couleur -->
-	<button
-		type="button"
-		class="btn-picker"
-		class:active={showColorPicker}
-		onpointerdown={(e) => e.preventDefault()}
-		onclick={onToggleColorPicker}
-	>
-		<span class="color-dot" style="background-color: {activeText.color}"></span>
-		<span class="btn-label">Couleur</span>
-		<span class="caret">{showColorPicker ? '▴' : '▾'}</span>
-	</button>
-</div>
-
-<!-- Déroulé des polices directement sous les boutons du haut -->
-{#if showFontPicker}
-	<div class="quick-options-row fonts-row">
-		{#each EDITOR_FONTS as font (font.family)}
-			<button
-				type="button"
-				class="chip-option"
-				class:selected={activeText.fontFamily === font.family}
-				style="font-family: {font.family}; font-weight: {font.weight};"
-				onpointerdown={(e) => e.preventDefault()}
-				onclick={() => onSelectFont(font)}
-			>
-				{font.label}
-			</button>
-		{/each}
+		<!-- Bouton Couleur -->
+		<button
+			type="button"
+			class="btn-picker"
+			class:active={showColorPicker}
+			onpointerdown={(e) => e.preventDefault()}
+			onclick={onToggleColorPicker}
+		>
+			<span class="color-dot" style="background-color: {activeText.color}"></span>
+			<span class="btn-label">Couleur</span>
+			<span class="caret">{showColorPicker ? '▴' : '▾'}</span>
+		</button>
 	</div>
 {/if}
 
-<!-- Déroulé des couleurs directement sous les boutons du haut -->
-{#if showColorPicker}
-	<div class="quick-options-row colors-row">
-		{#each EDITOR_COLORS as color (color)}
-			<button
-				type="button"
-				class="color-option-dot"
-				class:selected={activeText.color === color}
-				style="background-color: {color};"
-				onpointerdown={(e) => e.preventDefault()}
-				onclick={() => onSelectColor(color)}
-				aria-label={`Couleur ${color}`}
-			></button>
-		{/each}
-	</div>
+{#if mode === 'all' || mode === 'panel'}
+	<!-- Déroulé des polices directement sous les boutons du haut -->
+	{#if showFontPicker}
+		<div class="quick-options-row fonts-row">
+			{#each EDITOR_FONTS as font (font.family)}
+				<button
+					type="button"
+					class="chip-option"
+					class:selected={activeText.fontFamily === font.family}
+					style="font-family: {font.family}; font-weight: {font.weight};"
+					onpointerdown={(e) => e.preventDefault()}
+					onclick={() => onSelectFont(font)}
+				>
+					{font.label}
+				</button>
+			{/each}
+		</div>
+	{/if}
+
+	<!-- Déroulé des couleurs directement sous les boutons du haut -->
+	{#if showColorPicker}
+		<div class="quick-options-row colors-row">
+			{#each EDITOR_COLORS as color (color)}
+				<button
+					type="button"
+					class="color-option-dot"
+					class:selected={activeText.color === color}
+					style="background-color: {color};"
+					onpointerdown={(e) => e.preventDefault()}
+					onclick={() => onSelectColor(color)}
+					aria-label={`Couleur ${color}`}
+				></button>
+			{/each}
+		</div>
+	{/if}
 {/if}
 
 <style>
 	.style-controls-group {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		flex-wrap: wrap;
+		gap: 6px;
+		flex-shrink: 0;
 	}
 
 	.btn-picker {
@@ -129,6 +136,8 @@
 		border-radius: 20px;
 		font-size: 0.85rem;
 		font-weight: 600;
+		height: 36px;
+		flex-shrink: 0;
 		cursor: pointer;
 		transition: all 0.15s ease;
 		user-select: none;
