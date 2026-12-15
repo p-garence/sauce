@@ -32,6 +32,34 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
+	saveGeneral: async ({ request, locals }) => {
+		assertAdmin(locals.user);
+		const form = await request.formData();
+
+		try {
+			const current = (await getInstanceSettings()).generalSettings;
+			const instanceName = ((form.get('instanceName') as string) || '').trim();
+			const instanceDescription = ((form.get('instanceDescription') as string) || '').trim();
+
+			if (instanceName.length < 2 || instanceName.length > 80) {
+				return fail(400, {
+					message: "Le nom de l'instance doit contenir entre 2 et 80 caractères."
+				});
+			}
+
+			await updateInstanceSettingsSection('generalSettings', {
+				...current,
+				instanceName,
+				instanceDescription: instanceDescription.slice(0, 300)
+			});
+
+			return { success: true, message: "Identité de l'instance enregistrée." };
+		} catch (err) {
+			console.error('Erreur saveGeneral:', err);
+			return fail(400, { message: "Impossible d'enregistrer l'identité de l'instance." });
+		}
+	},
+
 	savePrivacy: async ({ request, locals }) => {
 		assertAdmin(locals.user);
 		const form = await request.formData();

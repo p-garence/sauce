@@ -9,6 +9,7 @@
 -->
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
+	import AdminGeneralSettings from '$lib/components/admin/settings/AdminGeneralSettings.svelte';
 	import AdminPrivacySettings from '$lib/components/admin/settings/AdminPrivacySettings.svelte';
 	import AdminPerformanceSettings from '$lib/components/admin/settings/AdminPerformanceSettings.svelte';
 	import AdminMediaSettings from '$lib/components/admin/settings/AdminMediaSettings.svelte';
@@ -22,8 +23,8 @@
 
 	let { data, form }: Props = $props();
 
-	type SettingsTab = 'privacy' | 'performance' | 'media' | 'defaults';
-	let activeTab = $state<SettingsTab>('privacy');
+	type SettingsTab = 'general' | 'privacy' | 'performance' | 'media' | 'defaults';
+	let activeTab = $state<SettingsTab>('general');
 
 	let instanceSettings = $derived(data.instanceSettings);
 </script>
@@ -46,6 +47,16 @@
 	{/if}
 
 	<div class="tabs-nav" role="tablist">
+		<button
+			type="button"
+			role="tab"
+			aria-selected={activeTab === 'general'}
+			class="tab-btn"
+			class:active={activeTab === 'general'}
+			onclick={() => (activeTab = 'general')}
+		>
+			Identité
+		</button>
 		<button
 			type="button"
 			role="tab"
@@ -89,7 +100,9 @@
 	</div>
 
 	<div class="tab-content">
-		{#if activeTab === 'privacy'}
+		{#if activeTab === 'general'}
+			<AdminGeneralSettings generalSettings={instanceSettings.generalSettings} />
+		{:else if activeTab === 'privacy'}
 			<AdminPrivacySettings privacySettings={instanceSettings.privacySettings} />
 		{:else if activeTab === 'performance'}
 			<AdminPerformanceSettings performanceSettings={instanceSettings.performanceSettings} />

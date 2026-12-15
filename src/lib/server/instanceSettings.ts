@@ -111,6 +111,17 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 	}
 };
 
+const SCHEMA_DEFAULT_INSTANCE_NAME = 'Sauce et Ail';
+
+function getEnvInstanceName(): string | null {
+	const raw = process.env.INSTANCE_NAME?.trim();
+	return raw ? raw : null;
+}
+
+function getDefaultInstanceName(): string {
+	return getEnvInstanceName() || SCHEMA_DEFAULT_INSTANCE_NAME;
+}
+
 const CACHE_KEY = 'instance_settings_default';
 const CACHE_TTL_SECONDS = 300; // 5 minutes
 
@@ -135,7 +146,13 @@ export async function getInstanceSettings(): Promise<InstanceSettingsData> {
 			});
 
 			if (!row) {
-				return DEFAULT_INSTANCE_SETTINGS;
+				return {
+					...DEFAULT_INSTANCE_SETTINGS,
+					generalSettings: {
+						...DEFAULT_INSTANCE_SETTINGS.generalSettings,
+						instanceName: getDefaultInstanceName()
+					}
+				};
 			}
 
 			const allowedCustomIds = (row.allowedCustomIconSetIds as string[]) || [];
@@ -263,10 +280,18 @@ export async function getInstanceSettings(): Promise<InstanceSettingsData> {
 						}
 					};
 				})(),
-				generalSettings: {
-					...DEFAULT_INSTANCE_SETTINGS.generalSettings,
-					...(row.generalSettings || {})
-				},
+				generalSettings: (() => {
+					const merged = {
+						...DEFAULT_INSTANCE_SETTINGS.generalSettings,
+						...(row.generalSettings || {})
+					};
+					const envName = getEnvInstanceName();
+					const dbName = merged.instanceName?.trim();
+					if (envName && (!dbName || dbName === SCHEMA_DEFAULT_INSTANCE_NAME)) {
+						merged.instanceName = envName;
+					}
+					return merged;
+				})(),
 				federationSettings: {
 					...DEFAULT_INSTANCE_SETTINGS.federationSettings,
 					...(row.federationSettings || {})
