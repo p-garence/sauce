@@ -2,6 +2,8 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireApiSession } from '$lib/server/auth';
 import { blockUserGlobal, unblockUserGlobal, getBlockedUsersList } from '$lib/server/permissions';
+import { findUserIdByIdOrRemoteActorId, findUserIdByUsernameInsensitive } from '$lib/server/users';
+import { findOrResolveUserByUsername } from '$lib/server/federation';
 
 export const GET: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
@@ -9,13 +11,33 @@ export const GET: RequestHandler = async ({ request }) => {
 	return json({ blockedUsers });
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);
-	const { targetUserId, action } = await request.json();
+	const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+	let targetUserId = typeof body?.targetUserId === 'string' ? body.targetUserId.trim() : '';
+	const targetUsername = typeof body?.targetUsername === 'string' ? body.targetUsername.trim() : '';
+	const action = body?.action;
 
-	if (!targetUserId || (action !== 'block' && action !== 'unblock')) {
+	if ((!targetUserId && !targetUsername) || (action !== 'block' && action !== 'unblock')) {
 		throw error(400, 'Paramètres invalides.');
 	}
+
+	// Résolution d'un auteur local ou distant (y compris depuis un post éphémère)
+	let existingUser: { id: string } | null | undefined = targetUserId
+		? await findUserIdByIdOrRemoteActorId(targetUserId)
+		: null;
+
+	if (!existingUser && targetUsername) {
+		existingUser =
+			(await findOrResolveUserByUsername(targetUsername, { fallbackOrigin: url.origin })) ??
+			(await findUserIdByUsernameInsensitive(targetUsername));
+	}
+
+	if (!existingUser) {
+		throw error(404, 'Utilisateur introuvable.');
+	}
+
+	targetUserId = existingUser.id;
 
 	if (targetUserId === session.user.id) {
 		throw error(400, 'Vous ne pouvez pas vous bloquer vous-même.');
@@ -27,5 +49,5 @@ export const POST: RequestHandler = async ({ request }) => {
 		await unblockUserGlobal(session.user.id, targetUserId);
 	}
 
-	return json({ success: true, action });
+	return json({ success: true, action, targetUserId });
 };

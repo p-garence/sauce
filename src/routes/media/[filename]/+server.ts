@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { UPLOAD_DIR, canAccessMediaFile } from '$lib/server/media';
+import { verifyIncomingSignedGetRequest } from '$lib/server/federation';
 
 // Fonction utilitaire pour le type MIME
 function getContentType(ext: string): string {
@@ -69,7 +70,7 @@ function isInlineSafeExtension(ext: string): boolean {
 	].includes(lower);
 }
 
-export const GET: RequestHandler = async ({ params, request, locals }) => {
+export const GET: RequestHandler = async ({ params, request, locals, url }) => {
 	const { filename } = params;
 	if (!filename) throw error(400, 'Nom de fichier manquant');
 
@@ -84,8 +85,18 @@ export const GET: RequestHandler = async ({ params, request, locals }) => {
 	const stat = fs.statSync(filePath);
 	const userId = locals.user?.id ?? null;
 
+	let federatedRequesterDomain: string | null = null;
+	if (!userId && request.headers.get('x-sauce-instance')) {
+		const auth = await verifyIncomingSignedGetRequest(request, url);
+		if (auth.ok) {
+			federatedRequesterDomain = auth.sourceDomain;
+		}
+	}
+
 	// 2. VÉRIFICATION DE LA VISIBILITÉ ET DROITS D'ACCÈS
-	const { isPublicImmutable } = await canAccessMediaFile(safeFilename, userId, stat.mtimeMs);
+	const { isPublicImmutable } = await canAccessMediaFile(safeFilename, userId, stat.mtimeMs, {
+		federatedRequesterDomain
+	});
 
 	// ==========================================
 	// 3. PRÉPARATION DU FICHIER ET TYPES MIME

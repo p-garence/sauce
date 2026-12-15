@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/stories
+ * @description Tables des stories éphémères, vues et likes de stories.
+ */
+
 import {
 	pgTable,
 	uuid,

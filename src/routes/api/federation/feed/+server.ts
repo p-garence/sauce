@@ -2,22 +2,30 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {
 	getLocalPublicFederationFeed,
-	verifyIncomingFederationRequest
+	verifyIncomingSignedGetRequest
 } from '$lib/server/federation';
 
 export const GET: RequestHandler = async ({ request, url }) => {
+	const rawLimit = Number(url.searchParams.get('limit') ?? '20');
+	const limit = Number.isFinite(rawLimit) ? rawLimit : 20;
+	const cursor = url.searchParams.get('cursor');
+	const authorUsername = url.searchParams.get('author')?.trim() || null;
+
+	const auth = await verifyIncomingSignedGetRequest(request, url);
+	if (!auth.ok) {
+		return json({ success: false, error: auth.error }, { status: auth.status });
+	}
+
+	// Le flux global complet reste réservé aux instances amies ; les posts publics d'un auteur précis
+	// (?author=pseudo) sont accessibles à toute instance fédérée non bannie.
+	if (!authorUsername && !auth.isFriendInstance) {
+		return json(
+			{ success: false, error: 'Le flux global est réservé aux instances amies.' },
+			{ status: 403 }
+		);
+	}
+
 	try {
-		await verifyIncomingFederationRequest({
-			request,
-			expectedPath: `${url.pathname}${url.search}`,
-			requireAlly: true
-		});
-
-		const rawLimit = Number(url.searchParams.get('limit') ?? '20');
-		const limit = Number.isFinite(rawLimit) ? rawLimit : 20;
-		const cursor = url.searchParams.get('cursor');
-		const authorUsername = url.searchParams.get('author');
-
 		const feed = await getLocalPublicFederationFeed({
 			limit,
 			cursor,

@@ -1,0 +1,327 @@
+/**
+ * @module server/accountSettings
+ * @description Services métier des paramètres de compte utilisateur (identifiants, clés de parrainage,
+ * confidentialité, notifications et comportement UI).
+ */
+
+import { db } from '$lib/server/db';
+import { inviteKeys, user } from '$lib/server/db/schema';
+import { and, count, eq, ne, sql } from 'drizzle-orm';
+import { generateInviteCode } from '$lib/server/auth';
+import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { isValidUsername } from '$lib/utils/validation';
+import {
+	restoreExternalCommentsForPublicProfile,
+	revokeExternalCommentsForPrivateProfile,
+	sendFederatedActorUpdate
+} from '$lib/server/federation';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type ServiceResult<T = void> =
+	| (T extends void ? { ok: true } : { ok: true } & T)
+	| { ok: false; status: 400 | 403 | 404; message: string };
+
+async function isUsernameTakenByOther(userId: string, username: string): Promise<boolean> {
+	const [existing] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(and(sql`LOWER(${user.username}) = LOWER(${username})`, ne(user.id, userId)))
+		.limit(1);
+	return Boolean(existing);
+}
+
+async function isEmailTakenByOther(userId: string, email: string): Promise<boolean> {
+	const [existing] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(and(sql`LOWER(${user.email}) = LOWER(${email})`, ne(user.id, userId)))
+		.limit(1);
+	return Boolean(existing);
+}
+
+/**
+ * Met à jour le nom d'utilisateur après vérification de format et d'unicité.
+ */
+export async function updateUserUsername(
+	userId: string,
+	rawUsername?: string
+): Promise<ServiceResult<{ message: string }>> {
+	const username = rawUsername?.trim();
+	if (!username) {
+		return { ok: false, status: 400, message: "Le nom d'utilisateur est obligatoire." };
+	}
+	if (!isValidUsername(username)) {
+		return {
+			ok: false,
+			status: 400,
+			message:
+				'Le pseudo doit comporter entre 3 et 30 caractères (lettres, chiffres et tirets bas uniquement).'
+		};
+	}
+
+	const [currentUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	if (
+		username.toLowerCase() !== (currentUser.username || '').toLowerCase() &&
+		(await isUsernameTakenByOther(userId, username))
+	) {
+		return { ok: false, status: 400, message: "Ce nom d'utilisateur est déjà pris." };
+	}
+
+	await db.update(user).set({ username, updatedAt: new Date() }).where(eq(user.id, userId));
+
+	return { ok: true, message: "Nom d'utilisateur mis à jour avec succès." };
+}
+
+/**
+ * Met à jour l'adresse email d'un compte après validation syntaxique et d'unicité.
+ */
+export async function updateUserEmail(
+	userId: string,
+	rawEmail?: string
+): Promise<ServiceResult<{ message: string }>> {
+	const email = rawEmail?.trim().toLowerCase();
+	if (!email) {
+		return { ok: false, status: 400, message: "L'adresse email est obligatoire." };
+	}
+	if (!EMAIL_REGEX.test(email)) {
+		return { ok: false, status: 400, message: "L'adresse email n'est pas valide." };
+	}
+
+	const [currentUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	if (email !== currentUser.email.toLowerCase() && (await isEmailTakenByOther(userId, email))) {
+		return {
+			ok: false,
+			status: 400,
+			message: 'Cette adresse email est déjà associée à un autre compte.'
+		};
+	}
+
+	await db.update(user).set({ email, updatedAt: new Date() }).where(eq(user.id, userId));
+
+	return { ok: true, message: 'Adresse email mise à jour avec succès.' };
+}
+
+/**
+ * Met à jour conjointement le nom d'utilisateur et l'adresse email d'un compte.
+ */
+export async function updateUserAccountInfo(
+	userId: string,
+	rawUsername?: string,
+	rawEmail?: string
+): Promise<ServiceResult<{ message: string }>> {
+	const username = rawUsername?.trim();
+	const email = rawEmail?.trim().toLowerCase();
+
+	if (!username) {
+		return { ok: false, status: 400, message: "Le nom d'utilisateur (pseudo) est obligatoire." };
+	}
+	if (!email) {
+		return { ok: false, status: 400, message: "L'adresse email est obligatoire." };
+	}
+	if (!isValidUsername(username)) {
+		return {
+			ok: false,
+			status: 400,
+			message:
+				'Le pseudo doit comporter entre 3 et 30 caractères (lettres, chiffres et tirets bas uniquement).'
+		};
+	}
+	if (!EMAIL_REGEX.test(email)) {
+		return { ok: false, status: 400, message: "L'adresse email n'est pas valide." };
+	}
+
+	const [currentUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	if (
+		username.toLowerCase() !== (currentUser.username || '').toLowerCase() &&
+		(await isUsernameTakenByOther(userId, username))
+	) {
+		return {
+			ok: false,
+			status: 400,
+			message: "Ce nom d'utilisateur est déjà utilisé par un autre compte."
+		};
+	}
+
+	if (email !== currentUser.email.toLowerCase() && (await isEmailTakenByOther(userId, email))) {
+		return {
+			ok: false,
+			status: 400,
+			message: 'Cette adresse email est déjà associée à un autre compte.'
+		};
+	}
+
+	await db.update(user).set({ username, email, updatedAt: new Date() }).where(eq(user.id, userId));
+
+	return { ok: true, message: 'Vos identifiants ont été mis à jour avec succès.' };
+}
+
+/**
+ * Génère une nouvelle clé de parrainage dans la limite du quota `maxInvites` de l'utilisateur.
+ */
+export async function generateUserInviteKey(userId: string): Promise<ServiceResult> {
+	const [[result], [currentUser], settings] = await Promise.all([
+		db.select({ value: count() }).from(inviteKeys).where(eq(inviteKeys.createdBy, userId)),
+		db.select({ maxInvites: user.maxInvites }).from(user).where(eq(user.id, userId)),
+		getInstanceSettings()
+	]);
+
+	const limit = currentUser?.maxInvites ?? settings.contentDefaults.defaultMaxInvites;
+	if (result.value >= limit) {
+		return { ok: false, status: 400, message: `Vous avez atteint votre limite de ${limit} clés.` };
+	}
+
+	const newKey = generateInviteCode('INV');
+	await db.insert(inviteKeys).values({
+		key: newKey,
+		createdBy: userId
+	});
+
+	return { ok: true };
+}
+
+/**
+ * Met à jour les préférences de comportement UI (ex: double-tap pour aimer).
+ */
+export async function updateUserBehaviorToggles(
+	userId: string,
+	doubleTap: boolean
+): Promise<ServiceResult> {
+	const [currentUser] = await db
+		.select({ doubleTap: user.doubleTap })
+		.from(user)
+		.where(eq(user.id, userId));
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	await db.update(user).set({ doubleTap }).where(eq(user.id, userId));
+	return { ok: true };
+}
+
+/**
+ * Met à jour les réglages de confidentialité du profil et propage les changements fédérés
+ * (mise à jour d'acteur et révocation des commentaires externes en cas de passage en privé).
+ */
+export async function updateUserPrivacyToggles(
+	userId: string,
+	input: {
+		isPublicProfile: boolean;
+		requireFollowRequest: boolean;
+		requireMessageApproval: boolean;
+		showFollowers: boolean;
+		showFollowing: boolean;
+		allowMentions: boolean;
+	}
+): Promise<ServiceResult> {
+	const [currentUser] = await db
+		.select({ profileVisibility: user.profileVisibility })
+		.from(user)
+		.where(eq(user.id, userId));
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	const currentVisibility = currentUser.profileVisibility || {};
+	const wasPublicProfile = currentVisibility.isPublicProfile !== false;
+	const newVisibility = {
+		...currentVisibility,
+		isPublicProfile: input.isPublicProfile,
+		requireFollowRequest: !input.isPublicProfile ? true : input.requireFollowRequest,
+		requireMessageApproval: input.requireMessageApproval,
+		showFollowers: input.showFollowers,
+		showFollowing: input.showFollowing,
+		allowMentions: input.allowMentions
+	};
+
+	await db.update(user).set({ profileVisibility: newVisibility }).where(eq(user.id, userId));
+
+	if (
+		wasPublicProfile !== input.isPublicProfile ||
+		currentVisibility.requireFollowRequest !== newVisibility.requireFollowRequest
+	) {
+		void sendFederatedActorUpdate(userId).catch((err) =>
+			console.error('[Federation] Erreur ActorUpdate (privacy):', err)
+		);
+	}
+
+	if (wasPublicProfile && !input.isPublicProfile) {
+		void revokeExternalCommentsForPrivateProfile(userId).catch((err) =>
+			console.error('[Federation] Erreur révocation commentaires externes:', err)
+		);
+	}
+
+	return { ok: true };
+}
+
+/**
+ * Republie vers leurs instances d'origine les commentaires externes révoqués lorsque le profil redevient public.
+ */
+export async function restoreUserExternalComments(
+	userId: string
+): Promise<ServiceResult<{ count: number }>> {
+	const [currentUser] = await db
+		.select({ profileVisibility: user.profileVisibility })
+		.from(user)
+		.where(eq(user.id, userId));
+
+	if (!currentUser || currentUser.profileVisibility?.isPublicProfile === false) {
+		return {
+			ok: false,
+			status: 403,
+			message: 'Passez votre profil en public avant de republier vos anciens commentaires.'
+		};
+	}
+
+	const restoredCount = await restoreExternalCommentsForPublicProfile(userId);
+	return { ok: true, count: restoredCount };
+}
+
+/**
+ * Met à jour les préférences de notifications (globales et par catégorie).
+ */
+export async function updateUserNotificationToggles(
+	userId: string,
+	input: { all: boolean; follow: boolean; message: boolean; like: boolean; comment: boolean }
+): Promise<ServiceResult> {
+	const [currentUser] = await db
+		.select({ notificationSettings: user.notificationSettings })
+		.from(user)
+		.where(eq(user.id, userId));
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	const newSettings = {
+		...(currentUser.notificationSettings || {}),
+		...input
+	};
+
+	await db.update(user).set({ notificationSettings: newSettings }).where(eq(user.id, userId));
+	return { ok: true };
+}
+
+/**
+ * Récupère les clés de parrainage générées par un utilisateur (les plus récentes en premier).
+ */
+export async function getUserInviteKeys(userId: string) {
+	return db.query.inviteKeys.findMany({
+		where: eq(inviteKeys.createdBy, userId),
+		orderBy: (keys, { desc }) => [desc(keys.createdAt)]
+	});
+}

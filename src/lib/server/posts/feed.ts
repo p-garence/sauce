@@ -37,9 +37,10 @@ import { getInstanceSettings } from '$lib/server/instanceSettings';
 import type { CursorData } from '../cursor';
 import { getTagsForPosts } from '$lib/server/tags';
 import { canSeePost, notHidden, notSeen, formatPosts } from './helpers';
+import { isAcceptedFollowerSql, isFederatedPostRecipientSql } from '$lib/server/permissions';
 import type { DbPostRow } from './types';
 import { getRssFeedPosts } from '$lib/server/rss';
-import { getFriendsNetworkPosts } from '$lib/server/federation';
+import { getFriendsNetworkFeedPosts, type FeedConfigRow } from './federatedFeed';
 import { getBlendedFeedPosts } from './blend';
 import { buildSortStrategy, buildNextCursor } from './sorting';
 
@@ -149,8 +150,9 @@ export async function queryPosts(options: {
 
 /**
  * Récupère le flux de posts principal en appliquant les règles de filtrage d'un flux :
- * source (public, following, groups, blend), tags inclus, exclusion des posts masqués/vus,
- * mode de tri (chrono, popular, random) et fenêtre temporelle avec pagination par curseur.
+ * source (public, following, groups, blend, rss, friends_network), tags inclus/exclus,
+ * exclusion des posts masqués/vus, mode de tri (chrono, oldest, trending, discussed, random)
+ * et fenêtre temporelle avec pagination par curseur.
  *
  * @param userId - ID de l'utilisateur connecté consultant le flux
  * @param feedId - Identifiant du flux personnalisé (ou null pour le flux par défaut)
@@ -158,6 +160,8 @@ export async function queryPosts(options: {
  * @param cursor - Curseur d'offset/pagination décodé
  * @param depth - Compteur de récursion pour les flux combinés (blend)
  * @param forceHideSeen - Si true, force l'exclusion des posts déjà visionnés
+ * @param forceRefresh - Si true, force le rafraîchissement des caches distants / RSS
+ * @param configOverride - Surcharge interne de configuration de flux (utilisée pour la partie locale de friends_network)
  * @returns Objet contenant la liste des publications formatées et le curseur suivant
  */
 export async function getFilteredPosts(
@@ -167,7 +171,8 @@ export async function getFilteredPosts(
 	cursor?: CursorData | null,
 	depth = 0,
 	forceHideSeen = false,
-	forceRefresh = false
+	forceRefresh = false,
+	configOverride?: FeedConfigRow | null
 ): Promise<{ posts: PostData[]; nextCursor: CursorData | null }> {
 	const settings = await getInstanceSettings();
 	const effectiveLimit = limitCount ?? settings.performanceSettings.postsPerScroll;
@@ -179,113 +184,161 @@ export async function getFilteredPosts(
 	let sortMode: FeedSortMode = 'chrono';
 	let timeWindow = '7d';
 
-	if (feedId) {
-		const feedConfig = await db.query.userFeeds.findFirst({
-			where: and(eq(userFeeds.id, feedId), eq(userFeeds.userId, userId))
-		});
+	const feedConfig =
+		configOverride ??
+		(feedId
+			? await db.query.userFeeds.findFirst({
+					where: and(eq(userFeeds.id, feedId), eq(userFeeds.userId, userId))
+				})
+			: null);
 
-		if (feedConfig) {
-			if (feedConfig.source === 'blend' && depth < 2) {
-				return getBlendedFeedPosts(
-					userId,
-					feedConfig,
-					effectiveLimit,
-					cursor,
-					depth + 1,
-					forceRefresh
-				);
-			}
+	if (feedConfig) {
+		if (feedConfig.source === 'blend' && depth < 2) {
+			return getBlendedFeedPosts(
+				userId,
+				feedConfig,
+				effectiveLimit,
+				cursor,
+				depth + 1,
+				forceRefresh
+			);
+		}
 
-			if (feedConfig.source === 'rss') {
-				return getRssFeedPosts(
-					userId,
-					feedConfig as UserFeed,
-					effectiveLimit,
-					cursor,
-					forceRefresh
-				);
-			}
+		if (feedConfig.source === 'rss') {
+			return getRssFeedPosts(userId, feedConfig as UserFeed, effectiveLimit, cursor, forceRefresh);
+		}
 
-			if (feedConfig.source === 'friends_network') {
-				const remoteCursor = cursor?.lastValue ? String(cursor.lastValue) : null;
-				const [localResult, remoteResult] = await Promise.all([
+		if (feedConfig.source === 'friends_network') {
+			return getFriendsNetworkFeedPosts({
+				userId,
+				feedConfig,
+				effectiveLimit,
+				cursor,
+				depth,
+				forceHideSeen,
+				forceRefresh,
+				fetchLocalPosts: (localConfigOverride) =>
 					getFilteredPosts(
 						userId,
 						null,
 						effectiveLimit,
 						cursor,
 						depth + 1,
-						Boolean(feedConfig.hideSeen),
-						forceRefresh
+						Boolean(feedConfig.hideSeen || forceHideSeen),
+						forceRefresh,
+						localConfigOverride
 					),
-					getFriendsNetworkPosts({
-						limit: effectiveLimit,
-						cursor: remoteCursor,
-						forceRefresh
-					})
-				]);
+				queryMaterializedPosts: (options) => queryPosts(options)
+			});
+		}
 
-				const merged = [...localResult.posts, ...remoteResult.posts].sort(
-					(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-				);
+		sortMode = (feedConfig.sortMode as FeedSortMode) || 'chrono';
+		timeWindow = feedConfig.timeWindow || '7d';
 
-				const pagePosts = merged.slice(0, effectiveLimit);
-				const hasMore =
-					merged.length > effectiveLimit ||
-					Boolean(localResult.nextCursor) ||
-					Boolean(remoteResult.nextCursor);
-
-				let nextCursor: CursorData | null = null;
-				if (hasMore && pagePosts.length > 0) {
-					const lastPost = pagePosts[pagePosts.length - 1];
-					const lastIso =
-						lastPost.createdAt instanceof Date
-							? lastPost.createdAt.toISOString()
-							: new Date(lastPost.createdAt).toISOString();
-					nextCursor = {
-						type: 'chrono',
-						lastValue: lastIso,
-						lastId: lastPost.isRemote ? '' : lastPost.id
-					};
-				}
-
-				return {
-					posts: pagePosts,
-					nextCursor
-				};
-			}
-
-			sortMode = (feedConfig.sortMode as FeedSortMode) || 'chrono';
-			timeWindow = feedConfig.timeWindow || '7d';
-
-			// 1. Stratégie de source
-			if (feedConfig.source === 'following') {
-				conditions.push(
-					or(
-						exists(
-							db
-								.select({ id: follows.followingId })
-								.from(follows)
-								.where(
-									and(
-										eq(follows.followerId, userId),
-										eq(follows.followingId, posts.authorId),
-										eq(follows.status, 'accepted')
-									)
+		// 1. Stratégie de source
+		if (!feedConfig.source || feedConfig.source === 'public') {
+			conditions.push(
+				or(
+					isNull(posts.sourceDomain),
+					isAcceptedFollowerSql(userId, posts.authorId),
+					isFederatedPostRecipientSql(userId, posts.id)
+				)
+			);
+		} else if (feedConfig.source === 'following') {
+			conditions.push(
+				or(
+					exists(
+						db
+							.select({ id: follows.followingId })
+							.from(follows)
+							.where(
+								and(
+									eq(follows.followerId, userId),
+									eq(follows.followingId, posts.authorId),
+									eq(follows.status, 'accepted')
 								)
-						),
-						eq(posts.authorId, userId)
-					)
+							)
+					),
+					eq(posts.authorId, userId),
+					isFederatedPostRecipientSql(userId, posts.id)
+				)
+			);
+		} else if (
+			feedConfig.source === 'groups' &&
+			feedConfig.groupIds &&
+			Array.isArray(feedConfig.groupIds) &&
+			feedConfig.groupIds.length > 0
+		) {
+			const groupIds = feedConfig.groupIds as string[];
+			conditions.push(
+				or(
+					exists(
+						db
+							.select({ id: userGroupMembers.groupId })
+							.from(userGroupMembers)
+							.innerJoin(userGroups, eq(userGroups.id, userGroupMembers.groupId))
+							.where(
+								and(
+									eq(userGroups.ownerId, userId),
+									inArray(userGroupMembers.groupId, groupIds),
+									eq(userGroupMembers.userId, posts.authorId)
+								)
+							)
+					),
+					and(isNotNull(posts.groupId), inArray(posts.groupId, groupIds))
+				)
+			);
+		}
+
+		// 2. Stratégie de tags (inclusion ou exclusion)
+		const tagMode =
+			feedConfig.tagFilterMode ||
+			(feedConfig.includeTags && feedConfig.includeTags.length > 0 ? 'include' : 'all');
+		if (
+			tagMode !== 'all' &&
+			feedConfig.includeTags &&
+			Array.isArray(feedConfig.includeTags) &&
+			feedConfig.includeTags.length > 0
+		) {
+			const normalizedTags = (feedConfig.includeTags as string[])
+				.map((t) => t.trim().toLowerCase().replace(/^#+/, ''))
+				.filter(Boolean);
+
+			if (normalizedTags.length > 0) {
+				const tagExistsQuery = exists(
+					db
+						.select({ postId: postTags.postId })
+						.from(postTags)
+						.innerJoin(tags, eq(tags.id, postTags.tagId))
+						.where(
+							and(eq(postTags.postId, posts.id), inArray(sql`lower(${tags.name})`, normalizedTags))
+						)
 				);
-			} else if (
-				feedConfig.source === 'groups' &&
-				feedConfig.groupIds &&
-				Array.isArray(feedConfig.groupIds) &&
-				feedConfig.groupIds.length > 0
-			) {
-				const groupIds = feedConfig.groupIds as string[];
-				conditions.push(
-					or(
+
+				if (tagMode === 'include') {
+					conditions.push(tagExistsQuery);
+				} else if (tagMode === 'exclude') {
+					conditions.push(not(tagExistsQuery));
+				}
+			}
+		}
+
+		// 3. Stratégie : Masquer les vus
+		if (feedConfig.hideSeen || forceHideSeen) {
+			conditions.push(notSeen(userId));
+		}
+
+		// 4. Stratégie : Exclure des groupes
+		if (
+			feedConfig.excludedGroupIds &&
+			Array.isArray(feedConfig.excludedGroupIds) &&
+			feedConfig.excludedGroupIds.length > 0
+		) {
+			const excludedGroupIds = feedConfig.excludedGroupIds as string[];
+			conditions.push(
+				and(
+					or(isNull(posts.groupId), notInArray(posts.groupId, excludedGroupIds)),
+					not(
 						exists(
 							db
 								.select({ id: userGroupMembers.groupId })
@@ -294,151 +347,83 @@ export async function getFilteredPosts(
 								.where(
 									and(
 										eq(userGroups.ownerId, userId),
-										inArray(userGroupMembers.groupId, groupIds),
+										inArray(userGroupMembers.groupId, excludedGroupIds),
 										eq(userGroupMembers.userId, posts.authorId)
 									)
 								)
-						),
-						and(isNotNull(posts.groupId), inArray(posts.groupId, groupIds))
-					)
-				);
-			}
-
-			// 2. Stratégie de tags (inclusion ou exclusion)
-			const tagMode =
-				feedConfig.tagFilterMode ||
-				(feedConfig.includeTags && feedConfig.includeTags.length > 0 ? 'include' : 'all');
-			if (
-				tagMode !== 'all' &&
-				feedConfig.includeTags &&
-				Array.isArray(feedConfig.includeTags) &&
-				feedConfig.includeTags.length > 0
-			) {
-				const normalizedTags = (feedConfig.includeTags as string[])
-					.map((t) => t.trim().toLowerCase().replace(/^#+/, ''))
-					.filter(Boolean);
-
-				if (normalizedTags.length > 0) {
-					const tagExistsQuery = exists(
-						db
-							.select({ postId: postTags.postId })
-							.from(postTags)
-							.innerJoin(tags, eq(tags.id, postTags.tagId))
-							.where(
-								and(
-									eq(postTags.postId, posts.id),
-									inArray(sql`lower(${tags.name})`, normalizedTags)
-								)
-							)
-					);
-
-					if (tagMode === 'include') {
-						conditions.push(tagExistsQuery);
-					} else if (tagMode === 'exclude') {
-						conditions.push(not(tagExistsQuery));
-					}
-				}
-			}
-
-			// 3. Stratégie : Masquer les vus
-			if (feedConfig.hideSeen || forceHideSeen) {
-				conditions.push(notSeen(userId));
-			}
-
-			// 4. Stratégie : Exclure des groupes
-			if (
-				feedConfig.excludedGroupIds &&
-				Array.isArray(feedConfig.excludedGroupIds) &&
-				feedConfig.excludedGroupIds.length > 0
-			) {
-				const excludedGroupIds = feedConfig.excludedGroupIds as string[];
-				conditions.push(
-					and(
-						or(isNull(posts.groupId), notInArray(posts.groupId, excludedGroupIds)),
-						not(
-							exists(
-								db
-									.select({ id: userGroupMembers.groupId })
-									.from(userGroupMembers)
-									.innerJoin(userGroups, eq(userGroups.id, userGroupMembers.groupId))
-									.where(
-										and(
-											eq(userGroups.ownerId, userId),
-											inArray(userGroupMembers.groupId, excludedGroupIds),
-											eq(userGroupMembers.userId, posts.authorId)
-										)
-									)
-							)
 						)
 					)
-				);
-			}
+				)
+			);
+		}
 
-			// 5. Stratégie : Filtrage par type de contenu (inclusion ou exclusion)
-			if (
-				feedConfig.contentTypeFilterMode === 'include' &&
-				feedConfig.contentTypes &&
-				Array.isArray(feedConfig.contentTypes) &&
-				feedConfig.contentTypes.length > 0
-			) {
-				conditions.push(inArray(posts.postType, feedConfig.contentTypes as PostType[]));
-			} else if (
-				feedConfig.contentTypeFilterMode === 'exclude' &&
-				feedConfig.contentTypes &&
-				Array.isArray(feedConfig.contentTypes) &&
-				feedConfig.contentTypes.length > 0
-			) {
-				conditions.push(notInArray(posts.postType, feedConfig.contentTypes as PostType[]));
-			}
+		// 5. Stratégie : Filtrage par type de contenu (inclusion ou exclusion)
+		if (
+			feedConfig.contentTypeFilterMode === 'include' &&
+			feedConfig.contentTypes &&
+			Array.isArray(feedConfig.contentTypes) &&
+			feedConfig.contentTypes.length > 0
+		) {
+			conditions.push(inArray(posts.postType, feedConfig.contentTypes as PostType[]));
+		} else if (
+			feedConfig.contentTypeFilterMode === 'exclude' &&
+			feedConfig.contentTypes &&
+			Array.isArray(feedConfig.contentTypes) &&
+			feedConfig.contentTypes.length > 0
+		) {
+			conditions.push(notInArray(posts.postType, feedConfig.contentTypes as PostType[]));
+		}
 
-			// 6. Stratégie : Filtrage des diapositives enfants de carrousel (inclusion ou exclusion)
-			const validCarouselChildTypes = ['image', 'video', 'text'];
-			if (
-				feedConfig.carouselContentTypeFilterMode === 'include' &&
-				feedConfig.carouselContentTypes &&
-				Array.isArray(feedConfig.carouselContentTypes) &&
-				feedConfig.carouselContentTypes.length > 0
-			) {
-				const filteredChildTypes = (feedConfig.carouselContentTypes as string[]).filter((t) =>
-					validCarouselChildTypes.includes(t)
+		// 6. Stratégie : Filtrage des diapositives enfants de carrousel (inclusion ou exclusion)
+		const validCarouselChildTypes = ['image', 'video', 'text'];
+		if (
+			feedConfig.carouselContentTypeFilterMode === 'include' &&
+			feedConfig.carouselContentTypes &&
+			Array.isArray(feedConfig.carouselContentTypes) &&
+			feedConfig.carouselContentTypes.length > 0
+		) {
+			const filteredChildTypes = (feedConfig.carouselContentTypes as string[]).filter((t) =>
+				validCarouselChildTypes.includes(t)
+			);
+			if (filteredChildTypes.length > 0) {
+				const typesListSql = sql.join(
+					filteredChildTypes.map((t) => sql`${t}`),
+					sql`, `
 				);
-				if (filteredChildTypes.length > 0) {
-					const typesListSql = sql.join(
-						filteredChildTypes.map((t) => sql`${t}`),
-						sql`, `
-					);
-					conditions.push(
-						sql`NOT (${posts.postType} = 'carousel' AND NOT EXISTS (
+				conditions.push(
+					sql`NOT (${posts.postType} = 'carousel' AND NOT EXISTS (
 							SELECT 1 FROM jsonb_array_elements(COALESCE(${posts.mediaUrls}, '[]'::jsonb)) elem
 							WHERE elem->>'type' IN (${typesListSql})
 						))`
-					);
-				}
-			} else if (
-				feedConfig.carouselContentTypeFilterMode === 'exclude' &&
-				feedConfig.carouselContentTypes &&
-				Array.isArray(feedConfig.carouselContentTypes) &&
-				feedConfig.carouselContentTypes.length > 0
-			) {
-				const filteredChildTypes = (feedConfig.carouselContentTypes as string[]).filter((t) =>
-					validCarouselChildTypes.includes(t)
 				);
-				if (filteredChildTypes.length > 0) {
-					const typesListSql = sql.join(
-						filteredChildTypes.map((t) => sql`${t}`),
-						sql`, `
-					);
-					conditions.push(
-						sql`NOT (${posts.postType} = 'carousel' AND EXISTS (
+			}
+		} else if (
+			feedConfig.carouselContentTypeFilterMode === 'exclude' &&
+			feedConfig.carouselContentTypes &&
+			Array.isArray(feedConfig.carouselContentTypes) &&
+			feedConfig.carouselContentTypes.length > 0
+		) {
+			const filteredChildTypes = (feedConfig.carouselContentTypes as string[]).filter((t) =>
+				validCarouselChildTypes.includes(t)
+			);
+			if (filteredChildTypes.length > 0) {
+				const typesListSql = sql.join(
+					filteredChildTypes.map((t) => sql`${t}`),
+					sql`, `
+				);
+				conditions.push(
+					sql`NOT (${posts.postType} = 'carousel' AND EXISTS (
 							SELECT 1 FROM jsonb_array_elements(COALESCE(${posts.mediaUrls}, '[]'::jsonb)) elem
 							WHERE elem->>'type' IN (${typesListSql})
 						))`
-					);
-				}
+				);
 			}
 		}
-	} else if (forceHideSeen) {
-		conditions.push(notSeen(userId));
+	} else {
+		conditions.push(or(isNull(posts.sourceDomain), isAcceptedFollowerSql(userId, posts.authorId)));
+		if (forceHideSeen) {
+			conditions.push(notSeen(userId));
+		}
 	}
 
 	const {
@@ -467,7 +452,7 @@ export async function getFilteredPosts(
 
 /**
  * Récupère les publications publiques chronologiques de l'instance pour le mode visiteur public
- * (posts `visibility = 'public'` d'auteurs ayant `isPublicProfile = true`, ainsi que les posts système).
+ * (posts locaux `visibility = 'public'` d'auteurs ayant `isPublicProfile = true`, ainsi que les posts système).
  */
 export async function getPublicChronologicalPosts(
 	limitCount?: number,
@@ -476,7 +461,7 @@ export async function getPublicChronologicalPosts(
 	const settings = await getInstanceSettings();
 	const effectiveLimit = limitCount ?? settings.performanceSettings.postsPerScroll;
 
-	const conditions: SQL[] = [canSeePost(null)];
+	const conditions: SQL[] = [isNull(posts.sourceDomain), canSeePost(null)];
 	const {
 		conditions: sortConditions,
 		orderByClause,

@@ -1,11 +1,9 @@
-import { error, isHttpError } from '@sveltejs/kit';
+import { error, redirect, isHttpError } from '@sveltejs/kit';
 import { requireSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { chatParticipants, messages, notifications } from '$lib/server/db/schema';
-import { eq, and, desc, gt } from 'drizzle-orm';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import type { PageServerLoad, Actions } from './$types';
 import {
+	getChatPageData,
 	softDeleteChat,
 	sendChatMessage,
 	blockChatUser,
@@ -15,9 +13,7 @@ import {
 	toggleChatMute,
 	deleteChatMessage,
 	updateChatMessage,
-	assertCanSendChatMessage,
-	formatMessageReactions,
-	getPairedDirectChatId
+	assertCanSendChatMessage
 } from '$lib/server/chat';
 import { saveChatFile, getUserMediaUsage, formatBytes } from '$lib/server/media';
 import { isValidUuid } from '$lib/utils/validation';
@@ -28,114 +24,16 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	}
 
 	const { sessionUser } = await parent();
-	const currentUserId = sessionUser.id;
+	if (!sessionUser) throw redirect(302, '/login');
 
-	const participation = await db.query.chatParticipants.findFirst({
-		where: and(
-			eq(chatParticipants.chatId, params.chatId),
-			eq(chatParticipants.userId, currentUserId)
-		),
-		with: {
-			chat: {
-				with: {
-					participants: {
-						with: {
-							user: {
-								columns: { id: true, name: true, username: true, image: true }
-							}
-						}
-					}
-				}
-			}
-		}
-	});
-
-	if (!participation) throw error(403, 'Accès refusé ou conversation introuvable');
-
-	const chat = participation.chat;
 	const settings = await getInstanceSettings();
-	const perChat = settings.performanceSettings.messagesPerChat;
 
-	const chatMessages = await db.query.messages.findMany({
-		where: and(eq(messages.chatId, params.chatId), gt(messages.createdAt, participation.clearedAt)),
-		orderBy: [desc(messages.createdAt)],
-		limit: perChat,
-		with: {
-			sender: { columns: { name: true, username: true, image: true } },
-			reactions: {
-				with: {
-					user: { columns: { id: true, name: true, username: true, image: true } }
-				}
-			}
-		}
-	});
-
-	chatMessages.reverse();
-
-	const formattedMessages = chatMessages.map((m) => ({
-		...m,
-		reactions: formatMessageReactions(m.reactions || [], currentUserId)
-	}));
-
-	await db
-		.update(chatParticipants)
-		.set({ lastReadAt: new Date() })
-		.where(
-			and(eq(chatParticipants.chatId, params.chatId), eq(chatParticipants.userId, currentUserId))
-		);
-
-	// On marque également comme lues toutes les notifications pour cette conversation
-	await db
-		.update(notifications)
-		.set({ isRead: true })
-		.where(
-			and(
-				eq(notifications.recipientId, currentUserId),
-				eq(notifications.entityId, params.chatId),
-				eq(notifications.isRead, false)
-			)
-		);
-
-	let title = chat.name;
-	let image = null;
-	let otherUserId = null;
-	let otherUserStatus: string | null = null;
-	let otherUserUsername: string | null = null;
-	let pairedChatId: string | null = null;
-	const isEncrypted = Boolean(chat.isEncrypted);
-
-	if (chat.type === 'direct') {
-		const other = chat.participants.find((p) => p.userId !== currentUserId);
-		if (other) {
-			title = other.user.name || other.user.username;
-			image = other.user.image;
-			otherUserId = other.user.id;
-			otherUserStatus = other.status;
-			otherUserUsername = other.user.username;
-			pairedChatId = await getPairedDirectChatId(currentUserId, otherUserId, !isEncrypted);
-		}
-	}
-
-	return {
+	return getChatPageData({
 		chatId: params.chatId,
-		type: chat.type,
-		isEncrypted,
-		pairedChatId,
-		title: title || 'Groupe',
-		description: chat.type === 'group' ? chat.description : null,
-		image,
-		messages: formattedMessages,
-		currentUserId,
-		hasMore: chatMessages.length === perChat,
-		otherUserId,
-		adminOnlyMessaging: chat.adminOnlyMessaging,
-		isAdmin: participation.isAdmin,
-		isMuted: participation.isMuted,
-		myStatus: participation.status,
-		otherUserStatus,
-		otherUserUsername,
-		currentUsername: sessionUser.username
-	};
+		currentUserId: sessionUser.id,
+		currentUsername: sessionUser.username,
+		perChat: settings.performanceSettings.messagesPerChat
+	});
 };
 
 export const actions: Actions = {

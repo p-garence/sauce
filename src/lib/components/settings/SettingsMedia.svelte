@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { UserMediaUsage, UserMediaStoryItem } from '$lib/server/media';
+	import type { UserMediaUsage, UserMediaStoryItem } from '$lib/types';
 	import { removePostFromMainFeedMemory } from '$lib/client/feedMemory.svelte';
 	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
 	import type { StoryBundle, StoryItem, PostVisibility, UserGroup } from '$lib/types';

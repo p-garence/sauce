@@ -1,0 +1,162 @@
+<script lang="ts">
+	/**
+	 * @component ChatMessageInlineEditor
+	 * @domain chat
+	 * @description Boîte d'édition inline d'un message de chat avec saisie riche et sélecteur d'emojis.
+	 */
+
+	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
+	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
+	import type { EmojiItem } from '$lib/types';
+
+	interface Props {
+		initialContent: string;
+		hasMedia: boolean;
+		isSaving: boolean;
+		onCancel: () => void;
+		onSave: (content: string) => void;
+	}
+
+	let { initialContent, hasMedia, isSaving, onCancel, onSave }: Props = $props();
+
+	let editContent = $state('');
+	let editRichInputRef = $state<RichTextInput | null>(null);
+
+	$effect(() => {
+		editContent = initialContent;
+		setTimeout(() => {
+			editRichInputRef?.focus();
+		}, 30);
+	});
+
+	function insertEmojiInEdit(emoji: EmojiItem) {
+		editRichInputRef?.insertEmoji(emoji);
+	}
+</script>
+
+<div class="inline-edit-box">
+	<RichTextInput
+		bind:this={editRichInputRef}
+		bind:value={editContent}
+		class="edit-textarea"
+		placeholder="Modifier votre message..."
+		onkeydown={(e) => {
+			if (e.key === 'Enter' && !e.shiftKey) {
+				e.preventDefault();
+				onSave(editContent);
+			} else if (e.key === 'Escape') {
+				e.preventDefault();
+				onCancel();
+			}
+		}}
+	/>
+
+	<div class="edit-toolbar">
+		<div class="edit-toolbar-left">
+			<EmojiButton onSelect={insertEmojiInEdit} variant="compact" align="left" />
+		</div>
+
+		<div class="edit-toolbar-right">
+			<button type="button" class="btn-cancel-edit" onclick={onCancel} disabled={isSaving}>
+				Annuler
+			</button>
+			<button
+				type="button"
+				class="btn-save-edit"
+				onclick={() => onSave(editContent)}
+				disabled={isSaving || (!hasMedia && !editContent.trim())}
+			>
+				{isSaving ? 'Enregistrement...' : 'Enregistrer'}
+			</button>
+		</div>
+	</div>
+</div>
+
+<style>
+	.inline-edit-box {
+		margin-top: 6px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		background: #ffffff;
+		border: 1px solid #e2e8f0;
+		border-radius: 10px;
+		padding: 8px;
+		color: #1e293b;
+	}
+
+	:global(.edit-textarea) {
+		width: 100%;
+		border: 1px solid #cbd5e1;
+		border-radius: 6px;
+		padding: 6px 10px;
+		font-size: 0.9rem;
+		line-height: 1.4;
+		outline: none;
+		background: #ffffff;
+		color: #1e293b;
+		box-sizing: border-box;
+		min-height: 44px;
+		max-height: 180px;
+		overflow-y: auto;
+		cursor: text;
+	}
+
+	:global(.edit-textarea:focus) {
+		border-color: #0ea5e9;
+		box-shadow: 0 0 0 1px #0ea5e9;
+	}
+
+	.edit-toolbar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.edit-toolbar-left {
+		position: relative;
+	}
+
+	.edit-toolbar-right {
+		display: flex;
+		gap: 6px;
+	}
+
+	.btn-cancel-edit {
+		background: none;
+		border: 1px solid #cbd5e1;
+		border-radius: 6px;
+		padding: 4px 10px;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: #64748b;
+		cursor: pointer;
+		transition: all 0.15s;
+	}
+
+	.btn-cancel-edit:hover:not(:disabled) {
+		background: #f1f5f9;
+		color: #1e293b;
+	}
+
+	.btn-save-edit {
+		background: #0ea5e9;
+		border: none;
+		border-radius: 6px;
+		padding: 4px 10px;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: #ffffff;
+		cursor: pointer;
+		transition: background 0.15s;
+	}
+
+	.btn-save-edit:hover:not(:disabled) {
+		background: #0284c7;
+	}
+
+	.btn-save-edit:disabled {
+		background: #cbd5e1;
+		cursor: not-allowed;
+	}
+</style>

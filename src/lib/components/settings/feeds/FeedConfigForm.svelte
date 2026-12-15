@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -40,6 +41,18 @@
 	let { feed = null, feeds, groups = [], trendingTags = [], onCancel, onSuccess }: Props = $props();
 
 	const isEditing = $derived(!!feed?.id);
+	const isFederationEnabled = $derived(
+		Boolean(page.data.instanceSettings?.federationSettings?.enabled)
+	);
+
+	const SOURCE_DESCRIPTIONS: Record<FeedSource, string> = {
+		public: 'Toutes les publications visibles sur votre instance (et vos abonnements distants).',
+		friends_network: 'Publications de votre instance et des instances amies de la fédération.',
+		following: 'Uniquement les publications des comptes que vous suivez (locaux et distants).',
+		groups: 'Uniquement les publications des membres des groupes sélectionnés.',
+		blend: 'Mélange deux de vos flux existants selon le dosage de votre choix.',
+		rss: 'Agrège des flux RSS ou Atom externes dans votre fil.'
+	};
 
 	let feedActionLoading = $state(false);
 
@@ -218,13 +231,20 @@
 			name="source"
 			bind:value={currentSource}
 		>
-			<option value="public">Tout le réseau</option>
-			<option value="following">Mes abonnements</option>
-			<option value="groups">Groupe(s) d'utilisateurice(s)</option>
-			<option value="blend">Fusion de flux</option>
-			<option value="rss">Flux RSS externes</option>
-			<option value="friends_network">Instances amies (Fédération)</option>
+			<optgroup label="Sources sociales">
+				<option value="public">Mon instance</option>
+				{#if isFederationEnabled || currentSource === 'friends_network'}
+					<option value="friends_network">Fédération</option>
+				{/if}
+				<option value="following">Mes abonnements</option>
+				<option value="groups">Groupe(s) d'utilisateurice(s)</option>
+			</optgroup>
+			<optgroup label="Flux spéciaux">
+				<option value="blend">Fusion de flux</option>
+				<option value="rss">Flux RSS externes</option>
+			</optgroup>
 		</select>
+		<span class="input-hint">{SOURCE_DESCRIPTIONS[currentSource]}</span>
 	</div>
 
 	<!-- SECTION GROUPES -->
@@ -410,8 +430,8 @@
 		</div>
 	{/if}
 
-	<!-- PARAMÈTRES POUR LES FLUX NORMAUX -->
-	{#if currentSource !== 'blend' && currentSource !== 'rss' && currentSource !== 'friends_network'}
+	<!-- PARAMÈTRES POUR LES FLUX NORMAUX (Y COMPRIS FÉDÉRATION) -->
+	{#if currentSource !== 'blend' && currentSource !== 'rss'}
 		<!-- SECTION FILTRE DE TAGS -->
 		<div class="input-group">
 			<label for={isEditing ? `tag_filter_mode_${feed?.id}` : 'new_tag_filter_mode'}>
@@ -643,7 +663,7 @@
 		{/if}
 	{/if}
 
-	{#if currentSource !== 'rss' && currentSource !== 'friends_network'}
+	{#if currentSource !== 'rss'}
 		<div class="checkbox-group">
 			<input
 				type="checkbox"
@@ -656,20 +676,20 @@
 				>Masquer les posts déjà vus</label
 			>
 		</div>
-
-		<div class="checkbox-group">
-			<input
-				type="checkbox"
-				id={isEditing ? `showStories_${feed?.id}` : 'new_showStories'}
-				name="showStories"
-				value="true"
-				checked={feed ? feed.showStories !== false : true}
-			/>
-			<label for={isEditing ? `showStories_${feed?.id}` : 'new_showStories'}>
-				Afficher les stories sur ce flux
-			</label>
-		</div>
 	{/if}
+
+	<div class="checkbox-group">
+		<input
+			type="checkbox"
+			id={isEditing ? `showStories_${feed?.id}` : 'new_showStories'}
+			name="showStories"
+			value="true"
+			checked={feed ? feed.showStories !== false : currentSource !== 'rss'}
+		/>
+		<label for={isEditing ? `showStories_${feed?.id}` : 'new_showStories'}>
+			Afficher les stories sur ce flux
+		</label>
+	</div>
 
 	<div class="form-actions">
 		<SettingsButton type="submit" disabled={feedActionLoading}>

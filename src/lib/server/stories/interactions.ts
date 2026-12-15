@@ -3,9 +3,10 @@
  * @description Gestion des interactions utilisateur sur les stories (vues, likes, réponses en message direct).
  */
 
+import { error } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
-import { stories, storyViews, storyLikes } from '$lib/server/db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { stories, storyViews, storyLikes, user as userTable, follows } from '$lib/server/db/schema';
+import { eq, and, desc, sql } from 'drizzle-orm';
 import { assertCanSeeStory } from '$lib/server/permissions';
 import { sendNotification, removeUnreadNotification } from '$lib/server/notifications';
 import { getOrCreateDirectChat, sendChatMessage, assertCanSendChatMessage } from '$lib/server/chat';
@@ -199,4 +200,63 @@ export async function replyToStory(
 	await sendChatMessage(chatId, senderId, fullMessage);
 
 	return { success: true, chatId };
+}
+
+/**
+ * Récupère les statistiques détaillées (likes et vues) d'une story.
+ * Réservé à l'auteur de la story ou à un administrateur.
+ */
+export async function getStoryInteractions(storyId: string, viewerId: string, isAdmin: boolean) {
+	const targetStory = await db.query.stories.findFirst({
+		where: eq(stories.id, storyId),
+		columns: { authorId: true }
+	});
+
+	if (!targetStory) {
+		throw error(404, 'Story introuvable');
+	}
+
+	if (targetStory.authorId !== viewerId && !isAdmin) {
+		throw error(403, 'Seul l’auteur peut consulter les interactions de sa story');
+	}
+
+	const likes = await db
+		.select({
+			id: userTable.id,
+			username: userTable.username,
+			name: userTable.name,
+			image: userTable.image,
+			likedAt: storyLikes.createdAt,
+			isFollowing: sql<boolean>`EXISTS (
+				SELECT 1 FROM ${follows} f
+				WHERE f.follower_id = ${viewerId}
+				AND f.following_id = ${userTable.id}
+				AND f.status = 'accepted'
+			)`.as('is_following')
+		})
+		.from(storyLikes)
+		.innerJoin(userTable, eq(storyLikes.userId, userTable.id))
+		.where(eq(storyLikes.storyId, storyId))
+		.orderBy(desc(storyLikes.createdAt));
+
+	const views = await db
+		.select({
+			id: userTable.id,
+			username: userTable.username,
+			name: userTable.name,
+			image: userTable.image,
+			viewedAt: storyViews.viewedAt,
+			isFollowing: sql<boolean>`EXISTS (
+				SELECT 1 FROM ${follows} f
+				WHERE f.follower_id = ${viewerId}
+				AND f.following_id = ${userTable.id}
+				AND f.status = 'accepted'
+			)`.as('is_following')
+		})
+		.from(storyViews)
+		.innerJoin(userTable, eq(storyViews.viewerId, userTable.id))
+		.where(eq(storyViews.storyId, storyId))
+		.orderBy(desc(storyViews.viewedAt));
+
+	return { likes, views };
 }

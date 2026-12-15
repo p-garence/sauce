@@ -10,6 +10,8 @@ import { eq, or, sql, count, lt, and, type SQL } from 'drizzle-orm';
 import { deleteMediaFiles } from '$lib/server/media';
 import { canSeePost } from '$lib/server/posts';
 import { canSeeStory } from '$lib/server/stories';
+import { auth } from '$lib/server/auth';
+import { getInstanceSettings } from '$lib/server/instanceSettings';
 import type { CursorData } from '$lib/server/cursor';
 import type { CarouselItem } from '$lib/types';
 
@@ -468,6 +470,95 @@ export async function archiveStoryByAdmin(adminUserId: string, storyId: string) 
 		.where(eq(stories.id, storyId));
 
 	return { success: true, archivedStoryId: storyId };
+}
+
+/**
+ * Retourne la répartition des rôles (admin / user) parmi les comptes locaux de l'instance.
+ */
+export async function getAdminRoleDistribution(): Promise<{
+	admin: number;
+	moderator: number;
+	user: number;
+}> {
+	const [adminCountRes, userCountRes] = await Promise.all([
+		db
+			.select({ count: count() })
+			.from(user)
+			.where(and(eq(user.role, 'admin'), eq(user.isRemote, false))),
+		db
+			.select({ count: count() })
+			.from(user)
+			.where(and(eq(user.role, 'user'), eq(user.isRemote, false)))
+	]);
+
+	return {
+		admin: adminCountRes[0]?.count ?? 0,
+		moderator: 0,
+		user: userCountRes[0]?.count ?? 0
+	};
+}
+
+/**
+ * Retourne la taille totale (en octets) de la base PostgreSQL courante.
+ */
+export async function getDatabaseSizeBytes(): Promise<number> {
+	try {
+		const [res] = await db.execute<{ size: string }>(
+			sql`SELECT pg_database_size(current_database())::text as size`
+		);
+		return parseInt(res?.size || '0', 10);
+	} catch (e) {
+		console.warn('Impossible de lire la taille BDD pg_database_size:', e);
+		return 0;
+	}
+}
+
+/**
+ * Crée le tout premier compte administrateur lors de l'initialisation de l'instance (`/admin-setup`).
+ */
+export async function createInitialAdminUser(params: {
+	email: string;
+	password: string;
+	username: string;
+	headers: Headers;
+}): Promise<{ ok: true } | { ok: false; status: 500; message: string }> {
+	const { email, password, username, headers } = params;
+
+	const newUser = await auth.api.signUpEmail({
+		body: { email, password, name: username },
+		headers
+	});
+
+	if (!newUser || !newUser.user) {
+		return { ok: false, status: 500, message: 'Erreur interne lors de la création.' };
+	}
+
+	const settings = await getInstanceSettings();
+	const defaultPrivacy = settings.privacySettings;
+
+	await db
+		.update(user)
+		.set({
+			role: 'admin',
+			username,
+			maxInvites: settings.contentDefaults.defaultMaxInvites,
+			storageQuotaBytes: settings.mediaSettings.defaultStorageQuotaBytes,
+			profileVisibility: {
+				bio: true,
+				site: false,
+				age: false,
+				genre: false,
+				contactEmail: false,
+				requireFollowRequest: defaultPrivacy.defaultRequireFollowRequest ?? false,
+				requireMessageApproval: defaultPrivacy.defaultRequireMessageApproval ?? false,
+				showFollowers: defaultPrivacy.defaultShowFollowers ?? true,
+				showFollowing: defaultPrivacy.defaultShowFollowing ?? true,
+				allowMentions: true
+			}
+		})
+		.where(eq(user.id, newUser.user.id));
+
+	return { ok: true };
 }
 
 export * from './admin/seeding';

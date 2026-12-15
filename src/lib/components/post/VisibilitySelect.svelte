@@ -113,7 +113,7 @@
 		{:else if postId && initialVisibility === 'public'}
 			<option value="public" disabled>Public (restreint)</option>
 		{/if}
-		<option value="network">Réseau</option>
+		<option value="network">Instance</option>
 		<option value="followers">Abonné(e)s</option>
 		<option value="private">Moi uniquement</option>
 

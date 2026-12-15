@@ -13,7 +13,7 @@
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaPostItem } from '$lib/server/media';
+	import type { UserMediaPostItem } from '$lib/types';
 
 	/**
 	 * Propriétés du composant PostsMediaCard

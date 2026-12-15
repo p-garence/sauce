@@ -1,3 +1,8 @@
+/**
+ * @module client/globalStreamState
+ * @description Connexion SSE temps réel, badges de notifications/messages non lus et événements globaux.
+ */
+
 import { browser } from '$app/environment';
 import type { ChatMessage, AppNotification, StreamEvent, MessageReactionGroup } from '$lib/types';
 
@@ -115,7 +120,12 @@ class GlobalStreamState {
 		};
 
 		es.onmessage = (event) => {
-			const parsed = JSON.parse(event.data) as StreamEvent;
+			let parsed: StreamEvent;
+			try {
+				parsed = JSON.parse(event.data) as StreamEvent;
+			} catch {
+				return;
+			}
 			switch (parsed.type) {
 				case 'message':
 					this.latestMessage = parsed.data;
@@ -133,18 +143,31 @@ class GlobalStreamState {
 				case 'chat_seen':
 					this.markChatAsRead(parsed.data.chatId);
 					break;
-				case 'notification':
-					this.notifs = [parsed.data, ...this.notifs];
-					this.unreadNotifsCount += 1;
-					// Si on a été mentionné dans une conversation, on allume le badge même si en sourdine
-					if (parsed.data.type === 'mention' && parsed.data.entityId) {
-						const chatId = parsed.data.entityId.replace(/^chat_/, '');
-						if (!this.unreadChatIds.includes(chatId) && chatId !== this.activeChatId) {
+				case 'notification': {
+					const incoming = parsed.data;
+					const existingNotif = this.notifs.find((n) => n.id === incoming.id);
+					if (existingNotif) {
+						this.notifs = [incoming, ...this.notifs.filter((n) => n.id !== incoming.id)];
+						if (existingNotif.isRead && !incoming.isRead) {
+							this.unreadNotifsCount += 1;
+						}
+					} else {
+						this.notifs = [incoming, ...this.notifs];
+						if (!incoming.isRead) {
+							this.unreadNotifsCount += 1;
+						}
+					}
+					// Si on a été mentionné dans une conversation (entityId = "chat_<uuid>"),
+					// on allume le badge chat même si la conversation est en sourdine.
+					if (incoming.type === 'mention' && incoming.entityId?.startsWith('chat_')) {
+						const chatId = incoming.entityId.slice('chat_'.length);
+						if (chatId && !this.unreadChatIds.includes(chatId) && chatId !== this.activeChatId) {
 							this.unreadChatIds = [...this.unreadChatIds, chatId];
 						}
 					}
 					this.updateAppBadge();
 					break;
+				}
 				case 'notification_deleted': {
 					const notifId = parsed.data.id;
 					const found = this.notifs.find((n) => n.id === notifId);

@@ -5,10 +5,8 @@
 
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
-import { assertAdmin } from '$lib/server/admin';
+import { assertAdmin, getDatabaseSizeBytes } from '$lib/server/admin';
 import { getServerAppStorageStats } from '$lib/server/media';
-import { db } from '$lib/server/db';
-import { sql } from 'drizzle-orm';
 import {
 	getAllBackupConfigs,
 	getBackupConfigById,
@@ -25,20 +23,13 @@ import {
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);
 
-	let dbSizeBytes = 0;
-	try {
-		const [res] = await db.execute<{ size: string }>(
-			sql`SELECT pg_database_size(current_database())::text as size`
-		);
-		dbSizeBytes = parseInt(res?.size || '0', 10);
-	} catch (e) {
-		console.warn('Impossible de lire la taille BDD pg_database_size:', e);
-	}
-
-	const serverStorage = await getServerAppStorageStats();
-	const rawConfigs = await getAllBackupConfigs();
-	const masterKey = await getMasterEncryptionKey();
-	const restoreStatus = await getGlobalRestoreStatus();
+	const [dbSizeBytes, serverStorage, rawConfigs, masterKey, restoreStatus] = await Promise.all([
+		getDatabaseSizeBytes(),
+		getServerAppStorageStats(),
+		getAllBackupConfigs(),
+		getMasterEncryptionKey(),
+		getGlobalRestoreStatus()
+	]);
 
 	const configs = rawConfigs.map((c) => ({
 		...c,

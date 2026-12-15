@@ -8,6 +8,7 @@ import { sql, lt, gt, eq, or, and, desc, asc, type SQL } from 'drizzle-orm';
 import { posts } from '$lib/server/db/schema';
 import type { FeedSortMode, PostData } from '$lib/types';
 import type { CursorData } from '../cursor';
+import { isValidUuid } from '$lib/utils/validation';
 
 /**
  * Expression SQL calculant le score de tendance dynamique (likes, commentaires, décroissance temporelle exponentielle).
@@ -55,20 +56,25 @@ export function buildSortStrategy(
 
 	let orderByClause: SQL[] = [desc(posts.createdAt), desc(posts.id)];
 	let randomSeed = Math.random().toString(36).substring(2, 10);
+	const validLastId = cursor?.lastId && isValidUuid(cursor.lastId) ? cursor.lastId : null;
 
 	if (sortMode === 'trending') {
 		if (cursor && (cursor.type === 'score' || cursor.type === 'trending')) {
 			const lastScore = Number(cursor.lastValue);
 			if (!Number.isNaN(lastScore)) {
-				conditions.push(
-					or(
-						lt(trendingScoreSql, lastScore),
-						and(
-							sql`ABS(${trendingScoreSql} - ${lastScore}) < 0.000001`,
-							lt(posts.id, cursor.lastId)
-						)
-					)!
-				);
+				if (validLastId) {
+					conditions.push(
+						or(
+							lt(trendingScoreSql, lastScore),
+							and(
+								sql`ABS(${trendingScoreSql} - ${lastScore}) < 0.000001`,
+								lt(posts.id, validLastId)
+							)
+						)!
+					);
+				} else {
+					conditions.push(lt(trendingScoreSql, lastScore));
+				}
 			}
 		}
 		orderByClause = [desc(trendingScoreSql), desc(posts.id)];
@@ -76,12 +82,16 @@ export function buildSortStrategy(
 		if (cursor && (cursor.type === 'oldest' || cursor.type === 'chrono')) {
 			const cursorDate = new Date(cursor.lastValue as string);
 			if (!Number.isNaN(cursorDate.getTime())) {
-				conditions.push(
-					or(
-						gt(posts.createdAt, cursorDate),
-						and(eq(posts.createdAt, cursorDate), gt(posts.id, cursor.lastId))
-					)!
-				);
+				if (validLastId) {
+					conditions.push(
+						or(
+							gt(posts.createdAt, cursorDate),
+							and(eq(posts.createdAt, cursorDate), gt(posts.id, validLastId))
+						)!
+					);
+				} else {
+					conditions.push(gt(posts.createdAt, cursorDate));
+				}
 			}
 		}
 		orderByClause = [asc(posts.createdAt), asc(posts.id)];
@@ -89,12 +99,16 @@ export function buildSortStrategy(
 		if (cursor && (cursor.type === 'discussed' || cursor.type === 'score')) {
 			const lastComments = Number(cursor.lastValue);
 			if (!Number.isNaN(lastComments)) {
-				conditions.push(
-					or(
-						lt(posts.commentsCount, lastComments),
-						and(eq(posts.commentsCount, lastComments), lt(posts.id, cursor.lastId))
-					)!
-				);
+				if (validLastId) {
+					conditions.push(
+						or(
+							lt(posts.commentsCount, lastComments),
+							and(eq(posts.commentsCount, lastComments), lt(posts.id, validLastId))
+						)!
+					);
+				} else {
+					conditions.push(lt(posts.commentsCount, lastComments));
+				}
 			}
 		}
 		orderByClause = [desc(posts.commentsCount), desc(posts.id)];
@@ -113,9 +127,13 @@ export function buildSortStrategy(
 
 		const hashSql = randomHashSql(randomSeed);
 		if (lastHash) {
-			conditions.push(
-				or(gt(hashSql, lastHash), and(eq(hashSql, lastHash), gt(posts.id, cursor?.lastId || '')))!
-			);
+			if (validLastId) {
+				conditions.push(
+					or(gt(hashSql, lastHash), and(eq(hashSql, lastHash), gt(posts.id, validLastId)))!
+				);
+			} else {
+				conditions.push(gt(hashSql, lastHash));
+			}
 		}
 		orderByClause = [asc(hashSql), asc(posts.id)];
 	} else {
@@ -123,11 +141,11 @@ export function buildSortStrategy(
 		if (cursor && cursor.type === 'chrono') {
 			const cursorDate = new Date(cursor.lastValue as string);
 			if (!Number.isNaN(cursorDate.getTime())) {
-				if (cursor.lastId) {
+				if (validLastId) {
 					conditions.push(
 						or(
 							lt(posts.createdAt, cursorDate),
-							and(eq(posts.createdAt, cursorDate), lt(posts.id, cursor.lastId))
+							and(eq(posts.createdAt, cursorDate), lt(posts.id, validLastId))
 						)!
 					);
 				} else {

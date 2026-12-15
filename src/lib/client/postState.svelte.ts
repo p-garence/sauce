@@ -1,3 +1,8 @@
+/**
+ * @module client/postState
+ * @description État global optimiste des publications (likes, masquages, suppressions) synchronisé entre vues.
+ */
+
 import { SvelteMap } from 'svelte/reactivity';
 import type { PostData } from '$lib/types';
 

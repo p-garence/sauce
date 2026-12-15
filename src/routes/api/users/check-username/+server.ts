@@ -1,8 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
-import { sql } from 'drizzle-orm';
+import { isUsernameAvailableForUser } from '$lib/server/users';
 import { isValidUsername } from '$lib/utils/validation';
 import type { RequestHandler } from './$types';
 
@@ -32,13 +30,8 @@ export const GET: RequestHandler = async ({ url, request }) => {
 	}
 
 	try {
-		const [existing] = await db
-			.select({ id: user.id })
-			.from(user)
-			.where(sql`LOWER(${user.username}) = LOWER(${requestedUsername})`)
-			.limit(1);
-
-		if (existing && existing.id !== session.user.id) {
+		const available = await isUsernameAvailableForUser(requestedUsername, session.user.id);
+		if (!available) {
 			return json({ available: false, reason: "Ce nom d'utilisateur est déjà pris." });
 		}
 

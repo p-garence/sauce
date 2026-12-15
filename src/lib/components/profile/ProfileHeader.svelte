@@ -10,10 +10,13 @@
 	 * - Présenter les compteurs d'abonnés, abonnements, relations mutuelles ou invitations en attente
 	 */
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import OpenOnMyInstanceBar from '$lib/components/post/OpenOnMyInstanceBar.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
 	import StoryAvatar from '$lib/components/stories/StoryAvatar.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { formatFullDate } from '$lib/dates';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import type { StoryBundle } from '$lib/types';
 
 	export interface ProfileData {
@@ -34,7 +37,6 @@
 			bio?: boolean;
 		} | null;
 		isRemote?: boolean;
-		homeDomain?: string | null;
 	}
 
 	interface Props {
@@ -117,11 +119,7 @@
 		</div>
 
 		<div class="profile-actions">
-			{#if profile.isRemote}
-				<span class="remote-profile-pill" title="Profil fédéré en lecture seule (Phase 2)">
-					Instance amie{profile.homeDomain ? ` · ${profile.homeDomain}` : ''}
-				</span>
-			{:else if isOwnProfile}
+			{#if isOwnProfile}
 				<a href={resolve('/modifier_profil')} class="btn-action edit">Modifier</a>
 			{:else if isLoggedIn}
 				<div class="action-group">
@@ -138,7 +136,14 @@
 					{/if}
 				</div>
 			{:else}
-				<a href={resolve('/login')} class="btn-action edit">Se connecter</a>
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
+				<a
+					href={`${resolve('/login')}?redirectTo=${encodeURIComponent(`/profil/${profile.username || ''}`)}`}
+					class="btn-action edit"
+				>
+					Se connecter
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/if}
 		</div>
 	</div>
@@ -146,11 +151,15 @@
 	<div class="profile-identity">
 		{#if profile.name}
 			<h2 class="display-name">{profile.name}</h2>
-			<span class="handle">@{profile.username}</span>
+			<span class="handle">{formatUserHandle(profile.username, page.url.host)}</span>
 		{:else}
-			<h2 class="display-name">{profile.username}</h2>
+			<h2 class="display-name">{formatUserHandle(profile.username, page.url.host)}</h2>
 		{/if}
 	</div>
+
+	{#if !isLoggedIn && !profile.isRemote && profile.username && profile.username !== 'serveur'}
+		<OpenOnMyInstanceBar profileUsername={profile.username} variant="profile" />
+	{/if}
 
 	{#if !isLocked}
 		{#if profile.age || profile.genre}
@@ -485,15 +494,5 @@
 	}
 	.opacity-50 {
 		opacity: 0.5;
-	}
-	.remote-profile-pill {
-		font-size: 0.8rem;
-		font-weight: 600;
-		padding: 6px 12px;
-		border-radius: 999px;
-		background: #eff6ff;
-		color: #1d4ed8;
-		border: 1px solid #bfdbfe;
-		white-space: nowrap;
 	}
 </style>

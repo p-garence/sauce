@@ -1,4 +1,9 @@
 /**
+ * @module server/cache
+ * @description Cache mémoire TTL simple avec invalidation par clé ou par préfixe.
+ */
+
+/**
  * Micro-cache In-Memory léger pour Node.js.
  *
  * - Latence 0.001 ms (accès direct RAM).

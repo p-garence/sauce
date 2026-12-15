@@ -1,7 +1,7 @@
 {
 	"name": "social-front2",
 	"private": true,
-	"version": "0.0.8",
+	"version": "0.0.11",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -13,7 +13,7 @@
 		"lint": "prettier --check src && eslint .",
 		"format": "prettier --write src tests *.ts *.json",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run && npm run test:e2e",
+		"test": "npm run test:unit -- --run && npm run test:e2e && npm run test:e2e:federation",
 		"test:e2e": "playwright test",
 		"test:e2e:federation": "npm run build && playwright test --config=playwright.federation.config.ts",
 		"db:start": "docker compose up",

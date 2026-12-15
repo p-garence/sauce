@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { splitUserHandle } from '$lib/utils/handle';
 	import type { StoryBundle, StoryItem, IconId } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
@@ -36,6 +37,8 @@
 		onOpenSettings,
 		onDelete
 	}: Props = $props();
+
+	let authorHandle = $derived(splitUserHandle(author.username));
 </script>
 
 <header class="story-header">
@@ -55,17 +58,21 @@
 				<img src={author.image} alt="Avatar" />
 			{:else}
 				<div class="avatar-placeholder">
-					{author.username?.charAt(0).toUpperCase() || '?'}
+					{authorHandle.username.charAt(0).toUpperCase() || '?'}
 				</div>
 			{/if}
 		</div>
 
 		<div class="author-meta">
 			<div class="name-row">
-				<span class="username">@{author.username}</span>
+				<span class="username">{authorHandle.username}</span>
 				<span class="dot">•</span>
 				<FormattedDate date={currentStory.createdAt} class="time" compact />
 			</div>
+
+			{#if authorHandle.domain}
+				<span class="remote-domain">{authorHandle.domain}</span>
+			{/if}
 
 			{#if currentStory.groupName}
 				<span class="group-badge" style="background: {currentStory.groupColor || '#10b981'};">
@@ -137,6 +144,7 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
+		min-width: 0;
 		text-decoration: none;
 		color: inherit;
 		cursor: pointer;
@@ -179,17 +187,31 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
+		min-width: 0;
 	}
 
 	.name-row {
 		display: flex;
 		align-items: center;
 		gap: 6px;
+		min-width: 0;
 	}
 
 	.username {
 		font-weight: 600;
 		font-size: 0.95rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.remote-domain {
+		font-size: 0.74rem;
+		opacity: 0.85;
+		line-height: 1.15;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.dot {

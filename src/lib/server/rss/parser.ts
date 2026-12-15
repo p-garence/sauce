@@ -1,3 +1,8 @@
+/**
+ * @module server/rss/parser
+ * @description Analyse et normalisation des flux RSS/Atom en entrées exploitables.
+ */
+
 export type ParsedRssItem = {
 	guid: string;
 	title: string;

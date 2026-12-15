@@ -1,3 +1,8 @@
+/**
+ * @module server/media/processing
+ * @description Optimisation d'images (Sharp/WebP) et traitement des miniatures/vidéos.
+ */
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';

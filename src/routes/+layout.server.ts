@@ -1,9 +1,7 @@
 // src/routes/+layout.server.ts
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
-import { ne } from 'drizzle-orm';
 import { redirect } from '@sveltejs/kit';
 import { SYSTEM_USER_ID } from '$lib/server/admin';
+import { hasAnyRegisteredUser } from '$lib/server/users';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import type { LayoutServerLoad } from './$types';
 
@@ -12,12 +10,7 @@ let hasRegisteredUser = false;
 export const load: LayoutServerLoad = async ({ locals, url }) => {
 	// 1. Vérification rapide de l'existence d'au moins 1 utilisateur réel (hors compte système interne)
 	if (!hasRegisteredUser) {
-		const [existingUser] = await db
-			.select({ id: user.id })
-			.from(user)
-			.where(ne(user.id, SYSTEM_USER_ID))
-			.limit(1);
-		if (existingUser) {
+		if (await hasAnyRegisteredUser(SYSTEM_USER_ID)) {
 			hasRegisteredUser = true;
 		}
 	}

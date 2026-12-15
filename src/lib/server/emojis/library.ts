@@ -1,36 +1,14 @@
 /**
- * @module server/emojis
- * @description Gestion des packs d'emojis personnalisés (CRUD, bibliothèque, favoris, activation).
+ * @module server/emojis/library
+ * @description Bibliothèque personnelle d'emojis, sauvegarde de collections, activation et résolution active.
  */
 
 import { db } from '$lib/server/db';
 import { emojiSets, userSavedEmojiSets, user as userTable, posts } from '$lib/server/db/schema';
-import { eq, and, desc, inArray, ne, or, sql } from 'drizzle-orm';
-import { createPost } from '$lib/server/posts/crud';
+import { eq, and, desc, inArray, or, sql } from 'drizzle-orm';
 import type { EmojiItem } from '$lib/types';
-import { cleanEmojiToken } from '$lib/emojis';
-import { getInstanceDefaultEmojiSets } from './instanceSettings';
-import { isValidAssetUrl, sanitizePackName } from './customPacks/common';
-
-function sanitizeEmojiList(rawEmojis: EmojiItem[] | undefined): EmojiItem[] {
-	if (!Array.isArray(rawEmojis)) return [];
-	const cleaned: EmojiItem[] = [];
-	const slice = rawEmojis.slice(0, 100);
-	for (let idx = 0; idx < slice.length; idx++) {
-		const e = slice[idx];
-		if (!e || !isValidAssetUrl(e.url)) continue;
-		const safeId =
-			typeof e.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(e.id)
-				? e.id
-				: `em_${Date.now()}_${idx}`;
-		cleaned.push({
-			id: safeId,
-			name: cleanEmojiToken(e.name, 30) || `emoji_${idx + 1}`,
-			url: e.url
-		});
-	}
-	return cleaned;
-}
+import { getInstanceDefaultEmojiSets } from '../instanceSettings';
+import { getCached, setCached } from '$lib/server/cache';
 
 /**
  * Récupère la bibliothèque d'emojis complète pour un utilisateur (sets possédés, sauvegardés, par défaut, actifs).
@@ -107,195 +85,8 @@ export async function getUserEmojiLibrary(userId: string) {
 }
 
 /**
- * Récupère un set d'emojis par son identifiant avec les infos du propriétaire.
- *
- * @param id Identifiant du set d'emojis
+ * Ajoute ou retire une collection d'emojis dans la bibliothèque sauvegardée d'un utilisateur.
  */
-export async function getEmojiSetById(id: string) {
-	return await db.query.emojiSets.findFirst({
-		where: eq(emojiSets.id, id),
-		with: {
-			owner: {
-				columns: { id: true, username: true, name: true, image: true }
-			}
-		}
-	});
-}
-
-/**
- * Crée un nouveau set d'emojis pour un utilisateur.
- *
- * @param userId Identifiant du créateur
- * @param data Données du set
- */
-export async function createEmojiSet(
-	userId: string,
-	data: {
-		name: string;
-		description?: string;
-		emojis?: EmojiItem[];
-		favoriteEmojiIds?: string[];
-	}
-) {
-	const trimmedName = sanitizePackName(data.name, "Le nom de la collection d'emojis est requis.");
-
-	const cleanEmojis = sanitizeEmojiList(data.emojis);
-	if (cleanEmojis.length === 0) {
-		throw new Error("La collection d'émojis doit contenir au moins un émoji valide.");
-	}
-
-	const defaultFavs =
-		data.favoriteEmojiIds && data.favoriteEmojiIds.length > 0
-			? data.favoriteEmojiIds.slice(0, 6)
-			: cleanEmojis.slice(0, 6).map((e) => e.id);
-
-	const [created] = await db
-		.insert(emojiSets)
-		.values({
-			ownerId: userId,
-			name: trimmedName,
-			description: data.description?.trim() || null,
-			emojis: cleanEmojis,
-			favoriteEmojiIds: defaultFavs
-		})
-		.returning();
-
-	// Activer automatiquement la nouvelle collection dans les collections actives de l'utilisateur
-	const currentUser = await db.query.user.findFirst({
-		where: eq(userTable.id, userId),
-		columns: { activeEmojiSetId: true, activeEmojiSetIds: true }
-	});
-	if (currentUser) {
-		const existingActive = (currentUser.activeEmojiSetIds as string[]) || [];
-		if (!existingActive.includes(created.id)) {
-			await db
-				.update(userTable)
-				.set({
-					activeEmojiSetIds: [...existingActive, created.id],
-					activeEmojiSetId: currentUser.activeEmojiSetId || created.id
-				})
-				.where(eq(userTable.id, userId));
-		}
-	}
-
-	return created;
-}
-
-export async function updateEmojiSet(
-	userId: string,
-	id: string,
-	data: {
-		name?: string;
-		description?: string;
-		emojis?: EmojiItem[];
-		favoriteEmojiIds?: string[];
-	}
-) {
-	const existing = await db.query.emojiSets.findFirst({
-		where: and(eq(emojiSets.id, id), eq(emojiSets.ownerId, userId))
-	});
-
-	if (!existing) {
-		throw new Error("Collection d'emojis introuvable ou non autorisée.");
-	}
-
-	const updatePayload: Partial<typeof emojiSets.$inferInsert> = {};
-	if (data.name !== undefined) {
-		const trimmed = data.name.trim();
-		if (!trimmed) throw new Error('Le nom ne peut pas être vide.');
-		updatePayload.name = trimmed.slice(0, 50);
-	}
-	if (data.description !== undefined) {
-		updatePayload.description = data.description?.trim() || null;
-	}
-	if (data.emojis !== undefined) {
-		const cleanEmojis = sanitizeEmojiList(data.emojis);
-		if (cleanEmojis.length === 0) {
-			throw new Error("La collection d'émojis doit contenir au moins un émoji valide.");
-		}
-		updatePayload.emojis = cleanEmojis;
-	}
-	if (data.favoriteEmojiIds !== undefined) {
-		updatePayload.favoriteEmojiIds = data.favoriteEmojiIds.slice(0, 6);
-	}
-
-	const [updated] = await db
-		.update(emojiSets)
-		.set(updatePayload)
-		.where(eq(emojiSets.id, id))
-		.returning();
-
-	return updated;
-}
-
-export async function deleteEmojiSet(userId: string, id: string) {
-	const existing = await db.query.emojiSets.findFirst({
-		where: and(eq(emojiSets.id, id), eq(emojiSets.ownerId, userId))
-	});
-
-	if (!existing) {
-		throw new Error("Collection d'emojis introuvable ou non autorisée.");
-	}
-
-	// Désactiver chez l'utilisateur propriétaire
-	const user = await db.query.user.findFirst({
-		where: eq(userTable.id, userId),
-		columns: { activeEmojiSetId: true, activeEmojiSetIds: true }
-	});
-
-	if (user) {
-		const updatedActiveIds = ((user.activeEmojiSetIds as string[]) || []).filter(
-			(sId) => sId !== id
-		);
-		await db
-			.update(userTable)
-			.set({
-				activeEmojiSetIds: updatedActiveIds,
-				activeEmojiSetId:
-					user.activeEmojiSetId === id ? updatedActiveIds[0] || null : user.activeEmojiSetId
-			})
-			.where(eq(userTable.id, userId));
-	}
-
-	// Vérifier si cette collection est toujours présente dans la bibliothèque d'au moins un autre utilisateur ou un post
-	const [otherUserSaved, otherUserActive, postRef] = await Promise.all([
-		db.query.userSavedEmojiSets.findFirst({
-			where: and(eq(userSavedEmojiSets.emojiSetId, id), ne(userSavedEmojiSets.userId, userId))
-		}),
-		db.query.user.findFirst({
-			where: and(
-				or(
-					eq(userTable.activeEmojiSetId, id),
-					sql`${userTable.activeEmojiSetIds}::jsonb @> ${JSON.stringify([id])}::jsonb`
-				),
-				ne(userTable.id, userId)
-			)
-		}),
-		db.query.posts.findFirst({
-			where: eq(posts.emojiSetId, id)
-		})
-	]);
-
-	const isKeptInAnotherLibrary = Boolean(
-		otherUserSaved || otherUserActive || postRef || existing.isInstanceDefault
-	);
-
-	if (isKeptInAnotherLibrary) {
-		// Tant qu'elle est dans la bibliothèque de quelqu'un d'autre ou liée à un post, on la conserve mais on la marque supprimée par l'auteur
-		const [updated] = await db
-			.update(emojiSets)
-			.set({ isDeletedByOwner: true, isPublished: false })
-			.where(eq(emojiSets.id, id))
-			.returning();
-
-		return updated;
-	}
-
-	// Si plus personne ne l'a dans sa bibliothèque, suppression définitive : les emojis disparaissent aussi
-	const [deleted] = await db.delete(emojiSets).where(eq(emojiSets.id, id)).returning();
-	return deleted;
-}
-
 export async function toggleSaveEmojiSet(userId: string, emojiSetId: string) {
 	const set = await db.query.emojiSets.findFirst({
 		where: eq(emojiSets.id, emojiSetId)
@@ -408,6 +199,9 @@ export async function toggleSaveEmojiSet(userId: string, emojiSetId: string) {
 	}
 }
 
+/**
+ * Active ou désactive une collection d'emojis dans le sélecteur d'un utilisateur.
+ */
 export async function toggleActiveEmojiSet(
 	userId: string,
 	emojiSetId: string,
@@ -468,6 +262,9 @@ export async function toggleActiveEmojiSet(
 	};
 }
 
+/**
+ * Définit une collection d'emojis comme active (ou vide toutes les collections actives si `null`).
+ */
 export async function setActiveEmojiSet(userId: string, emojiSetId: string | null) {
 	if (emojiSetId === null) {
 		await db
@@ -479,148 +276,9 @@ export async function setActiveEmojiSet(userId: string, emojiSetId: string | nul
 	return await toggleActiveEmojiSet(userId, emojiSetId, true);
 }
 
-export async function setUserFavoriteEmojis(userId: string, favoriteEmojiIds: string[]) {
-	const user = await db.query.user.findFirst({
-		where: eq(userTable.id, userId),
-		columns: { favoriteEmojiIds: true }
-	});
-	if (!user) {
-		throw new Error('Utilisateur non trouvé');
-	}
-
-	const cleaned = Array.from(
-		new Set(favoriteEmojiIds.filter((id): id is string => typeof id === 'string'))
-	).slice(0, 6);
-
-	await db.update(userTable).set({ favoriteEmojiIds: cleaned }).where(eq(userTable.id, userId));
-
-	return {
-		favoriteEmojiIds: cleaned
-	};
-}
-
-export async function removeUserFavoriteEmoji(userId: string, emojiId: string) {
-	const user = await db.query.user.findFirst({
-		where: eq(userTable.id, userId),
-		columns: { favoriteEmojiIds: true }
-	});
-	if (!user) {
-		throw new Error('Utilisateur non trouvé');
-	}
-
-	const favs = ((user.favoriteEmojiIds as string[]) || []).filter((id) => id !== emojiId);
-	await db.update(userTable).set({ favoriteEmojiIds: favs }).where(eq(userTable.id, userId));
-
-	return {
-		favoriteEmojiIds: favs
-	};
-}
-
-export async function toggleUserFavoriteEmoji(
-	userId: string,
-	emojiId: string,
-	replaceEmojiId?: string
-) {
-	const user = await db.query.user.findFirst({
-		where: eq(userTable.id, userId),
-		columns: { favoriteEmojiIds: true }
-	});
-	if (!user) {
-		throw new Error('Utilisateur non trouvé');
-	}
-
-	let favs = (user.favoriteEmojiIds as string[]) || [];
-
-	if (replaceEmojiId) {
-		const idx = favs.indexOf(replaceEmojiId);
-		if (idx !== -1) {
-			favs[idx] = emojiId;
-			favs = favs.filter((id, i) => i === idx || id !== emojiId);
-		} else {
-			if (favs.length < 6 && !favs.includes(emojiId)) {
-				favs.push(emojiId);
-			}
-		}
-	} else {
-		const isFav = favs.includes(emojiId);
-		if (isFav) {
-			favs = favs.filter((id) => id !== emojiId);
-		} else {
-			if (favs.length >= 6) {
-				throw new Error('La barre de favoris rapide est limitée à 6 emojis.');
-			}
-			favs = [...favs, emojiId];
-		}
-	}
-
-	favs = Array.from(new Set(favs)).slice(0, 6);
-
-	await db.update(userTable).set({ favoriteEmojiIds: favs }).where(eq(userTable.id, userId));
-
-	return {
-		favoriteEmojiIds: favs,
-		isFavorite: favs.includes(emojiId)
-	};
-}
-
-export async function publishEmojiSet(userId: string, emojiSetId: string, content?: string) {
-	const set = await db.query.emojiSets.findFirst({
-		where: eq(emojiSets.id, emojiSetId),
-		with: {
-			owner: {
-				columns: { id: true, username: true, name: true, image: true }
-			}
-		}
-	});
-
-	if (!set) {
-		throw new Error("Collection d'emojis introuvable.");
-	}
-
-	if (set.isDeletedByOwner) {
-		throw new Error(
-			"Cette collection a été supprimée par son créateur d'origine et ne peut plus être publiée."
-		);
-	}
-
-	const isOwner = set.ownerId === userId;
-	if (!isOwner) {
-		if (!set.isPublished) {
-			throw new Error("Seul le créateur peut publier cette collection d'emojis.");
-		}
-		const savedRel = await db.query.userSavedEmojiSets.findFirst({
-			where: and(
-				eq(userSavedEmojiSets.userId, userId),
-				eq(userSavedEmojiSets.emojiSetId, emojiSetId)
-			)
-		});
-		if (!savedRel) {
-			throw new Error(
-				'Vous devez avoir ajouté cette collection à votre bibliothèque pour pouvoir la partager.'
-			);
-		}
-	}
-
-	if (!set.isPublished && isOwner) {
-		await db.update(emojiSets).set({ isPublished: true }).where(eq(emojiSets.id, emojiSetId));
-	}
-
-	const defaultContent = isOwner
-		? `Voici mes emojis personnalisés : **${set.name}** !`
-		: `Je vous partage la collection d'emojis **${set.name}** créée par @${set.owner?.username || 'un membre'} !`;
-
-	const post = await createPost({
-		authorId: userId,
-		content: content || defaultContent,
-		mediaUrls: [],
-		postType: 'emoji_set',
-		emojiSetId,
-		visibility: 'public'
-	});
-
-	return { post, emojiSet: { ...set, isPublished: true } };
-}
-
+/**
+ * Active ou désactive un pack d'emojis par défaut de l'instance pour un utilisateur donné.
+ */
 export async function toggleInstanceDefaultEmojiSetForUser(userId: string, emojiSetId: string) {
 	const user = await db.query.user.findFirst({
 		where: eq(userTable.id, userId),
@@ -634,10 +292,8 @@ export async function toggleInstanceDefaultEmojiSetForUser(userId: string, emoji
 	const isDisabled = disabled.includes(emojiSetId);
 
 	if (isDisabled) {
-		// Réactiver (retirer de disabled)
 		disabled = disabled.filter((id) => id !== emojiSetId);
 	} else {
-		// Désactiver (ajouter à disabled)
 		disabled = [...disabled, emojiSetId];
 	}
 
@@ -649,6 +305,9 @@ export async function toggleInstanceDefaultEmojiSetForUser(userId: string, emoji
 	};
 }
 
+/**
+ * Agrège les collections actives, les emojis disponibles et les favoris d'un utilisateur pour le client.
+ */
 export async function getUserActiveEmojiData(userId: string) {
 	const currentUser = await db.query.user.findFirst({
 		where: eq(userTable.id, userId),
@@ -709,17 +368,14 @@ export async function getUserActiveEmojiData(userId: string) {
 	if (userFavIds.length > 0) {
 		const foundFavs = new Map<string, EmojiItem>();
 
-		// 1. Chercher dans les emojis déjà actifs
 		for (const em of allEmojis) {
 			if (userFavIds.includes(em.id) && !foundFavs.has(em.id)) {
 				foundFavs.set(em.id, em);
 			}
 		}
 
-		// 2. Si certains favoris manquent (collection désactivée ou par défaut désactivée) :
 		const missingFromActive = userFavIds.filter((id) => !foundFavs.has(id));
 		if (missingFromActive.length > 0) {
-			// Chercher dans tous les sets par défaut (y compris ceux désactivés)
 			for (const set of defaultSets) {
 				for (const em of (set.emojis as EmojiItem[]) || []) {
 					if (missingFromActive.includes(em.id) && !foundFavs.has(em.id)) {
@@ -728,7 +384,6 @@ export async function getUserActiveEmojiData(userId: string) {
 				}
 			}
 
-			// Si encore des manquants, chercher dans les collections possédées ou publiées accessibles
 			const stillMissing = userFavIds.filter((id) => !foundFavs.has(id));
 			if (stillMissing.length > 0) {
 				const extraSets = await db.query.emojiSets.findMany({
@@ -747,12 +402,10 @@ export async function getUserActiveEmojiData(userId: string) {
 			}
 		}
 
-		// Assembler la liste finale selon l'ordre défini par l'utilisateur
 		for (const id of userFavIds) {
 			const em = foundFavs.get(id);
 			if (em) {
 				favoriteEmojis.push(em);
-				// Ajouter aussi aux emojis actifs globaux pour permettre leur rendu dans l'app
 				if (!seenEmojiIds.has(em.id)) {
 					seenEmojiIds.add(em.id);
 					allEmojis.push(em);
@@ -766,4 +419,112 @@ export async function getUserActiveEmojiData(userId: string) {
 		emojis: allEmojis,
 		favoriteEmojis
 	};
+}
+
+/**
+ * Indique si un utilisateur a sauvegardé une collection d'émojis donnée dans sa bibliothèque.
+ */
+export async function hasUserSavedEmojiSet(userId: string, emojiSetId: string): Promise<boolean> {
+	const saved = await db.query.userSavedEmojiSets.findFirst({
+		where: and(
+			eq(userSavedEmojiSets.userId, userId),
+			eq(userSavedEmojiSets.emojiSetId, emojiSetId)
+		),
+		columns: { emojiSetId: true }
+	});
+	return Boolean(saved);
+}
+
+type PublicEmojiCache = {
+	byId: Record<string, { url: string; name: string }>;
+	byName: Record<string, { url: string; name: string }>;
+};
+
+/**
+ * Résout une liste de clés (id ou nom) d'émojis personnalisés vers leurs URLs et noms,
+ * en interrogeant d'abord le cache public puis les packs privés/sauvegardés de l'utilisateur.
+ */
+export async function resolveCustomEmojis(
+	requestedKeys: string[],
+	userId?: string | null
+): Promise<{ emojis: Record<string, string>; names: Record<string, string> }> {
+	if (requestedKeys.length === 0) {
+		return { emojis: {}, names: {} };
+	}
+
+	let publicIndex = getCached<PublicEmojiCache>('public_emoji_resolve_index');
+	if (!publicIndex) {
+		const publicSets = await db.query.emojiSets.findMany({
+			where: or(eq(emojiSets.isPublished, true), eq(emojiSets.isInstanceDefault, true)),
+			columns: { emojis: true }
+		});
+
+		const byId: Record<string, { url: string; name: string }> = {};
+		const byName: Record<string, { url: string; name: string }> = {};
+
+		for (const set of publicSets) {
+			const list = (set.emojis as EmojiItem[]) || [];
+			for (const em of list) {
+				const cleanId = (em.id || '').toLowerCase();
+				if (cleanId && !byId[cleanId]) {
+					byId[cleanId] = { url: em.url, name: em.name };
+				}
+				const cleanName = (em.name || '').toLowerCase();
+				if (cleanName && !byName[cleanName]) {
+					byName[cleanName] = { url: em.url, name: em.name };
+				}
+			}
+		}
+
+		publicIndex = { byId, byName };
+		setCached('public_emoji_resolve_index', publicIndex, 60_000);
+	}
+
+	const resultMap: Record<string, string> = {};
+	const nameMap: Record<string, string> = {};
+	const unresolvedKeys: string[] = [];
+
+	for (const key of requestedKeys) {
+		const match = publicIndex.byId[key] || publicIndex.byName[key];
+		if (match) {
+			resultMap[key] = match.url;
+			nameMap[key] = match.name;
+		} else {
+			unresolvedKeys.push(key);
+		}
+	}
+
+	if (unresolvedKeys.length > 0 && userId) {
+		const savedRels = await db
+			.select({ emojiSetId: userSavedEmojiSets.emojiSetId })
+			.from(userSavedEmojiSets)
+			.where(eq(userSavedEmojiSets.userId, userId));
+		const savedIds = savedRels.map((r) => r.emojiSetId);
+
+		const userSets = await db.query.emojiSets.findMany({
+			where:
+				savedIds.length > 0
+					? or(eq(emojiSets.ownerId, userId), inArray(emojiSets.id, savedIds))
+					: eq(emojiSets.ownerId, userId),
+			columns: { emojis: true }
+		});
+
+		for (const set of userSets) {
+			const list = (set.emojis as EmojiItem[]) || [];
+			for (const em of list) {
+				const cleanId = (em.id || '').toLowerCase();
+				if (cleanId && unresolvedKeys.includes(cleanId) && !resultMap[cleanId]) {
+					resultMap[cleanId] = em.url;
+					nameMap[cleanId] = em.name;
+				}
+				const cleanName = (em.name || '').toLowerCase();
+				if (cleanName && unresolvedKeys.includes(cleanName) && !resultMap[cleanName]) {
+					resultMap[cleanName] = em.url;
+					nameMap[cleanName] = em.name;
+				}
+			}
+		}
+	}
+
+	return { emojis: resultMap, names: nameMap };
 }

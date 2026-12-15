@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { proxyFederatedMedia } from '$lib/server/federation';
 
-export const GET: RequestHandler = async ({ request, url }) => {
+export const GET: RequestHandler = async ({ request, url, locals }) => {
 	const domain = url.searchParams.get('domain');
 	const mediaPath = url.searchParams.get('path');
 
@@ -13,6 +13,8 @@ export const GET: RequestHandler = async ({ request, url }) => {
 		return await proxyFederatedMedia({
 			rawDomain: domain,
 			rawPath: mediaPath,
+			viewerId: locals.user?.id ?? null,
+			fallbackOrigin: url.origin,
 			rangeHeader: request.headers.get('range')
 		});
 	} catch (err) {

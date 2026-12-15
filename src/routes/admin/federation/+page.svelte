@@ -10,6 +10,7 @@
 	import FederationIdentityCard from '$lib/components/admin/federation/FederationIdentityCard.svelte';
 	import FederationFriendsCard from '$lib/components/admin/federation/FederationFriendsCard.svelte';
 	import FederationCacheCard from '$lib/components/admin/federation/FederationCacheCard.svelte';
+	import FederationOutboxCard from '$lib/components/admin/federation/FederationOutboxCard.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -35,6 +36,11 @@
 
 	<FederationFriendsCard
 		instances={data.instances}
+		federationActive={data.isPublicInstance && data.federationEnabled}
+	/>
+
+	<FederationOutboxCard
+		outboxStats={data.outboxStats}
 		federationActive={data.isPublicInstance && data.federationEnabled}
 	/>
 

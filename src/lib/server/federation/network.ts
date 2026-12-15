@@ -11,6 +11,9 @@ import { signFederationRequest } from './crypto';
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
+/**
+ * Indique si la fédération vers des adresses locales (`localhost` / HTTP) est autorisée (dev/tests).
+ */
 export function isLocalFederationAllowed(): boolean {
 	return env.FEDERATION_ALLOW_LOCAL === 'true';
 }
@@ -180,6 +183,7 @@ export async function sendSignedFederationPost(params: {
 	payload: Record<string, unknown>;
 	senderDomain: string;
 	privateKeyPem: string;
+	timeoutMs?: number;
 	fetchImpl?: typeof fetch;
 }): Promise<{ ok: boolean; status: number; body: Record<string, unknown> }> {
 	const domain = normalizeInstanceDomain(params.targetDomain);
@@ -205,7 +209,7 @@ export async function sendSignedFederationPost(params: {
 		},
 		body: rawBody,
 		redirect: 'error',
-		signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
+		signal: AbortSignal.timeout(params.timeoutMs ?? DEFAULT_TIMEOUT_MS)
 	});
 
 	let body: Record<string, unknown> = {};

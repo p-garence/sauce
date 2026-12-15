@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { InstanceFederationSettings } from '$lib/types';
-	import type { FederationMediaCacheStats } from '$lib/server/federation/types';
+	import type { FederationMediaCacheStats } from '$lib/types';
 
 	interface Props {
 		cacheConfig: InstanceFederationSettings;

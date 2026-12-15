@@ -9,7 +9,7 @@ import { instances } from '$lib/server/db/schema';
 import type { TrustLevel } from '$lib/server/db/schema/enums';
 import { assertLocalFederationEnabled } from './cacheConfig';
 import { verifyFederationSignature } from './crypto';
-import { purgeRemoteProfilesForDomain } from './directory';
+import { purgeOrphanRemoteProfilesForDomain, purgeRemoteProfilesForDomain } from './directory';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
 import { purgeFederationMediaCache } from './mediaProxy';
 import {
@@ -70,10 +70,25 @@ export async function updateInstanceTrust(id: string, trustLevel: TrustLevel) {
 }
 
 /**
- * Supprime une instance de l'annuaire local.
+ * Supprime une instance de l'annuaire local et purge ses données distantes mises en cache.
  */
 export async function deleteInstance(id: string) {
+	const [existing] = await db
+		.select({ domain: instances.domain })
+		.from(instances)
+		.where(eq(instances.id, id))
+		.limit(1);
+
 	await db.delete(instances).where(eq(instances.id, id));
+
+	if (existing?.domain) {
+		await Promise.all([
+			purgeRemoteProfilesForDomain(existing.domain).catch(() => {}),
+			purgeRemoteFeedCache(existing.domain).catch(() => {}),
+			purgeFederationMediaCache(existing.domain).catch(() => {})
+		]);
+	}
+
 	return { success: true, deletedInstanceId: id };
 }
 
@@ -319,9 +334,8 @@ export async function revokeFriendship(params: {
 		.returning();
 
 	await Promise.all([
-		purgeRemoteProfilesForDomain(existing.domain).catch(() => {}),
-		purgeRemoteFeedCache(existing.domain).catch(() => {}),
-		purgeFederationMediaCache(existing.domain).catch(() => {})
+		purgeOrphanRemoteProfilesForDomain(existing.domain).catch(() => {}),
+		purgeRemoteFeedCache(existing.domain).catch(() => {})
 	]);
 
 	return updated as FederatedInstanceRecord;

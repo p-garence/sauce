@@ -15,7 +15,11 @@
 	import { invalidateAll, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
+	import {
+		computeActiveTags,
+		createPostEditorController,
+		extractHashtagsFromPost
+	} from '$lib/client/postEditor.svelte';
 	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
 	import {
 		shouldUseBackgroundPublish,
@@ -28,12 +32,10 @@
 	import AttachedAssetPicker from '$lib/components/post/editor/AttachedAssetPicker.svelte';
 	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
 	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
 	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
-	import VideoCropModal, {
-		type VideoEditResult
-	} from '$lib/components/post/editor/VideoCropModal.svelte';
+	import PostTagsEditor from '$lib/components/post/editor/PostTagsEditor.svelte';
+	import VideoCropModal from '$lib/components/post/editor/VideoCropModal.svelte';
 	import type {
 		CarouselItem as DbCarouselItem,
 		EditorCarouselItem,
@@ -101,8 +103,21 @@
 	let visibility = $state<PostVisibility>(untrack(() => data.post.visibility));
 	let errorMessage = $state('');
 	let isSimpleText = $derived(items.length === 1 && items[0].type === 'text');
-	let videoCropIndex = $state<number | null>(null);
-	let videoCropItem = $derived(videoCropIndex !== null ? items[videoCropIndex] : null);
+
+	const postEditor = createPostEditorController({
+		getItems: () => items,
+		setItems: (next) => {
+			items = next;
+		},
+		getCurrentIndex: () => currentIndex,
+		setCurrentIndex: (next) => {
+			currentIndex = next;
+		},
+		getMaxMediaSizeMb: () => data.instanceSettings?.mediaSettings?.maxMediaSizeMb || 1000,
+		setErrorMessage: (msg) => {
+			errorMessage = msg;
+		}
+	});
 
 	onDestroy(() => {
 		for (const item of items) {
@@ -117,128 +132,6 @@
 	});
 
 	let fileInput = $state<HTMLInputElement>();
-
-	function handleFileSelect(e: Event) {
-		const target = e.target as HTMLInputElement;
-		errorMessage = '';
-
-		if (target.files && target.files.length > 0) {
-			const maxMb = data.instanceSettings?.mediaSettings?.maxMediaSizeMb || 1000;
-			const maxBytes = maxMb * 1024 * 1024;
-			const validFiles = Array.from(target.files).filter((file) => {
-				if (file.size > maxBytes) {
-					errorMessage = `Le fichier "${file.name}" dépasse la taille maximale de ${maxMb} Mo.`;
-					return false;
-				}
-				return true;
-			});
-
-			const imageFiles = validFiles.filter((file) => !file.type.startsWith('video'));
-			const videoFiles = validFiles.filter((file) => file.type.startsWith('video'));
-
-			for (const videoFile of videoFiles) {
-				onEditorSave(videoFile);
-			}
-
-			if (imageFiles.length > 0) {
-				mediaEditor.open(imageFiles, '4:5', onEditorSave);
-			} else if (videoFiles.length === 1) {
-				videoCropIndex = currentIndex;
-			}
-			target.value = '';
-		}
-	}
-
-	function onEditorSave(croppedFile: File) {
-		const isVideo = croppedFile.type.startsWith('video');
-		const newItem: EditorCarouselItem = {
-			id: generateId(),
-			type: isVideo ? 'video' : 'image',
-			text: '',
-			url: URL.createObjectURL(croppedFile),
-			file: croppedFile,
-			isUploading: false,
-			videoCrop: null,
-			videoTrim: null
-		};
-
-		if (items.length === 1 && items[0].type === 'text' && items[0].text.trim() === '') {
-			items = [newItem];
-			currentIndex = 0;
-		} else {
-			items = [...items, newItem];
-			currentIndex = items.length - 1;
-		}
-	}
-
-	function handleApplyVideoEdit(result: VideoEditResult) {
-		if (videoCropIndex === null || !items[videoCropIndex]) {
-			videoCropIndex = null;
-			return;
-		}
-		items[videoCropIndex] = {
-			...items[videoCropIndex],
-			videoCrop: result.crop,
-			videoTrim: result.trim
-		};
-		videoCropIndex = null;
-	}
-
-	async function editMediaItem(index: number) {
-		const item = items[index];
-		if (!item) return;
-
-		let fileToEdit = item.file;
-		if (!fileToEdit && item.url) {
-			try {
-				const res = await fetch(item.url);
-				const blob = await res.blob();
-				const fallbackName = item.type === 'video' ? 'video.mp4' : 'photo.webp';
-				const fallbackType = item.type === 'video' ? 'video/mp4' : 'image/webp';
-				const filename = item.url.split('/').pop() || fallbackName;
-				fileToEdit = new File([blob], filename, { type: blob.type || fallbackType });
-			} catch (e) {
-				console.error('Impossible de charger le média:', e);
-				return;
-			}
-		}
-
-		if (!fileToEdit) return;
-
-		if (item.type === 'video') {
-			if (!item.file) {
-				items[index] = {
-					...item,
-					file: fileToEdit,
-					url: URL.createObjectURL(fileToEdit),
-					poster: undefined
-				};
-			}
-			videoCropIndex = index;
-			return;
-		}
-
-		mediaEditor.open([fileToEdit], '4:5', (croppedFile: File) => {
-			if (item.url && item.url.startsWith('blob:')) {
-				URL.revokeObjectURL(item.url);
-			}
-			items[index] = {
-				...item,
-				url: URL.createObjectURL(croppedFile),
-				file: croppedFile,
-				poster: undefined,
-				isUploading: false
-			};
-		});
-	}
-
-	function addTextPanel() {
-		items = [
-			...items,
-			{ id: generateId(), type: 'text', text: '', url: '', isUploading: false, align: 'center' }
-		];
-		currentIndex = items.length - 1;
-	}
 
 	function removeItem(index: number) {
 		const item = items[index];
@@ -263,67 +156,11 @@
 		}
 	}
 
-	function move(index: number, direction: 'left' | 'right') {
-		const newIndex = direction === 'left' ? index - 1 : index + 1;
-		if (newIndex >= 0 && newIndex < items.length) {
-			const temp = items[index];
-			items[index] = items[newIndex];
-			items[newIndex] = temp;
-			currentIndex = newIndex;
-		}
-	}
-
 	let customTags = $state<string[]>(untrack(() => data.post.tags || []));
 	let removedTags = $state<string[]>([]);
-	let tagInputValue = $state('');
 
-	function addCustomTag(rawInput: string) {
-		if (!rawInput.trim()) return;
-		const tokens = rawInput
-			.split(/[\s,]+/)
-			.map((t) => t.trim().toLowerCase().replace(/^#+/, '').slice(0, 50))
-			.filter((t) => t.length > 0);
-
-		for (const token of tokens) {
-			removedTags = removedTags.filter((t) => t !== token);
-			if (!customTags.includes(token)) {
-				customTags = [...customTags, token];
-			}
-		}
-		tagInputValue = '';
-	}
-
-	function removeTag(tagName: string) {
-		customTags = customTags.filter((t) => t !== tagName);
-		if (!removedTags.includes(tagName)) {
-			removedTags = [...removedTags, tagName];
-		}
-	}
-
-	function handleTagKeydown(e: KeyboardEvent) {
-		if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
-			e.preventDefault();
-			addCustomTag(tagInputValue);
-		}
-	}
-
-	let detectedTagsFromText = $derived.by(() => {
-		const text = isSimpleText
-			? items[0].text || ''
-			: `${caption || ''} ${items
-					.filter((i) => i.type === 'text')
-					.map((i) => i.text || '')
-					.join(' ')}`;
-		const matches = text.match(/#([a-zA-Z0-9_\p{L}]+)/gu);
-		if (!matches) return [];
-		return Array.from(new Set(matches.map((m) => m.slice(1).toLowerCase())));
-	});
-
-	let allActiveTags = $derived(
-		Array.from(new Set([...customTags, ...detectedTagsFromText])).filter(
-			(t) => !removedTags.includes(t)
-		)
-	);
+	let detectedTagsFromText = $derived(extractHashtagsFromPost(items, caption, isSimpleText));
+	let allActiveTags = $derived(computeActiveTags(customTags, detectedTagsFromText, removedTags));
 </script>
 
 <div class="edit-post-page">
@@ -444,7 +281,7 @@
 				item={items[currentIndex]}
 				{isSimpleText}
 				onRemove={() => removeItem(currentIndex)}
-				onEditMedia={() => editMediaItem(currentIndex)}
+				onEditMedia={() => postEditor.editMediaItem(currentIndex)}
 			/>
 
 			<input
@@ -452,7 +289,7 @@
 				multiple
 				accept="image/jpeg, image/png, image/webp, video/mp4, video/quicktime"
 				bind:this={fileInput}
-				onchange={handleFileSelect}
+				onchange={postEditor.handleFileSelect}
 				hidden
 			/>
 
@@ -462,7 +299,7 @@
 						<span class="btn-icon"><Icon name="media.camera" size={16} /></span>
 						<span class="btn-text">Ajouter Photo/Vidéo</span>
 					</button>
-					<button type="button" class="btn-add-text" onclick={addTextPanel}>
+					<button type="button" class="btn-add-text" onclick={postEditor.addTextPanel}>
 						<span class="btn-icon"><Icon name="media.text" size={16} /></span>
 						<span class="btn-text">Ajouter panneau texte</span>
 					</button>
@@ -473,9 +310,9 @@
 				<CarouselThumbnailsBar
 					bind:currentIndex
 					{items}
-					onMove={move}
+					onMove={postEditor.move}
 					onAddMedia={() => fileInput?.click()}
-					onAddText={addTextPanel}
+					onAddText={postEditor.addTextPanel}
 				/>
 
 				<div class="caption-section">
@@ -507,65 +344,23 @@
 				userOwnedEmojiSets={data.userOwnedEmojiSets || []}
 			/>
 
-			<div class="tags-section">
-				<div class="tags-section-header">
-					<span class="tags-icon"><Icon name="status.tag" size={16} /></span>
-					<span class="tags-title">Tags</span>
-				</div>
-
-				<div class="tag-input-row">
-					<input
-						type="text"
-						class="tag-input"
-						placeholder="Ajouter un tag"
-						bind:value={tagInputValue}
-						onkeydown={handleTagKeydown}
-					/>
-					<button
-						type="button"
-						class="btn-add-tag"
-						onclick={() => addCustomTag(tagInputValue)}
-						disabled={!tagInputValue.trim()}
-					>
-						Ajouter
-					</button>
-				</div>
-
-				{#if allActiveTags.length > 0}
-					<div class="active-tags-list">
-						{#each allActiveTags as tag (tag)}
-							<span class="active-tag-chip">
-								#{tag}
-								<button
-									type="button"
-									class="btn-remove-tag"
-									onclick={() => removeTag(tag)}
-									aria-label="Supprimer le tag {tag}"
-								>
-									✕
-								</button>
-							</span>
-						{/each}
-					</div>
-				{/if}
-
-				<TrendingTagsBar
-					tags={data.trendingTags}
-					onTagClick={(t: string) => addCustomTag(t)}
-					selectedTags={allActiveTags}
-				/>
-			</div>
+			<PostTagsEditor
+				bind:customTags
+				bind:removedTags
+				activeTags={allActiveTags}
+				trendingTags={data.trendingTags}
+			/>
 		</form>
 	</main>
 </div>
 
 <VideoCropModal
-	open={videoCropIndex !== null && videoCropItem?.type === 'video'}
-	videoUrl={videoCropItem?.url || ''}
-	initialCrop={videoCropItem?.videoCrop ?? null}
-	initialTrim={videoCropItem?.videoTrim ?? null}
-	onCancel={() => (videoCropIndex = null)}
-	onApply={handleApplyVideoEdit}
+	open={postEditor.videoCropIndex !== null && postEditor.videoCropItem?.type === 'video'}
+	videoUrl={postEditor.videoCropItem?.url || ''}
+	initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
+	initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
+	onCancel={postEditor.closeVideoCrop}
+	onApply={postEditor.handleApplyVideoEdit}
 />
 
 <style>
@@ -693,106 +488,5 @@
 		justify-content: flex-start;
 		gap: 8px;
 		margin-top: 6px;
-	}
-
-	.tags-section {
-		padding: var(--space-4, 16px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
-	}
-
-	.tags-section-header {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin-bottom: 10px;
-	}
-
-	.tags-title {
-		font-weight: 600;
-		font-size: 0.95rem;
-		color: #334155;
-	}
-
-	.tags-icon {
-		color: #0284c7;
-		display: flex;
-		align-items: center;
-	}
-
-	.tag-input-row {
-		display: flex;
-		gap: 8px;
-		margin-bottom: 10px;
-	}
-
-	.tag-input {
-		flex: 1;
-		padding: 8px 12px;
-		border: 1px solid #cbd5e1;
-		border-radius: 8px;
-		font-size: 0.9rem;
-		outline: none;
-	}
-
-	.tag-input:focus {
-		border-color: #0284c7;
-	}
-
-	.btn-add-tag {
-		padding: 8px 16px;
-		background: #0284c7;
-		color: #ffffff;
-		border: none;
-		border-radius: 20px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: background 0.15s;
-		white-space: nowrap;
-	}
-
-	.btn-add-tag:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
-
-	.btn-add-tag:not(:disabled):hover {
-		background: #0369a1;
-	}
-
-	.active-tags-list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		padding: 4px 0 10px 0;
-	}
-
-	.active-tag-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		padding: 4px 10px;
-		border-radius: 14px;
-		background: #e0f2fe;
-		color: #0369a1;
-		font-size: 0.85rem;
-		font-weight: 600;
-	}
-
-	.btn-remove-tag {
-		background: none;
-		border: none;
-		color: #0284c7;
-		font-size: 0.75rem;
-		cursor: pointer;
-		padding: 0 2px;
-		line-height: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.btn-remove-tag:hover {
-		color: #ef4444;
 	}
 </style>

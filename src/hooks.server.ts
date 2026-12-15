@@ -9,6 +9,7 @@ import { ensureOptimizationIndexes } from '$lib/server/db/indexes';
 import { ensureSystemUser } from '$lib/server/admin';
 import { initBackupScheduler } from '$lib/server/backup';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { startOutboxWorker } from '$lib/server/federation';
 
 let lastStoryCleanup = 0;
 let hasInitBackupScheduler = false;
@@ -30,6 +31,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (!hasInitBackupScheduler) {
 			hasInitBackupScheduler = true;
 			initBackupScheduler();
+			startOutboxWorker();
 		}
 	}
 

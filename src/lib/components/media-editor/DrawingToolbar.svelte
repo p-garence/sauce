@@ -1,3 +1,8 @@
+<!--
+  @component DrawingToolbar
+  @domain media-editor
+  @description Barre d'outils de dessin à main levée (couleur, épaisseur, annulation) dans l'éditeur média.
+-->
 <script lang="ts">
 	import { EDITOR_COLORS } from '$lib/constants';
 	import Icon from '$lib/components/ui/Icon.svelte';

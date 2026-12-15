@@ -1,3 +1,8 @@
+<!--
+  @component SettingsCard
+  @domain settings
+  @description Conteneur carte avec titre et description pour regrouper des réglages.
+-->
 <!-- src/lib/components/ui/settings/SettingsCard.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';

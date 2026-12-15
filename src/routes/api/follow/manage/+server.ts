@@ -5,10 +5,13 @@ import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
-	const { followerId, action } = await request.json();
+	const { followerId, action } = (await request.json().catch(() => ({}))) as {
+		followerId?: string;
+		action?: 'accept' | 'refuse';
+	};
 	const currentUserId = session.user.id;
 
-	if (!followerId || !['accept', 'refuse'].includes(action)) {
+	if (!followerId || !action || !['accept', 'refuse'].includes(action)) {
 		return json({ error: 'Requête invalide' }, { status: 400 });
 	}
 

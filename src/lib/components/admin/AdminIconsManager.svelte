@@ -10,8 +10,9 @@
 	 * - Enregistrer la configuration vers `/api/admin/appearance/icons`
 	 */
 	import { untrack } from 'svelte';
-	import type { IconSet } from '$lib/types';
-	import type { InstanceSettingsData } from '$lib/server/instanceSettings';
+	import { page } from '$app/state';
+	import type { IconSet, InstanceSettingsData } from '$lib/types';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	interface Props {
 		/** Configuration actuelle des paramètres de l'instance */
@@ -187,7 +188,11 @@
 						<div class="community-pack-item">
 							<div class="pack-details">
 								<strong class="pack-title">{set.name}</strong>
-								<span class="pack-author">par @{set.owner?.username || 'anonyme'}</span>
+								<span class="pack-author">
+									par {set.owner?.username
+										? formatUserHandle(set.owner.username, page.url.host)
+										: 'anonyme'}
+								</span>
 							</div>
 							<button
 								type="button"
@@ -219,7 +224,9 @@
 						<option value="">-- Choisir un pack publié --</option>
 						{#each availableCustomToAdd as set (set.id)}
 							<option value={set.id}>
-								{set.name} (créé par @{set.owner?.username || 'anonyme'})
+								{set.name} (créé par {set.owner?.username
+									? formatUserHandle(set.owner.username, page.url.host)
+									: 'anonyme'})
 							</option>
 						{/each}
 					</select>
@@ -270,7 +277,11 @@
 					<span>
 						<strong>{set.name}</strong>
 						<span class="custom-tag">Pack commu</span>
-						<small class="text-muted">(@{set.owner?.username || 'anonyme'})</small>
+						<small class="text-muted">
+							({set.owner?.username
+								? formatUserHandle(set.owner.username, page.url.host)
+								: 'anonyme'})
+						</small>
 					</span>
 				</label>
 			{/each}

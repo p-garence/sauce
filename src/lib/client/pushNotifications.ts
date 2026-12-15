@@ -1,3 +1,8 @@
+/**
+ * @module client/pushNotifications
+ * @description Gestion client des notifications Web Push (détection support/iOS PWA, abonnement, désabonnement et test).
+ */
+
 import { browser } from '$app/environment';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -11,11 +16,17 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
 	return outputArray;
 }
 
+/**
+ * Indique si le navigateur courant supporte les notifications Web Push (Service Worker + PushManager + Notification).
+ */
 export function isPushSupported(): boolean {
 	if (!browser) return false;
 	return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 
+/**
+ * Indique si l'utilisateur est sur iOS hors mode PWA installée (requis pour activer le Push sur iOS).
+ */
 export function isIosNeedsInstall(): boolean {
 	if (!browser) return false;
 	const isIos =
@@ -30,6 +41,9 @@ export function isIosNeedsInstall(): boolean {
 	return isIos && !isStandalone;
 }
 
+/**
+ * Retourne l'état courant de support, permission et souscription Web Push sur cet appareil.
+ */
 export async function getPushSubscriptionState(): Promise<{
 	isSupported: boolean;
 	isIosNeedsInstall: boolean;
@@ -66,6 +80,9 @@ export async function getPushSubscriptionState(): Promise<{
 	}
 }
 
+/**
+ * Demande la permission système, crée la souscription PushManager (VAPID) et l'enregistre côté serveur.
+ */
 export async function subscribeToPush(): Promise<{ success: boolean; message?: string }> {
 	if (!isPushSupported()) {
 		if (isIosNeedsInstall()) {
@@ -134,6 +151,9 @@ export async function subscribeToPush(): Promise<{ success: boolean; message?: s
 	}
 }
 
+/**
+ * Supprime la souscription Push côté serveur puis désabonne l'appareil du PushManager.
+ */
 export async function unsubscribeFromPush(): Promise<{ success: boolean; message?: string }> {
 	if (!isPushSupported()) {
 		return { success: false, message: 'Non supporté' };
@@ -163,6 +183,9 @@ export async function unsubscribeFromPush(): Promise<{ success: boolean; message
 	}
 }
 
+/**
+ * Déclenche l'envoi d'une notification Web Push de test vers les appareils enregistrés de l'utilisateur.
+ */
 export async function sendTestPush(): Promise<{ success: boolean; message?: string }> {
 	try {
 		const res = await fetch('/api/push/test', { method: 'POST' });

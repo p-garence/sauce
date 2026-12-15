@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/social
+ * @description Tables sociales (abonnements, blocages, commentaires, likes de commentaires et notifications).
+ */
+
 import {
 	pgTable,
 	uuid,

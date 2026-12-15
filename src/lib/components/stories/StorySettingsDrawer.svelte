@@ -148,7 +148,7 @@
 						{:else if currentStory.visibility === 'public'}
 							<option value="public" disabled>Public (restreint par l'instance)</option>
 						{/if}
-						<option value="network">Réseau (Réseau et abonnés)</option>
+						<option value="network">Instance (Membres de l'instance)</option>
 						<option value="followers">Abonné(e)s uniquement</option>
 						<option value="private">Moi uniquement (Privé)</option>
 						{#if availableGroups.length > 0}
@@ -171,9 +171,9 @@
 						{#if editVisibilityComposite.startsWith('group:')}
 							Visible uniquement par les membres du groupe sélectionné.
 						{:else if editVisibilityComposite === 'public'}
-							Accessible à l'ensemble du réseau public.
+							Accessible à tout le monde (y compris hors instance et fédération).
 						{:else if editVisibilityComposite === 'network'}
-							Visible pour votre réseau direct et abonnés.
+							Visible par les membres connectés de votre instance.
 						{:else if editVisibilityComposite === 'followers'}
 							Visible uniquement par vos abonnés.
 						{:else}

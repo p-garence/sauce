@@ -1,3 +1,8 @@
+/**
+ * @module server/posts/crud
+ * @description Création, lecture unitaire et mise à jour de base des publications.
+ */
+
 import { and, sql, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import {

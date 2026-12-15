@@ -1,3 +1,8 @@
+/**
+ * @module client/viewTracker
+ * @description Action Svelte de suivi des vues de publications via IntersectionObserver avec envoi par batch.
+ */
+
 import { apiRecordPostViews } from './api';
 
 // 1. Mémoire de session globale (empêche de re-tracker un post même si Svelte redessine le composant)
@@ -23,6 +28,9 @@ function flushViews() {
 	});
 }
 
+/**
+ * Action Svelte observant l'affichage à l'écran (seuil 60 %) d'une publication pour enregistrer sa vue en batch.
+ */
 export function trackView(node: HTMLElement, postId: string) {
 	if (!postId) return;
 	// Si on l'a déjà vu pendant cette session (ex: on remonte le flux), on ne fait rien !

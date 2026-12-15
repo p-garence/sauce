@@ -1,3 +1,8 @@
+/**
+ * @module server/cursor
+ * @description Encodage et décodage des curseurs de pagination Base64 utilisés par les flux et listes.
+ */
+
 export type CursorData = {
 	type:
 		| 'chrono'
@@ -22,12 +27,17 @@ export type CursorData = {
 	lastId: string; // Pour départager deux posts qui auraient la même date/score
 };
 
+/**
+ * Sérialise un objet de curseur en chaîne Base64 (ou `null` si absent).
+ */
 export function encodeCursor(data: CursorData | null): string | null {
 	if (!data) return null;
-	// On transforme l'objet en JSON, puis en Base64
 	return Buffer.from(JSON.stringify(data)).toString('base64');
 }
 
+/**
+ * Décode et valide un curseur Base64 ; retourne `null` en cas de format invalide.
+ */
 export function decodeCursor(cursorStr?: string | null): CursorData | null {
 	if (!cursorStr || cursorStr === 'null') return null;
 	try {

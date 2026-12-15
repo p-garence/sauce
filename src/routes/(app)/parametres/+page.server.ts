@@ -1,10 +1,6 @@
 import { redirect, fail } from '@sveltejs/kit';
-import { requireSession, generateInviteCode } from '$lib/server/auth';
+import { requireSession } from '$lib/server/auth';
 import { getBlockedUsersList, unblockUserGlobal } from '$lib/server/permissions';
-import { db } from '$lib/server/db';
-import { inviteKeys, user } from '$lib/server/db/schema';
-import { eq, count, and, ne, sql } from 'drizzle-orm';
-import { isValidUsername } from '$lib/utils/validation';
 import {
 	getUserFeeds,
 	createUserFeed,
@@ -17,6 +13,18 @@ import { bulkUpdateVisibility, makePostsConnections, makePostsPrivate } from '$l
 import { getUserMediaUsage } from '$lib/server/media';
 import { getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { countRevokedExternalComments } from '$lib/server/federation';
+import {
+	generateUserInviteKey,
+	getUserInviteKeys,
+	restoreUserExternalComments,
+	updateUserAccountInfo,
+	updateUserBehaviorToggles,
+	updateUserEmail,
+	updateUserNotificationToggles,
+	updateUserPrivacyToggles,
+	updateUserUsername
+} from '$lib/server/accountSettings';
 import type { PostVisibility } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -24,10 +32,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 	const { sessionUser, userGroups } = await parent();
 	if (!sessionUser) throw redirect(302, '/login');
 
-	const myKeys = await db.query.inviteKeys.findMany({
-		where: eq(inviteKeys.createdBy, sessionUser.id),
-		orderBy: (keys, { desc }) => [desc(keys.createdAt)]
-	});
+	const myKeys = await getUserInviteKeys(sessionUser.id);
 
 	const { feeds: myFeeds } = await getUserFeeds(
 		sessionUser.id,
@@ -50,7 +55,8 @@ export const load: PageServerLoad = async ({ parent }) => {
 		userGroups,
 		mediaUsage,
 		trendingTags,
-		blockedUsers
+		blockedUsers,
+		revokedExternalCommentsCount: await countRevokedExternalComments(sessionUser.id)
 	};
 };
 
@@ -58,194 +64,35 @@ export const actions: Actions = {
 	updateUsername: async ({ request }) => {
 		const session = await requireSession(request);
 		const data = await request.formData();
-		const rawUsername = data.get('username')?.toString().trim();
-
-		if (!rawUsername) {
-			return fail(400, { usernameError: "Le nom d'utilisateur est obligatoire." });
-		}
-
-		if (!isValidUsername(rawUsername)) {
-			return fail(400, {
-				usernameError:
-					'Le pseudo doit comporter entre 3 et 30 caractères (lettres, chiffres et tirets bas uniquement).'
-			});
-		}
-
-		const [currentUser] = await db.select().from(user).where(eq(user.id, session.user.id)).limit(1);
-
-		if (!currentUser) return fail(404, { usernameError: 'Utilisateur introuvable.' });
-
-		if (rawUsername.toLowerCase() !== (currentUser.username || '').toLowerCase()) {
-			const [existingUsername] = await db
-				.select({ id: user.id })
-				.from(user)
-				.where(
-					and(sql`LOWER(${user.username}) = LOWER(${rawUsername})`, ne(user.id, session.user.id))
-				)
-				.limit(1);
-
-			if (existingUsername) {
-				return fail(400, { usernameError: "Ce nom d'utilisateur est déjà pris." });
-			}
-		}
-
-		await db
-			.update(user)
-			.set({
-				username: rawUsername,
-				updatedAt: new Date()
-			})
-			.where(eq(user.id, session.user.id));
-
-		return { usernameSuccess: true, usernameMessage: "Nom d'utilisateur mis à jour avec succès." };
+		const res = await updateUserUsername(session.user.id, data.get('username')?.toString());
+		if (!res.ok) return fail(res.status, { usernameError: res.message });
+		return { usernameSuccess: true, usernameMessage: res.message };
 	},
 
 	updateEmail: async ({ request }) => {
 		const session = await requireSession(request);
 		const data = await request.formData();
-		const rawEmail = data.get('email')?.toString().trim().toLowerCase();
-
-		if (!rawEmail) {
-			return fail(400, { emailError: "L'adresse email est obligatoire." });
-		}
-
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-		if (!emailRegex.test(rawEmail)) {
-			return fail(400, { emailError: "L'adresse email n'est pas valide." });
-		}
-
-		const [currentUser] = await db.select().from(user).where(eq(user.id, session.user.id)).limit(1);
-
-		if (!currentUser) return fail(404, { emailError: 'Utilisateur introuvable.' });
-
-		if (rawEmail !== currentUser.email.toLowerCase()) {
-			const [existingEmail] = await db
-				.select({ id: user.id })
-				.from(user)
-				.where(and(sql`LOWER(${user.email}) = LOWER(${rawEmail})`, ne(user.id, session.user.id)))
-				.limit(1);
-
-			if (existingEmail) {
-				return fail(400, {
-					emailError: 'Cette adresse email est déjà associée à un autre compte.'
-				});
-			}
-		}
-
-		await db
-			.update(user)
-			.set({
-				email: rawEmail,
-				updatedAt: new Date()
-			})
-			.where(eq(user.id, session.user.id));
-
-		return { emailSuccess: true, emailMessage: 'Adresse email mise à jour avec succès.' };
+		const res = await updateUserEmail(session.user.id, data.get('email')?.toString());
+		if (!res.ok) return fail(res.status, { emailError: res.message });
+		return { emailSuccess: true, emailMessage: res.message };
 	},
+
 	updateAccountInfo: async ({ request }) => {
 		const session = await requireSession(request);
 		const data = await request.formData();
-		const rawUsername = data.get('username')?.toString().trim();
-		const rawEmail = data.get('email')?.toString().trim().toLowerCase();
-
-		if (!rawUsername) {
-			return fail(400, { accountError: "Le nom d'utilisateur (pseudo) est obligatoire." });
-		}
-		if (!rawEmail) {
-			return fail(400, { accountError: "L'adresse email est obligatoire." });
-		}
-
-		if (!isValidUsername(rawUsername)) {
-			return fail(400, {
-				accountError:
-					'Le pseudo doit comporter entre 3 et 30 caractères (lettres, chiffres et tirets bas uniquement).'
-			});
-		}
-
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-		if (!emailRegex.test(rawEmail)) {
-			return fail(400, { accountError: "L'adresse email n'est pas valide." });
-		}
-
-		const [currentUser] = await db.select().from(user).where(eq(user.id, session.user.id)).limit(1);
-
-		if (!currentUser) return fail(404, { accountError: 'Utilisateur introuvable.' });
-
-		// Vérification disponibilité du pseudo
-		if (rawUsername.toLowerCase() !== (currentUser.username || '').toLowerCase()) {
-			const [existingUsername] = await db
-				.select({ id: user.id })
-				.from(user)
-				.where(
-					and(sql`LOWER(${user.username}) = LOWER(${rawUsername})`, ne(user.id, session.user.id))
-				)
-				.limit(1);
-
-			if (existingUsername) {
-				return fail(400, {
-					accountError: "Ce nom d'utilisateur est déjà utilisé par un autre compte."
-				});
-			}
-		}
-
-		// Vérification disponibilité de l'email
-		if (rawEmail !== currentUser.email.toLowerCase()) {
-			const [existingEmail] = await db
-				.select({ id: user.id })
-				.from(user)
-				.where(and(sql`LOWER(${user.email}) = LOWER(${rawEmail})`, ne(user.id, session.user.id)))
-				.limit(1);
-
-			if (existingEmail) {
-				return fail(400, {
-					accountError: 'Cette adresse email est déjà associée à un autre compte.'
-				});
-			}
-		}
-
-		// Mise à jour directe sans vérification par mail
-		await db
-			.update(user)
-			.set({
-				username: rawUsername,
-				email: rawEmail,
-				updatedAt: new Date()
-			})
-			.where(eq(user.id, session.user.id));
-
-		return {
-			accountSuccess: true,
-			accountMessage: 'Vos identifiants ont été mis à jour avec succès.'
-		};
+		const res = await updateUserAccountInfo(
+			session.user.id,
+			data.get('username')?.toString(),
+			data.get('email')?.toString()
+		);
+		if (!res.ok) return fail(res.status, { accountError: res.message });
+		return { accountSuccess: true, accountMessage: res.message };
 	},
 
 	generateKey: async ({ request }) => {
 		const session = await requireSession(request);
-
-		const [result] = await db
-			.select({ value: count() })
-			.from(inviteKeys)
-			.where(eq(inviteKeys.createdBy, session.user.id));
-
-		const [currentUser] = await db
-			.select({ maxInvites: user.maxInvites })
-			.from(user)
-			.where(eq(user.id, session.user.id));
-
-		const settings = await getInstanceSettings();
-		const limit = currentUser?.maxInvites ?? settings.contentDefaults.defaultMaxInvites;
-
-		if (result.value >= limit) {
-			return fail(400, { message: `Vous avez atteint votre limite de ${limit} clés.` });
-		}
-
-		const newKey = generateInviteCode('INV');
-
-		await db.insert(inviteKeys).values({
-			key: newKey,
-			createdBy: session.user.id
-		});
-
+		const res = await generateUserInviteKey(session.user.id);
+		if (!res.ok) return fail(res.status, { message: res.message });
 		return { success: true };
 	},
 
@@ -310,51 +157,37 @@ export const actions: Actions = {
 	updateBehaviorToggles: async ({ request }) => {
 		const session = await requireSession(request);
 		const data = await request.formData();
-
-		const [currentUser] = await db
-			.select({ doubleTap: user.doubleTap })
-			.from(user)
-			.where(eq(user.id, session.user.id));
-
-		if (!currentUser) return fail(404, { message: 'Utilisateur introuvable.' });
-
-		await db
-			.update(user)
-			.set({ doubleTap: data.get('doubleTap') === 'true' })
-			.where(eq(user.id, session.user.id));
-
+		const res = await updateUserBehaviorToggles(session.user.id, data.get('doubleTap') === 'true');
+		if (!res.ok) return fail(res.status, { message: res.message });
 		return { success: true };
 	},
 
 	updatePrivacyToggles: async ({ request }) => {
 		const session = await requireSession(request);
 		const data = await request.formData();
-
-		const [currentUser] = await db
-			.select({ profileVisibility: user.profileVisibility })
-			.from(user)
-			.where(eq(user.id, session.user.id));
-
-		if (!currentUser) return fail(404, { message: 'Utilisateur introuvable.' });
-
-		const currentVisibility = currentUser.profileVisibility || {};
-		const isPublicProfile = data.get('isPublicProfile') !== 'false';
-		const newVisibility = {
-			...currentVisibility,
-			isPublicProfile,
-			requireFollowRequest: !isPublicProfile ? true : data.get('requireFollowRequest') === 'true',
+		const res = await updateUserPrivacyToggles(session.user.id, {
+			isPublicProfile: data.get('isPublicProfile') !== 'false',
+			requireFollowRequest: data.get('requireFollowRequest') === 'true',
 			requireMessageApproval: data.get('requireMessageApproval') === 'true',
 			showFollowers: data.get('showFollowers') === 'true',
 			showFollowing: data.get('showFollowing') === 'true',
 			allowMentions: data.get('allowMentions') === 'true'
-		};
-
-		await db
-			.update(user)
-			.set({ profileVisibility: newVisibility })
-			.where(eq(user.id, session.user.id));
-
+		});
+		if (!res.ok) return fail(res.status, { message: res.message });
 		return { success: true };
+	},
+
+	restoreExternalComments: async ({ request }) => {
+		const session = await requireSession(request);
+		const res = await restoreUserExternalComments(session.user.id);
+		if (!res.ok) return fail(res.status, { success: false, message: res.message });
+		return {
+			success: true,
+			message:
+				res.count > 0
+					? `${res.count} commentaire(s) remis en file de republication vers leurs instances d'origine.`
+					: 'Aucun commentaire externe à restaurer.'
+		};
 	},
 
 	bulkUpdateVisibility: async ({ request }) => {
@@ -435,29 +268,14 @@ export const actions: Actions = {
 	updateNotificationToggles: async ({ request }) => {
 		const session = await requireSession(request);
 		const data = await request.formData();
-
-		const [currentUser] = await db
-			.select({ notificationSettings: user.notificationSettings })
-			.from(user)
-			.where(eq(user.id, session.user.id));
-
-		if (!currentUser) return fail(404, { message: 'Utilisateur introuvable.' });
-
-		const currentSettings = currentUser.notificationSettings || {};
-		const newSettings = {
-			...currentSettings,
+		const res = await updateUserNotificationToggles(session.user.id, {
 			all: data.get('all') === 'true',
 			follow: data.get('follow') === 'true',
 			message: data.get('message') === 'true',
 			like: data.get('like') === 'true',
 			comment: data.get('comment') === 'true'
-		};
-
-		await db
-			.update(user)
-			.set({ notificationSettings: newSettings })
-			.where(eq(user.id, session.user.id));
-
+		});
+		if (!res.ok) return fail(res.status, { message: res.message });
 		return { success: true };
 	},
 

@@ -1,17 +1,14 @@
+/**
+ * @module server/db/schema/relations
+ * @description Déclaration des relations Drizzle entre toutes les tables du schéma.
+ */
+
 import { relations } from 'drizzle-orm';
 
 import { user, session, account, inviteKeys } from './auth';
 import { userGroups, userGroupMembers } from './groups';
 import { algorithms, userFeeds } from './feeds';
-import {
-	posts,
-	comments,
-	postLikes,
-	commentLikes,
-	hiddenPosts,
-	postViews,
-	interactions
-} from './posts';
+import { posts, comments, postLikes, commentLikes, hiddenPosts, postViews } from './posts';
 import { chats, chatParticipants, messages, messageReactions } from './chats';
 import { follows, userBlocks, notifications, userInstanceConsents } from './social';
 import { tags, postTags } from './tags';
@@ -38,7 +35,6 @@ export const userRelations = relations(user, ({ one, many }) => ({
 	ownedEmojiSets: many(emojiSets),
 	savedEmojiSets: many(userSavedEmojiSets),
 	posts: many(posts),
-	interactions: many(interactions),
 	consents: many(userInstanceConsents),
 	inviteKeysCreated: many(inviteKeys, { relationName: 'createdKeys' }),
 	inviteKeyUsed: one(inviteKeys, {

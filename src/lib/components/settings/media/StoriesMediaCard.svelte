@@ -12,7 +12,7 @@
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaStoryItem } from '$lib/server/media';
+	import type { UserMediaStoryItem } from '$lib/types';
 	import type { UserGroup } from '$lib/types';
 
 	/**
@@ -186,7 +186,7 @@
 								{#if story.visibility === 'public'}
 									Public
 								{:else if story.visibility === 'network'}
-									<Icon name="status.users" size={12} /> Réseau
+									<Icon name="status.users" size={12} /> Instance
 								{:else if story.visibility === 'followers'}
 									<Icon name="status.users" size={12} /> Abonnés
 								{:else if story.visibility === 'private'}

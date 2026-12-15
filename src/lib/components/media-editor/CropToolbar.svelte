@@ -1,3 +1,8 @@
+<!--
+  @component CropToolbar
+  @domain media-editor
+  @description Barre d'outils de recadrage et de ratio d'aspect dans l'éditeur média.
+-->
 <script lang="ts">
 	interface Props {
 		zoom: number;

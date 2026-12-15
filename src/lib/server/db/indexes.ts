@@ -1,3 +1,8 @@
+/**
+ * @module server/db/indexes
+ * @description Définitions d'index complémentaires pour la base de données.
+ */
+
 import { db } from './index';
 import { sql } from 'drizzle-orm';
 

@@ -64,7 +64,13 @@
 				if (loggedUser?.isBanned) {
 					await goto(resolve('/banned'), { replaceState: true, invalidateAll: true });
 				} else {
-					await goto(resolve('/flux'), { replaceState: true, invalidateAll: true });
+					const rawRedirect = page.url.searchParams.get('redirectTo')?.trim() || '';
+					if (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
+						// eslint-disable-next-line svelte/no-navigation-without-resolve
+						await goto(rawRedirect, { replaceState: true, invalidateAll: true });
+					} else {
+						await goto(resolve('/flux'), { replaceState: true, invalidateAll: true });
+					}
 				}
 			} else {
 				error = 'Identifiant ou mot de passe incorrect.';

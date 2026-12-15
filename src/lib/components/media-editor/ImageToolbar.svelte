@@ -1,3 +1,8 @@
+<!--
+  @component ImageToolbar
+  @domain media-editor
+  @description Barre d'outils principale de réglages et transformations d'image dans l'éditeur média.
+-->
 <script lang="ts">
 	import type { ImageOverlayItem } from './types';
 	import Icon from '$lib/components/ui/Icon.svelte';

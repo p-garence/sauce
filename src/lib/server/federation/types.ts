@@ -3,43 +3,29 @@
  * @description Contrats TypeScript du protocole de fédération Sauce (manifeste, signatures HTTP, états d'amitié).
  */
 
-import type { FriendshipStatus } from '$lib/types';
-import type { TrustLevel } from '$lib/server/db/schema/enums';
+import type {
+	TrustLevel,
+	InstanceManifest,
+	FederatedInstanceRecord,
+	FederationMediaCacheStats,
+	FederationOutboxStats
+} from '$lib/types';
+
+export type {
+	TrustLevel,
+	InstanceManifest,
+	FederatedInstanceRecord,
+	FederationMediaCacheStats,
+	FederationOutboxStats
+};
 
 export const FEDERATION_PROTOCOL_VERSION = '1.0';
 export const FEDERATION_SOFTWARE_NAME = 'sauce-social';
-
-export interface InstanceManifest {
-	domain: string;
-	name: string;
-	description: string;
-	software: string;
-	version: string;
-	protocolVersion: string;
-	isPublic: boolean;
-	federationEnabled: boolean;
-	publicKey: string;
-	fingerprint: string;
-}
 
 export interface SignedFederationHeaders {
 	'x-sauce-instance': string;
 	'x-sauce-timestamp': string;
 	'x-sauce-signature': string;
-}
-
-export interface FederatedInstanceRecord {
-	id: string;
-	domain: string;
-	displayName: string | null;
-	description: string | null;
-	publicKey: string | null;
-	protocolVersion: string | null;
-	trustLevel: TrustLevel;
-	friendshipStatus: FriendshipStatus;
-	lastSeenAt: Date | null;
-	lastError: string | null;
-	addedAt: Date;
 }
 
 export interface FederatedDirectoryProfile {
@@ -83,9 +69,36 @@ export interface FederatedFeedResponse {
 	nextCursor: string | null;
 }
 
-export interface FederationMediaCacheStats {
-	totalBytes: number;
-	fileCount: number;
-	maxBytes: number;
-	usagePercent: number;
+export type FederationEventType =
+	| 'ActorUpdate'
+	| 'FollowRequest'
+	| 'FollowAccept'
+	| 'FollowReject'
+	| 'Unfollow'
+	| 'PostUpsert'
+	| 'PostDelete'
+	| 'LikePost'
+	| 'UnlikePost'
+	| 'CreateComment'
+	| 'UpdateComment'
+	| 'DeleteComment'
+	| 'DirectMessage'
+	| 'DirectMessageUpdate'
+	| 'DirectMessageDelete';
+
+export interface FederationInboxEnvelope {
+	eventId: string;
+	eventType: FederationEventType;
+	payload: Record<string, unknown>;
+}
+
+export interface RemoteActorCard {
+	remoteActorId: string;
+	username: string;
+	homeDomain: string;
+	name: string;
+	bio: string | null;
+	avatarPath: string | null;
+	isPublicProfile: boolean;
+	requireFollowRequest: boolean;
 }

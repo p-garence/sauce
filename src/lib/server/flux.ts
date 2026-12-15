@@ -115,6 +115,10 @@ export function parseFeedFormData(data: FormData): FeedConfigInput {
 	};
 }
 
+/**
+ * Récupère les flux personnalisés d'un utilisateur (en initialisant les flux par défaut si nécessaire)
+ * et résout l'identifiant du flux actif.
+ */
 export async function getUserFeeds(userId: string, currentActiveFeedId: string | null | undefined) {
 	let feeds = await db.query.userFeeds.findMany({
 		where: eq(userFeeds.userId, userId),
@@ -348,4 +352,24 @@ export async function deleteUserFeed(userId: string, feedId: string) {
 	}
 
 	return deleted;
+}
+
+/**
+ * Définit le flux actif d'un utilisateur après vérification qu'il lui appartient.
+ */
+export async function setActiveUserFeed(
+	userId: string,
+	feedId: string
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+	const ownedFeed = await db.query.userFeeds.findFirst({
+		where: and(eq(userFeeds.id, feedId), eq(userFeeds.userId, userId)),
+		columns: { id: true }
+	});
+
+	if (!ownedFeed) {
+		return { ok: false, status: 403, error: 'Flux introuvable ou non autorisé' };
+	}
+
+	await db.update(userTable).set({ activeFeedId: feedId }).where(eq(userTable.id, userId));
+	return { ok: true };
 }

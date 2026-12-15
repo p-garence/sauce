@@ -181,7 +181,7 @@
 <div class="comment-footer">
 	{#if replyTo}
 		<div class="reply-indicator">
-			<span>En réponse à <strong>@{replyTo.username}</strong></span>
+			<span>En réponse à <strong>{replyTo.username}</strong></span>
 			<button
 				type="button"
 				class="cancel-reply"

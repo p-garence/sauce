@@ -1,34 +1,55 @@
 import { json } from '@sveltejs/kit';
 import { getOptionalSession } from '$lib/server/auth';
-import { isBlockedBidirectional, sanitizeUserForViewer } from '$lib/server/permissions';
-import { db } from '$lib/server/db';
-import { user as userTable } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
+import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { checkFollowStatus } from '$lib/server/follows';
+import {
+	isBlockedBidirectional,
+	isUserProfilePublic,
+	sanitizeUserForViewer
+} from '$lib/server/permissions';
+import { getUserByUsername } from '$lib/server/users';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, request }) => {
 	const session = await getOptionalSession(request);
+	const settings = await getInstanceSettings();
+
+	if (!session && !settings.privacySettings.isPublicInstance) {
+		return json({ error: 'Authentification requise' }, { status: 401 });
+	}
+
 	const targetUsername = params.username;
 
 	try {
-		const targetUser = await db.query.user.findFirst({
-			where: eq(userTable.username, targetUsername)
-		});
+		const targetUser = await getUserByUsername(targetUsername);
 
-		if (!targetUser) {
+		if (!targetUser || targetUser.isBanned) {
 			return json({ error: 'Utilisateur introuvable' }, { status: 404 });
 		}
 
-		if (session?.user?.id && session.user.id !== targetUser.id) {
-			const blocked = await isBlockedBidirectional(session.user.id, targetUser.id);
+		const viewerId = session?.user?.id ?? null;
+		const isOwnProfile = viewerId === targetUser.id;
+		const isPublicProfile = isUserProfilePublic(targetUser.profileVisibility);
+
+		if (!viewerId && !isPublicProfile) {
+			return json({ error: 'Utilisateur introuvable' }, { status: 404 });
+		}
+
+		if (viewerId && !isOwnProfile) {
+			const blocked = await isBlockedBidirectional(viewerId, targetUser.id);
 			if (blocked) {
 				return json({ error: 'Utilisateur introuvable' }, { status: 404 });
 			}
 		}
 
-		const sanitized = sanitizeUserForViewer(targetUser, session?.user?.id);
+		let isFollowing = false;
+		if (viewerId && !isOwnProfile && !isPublicProfile) {
+			isFollowing = (await checkFollowStatus(viewerId, targetUser.id)).isFollowing;
+		}
+
+		const isLocked = !isOwnProfile && !isPublicProfile && !isFollowing;
+		const sanitized = sanitizeUserForViewer(targetUser, viewerId, { isFollowing });
 		const vis = sanitized.profileVisibility as Record<string, boolean> | undefined;
-		const isOwnProfile = session?.user?.id === targetUser.id;
 
 		return json({
 			user: {
@@ -37,15 +58,19 @@ export const GET: RequestHandler = async ({ params, request }) => {
 				name: targetUser.name,
 				image: targetUser.image,
 				createdAt: targetUser.createdAt,
-				bio: sanitized.bio ?? null,
-				site: sanitized.site ?? null,
-				age: sanitized.age ?? null,
-				genre: sanitized.genre ?? null,
-				contactEmail: sanitized.contactEmail ?? null,
+				bio: isLocked ? null : (sanitized.bio ?? null),
+				site: isLocked ? null : (sanitized.site ?? null),
+				age: isLocked ? null : (sanitized.age ?? null),
+				genre: isLocked ? null : (sanitized.genre ?? null),
+				contactEmail: isLocked ? null : (sanitized.contactEmail ?? null),
 				followersCount:
-					isOwnProfile || vis?.showFollowers !== false ? targetUser.followersCount : null,
+					!isLocked && (isOwnProfile || vis?.showFollowers !== false)
+						? targetUser.followersCount
+						: null,
 				followingCount:
-					isOwnProfile || vis?.showFollowing !== false ? targetUser.followingCount : null
+					!isLocked && (isOwnProfile || vis?.showFollowing !== false)
+						? targetUser.followingCount
+						: null
 			}
 		});
 	} catch (error) {

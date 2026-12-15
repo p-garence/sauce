@@ -1,9 +1,15 @@
+/**
+ * @module server/db/schema/federation
+ * @description Tables de fédération (instances, outbox, déduplication inbox et commentaires externes).
+ */
+
 import {
 	pgTable,
 	varchar,
 	text,
 	timestamp,
 	uuid,
+	integer,
 	jsonb,
 	index,
 	uniqueIndex
@@ -45,4 +51,42 @@ export const federatedFeedCache = pgTable(
 		index('fed_feed_cache_domain_pub_idx').on(table.sourceDomain, table.publishedAt),
 		index('fed_feed_cache_expires_idx').on(table.expiresAt)
 	]
+);
+
+/**
+ * File d'envoi persistante (Outbox) pour les événements fédérés sortants (Phase 3).
+ * Permet des envois non-bloquants avec backoff exponentiel et reprise automatique.
+ */
+export const federationOutbox = pgTable(
+	'federation_outbox',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		targetDomain: varchar('target_domain', { length: 255 }).notNull(),
+		eventType: varchar('event_type', { length: 50 }).notNull(),
+		payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+		status: varchar('status', { length: 20 }).default('pending').notNull(),
+		attempts: integer('attempts').default(0).notNull(),
+		nextRetryAt: timestamp('next_retry_at').defaultNow().notNull(),
+		lastError: text('last_error'),
+		createdAt: timestamp('created_at').defaultNow().notNull(),
+		sentAt: timestamp('sent_at')
+	},
+	(table) => [
+		index('fed_outbox_status_retry_idx').on(table.status, table.nextRetryAt),
+		index('fed_outbox_target_created_idx').on(table.targetDomain, table.createdAt)
+	]
+);
+
+/**
+ * Journal des événements reçus sur `/api/federation/inbox` pour garantir l'idempotence (anti-rejeu).
+ */
+export const federationInboxLog = pgTable(
+	'federation_inbox_log',
+	{
+		eventId: uuid('event_id').primaryKey(),
+		sourceDomain: varchar('source_domain', { length: 255 }).notNull(),
+		eventType: varchar('event_type', { length: 50 }).notNull(),
+		receivedAt: timestamp('received_at').defaultNow().notNull()
+	},
+	(table) => [index('fed_inbox_log_received_idx').on(table.receivedAt)]
 );

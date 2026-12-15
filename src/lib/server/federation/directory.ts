@@ -4,9 +4,18 @@
  */
 
 import crypto from 'node:crypto';
-import { and, desc, eq, isNotNull, ne, notInArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { instances, user as userTable } from '$lib/server/db/schema';
+import {
+	chatParticipants,
+	comments,
+	federationOutbox,
+	follows,
+	instances,
+	postLikes,
+	posts,
+	user as userTable
+} from '$lib/server/db/schema';
 import { isPublicProfileSql } from '$lib/server/permissions';
 import { assertLocalFederationEnabled, getFederationCacheConfig } from './cacheConfig';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
@@ -71,8 +80,24 @@ export async function getLocalPublicDirectory(options?: {
 }
 
 /**
+ * Expression SQL indiquant si un utilisateur distant possède au moins une relation locale
+ * (abonnement, discussion, publication matérialisée ou commentaire) devant empêcher sa suppression automatique.
+ */
+function hasNoLocalRelationshipsSql() {
+	return sql`
+		NOT EXISTS (SELECT 1 FROM ${follows} f WHERE f.follower_id = ${userTable.id} OR f.following_id = ${userTable.id})
+		AND NOT EXISTS (SELECT 1 FROM ${chatParticipants} cp WHERE cp.user_id = ${userTable.id})
+		AND NOT EXISTS (SELECT 1 FROM ${posts} p WHERE p.author_id = ${userTable.id})
+		AND NOT EXISTS (SELECT 1 FROM ${comments} c WHERE c.author_id = ${userTable.id})
+		AND NOT EXISTS (SELECT 1 FROM ${postLikes} pl WHERE pl.user_id = ${userTable.id})
+	`;
+}
+
+/**
  * Synchronise l'annuaire public d'une instance amie (`ally`) vers la table `user` (`isRemote = true`).
- * Purge les profils distants qui ont disparu de l'annuaire public (ex: passés privés ou supprimés).
+ * Ne supprime JAMAIS un compte distant ayant des abonnements, posts, commentaires ou discussions locales :
+ * s'il disparaît de l'annuaire public (ex: passé en profil privé), il est basculé en `isPublicProfile = false`.
+ * Seuls les profils distants purement orphelins (sans aucune relation locale) sont nettoyés.
  */
 export async function syncInstanceDirectory(
 	rawDomain: string,
@@ -86,12 +111,13 @@ export async function syncInstanceDirectory(
 		getOrCreateInstanceIdentity()
 	]);
 
+	const directoryLimit = 200;
 	const res = await sendSignedFederationGet<{
 		domain?: string;
 		profiles?: FederatedDirectoryProfile[];
 	}>({
 		targetDomain: domain,
-		pathWithQuery: '/api/federation/directory?limit=200',
+		pathWithQuery: `/api/federation/directory?limit=${directoryLimit}`,
 		senderDomain: localDomain,
 		privateKeyPem: identity.privateKeyPem,
 		timeoutMs: config.remoteFetchTimeoutMs,
@@ -103,30 +129,67 @@ export async function syncInstanceDirectory(
 	}
 
 	const now = new Date();
-	const activeActorIds: string[] = [];
+	const existingRows = await db
+		.select({
+			id: userTable.id,
+			remoteActorId: userTable.remoteActorId,
+			username: userTable.username,
+			profileVisibility: userTable.profileVisibility
+		})
+		.from(userTable)
+		.where(and(eq(userTable.isRemote, true), eq(userTable.homeDomain, domain)));
+
+	const existingByActorId = new Map<string, (typeof existingRows)[number]>();
+	const existingByUsername = new Map<string, (typeof existingRows)[number]>();
+	for (const row of existingRows) {
+		if (row.remoteActorId) existingByActorId.set(row.remoteActorId, row);
+		if (row.username) existingByUsername.set(row.username, row);
+	}
+
+	const activeActorIds = new Set<string>();
 
 	for (const p of res.body.profiles) {
 		if (!p || typeof p.username !== 'string' || !p.username.trim() || !p.remoteActorId) {
 			continue;
 		}
+		// Vérifier que remoteActorId appartient bien au domaine interrogé
+		try {
+			const actorHost = normalizeInstanceDomain(new URL(p.remoteActorId).host);
+			if (actorHost !== domain) continue;
+		} catch {
+			continue;
+		}
+
 		const cleanUsername = p.username.trim().toLowerCase();
+		if (!/^[a-z0-9._-]{1,64}$/.test(cleanUsername)) continue;
+
 		const federatedUsername = `${cleanUsername}@${domain}`;
 		const proxyAvatar = buildFederationMediaProxyUrl(domain, p.avatarPath);
-		const actorHash = crypto
-			.createHash('sha256')
-			.update(p.remoteActorId)
-			.digest('hex')
-			.slice(0, 16);
-		const technicalEmail = `remote+${actorHash}@${domain}`;
-		activeActorIds.push(p.remoteActorId);
+		activeActorIds.add(p.remoteActorId);
 
-		const [existing] = await db
-			.select({ id: userTable.id })
-			.from(userTable)
-			.where(eq(userTable.remoteActorId, p.remoteActorId))
-			.limit(1);
+		const existing = existingByActorId.get(p.remoteActorId);
+
+		// Gestion collision de pseudo réattribué sur l'instance distante
+		const collision = existingByUsername.get(federatedUsername);
+		if (collision && collision.id !== existing?.id) {
+			const retired = `${cleanUsername}__old_${collision.id.slice(0, 6)}@${domain}`;
+			await db.update(userTable).set({ username: retired }).where(eq(userTable.id, collision.id));
+			existingByUsername.delete(federatedUsername);
+		}
 
 		if (existing) {
+			const baseVisibility = {
+				isPublicProfile: true,
+				bio: true,
+				site: false,
+				age: false,
+				genre: false,
+				contactEmail: false,
+				requireFollowRequest: false,
+				requireMessageApproval: false,
+				showFollowers: true,
+				showFollowing: true
+			};
 			await db
 				.update(userTable)
 				.set({
@@ -136,10 +199,22 @@ export async function syncInstanceDirectory(
 					image: proxyAvatar,
 					homeDomain: domain,
 					isRemote: true,
+					profileVisibility: {
+						...baseVisibility,
+						...(existing.profileVisibility ?? {}),
+						isPublicProfile: true
+					},
 					syncedAt: now
 				})
 				.where(eq(userTable.id, existing.id));
 		} else {
+			const actorHash = crypto
+				.createHash('sha256')
+				.update(p.remoteActorId)
+				.digest('hex')
+				.slice(0, 16);
+			const technicalEmail = `remote+${actorHash}@${domain}.federated.invalid`;
+
 			await db
 				.insert(userTable)
 				.values({
@@ -160,28 +235,64 @@ export async function syncInstanceDirectory(
 		}
 	}
 
-	let removedCount: number;
-	if (activeActorIds.length > 0) {
-		const removed = await db
-			.delete(userTable)
-			.where(
-				and(
-					eq(userTable.isRemote, true),
-					eq(userTable.homeDomain, domain),
-					notInArray(userTable.remoteActorId, activeActorIds)
+	let removedCount = 0;
+	const isCompleteDirectory = res.body.profiles.length < directoryLimit;
+
+	if (isCompleteDirectory) {
+		const absentRows = existingRows.filter(
+			(r) => !r.remoteActorId || !activeActorIds.has(r.remoteActorId)
+		);
+		if (absentRows.length > 0) {
+			const absentIds = absentRows.map((r) => r.id);
+
+			// 1. Supprimer uniquement les profils absents totalement orphelins (sans aucune relation locale)
+			const deletedOrphans = await db
+				.delete(userTable)
+				.where(
+					and(
+						eq(userTable.isRemote, true),
+						eq(userTable.homeDomain, domain),
+						inArray(userTable.id, absentIds),
+						hasNoLocalRelationshipsSql()
+					)
 				)
-			)
-			.returning({ id: userTable.id });
-		removedCount = removed.length;
-	} else {
-		const removed = await db
-			.delete(userTable)
-			.where(and(eq(userTable.isRemote, true), eq(userTable.homeDomain, domain)))
-			.returning({ id: userTable.id });
-		removedCount = removed.length;
+				.returning({ id: userTable.id });
+			removedCount = deletedOrphans.length;
+
+			// 2. Pour ceux ayant des relations locales (ex: profil passé en privé), basculer isPublicProfile à false
+			const deletedSet = new Set(deletedOrphans.map((d) => d.id));
+			const keptAbsent = absentRows.filter((r) => !deletedSet.has(r.id));
+			const privateBaseVisibility = {
+				isPublicProfile: false,
+				bio: true,
+				site: false,
+				age: false,
+				genre: false,
+				contactEmail: false,
+				requireFollowRequest: true,
+				requireMessageApproval: false,
+				showFollowers: true,
+				showFollowing: true
+			};
+			for (const kept of keptAbsent) {
+				if (kept.profileVisibility?.isPublicProfile !== false) {
+					await db
+						.update(userTable)
+						.set({
+							profileVisibility: {
+								...privateBaseVisibility,
+								...(kept.profileVisibility ?? {}),
+								isPublicProfile: false,
+								requireFollowRequest: true
+							}
+						})
+						.where(eq(userTable.id, kept.id));
+				}
+			}
+		}
 	}
 
-	return { domain, syncedCount: activeActorIds.length, removedCount };
+	return { domain, syncedCount: activeActorIds.size, removedCount };
 }
 
 /**
@@ -232,13 +343,109 @@ export async function syncAllFriendDirectories(options?: {
 }
 
 /**
- * Supprime immédiatement tous les profils distants mis en cache pour un domaine donné (blocage / révocation).
+ * Nettoie uniquement les profils distants orphelins (sans follow, DM, post ni commentaire local)
+ * lorsqu'une relation d'amitié inter-instances est retirée sans bannissement (`trustLevel = 'known'`).
  */
-export async function purgeRemoteProfilesForDomain(rawDomain: string): Promise<number> {
+export async function purgeOrphanRemoteProfilesForDomain(rawDomain: string): Promise<number> {
 	const domain = normalizeInstanceDomain(rawDomain);
 	const deleted = await db
 		.delete(userTable)
-		.where(and(eq(userTable.isRemote, true), eq(userTable.homeDomain, domain)))
+		.where(
+			and(
+				eq(userTable.isRemote, true),
+				eq(userTable.homeDomain, domain),
+				hasNoLocalRelationshipsSql()
+			)
+		)
 		.returning({ id: userTable.id });
+	return deleted.length;
+}
+
+/**
+ * Supprime tous les profils distants pour un domaine banni/supprimé (defederation),
+ * annule les événements Outbox en attente vers ce domaine et recalcule les compteurs locaux impactés.
+ */
+export async function purgeRemoteProfilesForDomain(rawDomain: string): Promise<number> {
+	const domain = normalizeInstanceDomain(rawDomain);
+
+	await db
+		.update(federationOutbox)
+		.set({
+			status: 'failed',
+			lastError: 'Instance cible bannie ou supprimée.'
+		})
+		.where(
+			and(
+				eq(federationOutbox.targetDomain, domain),
+				inArray(federationOutbox.status, ['pending', 'processing'])
+			)
+		);
+
+	const remoteUsers = await db
+		.select({ id: userTable.id })
+		.from(userTable)
+		.where(and(eq(userTable.isRemote, true), eq(userTable.homeDomain, domain)));
+
+	if (remoteUsers.length === 0) return 0;
+	const remoteIds = remoteUsers.map((u) => u.id);
+
+	// Collecter les utilisateurs et posts locaux dont les compteurs seront affectés par le ON DELETE CASCADE
+	const [affectedFollowingRows, affectedFollowerRows, affectedLikedPosts, affectedCommentedPosts] =
+		await Promise.all([
+			db
+				.selectDistinct({ userId: follows.followerId })
+				.from(follows)
+				.where(and(inArray(follows.followingId, remoteIds), eq(follows.status, 'accepted'))),
+			db
+				.selectDistinct({ userId: follows.followingId })
+				.from(follows)
+				.where(and(inArray(follows.followerId, remoteIds), eq(follows.status, 'accepted'))),
+			db
+				.selectDistinct({ postId: postLikes.postId })
+				.from(postLikes)
+				.where(inArray(postLikes.userId, remoteIds)),
+			db
+				.selectDistinct({ postId: comments.postId })
+				.from(comments)
+				.where(inArray(comments.authorId, remoteIds))
+		]);
+
+	const deleted = await db
+		.delete(userTable)
+		.where(inArray(userTable.id, remoteIds))
+		.returning({ id: userTable.id });
+
+	const affectedUserIds = Array.from(
+		new Set([
+			...affectedFollowingRows.map((r) => r.userId),
+			...affectedFollowerRows.map((r) => r.userId)
+		])
+	);
+	for (const uid of affectedUserIds) {
+		await db.execute(sql`
+			UPDATE "user"
+			SET
+				followers_count = (SELECT count(*)::int FROM follows WHERE following_id = ${uid} AND status = 'accepted'),
+				following_count = (SELECT count(*)::int FROM follows WHERE follower_id = ${uid} AND status = 'accepted')
+			WHERE id = ${uid}
+		`);
+	}
+
+	const affectedPostIds = Array.from(
+		new Set([
+			...affectedLikedPosts.map((r) => r.postId),
+			...affectedCommentedPosts.map((r) => r.postId)
+		])
+	);
+	for (const pid of affectedPostIds) {
+		await db.execute(sql`
+			UPDATE posts
+			SET
+				likes_count = (SELECT count(*)::int FROM post_likes WHERE post_id = ${pid}),
+				comments_count = (SELECT count(*)::int FROM comments WHERE post_id = ${pid} AND content != '[deleted]')
+			WHERE id = ${pid}
+		`);
+	}
+
 	return deleted.length;
 }

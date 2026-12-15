@@ -1,9 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getIconSetById, updateIconSet, deleteIconSet } from '$lib/server/icons';
-import { db } from '$lib/server/db';
-import { userSavedIconSets } from '$lib/server/db/schema';
-import { and, eq } from 'drizzle-orm';
+import {
+	getIconSetById,
+	hasUserSavedIconSet,
+	updateIconSet,
+	deleteIconSet
+} from '$lib/server/icons';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
 	if (!locals.user) {
@@ -16,12 +18,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			return json({ error: 'Set introuvable' }, { status: 404 });
 		}
 		if (!set.isPublished && !set.isInstanceDefault && set.ownerId !== locals.user.id) {
-			const saved = await db.query.userSavedIconSets.findFirst({
-				where: and(
-					eq(userSavedIconSets.userId, locals.user.id),
-					eq(userSavedIconSets.iconSetId, set.id)
-				)
-			});
+			const saved = await hasUserSavedIconSet(locals.user.id, set.id);
 			if (!saved) {
 				return json({ error: 'Accès non autorisé à ce pack privé' }, { status: 403 });
 			}

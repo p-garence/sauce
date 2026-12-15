@@ -1,3 +1,8 @@
+/**
+ * @module server/rss
+ * @description Point d'entrée barrel du domaine RSS (récupération et parsing).
+ */
+
 import crypto from 'node:crypto';
 import { fetchRssXml } from './fetcher';
 import { parseRssOrAtomXml, type ParsedRssFeed, type ParsedRssItem } from './parser';

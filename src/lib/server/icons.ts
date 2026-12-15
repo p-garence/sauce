@@ -373,3 +373,53 @@ export async function publishIconSet(userId: string, iconSetId: string, content?
 
 	return { post, iconSet: { ...set, isPublished: true } };
 }
+
+/**
+ * Récupère un pack d'icônes appartenant à l'utilisateur donné (avec son propriétaire).
+ */
+export async function getOwnedIconSetById(iconSetId: string, ownerId: string) {
+	return db.query.iconSets.findFirst({
+		where: and(eq(iconSets.id, iconSetId), eq(iconSets.ownerId, ownerId)),
+		with: {
+			owner: { columns: { id: true, username: true, name: true, image: true } }
+		}
+	});
+}
+
+/**
+ * Récupère tous les packs d'icônes actifs (non supprimés) créés par un utilisateur.
+ */
+export async function getUserOwnedIconSets(ownerId: string) {
+	return db.query.iconSets.findMany({
+		where: and(eq(iconSets.ownerId, ownerId), eq(iconSets.isDeletedByOwner, false)),
+		with: {
+			owner: { columns: { id: true, username: true, name: true, image: true } }
+		}
+	});
+}
+
+/**
+ * Indique si un utilisateur a sauvegardé un pack d'icônes donné dans sa bibliothèque.
+ */
+export async function hasUserSavedIconSet(userId: string, iconSetId: string): Promise<boolean> {
+	const saved = await db.query.userSavedIconSets.findFirst({
+		where: and(eq(userSavedIconSets.userId, userId), eq(userSavedIconSets.iconSetId, iconSetId)),
+		columns: { iconSetId: true }
+	});
+	return Boolean(saved);
+}
+
+/**
+ * Récupère tous les packs d'icônes publiés et non supprimés, triés du plus récent au plus ancien.
+ */
+export async function getPublishedIconSets() {
+	return db.query.iconSets.findMany({
+		where: and(eq(iconSets.isPublished, true), eq(iconSets.isDeletedByOwner, false)),
+		with: {
+			owner: {
+				columns: { id: true, username: true, name: true, image: true }
+			}
+		},
+		orderBy: [desc(iconSets.createdAt)]
+	});
+}

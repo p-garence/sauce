@@ -1,3 +1,8 @@
+/**
+ * @module server/posts/search
+ * @description Recherche plein texte et filtrée dans les publications visibles par l'utilisateur.
+ */
+
 import { and, sql, eq, or, desc, ilike, lt, type SQL } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { posts, postLikes, hiddenPosts, user, follows } from '$lib/server/db/schema';

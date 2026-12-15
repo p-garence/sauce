@@ -1,3 +1,8 @@
+/**
+ * @module server/rss/fetcher
+ * @description Téléchargement sécurisé (anti-SSRF) et mise en cache des flux RSS externes.
+ */
+
 import dns from 'node:dns/promises';
 
 /**

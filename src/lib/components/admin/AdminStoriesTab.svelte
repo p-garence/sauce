@@ -12,10 +12,12 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { untrack, tick } from 'svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import type { MenuAction } from '$lib/types';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	export interface AdminStoryAuthor {
 		id?: string;
@@ -240,7 +242,11 @@
 					{@const isExpired = new Date(story.expiresAt) <= new Date()}
 					<tr>
 						<td>
-							<strong>@{story.author?.username || 'anonyme'}</strong>
+							<strong>
+								{story.author?.username
+									? formatUserHandle(story.author.username, page.url.host)
+									: 'anonyme'}
+							</strong>
 							<br />
 							<span class="sub-text">{story.author?.name || ''}</span>
 						</td>

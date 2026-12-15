@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/icons
+ * @description Tables des packs d'icônes personnalisés et bibliothèques sauvegardées.
+ */
+
 import {
 	pgTable,
 	uuid,

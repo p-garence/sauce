@@ -29,6 +29,8 @@
 		chatId: string;
 		/** Indique si la discussion est chiffrée de bout en bout */
 		isEncrypted?: boolean;
+		/** Désactive l'envoi de pièces jointes et vocaux (ex: DM inter-instances texte) */
+		disableAttachments?: boolean;
 		/** Clé de chiffrement locale active (absente si verrouillé) */
 		encryptionKey?: string | null;
 		/** Fichier actuellement sélectionné pour l'envoi (bindable) */
@@ -48,6 +50,7 @@
 	let {
 		chatId,
 		isEncrypted = false,
+		disableAttachments = false,
 		encryptionKey = null,
 		selectedFile = $bindable(null),
 		selectedFilePreview = $bindable(null),
@@ -263,7 +266,7 @@
 	{/if}
 
 	<div class="chat-toolbar">
-		{#if !isEncrypted}
+		{#if !isEncrypted && !disableAttachments}
 			<button
 				type="button"
 				class="toolbar-tool-btn"
@@ -281,7 +284,7 @@
 			variant="toolbar"
 			align="left"
 		/>
-		{#if !isEncrypted}
+		{#if !isEncrypted && !disableAttachments}
 			<button
 				type="button"
 				class="toolbar-tool-btn mic-btn"

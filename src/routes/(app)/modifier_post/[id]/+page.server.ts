@@ -1,14 +1,13 @@
-import { fail, error } from '@sveltejs/kit';
+import { fail, error, redirect } from '@sveltejs/kit';
 import { requireSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { posts, iconSets, emojiSets } from '$lib/server/db/schema';
-import { eq, and } from 'drizzle-orm';
 import { getTagsForPosts, getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getUserOwnedIconSets } from '$lib/server/icons';
+import { getUserOwnedEmojiSets } from '$lib/server/emojis';
 import type { PageServerLoad, Actions } from './$types';
 import type { CarouselItem } from '$lib/types';
 import { isValidUuid, parseTagsInput } from '$lib/utils/validation';
-import { updatePublishedPost } from '$lib/server/posts';
+import { getPostForEditing, updatePublishedPost } from '$lib/server/posts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	if (!isValidUuid(params.id)) {
@@ -16,39 +15,16 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	}
 
 	const { sessionUser } = await parent();
+	if (!sessionUser) throw redirect(302, '/login');
 
 	const [post, userOwnedIconSets, userOwnedEmojiSets] = await Promise.all([
-		db.query.posts.findFirst({
-			where: eq(posts.id, params.id),
-			with: {
-				iconSet: {
-					with: {
-						owner: { columns: { id: true, username: true, name: true, image: true } }
-					}
-				},
-				emojiSet: {
-					with: {
-						owner: { columns: { id: true, username: true, name: true, image: true } }
-					}
-				}
-			}
-		}),
-		db.query.iconSets.findMany({
-			where: and(eq(iconSets.ownerId, sessionUser.id), eq(iconSets.isDeletedByOwner, false)),
-			with: {
-				owner: { columns: { id: true, username: true, name: true, image: true } }
-			}
-		}),
-		db.query.emojiSets.findMany({
-			where: and(eq(emojiSets.ownerId, sessionUser.id), eq(emojiSets.isDeletedByOwner, false)),
-			with: {
-				owner: { columns: { id: true, username: true, name: true, image: true } }
-			}
-		})
+		getPostForEditing(params.id),
+		getUserOwnedIconSets(sessionUser.id),
+		getUserOwnedEmojiSets(sessionUser.id)
 	]);
 
 	if (!post) throw error(404, 'Post introuvable');
-	if (post.authorId !== sessionUser.id) throw error(403, 'Accès refusé');
+	if (post.authorId !== sessionUser.id || post.sourceDomain) throw error(403, 'Accès refusé');
 
 	const tagsMap = await getTagsForPosts([post.id]);
 	const settings = await getInstanceSettings();

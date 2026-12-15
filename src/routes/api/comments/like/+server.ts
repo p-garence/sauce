@@ -5,7 +5,10 @@ import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
-	const { commentId, action } = await request.json();
+	const { commentId, action } = (await request.json().catch(() => ({}))) as {
+		commentId?: string;
+		action?: string;
+	};
 
 	if (!commentId || (action !== 'like' && action !== 'unlike')) {
 		return json({ error: 'Données invalides' }, { status: 400 });

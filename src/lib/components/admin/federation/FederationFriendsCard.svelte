@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { FederatedInstanceRecord } from '$lib/server/federation/types';
+	import type { FederatedInstanceRecord } from '$lib/types';
 
 	interface Props {
 		instances: FederatedInstanceRecord[];
@@ -28,6 +28,9 @@
 	);
 	let outgoingRequests = $derived(
 		instances.filter((i) => i.trustLevel !== 'banned' && i.friendshipStatus === 'pending_out')
+	);
+	let knownInstances = $derived(
+		instances.filter((i) => i.trustLevel !== 'banned' && i.friendshipStatus === 'none')
 	);
 	let blockedInstances = $derived(instances.filter((i) => i.trustLevel === 'banned'));
 
@@ -261,6 +264,58 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Annuler</button>
+							</form>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</div>
+	{/if}
+
+	<!-- Autres instances externes découvertes (known) -->
+	{#if knownInstances.length > 0}
+		<div class="section-block">
+			<h3>Instances externes découvertes ({knownInstances.length})</h3>
+			<div class="instance-list">
+				{#each knownInstances as inst (inst.id)}
+					<div class="instance-row">
+						<div class="inst-meta">
+							<strong>{inst.displayName || inst.domain}</strong>
+							<span class="domain">{inst.domain}</span>
+							<span class="seen">Dernière vérif. : {formatLastSeen(inst.lastSeenAt)}</span>
+						</div>
+						<div class="inst-actions">
+							<form
+								method="POST"
+								action="?/pingInstance"
+								use:enhance={() => {
+									busyKey = `ping-${inst.id}`;
+									return async ({ update }) => {
+										await update();
+										busyKey = null;
+									};
+								}}
+							>
+								<input type="hidden" name="instanceId" value={inst.id} />
+								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
+									{busyKey === `ping-${inst.id}` ? 'Test…' : 'Tester'}
+								</button>
+							</form>
+							<form
+								method="POST"
+								action="?/blockInstance"
+								use:enhance={() => {
+									busyKey = `block-${inst.id}`;
+									return async ({ update }) => {
+										await update();
+										busyKey = null;
+									};
+								}}
+							>
+								<input type="hidden" name="instanceId" value={inst.id} />
+								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
+									Bloquer
+								</button>
 							</form>
 						</div>
 					</div>

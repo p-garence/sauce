@@ -1,17 +1,14 @@
-import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { user as userTable } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
+import { error, redirect } from '@sveltejs/kit';
+import { getUserByUsername } from '$lib/server/users';
 import { getMutualFollows } from '$lib/server/follows';
 import { isBlockedBidirectional, sanitizeUserForViewer } from '$lib/server/permissions';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	const { sessionUser } = await parent();
+	if (!sessionUser) throw redirect(302, '/login');
 
-	const targetUser = await db.query.user.findFirst({
-		where: eq(userTable.username, params.username)
-	});
+	const targetUser = await getUserByUsername(params.username);
 
 	if (!targetUser) throw error(404, 'Profil introuvable');
 	if (sessionUser.id === targetUser.id)

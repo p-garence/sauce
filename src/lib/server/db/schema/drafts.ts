@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/drafts
+ * @description Table des brouillons de publications utilisateur.
+ */
+
 import { pgTable, uuid, text, timestamp, jsonb, index } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 import { iconSets } from './icons';

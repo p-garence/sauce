@@ -6,13 +6,13 @@ import type { PostVisibility, PublishLayoutItem } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 import { getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { db } from '$lib/server/db';
-import { iconSets, emojiSets } from '$lib/server/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { getOwnedIconSetById, getUserOwnedIconSets } from '$lib/server/icons';
+import { getOwnedEmojiSetById, getUserOwnedEmojiSets } from '$lib/server/emojis';
 import { parseTagsInput } from '$lib/utils/validation';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
 	const { sessionUser } = await parent();
+	if (!sessionUser) throw redirect(302, '/login');
 	const settings = await getInstanceSettings();
 	const trendingTags = await getTrendingTags(
 		settings.performanceSettings.trendingTagsLimit,
@@ -23,41 +23,14 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	const initialIconSetId = url.searchParams.get('iconSetId');
 	const initialEmojiSetId = url.searchParams.get('emojiSetId');
 
-	let initialIconSet = null;
-	if (initialIconSetId) {
-		initialIconSet = await db.query.iconSets.findFirst({
-			where: and(eq(iconSets.id, initialIconSetId), eq(iconSets.ownerId, sessionUser.id)),
-			with: {
-				owner: { columns: { id: true, username: true, name: true, image: true } }
-			}
-		});
-	}
-
-	let initialEmojiSet = null;
-	if (initialEmojiSetId) {
-		initialEmojiSet = await db.query.emojiSets.findFirst({
-			where: and(eq(emojiSets.id, initialEmojiSetId), eq(emojiSets.ownerId, sessionUser.id)),
-			with: {
-				owner: { columns: { id: true, username: true, name: true, image: true } }
-			}
-		});
-	}
-
-	const [userOwnedIconSets, userOwnedEmojiSets, initialDrafts] = await Promise.all([
-		db.query.iconSets.findMany({
-			where: and(eq(iconSets.ownerId, sessionUser.id), eq(iconSets.isDeletedByOwner, false)),
-			with: {
-				owner: { columns: { id: true, username: true, name: true, image: true } }
-			}
-		}),
-		db.query.emojiSets.findMany({
-			where: and(eq(emojiSets.ownerId, sessionUser.id), eq(emojiSets.isDeletedByOwner, false)),
-			with: {
-				owner: { columns: { id: true, username: true, name: true, image: true } }
-			}
-		}),
-		listUserDrafts(sessionUser.id).catch(() => [])
-	]);
+	const [initialIconSet, initialEmojiSet, userOwnedIconSets, userOwnedEmojiSets, initialDrafts] =
+		await Promise.all([
+			initialIconSetId ? getOwnedIconSetById(initialIconSetId, sessionUser.id) : null,
+			initialEmojiSetId ? getOwnedEmojiSetById(initialEmojiSetId, sessionUser.id) : null,
+			getUserOwnedIconSets(sessionUser.id),
+			getUserOwnedEmojiSets(sessionUser.id),
+			listUserDrafts(sessionUser.id).catch(() => [])
+		]);
 
 	return {
 		sessionUser,

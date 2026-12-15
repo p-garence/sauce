@@ -12,10 +12,12 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { untrack, tick } from 'svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import type { MenuAction } from '$lib/types';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	export interface AdminPostAuthor {
 		id?: string;
@@ -168,7 +170,11 @@
 								<br />
 								<span class="sub-text">Post Système</span>
 							{:else}
-								<strong>@{post.author?.username || 'anonyme'}</strong>
+								<strong>
+									{post.author?.username
+										? formatUserHandle(post.author.username, page.url.host)
+										: 'anonyme'}
+								</strong>
 								<br />
 								<span class="sub-text">{post.author?.name || ''}</span>
 							{/if}

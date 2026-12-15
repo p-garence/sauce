@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
+import { getOptionalSession } from '$lib/server/auth';
 import { getPostsByTag } from '$lib/server/tags';
 import { decodeCursor, encodeCursor } from '$lib/server/cursor';
 import type { RequestHandler } from './$types';
@@ -8,8 +8,12 @@ import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { clampLimit } from '$lib/constants';
 
 export const GET: RequestHandler = async ({ request, url }) => {
-	const session = await requireApiSession(request);
+	const session = await getOptionalSession(request);
 	const settings = await getInstanceSettings();
+
+	if (!session && !settings.privacySettings.isPublicInstance) {
+		return json({ error: 'Authentification requise' }, { status: 401 });
+	}
 
 	const tag = url.searchParams.get('tag');
 	if (!tag) {
@@ -26,7 +30,13 @@ export const GET: RequestHandler = async ({ request, url }) => {
 	const cursorData = decodeCursor(cursorStr);
 
 	try {
-		const result = await getPostsByTag(tag, session.user.id, numberOfPost, sort, cursorData);
+		const result = await getPostsByTag(
+			tag,
+			session?.user?.id ?? null,
+			numberOfPost,
+			sort,
+			cursorData
+		);
 
 		return json({
 			posts: result.posts,

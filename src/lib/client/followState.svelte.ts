@@ -1,3 +1,8 @@
+/**
+ * @module client/followState
+ * @description État global réactif des statuts d'abonnement synchronisé entre composants.
+ */
+
 // src/lib/client/followState.svelte.ts
 import { SvelteMap } from 'svelte/reactivity';
 

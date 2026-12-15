@@ -1,3 +1,8 @@
+/**
+ * @module client/searchMemory
+ * @description Cache mémoire client des onglets de recherche (posts et utilisateurs) dans /explorer.
+ */
+
 import type { PostData, UserSearchResult } from '$lib/types';
 
 // Un dictionnaire qui stocke l'état de chaque composant de recherche par son "id"

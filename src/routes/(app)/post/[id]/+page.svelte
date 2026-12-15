@@ -12,7 +12,6 @@
 	<PageHeader title="Publication" back_location="/" />
 
 	<main class="post-container">
-		<!-- 👇 ON VÉRIFIE SI LE POST EXISTE ENCORE -->
 		{#if data.post}
 			<Post post={data.post} />
 		{:else}

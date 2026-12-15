@@ -124,6 +124,7 @@
 					user={data.user}
 					groups={data.userGroups}
 					blockedUsers={data.blockedUsers}
+					revokedExternalCommentsCount={data.revokedExternalCommentsCount}
 					{form}
 				/>
 			{:else if activeTab === 'feeds'}

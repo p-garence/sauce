@@ -7,17 +7,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import Icon from '$lib/components/ui/Icon.svelte';
 
 	let {
 		title,
 		username,
+		subtitle,
 		children,
 		back_location
 	}: {
 		title: string;
 		back_location?: string | null;
 		username?: string;
+		subtitle?: string;
 		children?: import('svelte').Snippet;
 	} = $props();
 
@@ -46,9 +50,11 @@
 	{/if}
 
 	<div class="header-titles">
-		<h1 class="header-title" class:single-line={!username}>{title}</h1>
-		{#if username}
-			<span class="header-subtitle">@{username}</span>
+		<h1 class="header-title" class:single-line={!username && !subtitle}>{title}</h1>
+		{#if subtitle}
+			<span class="header-subtitle">{subtitle}</span>
+		{:else if username}
+			<span class="header-subtitle">{formatUserHandle(username, page.url.host)}</span>
 		{/if}
 	</div>
 

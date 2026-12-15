@@ -1,11 +1,12 @@
 /**
- * Client API Helper - Centralisation et typage de tous les appels /api/*
+ * @module client/api
+ * @description Client HTTP centralisé et typé pour les appels `/api/*` (posts, commentaires, relations, groupes, notifications, chat).
  */
 import type { CommentData } from '$lib/types';
 
 async function apiFetch<T = unknown>(url: string, init?: RequestInit): Promise<T> {
 	const res = await fetch(url, {
-		headers: { credentials: 'same-origin', ...init?.headers },
+		credentials: 'same-origin',
 		...init
 	});
 
@@ -21,33 +22,42 @@ async function apiFetch<T = unknown>(url: string, init?: RequestInit): Promise<T
 		throw new Error(errorMsg);
 	}
 
+	if (res.status === 204) {
+		return undefined as T;
+	}
+
 	const contentType = res.headers.get('content-type');
 	if (contentType && contentType.includes('application/json')) {
 		return res.json() as Promise<T>;
 	}
-	return null as unknown as T;
+	throw new Error('Réponse serveur inattendue (JSON attendu).');
 }
 
-// ==========================================
-// 1. POSTS & INTERACTIONS
-// ==========================================
-
+/**
+ * Envoie une action `like` ou `unlike` sur une publication (locale ou fédérée).
+ */
 export async function apiToggleLike(postId: string, action: 'like' | 'unlike') {
-	return apiFetch<{ success: boolean }>('/api/like', {
+	return apiFetch<{ success: boolean; materializedPostId?: string }>('/api/like', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ postId, action })
 	});
 }
 
+/**
+ * Masque ou démasque une publication pour l'utilisateur courant.
+ */
 export async function apiToggleHidePost(postId: string, action: 'hide' | 'unhide') {
-	return apiFetch<{ success: boolean }>('/api/posts/hide', {
+	return apiFetch<{ success: boolean; materializedPostId?: string }>('/api/posts/hide', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ postId, action })
 	});
 }
 
+/**
+ * Enregistre en batch les identifiants des publications vues par l'utilisateur.
+ */
 export async function apiRecordPostViews(postIds: string[]) {
 	if (postIds.length === 0) return;
 	return apiFetch<{ success: boolean }>('/api/posts/view', {
@@ -57,10 +67,9 @@ export async function apiRecordPostViews(postIds: string[]) {
 	});
 }
 
-// ==========================================
-// 2. COMMENTAIRES
-// ==========================================
-
+/**
+ * Publie un commentaire (ou une réponse si `parentId` est fourni) sur une publication.
+ */
 export async function apiPostComment(postId: string, content: string, parentId?: string | null) {
 	return apiFetch('/api/comments', {
 		method: 'POST',
@@ -69,6 +78,9 @@ export async function apiPostComment(postId: string, content: string, parentId?:
 	});
 }
 
+/**
+ * Ajoute ou retire un like sur un commentaire.
+ */
 export async function apiToggleCommentLike(commentId: string, action: 'like' | 'unlike') {
 	return apiFetch<{ success: boolean }>('/api/comments/like', {
 		method: 'POST',
@@ -77,6 +89,9 @@ export async function apiToggleCommentLike(commentId: string, action: 'like' | '
 	});
 }
 
+/**
+ * Met à jour le texte d'un commentaire existant.
+ */
 export async function apiUpdateComment(commentId: string, content: string) {
 	return apiFetch<{ success: boolean; comment: CommentData }>(`/api/comments/${commentId}`, {
 		method: 'PATCH',
@@ -85,6 +100,9 @@ export async function apiUpdateComment(commentId: string, content: string) {
 	});
 }
 
+/**
+ * Supprime un commentaire existant.
+ */
 export async function apiDeleteComment(commentId: string) {
 	return apiFetch<{
 		success: boolean;
@@ -96,10 +114,9 @@ export async function apiDeleteComment(commentId: string) {
 	});
 }
 
-// ==========================================
-// 3. UTILISATEURS & RELATIONS
-// ==========================================
-
+/**
+ * Bascule l'abonnement (ou la demande d'abonnement) envers un utilisateur cible.
+ */
 export async function apiToggleFollow(targetUserId: string) {
 	return apiFetch<{ status: 'following' | 'pending' | 'none' }>('/api/follow', {
 		method: 'POST',
@@ -108,6 +125,9 @@ export async function apiToggleFollow(targetUserId: string) {
 	});
 }
 
+/**
+ * Accepte ou refuse une demande d'abonnement entrante.
+ */
 export async function apiManageFollowRequest(requesterId: string, action: 'accept' | 'reject') {
 	return apiFetch<{ success: boolean }>('/api/follow/manage', {
 		method: 'POST',
@@ -116,6 +136,9 @@ export async function apiManageFollowRequest(requesterId: string, action: 'accep
 	});
 }
 
+/**
+ * Bloque ou débloque un utilisateur.
+ */
 export async function apiBlockUser(targetUserId: string, block: boolean) {
 	return apiFetch<{ success: boolean }>('/api/users/block', {
 		method: 'POST',
@@ -124,14 +147,16 @@ export async function apiBlockUser(targetUserId: string, block: boolean) {
 	});
 }
 
-// ==========================================
-// 4. GROUPES D'AUDIENCE
-// ==========================================
-
+/**
+ * Récupère les identifiants des groupes d'audience contenant l'utilisateur cible.
+ */
 export async function apiGetGroupMemberships(targetId: string): Promise<string[]> {
 	return apiFetch<string[]>(`/api/groups/members?targetId=${encodeURIComponent(targetId)}`);
 }
 
+/**
+ * Ajoute un utilisateur à un groupe d'audience personnalisé.
+ */
 export async function apiAddGroupMember(targetId: string, groupId: string) {
 	return apiFetch<{ success: boolean }>('/api/groups/members', {
 		method: 'POST',
@@ -140,6 +165,9 @@ export async function apiAddGroupMember(targetId: string, groupId: string) {
 	});
 }
 
+/**
+ * Retire un utilisateur d'un groupe d'audience personnalisé.
+ */
 export async function apiRemoveGroupMember(targetId: string, groupId: string) {
 	return apiFetch<{ success: boolean }>('/api/groups/members', {
 		method: 'DELETE',
@@ -148,18 +176,23 @@ export async function apiRemoveGroupMember(targetId: string, groupId: string) {
 	});
 }
 
-// ==========================================
-// 5. NOTIFICATIONS & FLUX
-// ==========================================
-
+/**
+ * Marque toutes les notifications de l'utilisateur courant comme lues.
+ */
 export async function apiMarkNotificationsRead() {
 	return apiFetch<{ success: boolean }>('/api/notifications/read', { method: 'POST' });
 }
 
+/**
+ * Supprime toutes les notifications de l'utilisateur courant.
+ */
 export async function apiClearNotifications() {
 	return apiFetch<{ success: boolean }>('/api/notifications/clear', { method: 'POST' });
 }
 
+/**
+ * Enregistre le flux personnalisé actif de l'utilisateur.
+ */
 export async function apiSetActiveFeed(feedId: string) {
 	return apiFetch<{ success: boolean }>('/api/set-active-feed', {
 		method: 'POST',
@@ -168,10 +201,9 @@ export async function apiSetActiveFeed(feedId: string) {
 	});
 }
 
-// ==========================================
-// 6. MESSAGES DE CHAT
-// ==========================================
-
+/**
+ * Modifie le contenu texte d'un message de conversation.
+ */
 export async function apiUpdateChatMessage(messageId: string, content: string) {
 	return apiFetch<{ success: boolean; message: import('$lib/types').ChatMessage }>(
 		`/api/chat/messages/${messageId}`,
@@ -183,6 +215,9 @@ export async function apiUpdateChatMessage(messageId: string, content: string) {
 	);
 }
 
+/**
+ * Supprime un message de conversation.
+ */
 export async function apiDeleteChatMessage(messageId: string) {
 	return apiFetch<{ success: boolean; message?: import('$lib/types').ChatMessage }>(
 		`/api/chat/messages/${messageId}`,
@@ -192,6 +227,9 @@ export async function apiDeleteChatMessage(messageId: string) {
 	);
 }
 
+/**
+ * Ajoute ou retire une réaction emoji sur un message de conversation.
+ */
 export async function apiToggleChatMessageReaction(
 	messageId: string,
 	emoji: import('$lib/types').EmojiItem

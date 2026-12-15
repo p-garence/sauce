@@ -9,7 +9,9 @@
 	 * - Synchroniser l'état local et appeler `/api/admin/appearance/emojis/[id]/toggle-default`
 	 */
 	import { untrack } from 'svelte';
+	import { page } from '$app/state';
 	import type { EmojiItem, EmojiSet } from '$lib/types';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	interface Props {
 		/** Liste des packs d'émojis publiés sur l'instance */
@@ -89,7 +91,11 @@
 					<div class="emoji-card-header">
 						<div>
 							<h4 class="set-name">{set.name}</h4>
-							<span class="set-meta">par @{set.owner?.username || 'anonyme'}</span>
+							<span class="set-meta">
+								par {set.owner?.username
+									? formatUserHandle(set.owner.username, page.url.host)
+									: 'anonyme'}
+							</span>
 						</div>
 						{#if isDefault}
 							<span class="badge-default">⭐ Par défaut</span>

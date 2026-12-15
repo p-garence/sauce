@@ -1,3 +1,8 @@
+<!--
+  @component StoriesBar
+  @domain stories
+  @description Bandeau horizontal des stories actives (locales et fédérées) en haut du flux.
+-->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { StoryBundle, StoryItem } from '$lib/types';
@@ -6,6 +11,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import StoryAvatar from '$lib/components/stories/StoryAvatar.svelte';
+	import { splitUserHandle } from '$lib/utils/handle';
 
 	interface Props {
 		currentUserId?: string;
@@ -32,6 +38,13 @@
 
 	onMount(() => {
 		loadStories();
+		const handleStoriesRefresh = () => {
+			loadStories();
+		};
+		window.addEventListener('stories:refresh', handleStoriesRefresh);
+		return () => {
+			window.removeEventListener('stories:refresh', handleStoriesRefresh);
+		};
 	});
 
 	export async function loadStories() {
@@ -159,6 +172,7 @@
 
 		<!-- 2. Bulles des autres utilisateurs suivis -->
 		{#each otherBundles as bundle (bundle.author.id)}
+			{@const authorHandle = splitUserHandle(bundle.author.username)}
 			<div class="story-bubble-wrapper">
 				<div class="bubble-container">
 					<StoryAvatar
@@ -171,7 +185,9 @@
 						groupRing={bundle.hasGroupStory}
 						groupColor={bundle.primaryGroupColor}
 						onclick={() => openAuthorStory(bundle)}
-						title="Voir les stories de @{bundle.author.username}"
+						title="Voir les stories de {authorHandle.domain
+							? `${authorHandle.username}@${authorHandle.domain}`
+							: authorHandle.username}"
 					/>
 
 					{#if bundle.hasGroupStory}
@@ -184,7 +200,10 @@
 						</div>
 					{/if}
 				</div>
-				<span class="bubble-name">@{bundle.author.username}</span>
+				<span class="bubble-name">{authorHandle.username}</span>
+				{#if authorHandle.domain}
+					<span class="bubble-domain" title={authorHandle.domain}>{authorHandle.domain}</span>
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -293,5 +312,17 @@
 		white-space: nowrap;
 		text-align: center;
 		line-height: 1.2;
+	}
+
+	.bubble-domain {
+		font-size: 0.6rem;
+		color: var(--text-muted, #666);
+		max-width: 66px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		text-align: center;
+		line-height: 1.1;
+		margin-top: -3px;
 	}
 </style>

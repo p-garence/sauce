@@ -6,25 +6,22 @@
 	 *
 	 * @responsibilities
 	 * - Afficher le contenu selon l'expéditeur (envoyé / reçu, groupe ou direct, mentions en surbrillance).
-	 * - Prendre en charge les réponses aux stories avec prévisualisation cliquable.
-	 * - Supporter la lecture de fichiers audio via `VoiceMessagePlayer` et les fichiers téléchargeables.
-	 * - Fournir l'édition inline de texte riche avec `RichTextInput` et `EmojiButton`.
-	 * - Proposer le menu d'actions (modification et suppression).
+	 * - Orchestrer les sous-composants média, vignette story, édition inline et réactions.
+	 * - Proposer le menu d'actions (réaction, modification et suppression) ainsi que l'appui long mobile.
 	 */
 
 	import { page } from '$app/state';
-	import { formatBytes } from '$lib/utils/format';
 	import { formatFullDate, formatDateISO } from '$lib/dates';
 	import { parseStoryReply, type StoryReplyData } from '$lib/stories';
 	import type { EmojiItem, MenuAction, ChatMessage } from '$lib/types';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import VoiceMessagePlayer from '$lib/components/chat/VoiceMessagePlayer.svelte';
 	import MessageReactionBar from '$lib/components/chat/MessageReactionBar.svelte';
 	import MessageReactionsModal from '$lib/components/chat/MessageReactionsModal.svelte';
+	import ChatMessageMedia from '$lib/components/chat/ChatMessageMedia.svelte';
+	import ChatStoryReplyPreview from '$lib/components/chat/ChatStoryReplyPreview.svelte';
+	import ChatMessageInlineEditor from '$lib/components/chat/ChatMessageInlineEditor.svelte';
 	import Emoji from '$lib/components/ui/Emoji.svelte';
 
 	interface Props {
@@ -99,7 +96,6 @@
 	function handlePointerDown(e: PointerEvent) {
 		if (isDeleted || isEditing) return;
 		if (e.button !== 0) return;
-		// Sur PC (souris), l'ouverture se fait via le menu ...
 		if (e.pointerType === 'mouse') return;
 		const target = e.target as HTMLElement;
 		if (target.closest('button, a, input, textarea, audio, video, .message-reactions-badge'))
@@ -122,7 +118,9 @@
 			if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
 				try {
 					navigator.vibrate(30);
-				} catch {}
+				} catch {
+					/* ignore */
+				}
 			}
 		}, 420);
 	}
@@ -143,18 +141,6 @@
 			longPressTimer = null;
 		}
 	}
-
-	let editContent = $state('');
-	let editRichInputRef = $state<RichTextInput | null>(null);
-
-	$effect(() => {
-		if (isEditing) {
-			editContent = message.content;
-			setTimeout(() => {
-				editRichInputRef?.focus();
-			}, 30);
-		}
-	});
 
 	let isMe = $derived(message.senderId === currentUserId);
 	let isDeleted = $derived(message.content === '[deleted]');
@@ -201,10 +187,6 @@
 		}
 		return list;
 	});
-
-	function insertEmojiInEdit(emoji: EmojiItem) {
-		editRichInputRef?.insertEmoji(emoji);
-	}
 </script>
 
 <div
@@ -236,149 +218,35 @@
 		</p>
 	{:else if isEditing}
 		{#if message.mediaUrl}
-			<div class="message-media-container">
-				{#if message.mediaType === 'image'}
-					<img
-						src={message.mediaUrl}
-						alt={message.mediaName || 'Photo'}
-						class="message-media-img"
-					/>
-				{:else if message.mediaType === 'video'}
-					<video src={message.mediaUrl} controls playsinline class="message-media-video">
-						<track kind="captions" />
-					</video>
-				{/if}
-			</div>
+			<ChatMessageMedia
+				mediaUrl={message.mediaUrl}
+				mediaType={message.mediaType}
+				mediaName={message.mediaName}
+				isSent={isMe}
+				compact
+			/>
 		{/if}
 
-		<div class="inline-edit-box">
-			<RichTextInput
-				bind:this={editRichInputRef}
-				bind:value={editContent}
-				class="edit-textarea"
-				placeholder="Modifier votre message..."
-				onkeydown={(e) => {
-					if (e.key === 'Enter' && !e.shiftKey) {
-						e.preventDefault();
-						onSaveEdit(message, editContent);
-					} else if (e.key === 'Escape') {
-						e.preventDefault();
-						onCancelEdit();
-					}
-				}}
-			/>
-
-			<div class="edit-toolbar">
-				<div class="edit-toolbar-left">
-					<EmojiButton onSelect={insertEmojiInEdit} variant="compact" align="left" />
-				</div>
-
-				<div class="edit-toolbar-right">
-					<button
-						type="button"
-						class="btn-cancel-edit"
-						onclick={onCancelEdit}
-						disabled={isSavingEdit}
-					>
-						Annuler
-					</button>
-					<button
-						type="button"
-						class="btn-save-edit"
-						onclick={() => onSaveEdit(message, editContent)}
-						disabled={isSavingEdit || (!message.mediaUrl && !editContent.trim())}
-					>
-						{isSavingEdit ? 'Enregistrement...' : 'Enregistrer'}
-					</button>
-				</div>
-			</div>
-		</div>
+		<ChatMessageInlineEditor
+			initialContent={message.content}
+			hasMedia={Boolean(message.mediaUrl)}
+			isSaving={isSavingEdit}
+			onCancel={onCancelEdit}
+			onSave={(content) => onSaveEdit(message, content)}
+		/>
 	{:else}
 		{#if replyData.story && onOpenStoryModal}
-			<button
-				type="button"
-				class="story-reply-preview"
-				onclick={() => onOpenStoryModal(replyData.story!)}
-				title="Cliquer pour voir la story"
-			>
-				<div class="story-preview-media">
-					{#if replyData.story.mediaType === 'video'}
-						<video src={replyData.story.mediaUrl} muted preload="metadata"></video>
-						<span class="play-badge">▶</span>
-					{:else}
-						<img src={replyData.story.mediaUrl} alt="Story" />
-					{/if}
-				</div>
-				<div class="story-preview-details">
-					<span class="story-preview-title">
-						📷 Story {replyData.story.authorUsername ? `@${replyData.story.authorUsername}` : ''}
-					</span>
-					{#if replyData.story.caption}
-						<span class="story-preview-caption">{replyData.story.caption}</span>
-					{:else}
-						<span class="story-preview-action">Cliquer pour voir la story ↗</span>
-					{/if}
-				</div>
-			</button>
+			<ChatStoryReplyPreview story={replyData.story} isSent={isMe} onOpen={onOpenStoryModal} />
 		{/if}
 
 		{#if message.mediaUrl}
-			{#if message.mediaType === 'image'}
-				<div class="message-media-container">
-					<a
-						href={message.mediaUrl}
-						target="_blank"
-						rel="noopener noreferrer external"
-						class="message-media-link"
-					>
-						<img
-							src={message.mediaUrl}
-							alt={message.mediaName || 'Photo'}
-							loading="lazy"
-							class="message-media-img"
-						/>
-					</a>
-				</div>
-			{:else if message.mediaType === 'video'}
-				<div class="message-media-container">
-					<video
-						src={message.mediaUrl}
-						controls
-						playsinline
-						preload="metadata"
-						class="message-media-video"
-					>
-						<track kind="captions" />
-					</video>
-				</div>
-			{:else if message.mediaType === 'audio'}
-				<div class="message-media-container message-voice-container">
-					<VoiceMessagePlayer
-						src={message.mediaUrl}
-						isSent={isMe}
-						name={message.mediaName || 'Message vocal'}
-					/>
-				</div>
-			{:else}
-				<a
-					href={message.mediaUrl}
-					download={message.mediaName || 'fichier'}
-					class="message-file-card"
-					target="_blank"
-					rel="noopener noreferrer external"
-				>
-					<div class="file-card-icon">
-						<Icon name="action.attachment" size={20} />
-					</div>
-					<div class="file-card-info">
-						<span class="file-name">{message.mediaName || 'Fichier'}</span>
-						{#if message.mediaSize}
-							<span class="file-size">{formatBytes(message.mediaSize)}</span>
-						{/if}
-					</div>
-					<span class="file-download-badge">Télécharger</span>
-				</a>
-			{/if}
+			<ChatMessageMedia
+				mediaUrl={message.mediaUrl}
+				mediaType={message.mediaType}
+				mediaName={message.mediaName}
+				mediaSize={message.mediaSize}
+				isSent={isMe}
+			/>
 		{/if}
 
 		{#if replyData.text}
@@ -479,7 +347,7 @@
 
 	.message.has-reactions {
 		margin-bottom: 16px;
-		min-width: 155px; /* La bulle s'agrandit pour accueillir le badge et l'heure sans chevauchement */
+		min-width: 155px;
 	}
 
 	.message-reactions-badge {
@@ -502,7 +370,6 @@
 			box-shadow 0.15s ease;
 	}
 
-	/* Message envoyé (à droite) : l'émoji est vers le centre de la conversation (à gauche de la bulle) */
 	.message.sent .message-reactions-badge {
 		left: 14px;
 		right: auto;
@@ -514,7 +381,6 @@
 		box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
 	}
 
-	/* Message reçu (à gauche) : l'émoji est vers le centre de la conversation (à droite de la bulle) */
 	.message.received .message-reactions-badge {
 		right: 14px;
 		left: auto;
@@ -606,203 +472,6 @@
 		margin-bottom: 2px;
 	}
 
-	.story-reply-preview {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		background: rgba(0, 0, 0, 0.12);
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		border-radius: 12px;
-		padding: 6px 10px;
-		margin-bottom: 8px;
-		cursor: pointer;
-		text-align: left;
-		color: inherit;
-		transition:
-			background 0.15s,
-			transform 0.1s;
-		width: 100%;
-		max-width: 280px;
-	}
-
-	.message.sent .story-reply-preview {
-		background: rgba(255, 255, 255, 0.2);
-		border-color: rgba(255, 255, 255, 0.35);
-		color: #fff;
-	}
-
-	.message.received .story-reply-preview {
-		background: rgba(0, 0, 0, 0.06);
-		border-color: rgba(0, 0, 0, 0.12);
-		color: #1e293b;
-	}
-
-	.story-reply-preview:hover {
-		transform: scale(1.02);
-		filter: brightness(1.05);
-	}
-
-	.story-preview-media {
-		position: relative;
-		width: 44px;
-		height: 60px;
-		border-radius: 8px;
-		overflow: hidden;
-		flex-shrink: 0;
-		background: #000;
-	}
-
-	.story-preview-media img,
-	.story-preview-media video {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	.play-badge {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.75rem;
-		color: #fff;
-		background: rgba(0, 0, 0, 0.35);
-	}
-
-	.story-preview-details {
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-		min-width: 0;
-	}
-
-	.story-preview-title {
-		font-size: 0.78rem;
-		font-weight: 700;
-		opacity: 0.95;
-	}
-
-	.story-preview-caption {
-		font-size: 0.78rem;
-		opacity: 0.85;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.story-preview-action {
-		font-size: 0.74rem;
-		opacity: 0.75;
-		font-style: italic;
-	}
-
-	.message-media-container {
-		margin-bottom: 6px;
-		border-radius: 12px;
-		overflow: hidden;
-		max-width: 100%;
-	}
-
-	.message-media-link {
-		display: block;
-		cursor: pointer;
-	}
-
-	.message-media-img {
-		max-width: 100%;
-		max-height: 280px;
-		border-radius: 12px;
-		object-fit: cover;
-		display: block;
-		transition: opacity 0.15s;
-	}
-
-	.message-media-img:hover {
-		opacity: 0.95;
-	}
-
-	.message-media-video {
-		max-width: 100%;
-		max-height: 280px;
-		border-radius: 12px;
-		display: block;
-		background: #000;
-	}
-
-	.message-file-card {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 8px 12px;
-		border-radius: 12px;
-		text-decoration: none;
-		margin-bottom: 6px;
-		transition: background-color 0.15s;
-		max-width: 280px;
-	}
-
-	.message.sent .message-file-card {
-		background: rgba(255, 255, 255, 0.2);
-		color: #fff;
-		border: 1px solid rgba(255, 255, 255, 0.3);
-	}
-
-	.message.sent .message-file-card:hover {
-		background: rgba(255, 255, 255, 0.3);
-	}
-
-	.message.received .message-file-card {
-		background: rgba(0, 0, 0, 0.05);
-		color: #1e293b;
-		border: 1px solid rgba(0, 0, 0, 0.1);
-	}
-
-	.message.received .message-file-card:hover {
-		background: rgba(0, 0, 0, 0.08);
-	}
-
-	.file-card-icon {
-		flex-shrink: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.file-card-info {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-		flex: 1;
-	}
-
-	.file-card-info .file-name {
-		font-size: 0.85rem;
-		font-weight: 600;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.file-card-info .file-size {
-		font-size: 0.72rem;
-		opacity: 0.8;
-	}
-
-	.file-download-badge {
-		font-size: 0.7rem;
-		font-weight: 600;
-		padding: 3px 8px;
-		border-radius: 10px;
-		background: rgba(255, 255, 255, 0.25);
-		flex-shrink: 0;
-	}
-
-	.message.received .file-download-badge {
-		background: rgba(0, 0, 0, 0.08);
-	}
-
 	.message-footer {
 		display: flex;
 		align-items: center;
@@ -851,93 +520,6 @@
 
 	.message.sent.editing {
 		background: #0284c7;
-	}
-
-	.inline-edit-box {
-		margin-top: 6px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 8px;
-		color: #1e293b;
-	}
-
-	:global(.edit-textarea) {
-		width: 100%;
-		border: 1px solid #cbd5e1;
-		border-radius: 6px;
-		padding: 6px 10px;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		outline: none;
-		background: #ffffff;
-		color: #1e293b;
-		box-sizing: border-box;
-		min-height: 44px;
-		max-height: 180px;
-		overflow-y: auto;
-		cursor: text;
-	}
-
-	:global(.edit-textarea:focus) {
-		border-color: #0ea5e9;
-		box-shadow: 0 0 0 1px #0ea5e9;
-	}
-
-	.edit-toolbar {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	.edit-toolbar-left {
-		position: relative;
-	}
-
-	.edit-toolbar-right {
-		display: flex;
-		gap: 6px;
-	}
-
-	.btn-cancel-edit {
-		background: none;
-		border: 1px solid #cbd5e1;
-		border-radius: 6px;
-		padding: 4px 10px;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: #64748b;
-		cursor: pointer;
-		transition: all 0.15s;
-	}
-
-	.btn-cancel-edit:hover:not(:disabled) {
-		background: #f1f5f9;
-		color: #1e293b;
-	}
-
-	.btn-save-edit {
-		background: #0ea5e9;
-		border: none;
-		border-radius: 6px;
-		padding: 4px 10px;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: #ffffff;
-		cursor: pointer;
-		transition: background 0.15s;
-	}
-
-	.btn-save-edit:hover:not(:disabled) {
-		background: #0284c7;
-	}
-
-	.btn-save-edit:disabled {
-		background: #cbd5e1;
-		cursor: not-allowed;
 	}
 
 	.edited-badge {

@@ -1,18 +1,22 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
+import { getOptionalSession } from '$lib/server/auth';
 import { getProfilePosts, getLikedPosts } from '$lib/server/posts';
+import { getUserByUsername } from '$lib/server/users';
 import { decodeCursor, encodeCursor } from '$lib/server/cursor';
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
 import type { PostSortMode } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { clampLimit } from '$lib/constants';
 
 export const GET: RequestHandler = async ({ request, url }) => {
-	const session = await requireApiSession(request);
+	const session = await getOptionalSession(request);
 	const settings = await getInstanceSettings();
+
+	if (!session && !settings.privacySettings.isPublicInstance) {
+		return json({ error: 'Authentification requise' }, { status: 401 });
+	}
+
+	const viewerId = session?.user?.id ?? null;
 
 	let authorId = url.searchParams.get('authorId');
 	const username = url.searchParams.get('username'); // PostGrid utilise parfois username
@@ -30,22 +34,32 @@ export const GET: RequestHandler = async ({ request, url }) => {
 
 	// Si on a reçu un username mais pas d'ID, on cherche l'ID
 	if (!authorId && username) {
-		const [u] = await db.select({ id: user.id }).from(user).where(eq(user.username, username));
+		const u = await getUserByUsername(username);
 		if (u) authorId = u.id;
 	}
 
 	if (!authorId) return json({ error: 'Auteur manquant' }, { status: 400 });
 
-	if (type === 'likes' && session.user.id !== authorId) {
-		return json({ error: 'Accès refusé : les publications aimées sont privées.' }, { status: 403 });
+	if (type === 'likes') {
+		if (!viewerId) {
+			return json({ error: 'Authentification requise' }, { status: 401 });
+		}
+		if (viewerId !== authorId) {
+			return json(
+				{ error: 'Accès refusé : les publications aimées sont privées.' },
+				{ status: 403 }
+			);
+		}
 	}
 
 	try {
 		let result;
-		if (type === 'likes') {
-			result = await getLikedPosts(session.user.id, authorId, numberOfPost, cursorData);
+		if (type === 'likes' && viewerId) {
+			result = await getLikedPosts(viewerId, authorId, numberOfPost, cursorData);
 		} else {
-			result = await getProfilePosts(session.user.id, authorId, numberOfPost, cursorData, sort);
+			result = await getProfilePosts(viewerId, authorId, numberOfPost, cursorData, sort, {
+				fallbackOrigin: url.origin
+			});
 		}
 
 		return json({

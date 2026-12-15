@@ -14,7 +14,7 @@
 	import { page } from '$app/state';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaStoryItem } from '$lib/server/media';
+	import type { UserMediaStoryItem } from '$lib/types';
 	import type { PostVisibility, UserGroup } from '$lib/types';
 
 	/**
@@ -193,7 +193,7 @@
 					{:else if story.visibility === 'public'}
 						<option value="public" disabled>Public (restreint par l'instance)</option>
 					{/if}
-					<option value="network">Réseau (Réseau et abonnés)</option>
+					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s uniquement</option>
 					<option value="private">Moi uniquement (Privé)</option>
 					{#if userGroups.length > 0}
@@ -216,9 +216,9 @@
 					{#if editStoryVisComposite.startsWith('group:')}
 						Visible uniquement par les membres du groupe sélectionné.
 					{:else if editStoryVisComposite === 'public'}
-						Accessible à l'ensemble du réseau.
+						Accessible à tout le monde (y compris hors instance et fédération).
 					{:else if editStoryVisComposite === 'network'}
-						Visible par votre réseau direct et abonnés.
+						Visible par les membres connectés de votre instance.
 					{:else if editStoryVisComposite === 'followers'}
 						Visible uniquement par vos abonnés.
 					{:else}

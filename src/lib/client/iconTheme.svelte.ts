@@ -1,3 +1,8 @@
+/**
+ * @module client/iconTheme
+ * @description Store Svelte 5 du pack d'icônes actif (Lucide par défaut ou pack personnalisé).
+ */
+
 import { browser } from '$app/environment';
 import type { IconId, IconPack } from '$lib/icons/types';
 

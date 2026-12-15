@@ -1,9 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getEmojiSetById, updateEmojiSet, deleteEmojiSet } from '$lib/server/emojis';
-import { db } from '$lib/server/db';
-import { userSavedEmojiSets } from '$lib/server/db/schema';
-import { and, eq } from 'drizzle-orm';
+import {
+	getEmojiSetById,
+	hasUserSavedEmojiSet,
+	updateEmojiSet,
+	deleteEmojiSet
+} from '$lib/server/emojis';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
 	if (!locals.user) {
@@ -16,12 +18,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			return json({ error: 'Collection introuvable' }, { status: 404 });
 		}
 		if (!set.isPublished && !set.isInstanceDefault && set.ownerId !== locals.user.id) {
-			const saved = await db.query.userSavedEmojiSets.findFirst({
-				where: and(
-					eq(userSavedEmojiSets.userId, locals.user.id),
-					eq(userSavedEmojiSets.emojiSetId, set.id)
-				)
-			});
+			const saved = await hasUserSavedEmojiSet(locals.user.id, set.id);
 			if (!saved) {
 				return json({ error: 'Accès non autorisé à cette collection privée' }, { status: 403 });
 			}

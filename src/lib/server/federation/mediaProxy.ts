@@ -6,16 +6,27 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { eq } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { env } from '$env/dynamic/private';
 import { db } from '$lib/server/db';
-import { instances } from '$lib/server/db/schema';
+import { instances, posts } from '$lib/server/db/schema';
+import { canSeePostSql } from '$lib/server/permissions';
 import { getFederationCacheConfig } from './cacheConfig';
-import { assertSafeRemoteDomain, buildInstanceBaseUrl, normalizeInstanceDomain } from './network';
+import { signFederationRequest } from './crypto';
+import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
+import {
+	assertSafeRemoteDomain,
+	buildFederationMediaProxyUrl,
+	buildInstanceBaseUrl,
+	normalizeInstanceDomain
+} from './network';
 import type { FederationMediaCacheStats } from './types';
 
 const MAX_SINGLE_CACHED_FILE_BYTES = 20 * 1024 * 1024; // 20 Mo max par fichier mis en cache disque
 
+/**
+ * Retourne le répertoire disque par défaut utilisé pour le cache des médias fédérés.
+ */
 export function getDefaultFederationMediaCacheDir(): string {
 	const baseDataFolder = env.HOST_DATA_PATH || 'data';
 	return path.resolve(baseDataFolder, 'federation_cache');
@@ -178,11 +189,15 @@ export async function purgeFederationMediaCache(
 }
 
 /**
- * Proxyfie (et met en cache disque selon `mediaCacheMaxBytes`) un média hébergé sur une instance amie.
+ * Proxyfie (et met en cache disque selon `mediaCacheMaxBytes`) un média hébergé sur une instance distante connue non bannie.
+ * Vérifie les permissions locales si le média est rattaché à un post matérialisé restreint (`followers` / profil privé)
+ * et signe la requête sortante Ed25519 pour authentifier l'instance auprès du serveur source.
  */
 export async function proxyFederatedMedia(params: {
 	rawDomain: string;
 	rawPath: string;
+	viewerId?: string | null;
+	fallbackOrigin?: string;
 	rangeHeader?: string | null;
 	fetchImpl?: typeof fetch;
 	cacheDir?: string;
@@ -192,19 +207,59 @@ export async function proxyFederatedMedia(params: {
 
 	const [instanceRow] = await db
 		.select({
-			trustLevel: instances.trustLevel,
-			friendshipStatus: instances.friendshipStatus
+			trustLevel: instances.trustLevel
 		})
 		.from(instances)
 		.where(eq(instances.domain, domain))
 		.limit(1);
 
-	if (
-		!instanceRow ||
-		instanceRow.trustLevel === 'banned' ||
-		instanceRow.friendshipStatus !== 'accepted'
-	) {
+	if (!instanceRow || instanceRow.trustLevel === 'banned') {
 		return new Response('Instance non autorisée.', { status: 403 });
+	}
+
+	// Contrôle d'accès local : si ce média appartient à un post matérialisé restreint (ex: followers ou auteur privé),
+	// exiger que le spectateur local ait le droit de voir ce post et forcer un Cache-Control privé.
+	let cacheControl = 'public, max-age=3600';
+	const proxiedUrl = buildFederationMediaProxyUrl(domain, mediaPath);
+	if (proxiedUrl) {
+		const targetJson = JSON.stringify([{ content: proxiedUrl }]);
+		const targetPosterJson = JSON.stringify([{ poster: proxiedUrl }]);
+		const [parentPost] = await db
+			.select({ id: posts.id })
+			.from(posts)
+			.where(
+				and(
+					eq(posts.sourceDomain, domain),
+					or(
+						sql`${posts.mediaUrls} @> ${targetJson}::jsonb`,
+						sql`${posts.mediaUrls} @> ${targetPosterJson}::jsonb`
+					)
+				)
+			)
+			.limit(1);
+
+		if (parentPost) {
+			const [publiclyVisible] = await db
+				.select({ id: posts.id })
+				.from(posts)
+				.where(and(eq(posts.id, parentPost.id), canSeePostSql(null)))
+				.limit(1);
+
+			if (!publiclyVisible) {
+				cacheControl = 'private, max-age=300';
+				if (!params.viewerId) {
+					return new Response('Authentification requise pour voir ce média.', { status: 401 });
+				}
+				const [viewerAllowed] = await db
+					.select({ id: posts.id })
+					.from(posts)
+					.where(and(eq(posts.id, parentPost.id), canSeePostSql(params.viewerId)))
+					.limit(1);
+				if (!viewerAllowed) {
+					return new Response("Vous n'avez pas accès à ce média.", { status: 403 });
+				}
+			}
+		}
 	}
 
 	await assertSafeRemoteDomain(domain);
@@ -222,7 +277,6 @@ export async function proxyFederatedMedia(params: {
 			if (Date.now() - stat.mtimeMs <= ttlMs) {
 				const meta = JSON.parse(metaRaw) as { contentType: string };
 				const buffer = await fs.readFile(binPath);
-				// Met à jour l'atime pour le LRU (best-effort)
 				const now = new Date();
 				fs.utimes(binPath, now, stat.mtime).catch(() => {});
 
@@ -230,7 +284,7 @@ export async function proxyFederatedMedia(params: {
 					status: 200,
 					headers: {
 						'Content-Type': meta.contentType || 'application/octet-stream',
-						'Cache-Control': 'public, max-age=3600',
+						'Cache-Control': cacheControl,
 						'X-Federation-Cache': 'HIT'
 					}
 				});
@@ -240,10 +294,21 @@ export async function proxyFederatedMedia(params: {
 		}
 	}
 
-	// 2. Requête sortante sécurisée vers l'instance d'origine
+	// 2. Requête sortante signée Ed25519 vers l'instance d'origine
 	const fetchImpl = params.fetchImpl ?? fetch;
 	const upstreamUrl = `${buildInstanceBaseUrl(domain)}${mediaPath}`;
-	const reqHeaders: Record<string, string> = {};
+	const localDomain = getLocalInstanceDomain(params.fallbackOrigin);
+	const identity = await getOrCreateInstanceIdentity();
+	const signedHeaders = signFederationRequest({
+		senderDomain: localDomain,
+		privateKeyPem: identity.privateKeyPem,
+		method: 'GET',
+		path: mediaPath,
+		rawBody: ''
+	});
+	const reqHeaders: Record<string, string> = {
+		...signedHeaders
+	};
 	if (params.rangeHeader) {
 		reqHeaders.Range = params.rangeHeader;
 	}
@@ -277,7 +342,7 @@ export async function proxyFederatedMedia(params: {
 	if (!useDiskCache || upstream.status === 206 || tooLargeToBuffer) {
 		const resHeaders = new Headers({
 			'Content-Type': contentType,
-			'Cache-Control': 'public, max-age=3600',
+			'Cache-Control': cacheControl,
 			'X-Federation-Cache': 'BYPASS'
 		});
 		const contentRange = upstream.headers.get('content-range');
@@ -302,7 +367,6 @@ export async function proxyFederatedMedia(params: {
 			await fs.mkdir(dir, { recursive: true });
 			await fs.writeFile(binPath, buffer);
 			await fs.writeFile(metaPath, JSON.stringify({ contentType }), 'utf8');
-			// Éviction LRU en arrière-plan
 			evictMediaCacheIfNeeded({
 				cacheDir,
 				maxBytes: config.mediaCacheMaxBytes,
@@ -317,7 +381,7 @@ export async function proxyFederatedMedia(params: {
 		status: 200,
 		headers: {
 			'Content-Type': contentType,
-			'Cache-Control': 'public, max-age=3600',
+			'Cache-Control': cacheControl,
 			'X-Federation-Cache': 'MISS'
 		}
 	});

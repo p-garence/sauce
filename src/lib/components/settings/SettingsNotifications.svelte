@@ -1,3 +1,8 @@
+<!--
+  @component SettingsNotifications
+  @domain settings
+  @description Section des paramètres de notifications in-app et Web Push (abonnement et test d'appareil).
+-->
 <script lang="ts">
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsToggle from '$lib/components/settings/ui/SettingsToggle.svelte';

@@ -11,15 +11,24 @@ const RATE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
 const failedAttemptsByIp = new Map<string, { count: number; resetAt: number }>();
 
+/**
+ * Retourne le jeton `ADMIN_SETUP_TOKEN` configuré dans l'environnement, ou `null` s'il est absent.
+ */
 export function getConfiguredSetupToken(): string | null {
 	const raw = (env.ADMIN_SETUP_TOKEN || '').trim();
 	return raw.length > 0 ? raw : null;
 }
 
+/**
+ * Retourne l'adresse email d'administrateur pré-remplie (`INITIAL_ADMIN_EMAIL`) si configurée.
+ */
 export function getInitialAdminEmail(): string {
 	return (env.INITIAL_ADMIN_EMAIL || '').trim();
 }
 
+/**
+ * Indique si un jeton d'initialisation est exigé pour accéder à `/admin-setup`.
+ */
 export function isSetupTokenRequired(): boolean {
 	return getConfiguredSetupToken() !== null;
 }
@@ -40,6 +49,9 @@ export function verifySetupToken(provided: string | null | undefined): boolean {
 	return crypto.timingSafeEqual(expectedDigest, candidateDigest);
 }
 
+/**
+ * Vérifie si une adresse IP a dépassé le quota d'échecs de jeton sur la fenêtre glissante.
+ */
 export function isSetupTokenRateLimited(ip: string): boolean {
 	const now = Date.now();
 	for (const [key, entry] of failedAttemptsByIp) {
@@ -52,6 +64,9 @@ export function isSetupTokenRateLimited(ip: string): boolean {
 	return Boolean(current && current.resetAt > now && current.count >= MAX_FAILED_ATTEMPTS);
 }
 
+/**
+ * Enregistre une tentative invalide de jeton d'initialisation pour l'adresse IP donnée.
+ */
 export function recordFailedSetupTokenAttempt(ip: string): void {
 	const now = Date.now();
 	const current = failedAttemptsByIp.get(ip);
@@ -62,6 +77,9 @@ export function recordFailedSetupTokenAttempt(ip: string): void {
 	current.count += 1;
 }
 
+/**
+ * Réinitialise les compteurs de limitation de tentatives (usage principal : tests).
+ */
 export function clearSetupTokenRateLimits(): void {
 	failedAttemptsByIp.clear();
 }

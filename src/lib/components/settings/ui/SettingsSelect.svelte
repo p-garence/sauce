@@ -1,3 +1,8 @@
+<!--
+  @component SettingsSelect
+  @domain settings
+  @description Ligne de paramètre avec liste déroulante liée.
+-->
 <!-- src/lib/components/ui/settings/SettingsSelect.svelte -->
 <script lang="ts">
 	let {

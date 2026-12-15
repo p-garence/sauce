@@ -1,13 +1,11 @@
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { requireSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { user as userTable } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
-import { deleteMediaFiles } from '$lib/server/media';
+import { updateUserProfile } from '$lib/server/users';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const { sessionUser } = await parent();
+	if (!sessionUser) throw redirect(302, '/login');
 
 	return {
 		profile: {
@@ -49,7 +47,6 @@ export const actions: Actions = {
 		const genre = String(formData.get('genre') || '');
 		const age = String(formData.get('age') || '').trim();
 		const contactEmail = String(formData.get('contactEmail') || '');
-
 		const avatarUrl = String(formData.get('avatarUrl') || '').trim();
 
 		let safeSite: string | null = null;
@@ -67,65 +64,25 @@ export const actions: Actions = {
 		}
 
 		try {
-			// 1. Fetch current user data to keep existing privacy settings intact
-			const [currentUser] = await db
-				.select({
-					profileVisibility: userTable.profileVisibility,
-					image: userTable.image
-				})
-				.from(userTable)
-				.where(eq(userTable.id, session.user.id));
+			const result = await updateUserProfile(session.user.id, session.user.email, {
+				name,
+				email,
+				bio,
+				safeSite,
+				genre,
+				age,
+				contactEmail,
+				avatarUrl,
+				showBio: formData.has('show_bio'),
+				showSite: formData.has('show_site'),
+				showAge: formData.has('show_age'),
+				showGenre: formData.has('show_genre'),
+				showContactEmail: formData.has('show_contactEmail')
+			});
 
-			if (avatarUrl && !avatarUrl.startsWith('/media/') && avatarUrl !== currentUser?.image) {
-				return fail(400, { message: "URL d'avatar invalide." });
+			if (!result.ok) {
+				return fail(result.status, { message: result.message });
 			}
-
-			const currentVisibility = currentUser?.profileVisibility || {
-				bio: true,
-				site: false,
-				age: false,
-				genre: false,
-				contactEmail: false,
-				requireFollowRequest: false,
-				requireMessageApproval: false,
-				showFollowers: true,
-				showFollowing: true
-			};
-
-			// 2. Merge existing privacy settings with the newly updated display settings
-			const updatedProfileVisibility = {
-				...currentVisibility, // Keep requireFollowRequest, etc.
-				bio: formData.has('show_bio'),
-				site: formData.has('show_site'),
-				age: formData.has('show_age'),
-				genre: formData.has('show_genre'),
-				contactEmail: formData.has('show_contactEmail')
-			};
-
-			const newImage = avatarUrl ? avatarUrl : null;
-
-			// Nettoyage de l'ancien avatar s'il a changé et était stocké localement
-			if (
-				currentUser?.image &&
-				currentUser.image.startsWith('/media/') &&
-				currentUser.image !== newImage
-			) {
-				await deleteMediaFiles([{ type: 'image', content: currentUser.image }]);
-			}
-
-			const updateData = {
-				name: name,
-				email: email || session.user.email,
-				bio: bio || null,
-				site: safeSite,
-				genre: genre || null,
-				contactEmail: contactEmail || null,
-				age: age || null,
-				profileVisibility: updatedProfileVisibility, // Pass the fully merged object
-				image: newImage
-			};
-
-			await db.update(userTable).set(updateData).where(eq(userTable.id, session.user.id));
 
 			return { success: true };
 		} catch (error) {

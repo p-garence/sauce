@@ -21,12 +21,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title
-		>Story • {data.instanceSettings?.generalSettings?.instanceName?.trim() || 'Sauce et Ail'}</title
-	>
-</svelte:head>
-
 {#if data.isAvailable && data.bundle}
 	<StoryViewerModal
 		bundles={[data.bundle]}

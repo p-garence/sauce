@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -33,7 +35,7 @@
 					</div>
 					<div class="names">
 						<strong>{user.name || user.username}</strong>
-						<span>@{user.username}</span>
+						<span>{formatUserHandle(user.username, page.url.host)}</span>
 					</div>
 				</a>
 

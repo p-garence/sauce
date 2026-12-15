@@ -1,7 +1,16 @@
+/**
+ * @module client/postActions
+ * @description Actions optimistes partagées sur les publications côté client (masquage/démasquage).
+ */
+
 import { globalPostState } from './postState.svelte';
 import type { PostData } from '$lib/types';
 import { apiToggleHidePost } from './api';
+import { applyMaterializedPostId } from './federation';
 
+/**
+ * Masque ou démasque une publication de manière optimiste, synchronise l'état global et appelle l'API.
+ */
 export async function togglePostHide(post: PostData, hide: boolean) {
 	// 1. Mise à jour de l'objet local
 	post.isHidden = hide;
@@ -15,7 +24,8 @@ export async function togglePostHide(post: PostData, hide: boolean) {
 	}
 
 	try {
-		await apiToggleHidePost(post.id, hide ? 'hide' : 'unhide');
+		const res = await apiToggleHidePost(post.id, hide ? 'hide' : 'unhide');
+		applyMaterializedPostId(post, res?.materializedPostId);
 	} catch (error) {
 		// En cas d'erreur, on annule partout
 		post.isHidden = !hide;

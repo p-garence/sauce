@@ -1,3 +1,8 @@
+<!--
+  @component SettingsToggle
+  @domain settings
+  @description Ligne de paramètre avec interrupteur booléen (switch).
+-->
 <script lang="ts">
 	let {
 		title,
@@ -5,14 +10,14 @@
 		checked = $bindable(false),
 		name = '',
 		disabled = false,
-		onchange // 👈 1. On accepte la prop onchange
+		onchange
 	}: {
 		title: string;
 		description?: string;
 		checked?: boolean;
 		name?: string;
 		disabled?: boolean;
-		onchange?: (event: Event) => void; // 👈 2. On type l'événement
+		onchange?: (event: Event) => void;
 	} = $props();
 </script>
 
@@ -22,14 +27,12 @@
 		{#if description}<p>{description}</p>{/if}
 	</div>
 	<div class="switch">
-		<!-- 👇 3. On transmet l'événement au vrai checkbox -->
 		<input type="checkbox" bind:checked {name} {disabled} {onchange} />
 		<span class="slider"></span>
 	</div>
 </label>
 
 <style>
-	/* Votre CSS reste exactement le même */
 	.setting-row {
 		display: flex;
 		justify-content: space-between;

@@ -20,7 +20,7 @@
 		initialLiked?: boolean;
 		initialCount?: number;
 		username?: string;
-		onLikeChange?: (liked: boolean, count: number) => void;
+		onLikeChange?: (liked: boolean, count: number, materializedPostId?: string) => void;
 	} = $props();
 
 	// 1. Valeurs du serveur (réactives aux props)
@@ -59,7 +59,10 @@
 		onLikeChange?.(nextLiked, nextCount);
 
 		try {
-			await apiToggleLike(postId, nextLiked ? 'like' : 'unlike');
+			const res = await apiToggleLike(postId, nextLiked ? 'like' : 'unlike');
+			if (res?.materializedPostId) {
+				onLikeChange?.(nextLiked, nextCount, res.materializedPostId);
+			}
 		} catch (error) {
 			console.error('Erreur Like:', error);
 			// En cas d'erreur, on annule l'Optimistic UI

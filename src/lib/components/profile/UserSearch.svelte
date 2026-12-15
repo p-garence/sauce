@@ -5,7 +5,9 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { searchMemory } from '$lib/client/searchMemory.svelte';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import type { UserSearchResult } from '$lib/types';
 	import SearchInput from '$lib/components/ui/SearchInput.svelte';
 
@@ -71,7 +73,7 @@
 				}
 
 				nextCursor = data.nextCursor;
-				saveState(); // 👈 On met à jour l'état global
+				saveState();
 			}
 		} catch (err) {
 			console.error('Erreur de recherche', err);
@@ -105,7 +107,6 @@
 		{/if}
 
 		{#each displayedResults as user, i (user.id)}
-			<!-- 👇 MAGIE SVELTE : On déduit le groupe actuel et le précédent -->
 			{@const currentGroup = user.is_following
 				? 'abonnements'
 				: user.is_follower
@@ -143,7 +144,7 @@
 
 				<div class="user-details">
 					<span class="user-name">{user.name || user.username}</span>
-					<span class="user-handle">@{user.username}</span>
+					<span class="user-handle">{formatUserHandle(user.username, page.url.host)}</span>
 				</div>
 
 				{#if user.is_following && user.is_follower}

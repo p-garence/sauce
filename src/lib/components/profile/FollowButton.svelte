@@ -125,7 +125,7 @@
 			globalFollowState.set(targetId, finalStatus);
 			if (onToggle) onToggle(finalStatus);
 		} catch (error) {
-			console.log(error);
+			console.error(error);
 			globalFollowState.set(targetId, previousStatus);
 		} finally {
 			actionLoading = false;

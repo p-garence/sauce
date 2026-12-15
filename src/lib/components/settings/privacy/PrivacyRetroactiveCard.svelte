@@ -39,7 +39,7 @@
 
 	let selectedVisibilityLabel = $derived.by(() => {
 		if (selectedVisibility === 'public') return 'Public (Tout le monde)';
-		if (selectedVisibility === 'network') return 'Réseau (Réseau et abonnés)';
+		if (selectedVisibility === 'network') return "Instance (Membres de l'instance)";
 		if (selectedVisibility === 'followers') return 'Abonné(e)s uniquement';
 		if (selectedVisibility === 'private') return 'Moi uniquement (Privé)';
 		if (selectedVisibility.startsWith('group:')) {
@@ -80,7 +80,7 @@
 					{#if isPublicInstance}
 						<option value="public">Public (Tout le monde)</option>
 					{/if}
-					<option value="network">Réseau (Réseau et abonnés)</option>
+					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s uniquement</option>
 					<option value="private">Moi uniquement (Privé)</option>
 

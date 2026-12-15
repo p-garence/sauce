@@ -69,7 +69,7 @@
 		<h3>{feed.name}</h3>
 		<div class="feed-badges">
 			{#if feed.source === 'public'}
-				<span class="badge">Tout le réseau</span>
+				<span class="badge">Mon instance</span>
 			{:else if feed.source === 'following'}
 				<span class="badge">Mes abonnements</span>
 			{:else if feed.source === 'groups'}
@@ -90,17 +90,17 @@
 					Flux RSS ({feed.rssUrls?.length || 0})
 				</span>
 			{:else if feed.source === 'friends_network'}
-				<span class="badge badge-federation">Instances amies</span>
+				<span class="badge badge-federation">Fédération</span>
 			{/if}
 
-			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'friends_network' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
+			{#if feed.source !== 'blend' && feed.source !== 'rss' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
 				<span class="badge badge-tag" class:badge-excluded={feed.tagFilterMode === 'exclude'}>
 					{feed.tagFilterMode === 'exclude' ? 'Sans tags :' : 'Tags :'}
 					{feed.includeTags.map((t) => `#${t}`).join(' ')}
 				</span>
 			{/if}
 
-			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'friends_network'}
+			{#if feed.source !== 'blend' && feed.source !== 'rss'}
 				{#if feed.sortMode === 'trending'}
 					<span class="badge badge-trending">Tendance</span>
 				{:else if feed.sortMode === 'oldest'}
@@ -121,7 +121,7 @@
 			{#if feed.source !== 'rss' && feed.hideSeen}
 				<span class="badge badge-seen">Masque les vus</span>
 			{/if}
-			{#if feed.source !== 'rss' && feed.showStories === false}
+			{#if feed.showStories === false}
 				<span class="badge badge-seen">Sans stories</span>
 			{/if}
 

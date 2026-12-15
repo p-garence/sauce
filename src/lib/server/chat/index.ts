@@ -8,21 +8,33 @@ export {
 	getOrCreateDirectChat,
 	getOrCreateDirectChatWithDetails,
 	getPairedDirectChatId,
-	createGroupChat,
 	softDeleteChat,
 	acceptChatInvitation,
 	rejectChatInvitation,
 	blockChatUser,
 	unblockChatUser,
-	updateGroupInfo,
-	addGroupMember,
-	toggleGroupAdmin,
-	removeGroupMember,
-	leaveGroupChat,
 	toggleChatMute,
 	assertCanSendChatMessage
 } from './conversations';
 
+export {
+	createGroupChat,
+	updateGroupInfo,
+	addGroupMember,
+	toggleGroupAdmin,
+	removeGroupMember,
+	leaveGroupChat
+} from './groups';
+
 export { sendChatMessage, updateChatMessage, deleteChatMessage } from './messages';
 
 export { formatMessageReactions, toggleMessageReaction } from './reactions';
+
+export {
+	getChatMessageHistory,
+	markChatAsRead,
+	getUnreadAndMutedChats,
+	getUserChatList,
+	getChatPageData,
+	getChatInfosData
+} from './queries';

@@ -1,3 +1,8 @@
+<!--
+  @component SettingsButton
+  @domain settings
+  @description Bouton d'action standardisé pour les écrans de paramètres.
+-->
 <!-- src/lib/components/ui/settings/SettingsButton.svelte -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';

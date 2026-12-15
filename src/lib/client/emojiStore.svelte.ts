@@ -1,3 +1,8 @@
+/**
+ * @module client/emojiStore
+ * @description Store Svelte 5 des collections d'emojis actives, favoris rapides et résolution distante.
+ */
+
 import { browser } from '$app/environment';
 import type { EmojiItem } from '$lib/types';
 

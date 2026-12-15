@@ -1,4 +1,8 @@
-// src/lib/client/profileMemory.svelte.ts
+/**
+ * @module client/profileMemory
+ * @description Cache mémoire LRU côté client pour les grilles de profils (publications et likes).
+ */
+
 import type { PostData } from '$lib/types';
 
 export type ProfileCacheData = {
@@ -13,6 +17,9 @@ const MAX_CACHE_ENTRIES = 8;
 
 export const profileMemory = $state<Record<string, ProfileCacheData>>({});
 
+/**
+ * Enregistre l'état paginé d'un onglet de profil dans le cache LRU client.
+ */
 export function saveProfileState(
 	username: string,
 	tab: 'posts' | 'likes',
@@ -45,11 +52,17 @@ export function saveProfileState(
 	}
 }
 
+/**
+ * Récupère l'état mis en cache d'un onglet de profil, ou `null` s'il est absent.
+ */
 export function getProfileState(username: string, tab: 'posts' | 'likes'): ProfileCacheData | null {
 	const key = `${username}_${tab}`;
 	return profileMemory[key] || null;
 }
 
+/**
+ * Vide l'entrée de cache associée à un onglet de profil.
+ */
 export function clearProfileState(username: string, tab: 'posts' | 'likes') {
 	const key = `${username}_${tab}`;
 

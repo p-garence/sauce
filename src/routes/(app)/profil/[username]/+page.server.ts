@@ -1,7 +1,4 @@
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { user as userTable } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
 import { getLikedPosts, getProfilePosts } from '$lib/server/posts';
 import {
 	checkFollowStatus,
@@ -16,26 +13,26 @@ import {
 	sanitizeUserForViewer
 } from '$lib/server/permissions';
 import { ensureSystemUser } from '$lib/server/admin';
+import { findOrResolveUserByUsername } from '$lib/server/federation';
 import type { PageServerLoad } from './$types';
 import type { PostData } from '$lib/types';
 import type { CursorData } from '$lib/server/cursor';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { fetchRemoteInstanceFeed, mapFederatedPostToPostData } from '$lib/server/federation';
 import type { PostSortMode } from '$lib/types';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	// 1. On récupère la session depuis le layout (peut être null pour un visiteur anonyme)
 	const { sessionUser } = await parent();
 	const currentUser = sessionUser ?? null;
-	const targetUsername = params.username;
+	const targetUsername = params.username.trim().replace(/^@+/, '');
 	const sortMode = (url.searchParams.get('sort') as PostSortMode) || 'chrono';
 
 	if (targetUsername === 'serveur') {
 		await ensureSystemUser();
 	}
 
-	const profileUser = await db.query.user.findFirst({
-		where: eq(userTable.username, targetUsername)
+	const profileUser = await findOrResolveUserByUsername(targetUsername, {
+		fallbackOrigin: url.origin
 	});
 
 	if (!profileUser) throw error(404, 'Profil introuvable');
@@ -69,29 +66,18 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const sanitizedProfile = sanitizeUserForViewer(profileUser, currentUser?.id, { isFollowing });
 	const settings = await getInstanceSettings();
 
-	// 2. On récupère les publications classiques (ou distantes si profil fédéré)
+	// 2. On récupère les publications (locales ou distantes hybrides matérialisées + flux ami)
 	let postsResult: { posts: PostData[]; nextCursor: CursorData | null };
 	if (isLocked) {
 		postsResult = { posts: [], nextCursor: null };
-	} else if (profileUser.isRemote && profileUser.homeDomain && profileUser.username) {
-		const localAuthorUsername = profileUser.username.split('@')[0];
-		const remoteItems = await fetchRemoteInstanceFeed({
-			domain: profileUser.homeDomain,
-			limit: settings.performanceSettings.postsPerGrid,
-			authorUsername: localAuthorUsername,
-			fallbackOrigin: url.origin
-		}).catch(() => []);
-		postsResult = {
-			posts: remoteItems.map(mapFederatedPostToPostData),
-			nextCursor: null
-		};
 	} else {
 		postsResult = await getProfilePosts(
 			currentUser?.id ?? null,
 			profileUser.id,
 			settings.performanceSettings.postsPerGrid,
 			null,
-			sortMode
+			sortMode,
+			{ fallbackOrigin: url.origin }
 		);
 	}
 

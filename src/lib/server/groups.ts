@@ -1,6 +1,12 @@
+/**
+ * @module server/groups
+ * @description CRUD des groupes d'audience personnalisés et gestion de leurs membres.
+ */
+
 import { db } from '$lib/server/db';
 import { userGroups, userGroupMembers, posts, stories } from '$lib/server/db/schema';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
+import type { UserGroup } from '$lib/types';
 
 export interface CreateGroupInput {
 	ownerId: string;
@@ -25,6 +31,25 @@ export async function getUserGroups(ownerId: string) {
 		where: eq(userGroups.ownerId, ownerId),
 		orderBy: (groups, { asc }) => [asc(groups.name)]
 	});
+}
+
+/**
+ * Récupère les groupes d'un utilisateur accompagnés de leur nombre de membres, triés par création.
+ */
+export async function getUserGroupsWithCounts(ownerId: string): Promise<UserGroup[]> {
+	return db
+		.select({
+			id: userGroups.id,
+			name: userGroups.name,
+			icon: userGroups.icon,
+			color: userGroups.color,
+			membersCount: sql<number>`count(${userGroupMembers.userId})::int`
+		})
+		.from(userGroups)
+		.leftJoin(userGroupMembers, eq(userGroups.id, userGroupMembers.groupId))
+		.where(eq(userGroups.ownerId, ownerId))
+		.groupBy(userGroups.id)
+		.orderBy(userGroups.createdAt);
 }
 
 /**

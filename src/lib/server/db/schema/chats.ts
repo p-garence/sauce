@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/chats
+ * @description Tables de messagerie (conversations, participants, messages et réactions).
+ */
+
 import {
 	pgTable,
 	uuid,
@@ -64,6 +69,7 @@ export const messages = pgTable(
 		mediaType: varchar('media_type', { length: 20 }), // 'image' | 'video' | 'file'
 		mediaName: varchar('media_name', { length: 255 }),
 		mediaSize: integer('media_size'),
+		remoteMessageId: varchar('remote_message_id', { length: 255 }),
 		createdAt: timestamp('created_at').defaultNow().notNull(),
 		updatedAt: timestamp('updated_at')
 			.defaultNow()
@@ -74,7 +80,8 @@ export const messages = pgTable(
 		index('messages_chat_id_idx').on(t.chatId),
 		index('messages_created_at_idx').on(t.createdAt),
 		index('messages_sender_id_idx').on(t.senderId),
-		index('messages_chat_created_idx').on(t.chatId, t.createdAt.desc())
+		index('messages_chat_created_idx').on(t.chatId, t.createdAt.desc()),
+		uniqueIndex('messages_chat_remote_uidx').on(t.chatId, t.remoteMessageId)
 	]
 );
 

@@ -9,6 +9,8 @@
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import Icon from '$lib/components/ui/Icon.svelte';
 
 	interface Props {
@@ -78,7 +80,7 @@
 									{/if}
 									<div class="drawer-user-names">
 										<strong>{u.name || u.username}</strong>
-										<span>@{u.username}</span>
+										<span>{formatUserHandle(u.username, page.url.host)}</span>
 									</div>
 								</a>
 							</li>

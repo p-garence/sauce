@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	let {
 		value = $bindable(''),
@@ -233,7 +235,7 @@
 							<span class="chat-badge">Conversation</span>
 						{/if}
 					</span>
-					<span class="user-handle">@{user.username}</span>
+					<span class="user-handle">{formatUserHandle(user.username, page.url.host)}</span>
 				</div>
 			</button>
 		{/each}

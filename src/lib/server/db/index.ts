@@ -1,3 +1,8 @@
+/**
+ * @module server/db
+ * @description Initialisation du client PostgreSQL et de l'instance Drizzle ORM.
+ */
+
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from './schema';

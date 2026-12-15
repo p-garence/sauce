@@ -25,6 +25,11 @@ import {
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { syncPostTags, extractTags } from '$lib/server/tags';
 import { notifyMentions } from '$lib/server/mentions';
+import {
+	deliverPostDeleteToRemoteFollowers,
+	deliverPostUpsertToRemoteFollowers,
+	isFederatablePostVisibility
+} from '$lib/server/federation';
 import { isValidUuid } from '$lib/utils/validation';
 import { createPost } from './crud';
 
@@ -228,6 +233,11 @@ export async function publishPost(input: PublishPostInput) {
 			}
 		}
 
+		// Livraison asynchrone vers les instances ayant des abonnés distants acceptés
+		void deliverPostUpsertToRemoteFollowers(post.id).catch((err) =>
+			console.error('[Federation] Erreur PostUpsert (création):', err)
+		);
+
 		return post;
 	} catch (err) {
 		// Rollback physique uniquement des fichiers fraîchement uploadés (jamais ceux du brouillon)
@@ -286,6 +296,9 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 
 	if (!existingPost) {
 		throw new Error('Post introuvable');
+	}
+	if (existingPost.sourceDomain) {
+		throw new Error('Modification non autorisée sur un post distant');
 	}
 
 	if (rawIconSetId) {
@@ -468,6 +481,17 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 		finalCarousel
 	);
 	await deleteMediaFiles(removedMedia);
+
+	// Propagation fédérée (mise à jour ou retrait si la visibilité devient locale/privée)
+	if (isFederatablePostVisibility(visibility)) {
+		void deliverPostUpsertToRemoteFollowers(postId).catch((err) =>
+			console.error('[Federation] Erreur PostUpsert (édition):', err)
+		);
+	} else if (isFederatablePostVisibility(existingPost.visibility)) {
+		void deliverPostDeleteToRemoteFollowers({ postId, authorId }).catch((err) =>
+			console.error('[Federation] Erreur PostDelete (changement visibilité):', err)
+		);
+	}
 
 	return { success: true, id: postId };
 }

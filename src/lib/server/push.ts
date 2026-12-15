@@ -1,9 +1,14 @@
+/**
+ * @module server/push
+ * @description Envoi de notifications Web Push (VAPID) et gestion des souscriptions d'appareils.
+ */
+
 import webpush from 'web-push';
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
 import { db } from '$lib/server/db';
 import { pushSubscriptions } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 
 const publicKey =
 	publicEnv.PUBLIC_VAPID_KEY || env.PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '';
@@ -83,4 +88,33 @@ export async function sendPushNotification(
 	} catch (error) {
 		console.error("[WebPush] Erreur globale lors de l'envoi push:", error);
 	}
+}
+
+/**
+ * Enregistre ou met à jour une souscription Web Push pour un utilisateur.
+ */
+export async function upsertPushSubscription(params: {
+	userId: string;
+	endpoint: string;
+	p256dh: string;
+	auth: string;
+	userAgent: string | null;
+}): Promise<void> {
+	const { userId, endpoint, p256dh, auth, userAgent } = params;
+	await db
+		.insert(pushSubscriptions)
+		.values({ userId, endpoint, p256dh, auth, userAgent })
+		.onConflictDoUpdate({
+			target: pushSubscriptions.endpoint,
+			set: { userId, p256dh, auth, userAgent }
+		});
+}
+
+/**
+ * Supprime une souscription Web Push appartenant à un utilisateur.
+ */
+export async function deletePushSubscription(userId: string, endpoint: string): Promise<void> {
+	await db
+		.delete(pushSubscriptions)
+		.where(and(eq(pushSubscriptions.endpoint, endpoint), eq(pushSubscriptions.userId, userId)));
 }

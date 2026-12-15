@@ -7,7 +7,7 @@
 	let {
 		value = $bindable(),
 		options = [],
-		onChange = undefined // 👈 On utilise un nom de prop personnalisé
+		onChange = undefined
 	}: {
 		value?: string;
 		options?: { value: string; label: string }[];

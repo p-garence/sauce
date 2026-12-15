@@ -1,3 +1,8 @@
+/**
+ * @module server/tags
+ * @description Normalisation, extraction, attachement, tendances et requêtes paginées par hashtags.
+ */
+
 import { db } from '$lib/server/db';
 import { tags, postTags, posts } from '$lib/server/db/schema';
 import {
@@ -44,7 +49,6 @@ export function extractTags(text: string): string[] {
 /**
  * Associe des tags à un post (crée les tags s'ils n'existent pas encore).
  */
-export function attachTagsToPost(postId: string, tagNames: string[]): Promise<void>;
 export async function attachTagsToPost(postId: string, tagNames: string[]): Promise<void> {
 	const normalized = Array.from(
 		new Set(tagNames.map(normalizeTagName).filter((t) => t.length > 0))

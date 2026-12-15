@@ -1,9 +1,7 @@
 import { error, redirect, isHttpError } from '@sveltejs/kit';
 import { requireSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { chats } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
 import {
+	getChatInfosData,
 	updateGroupInfo,
 	addGroupMember,
 	toggleGroupAdmin,
@@ -19,79 +17,14 @@ import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	const { sessionUser } = await parent();
+	if (!sessionUser) throw redirect(302, '/login');
 	const chatId = params.chatId;
 
 	if (!isValidUuid(chatId)) {
 		throw error(404, 'Conversation introuvable');
 	}
 
-	const chatInfo = await db.query.chats.findFirst({
-		where: eq(chats.id, chatId),
-		with: {
-			participants: {
-				with: {
-					user: {
-						columns: {
-							id: true,
-							name: true,
-							username: true,
-							image: true,
-							bio: true,
-							profileVisibility: true
-						}
-					}
-				}
-			}
-		}
-	});
-
-	if (!chatInfo) throw error(404, 'Conversation introuvable');
-
-	const currentParticipant = chatInfo.participants.find((p) => p.userId === sessionUser.id);
-	if (!currentParticipant) throw error(403, 'Accès refusé');
-
-	const adminsCount = chatInfo.participants.filter((p) => p.isAdmin).length;
-	const isEncrypted = Boolean(chatInfo.isEncrypted);
-
-	let otherUser: {
-		id: string;
-		name: string | null;
-		username: string;
-		image: string | null;
-		bio: string | null;
-	} | null = null;
-
-	if (chatInfo.type === 'direct') {
-		const otherParticipant = chatInfo.participants.find((p) => p.userId !== sessionUser.id);
-		if (otherParticipant?.user) {
-			const u = otherParticipant.user;
-			const canSeeBio = u.profileVisibility?.bio !== false;
-			otherUser = {
-				id: u.id,
-				name: u.name,
-				username: u.username || '',
-				image: u.image,
-				bio: canSeeBio ? u.bio : null
-			};
-		}
-	}
-
-	const amIBlocked =
-		currentParticipant.status === 'blocked' || currentParticipant.status === 'refused';
-
-	return {
-		chat: {
-			...chatInfo,
-			isEncrypted
-		},
-		participants: chatInfo.participants,
-		otherUser,
-		amIBlocked,
-		isAdmin: currentParticipant.isAdmin,
-		isOnlyAdmin: currentParticipant.isAdmin && adminsCount === 1,
-		isMuted: currentParticipant.isMuted,
-		currentUserId: sessionUser.id
-	};
+	return getChatInfosData(chatId, sessionUser.id);
 };
 
 function handleError(err: unknown) {

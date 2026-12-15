@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import UserSearch from '$lib/components/profile/UserSearch.svelte';
-	import PostSearch from '$lib/components/post/PostSearch.svelte'; // 👈 Nouveau composant
+	import PostSearch from '$lib/components/post/PostSearch.svelte';
 	import TopNav from '$lib/components/navigation/TopNav.svelte';
 
 	let activeTab = $state<'posts' | 'users'>('posts');

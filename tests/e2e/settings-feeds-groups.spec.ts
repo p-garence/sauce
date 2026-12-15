@@ -39,10 +39,11 @@ test.describe
 		await expect(feedCard.locator('.badge:has-text("Abonnements")')).toBeVisible();
 		await expect(feedCard.locator('.badge-seen')).toBeVisible();
 
-		// Vérifier la disponibilité dans le Feed principal
+		// Vérifier la disponibilité dans le Feed principal (menu déroulant custom + lien gérer)
 		await page.goto('/flux');
-		const feedSelector = page.locator('select.feed-selector');
-		await expect(feedSelector.locator(`option:has-text("${feedName}")`)).toBeAttached();
+		await page.locator('button.feed-selector').click();
+		await expect(page.locator(`.feed-dropdown .feed-option:has-text("${feedName}")`)).toBeVisible();
+		await expect(page.locator('.feed-dropdown a.feed-manage-link')).toBeVisible();
 
 		// Retourner aux réglages pour supprimer le flux créé
 		await page.goto('/parametres');
@@ -127,7 +128,9 @@ test.describe
 
 		// Téléverser un émoji de test
 		const samplePngPath = path.join(process.cwd(), 'tests/fixtures/sample.png');
-		await page.locator('.emojis-management-section input[type="file"]').setInputFiles(samplePngPath);
+		await page
+			.locator('.emojis-management-section input[type="file"]')
+			.setInputFiles(samplePngPath);
 		await expect(page.locator('.emoji-card')).toBeVisible();
 
 		await page.locator('button.btn-save-collection').click();

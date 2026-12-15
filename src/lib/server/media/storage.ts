@@ -1,3 +1,8 @@
+/**
+ * @module server/media/storage
+ * @description Lecture, écriture, suppression et calcul d'espace disque des fichiers médias.
+ */
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '$lib/server/db';
@@ -11,80 +16,29 @@ import {
 	postDrafts
 } from '$lib/server/db/schema';
 import { eq, isNotNull, and } from 'drizzle-orm';
-import type { CarouselItem } from '$lib/types';
+import type {
+	CarouselItem,
+	UserMediaPostItem,
+	UserMediaStoryItem,
+	UserMediaMessageItem,
+	UserMediaIconSetItem,
+	UserMediaEmojiSetItem,
+	ServerAppStorageStats,
+	UserMediaUsage
+} from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { UPLOAD_DIR } from './config';
 import { getMediaFileSize } from './processing';
 
-export interface UserMediaPostItem {
-	id: string;
-	content: string | null;
-	createdAt: Date;
-	mediaCount: number;
-	totalSizeBytes: number;
-	thumbnail: string | null;
-	postType: string;
-}
-
-export interface UserMediaStoryItem {
-	id: string;
-	mediaUrl: string;
-	mediaType: 'image' | 'video';
-	caption: string | null;
-	createdAt: Date;
-	expiresAt: Date;
-	isArchived: boolean;
-	isExpired: boolean;
-	totalSizeBytes: number;
-	visibility: 'public' | 'network' | 'followers' | 'private' | 'group';
-	groupId: string | null;
-}
-
-export interface UserMediaMessageItem {
-	id: string;
-	chatId: string;
-	chatTitle: string;
-	mediaUrl: string;
-	mediaType: 'image' | 'video' | 'file' | 'audio';
-	mediaName: string | null;
-	content: string | null;
-	createdAt: Date;
-	totalSizeBytes: number;
-}
-
-export interface UserMediaIconSetItem {
-	id: string;
-	name: string;
-	iconCount: number;
-	totalSizeBytes: number;
-	createdAt: Date;
-}
-
-export interface UserMediaEmojiSetItem {
-	id: string;
-	name: string;
-	emojiCount: number;
-	totalSizeBytes: number;
-	createdAt: Date;
-}
-
-export interface ServerAppStorageStats {
-	totalAppBytes: number;
-	freeDiskBytes: number;
-	totalDiskBytes: number;
-	uploadsCount: number;
-}
-
-export interface UserMediaUsage {
-	totalBytes: number;
-	quotaBytes: number;
-	posts: UserMediaPostItem[];
-	stories: UserMediaStoryItem[];
-	messages: UserMediaMessageItem[];
-	iconSets: UserMediaIconSetItem[];
-	emojiSets: UserMediaEmojiSetItem[];
-	serverStats?: ServerAppStorageStats;
-}
+export type {
+	UserMediaPostItem,
+	UserMediaStoryItem,
+	UserMediaMessageItem,
+	UserMediaIconSetItem,
+	UserMediaEmojiSetItem,
+	ServerAppStorageStats,
+	UserMediaUsage
+};
 
 /**
  * Calcule les statistiques d'espace disque et de stockage de l'application sur le serveur

@@ -1,3 +1,8 @@
+/**
+ * @module client/feedMemory
+ * @description Cache mémoire client pour les flux principaux (posts, curseur et position de scroll).
+ */
+
 // src/lib/client/feedMemory.svelte.ts
 import type { PostData } from '$lib/types';
 

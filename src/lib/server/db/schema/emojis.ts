@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/emojis
+ * @description Tables des packs d'emojis personnalisés et bibliothèques sauvegardées.
+ */
+
 import {
 	pgTable,
 	uuid,

@@ -273,6 +273,7 @@ export function mapFederatedPostToPostData(item: FederatedPostItem): PostData {
 		tags: item.tags ?? [],
 		isRemote: true,
 		remoteDomain: domain,
+		remotePostId: item.id,
 		remoteUrl: item.remoteUrl
 	};
 }

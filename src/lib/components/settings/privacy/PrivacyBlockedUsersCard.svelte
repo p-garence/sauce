@@ -9,6 +9,8 @@
 <script lang="ts">
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	type BlockedUserItem = {
 		id: string;
@@ -53,7 +55,9 @@
 							<div class="blocked-user-names">
 								<strong class="blocked-name">{blocked.name || blocked.username}</strong>
 								{#if blocked.username}
-									<span class="blocked-handle">@{blocked.username}</span>
+									<span class="blocked-handle">
+										{formatUserHandle(blocked.username, page.url.host)}
+									</span>
 								{/if}
 							</div>
 						</div>

@@ -7,7 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { togglePostHide } from '$lib/client/postActions';
 	import { getEffectiveHidden } from '$lib/client/postState.svelte';
-	import type { PostData } from '$lib/types.js';
+	import type { PostData } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
 
@@ -79,12 +79,7 @@
 						: '')}
 
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
-				<a
-					href={post.isRemote && post.remoteUrl && !username ? post.remoteUrl : getPostUrl(post.id)}
-					target={post.isRemote && post.remoteUrl && !username ? '_blank' : undefined}
-					rel={post.isRemote && post.remoteUrl && !username ? 'noopener noreferrer' : undefined}
-					class="grid-item"
-				>
+				<a href={getPostUrl(post.id)} class="grid-item">
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{#if isPureText && firstMedia}
 						<div class="grid-text-preview">
@@ -144,7 +139,6 @@
 		</div>
 	{/if}
 
-	<!-- 👇 LE BOUTON UNIFIÉ -->
 	{#if hasMore && onLoadMore}
 		<button class="load-more-btn" onclick={onLoadMore} disabled={isLoadingMore}>
 			{isLoadingMore ? 'Chargement...' : 'Voir plus'}

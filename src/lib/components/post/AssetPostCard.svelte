@@ -11,6 +11,7 @@
 	import { iconTheme } from '$lib/client/iconTheme.svelte';
 	import { emojiStore } from '$lib/client/emojiStore.svelte';
 	import type { EmojiItem, EmojiSet, IconSet } from '$lib/types';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	let {
 		type,
@@ -177,7 +178,7 @@
 					href={resolve(`/profil/${encodeURIComponent(creatorUsername)}`)}
 					class="asset-post-creator"
 				>
-					par @{creatorUsername}
+					par {formatUserHandle(creatorUsername, page.url.host)}
 				</a>
 			{/if}
 		</div>

@@ -122,7 +122,7 @@
 					{#if isPublic}
 						<option value="public">Public</option>
 					{/if}
-					<option value="network">Réseau (Membres de l'instance)</option>
+					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s</option>
 					<option value="private">Moi uniquement</option>
 				</select>
@@ -146,7 +146,7 @@
 					{#if isPublic}
 						<option value="public">Public</option>
 					{/if}
-					<option value="network">Réseau (Membres de l'instance)</option>
+					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s</option>
 					<option value="private">Moi uniquement</option>
 				</select>

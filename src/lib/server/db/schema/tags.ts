@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/tags
+ * @description Tables des hashtags et liaisons publications-tags.
+ */
+
 import { pgTable, uuid, varchar, timestamp, primaryKey, index } from 'drizzle-orm/pg-core';
 import { posts } from './posts';
 

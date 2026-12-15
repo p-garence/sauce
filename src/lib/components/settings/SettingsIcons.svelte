@@ -21,6 +21,7 @@
 	import AssetPackCard from './assets/AssetPackCard.svelte';
 	import IconItemEditModal from './icons/IconItemEditModal.svelte';
 	import IconSetEditorModal from './icons/IconSetEditorModal.svelte';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	let instanceSettings = $derived(page.data.instanceSettings);
 	let allowedBuiltinPacks = $derived(
@@ -409,7 +410,9 @@
 						<span>{set.name}</span>
 						<span class="community-pill">Pack commu</span>
 						{#if set.owner?.username}
-							<small class="community-author">par @{set.owner.username}</small>
+							<small class="community-author">
+								par {formatUserHandle(set.owner.username, page.url.host)}
+							</small>
 						{/if}
 					</span>
 				</button>

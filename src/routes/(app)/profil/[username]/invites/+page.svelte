@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -36,7 +38,7 @@
 <div class="page-container">
 	<PageHeader
 		title="En attente"
-		username="{requests.length} demande(s)"
+		subtitle="{requests.length} demande(s)"
 		back_location="/profil/{data.profile.username}"
 	/>
 
@@ -60,7 +62,7 @@
 					</div>
 					<div class="names">
 						<strong>{req.name || req.username}</strong>
-						<span>@{req.username}</span>
+						<span>{formatUserHandle(req.username, page.url.host)}</span>
 					</div>
 				</a>
 				<div class="actions">

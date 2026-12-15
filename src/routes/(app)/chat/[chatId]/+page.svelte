@@ -789,7 +789,7 @@
 			}}
 		/>
 	{:else}
-		{#if !data.isEncrypted}
+		{#if !data.isEncrypted && !data.isRemoteDirect}
 			<ChatAudioRecorder
 				bind:this={recorderRef}
 				bind:isRecording
@@ -801,6 +801,7 @@
 			bind:this={inputBarRef}
 			chatId={data.chatId}
 			isEncrypted={data.isEncrypted}
+			disableAttachments={data.isRemoteDirect}
 			{encryptionKey}
 			bind:selectedFile
 			bind:selectedFilePreview

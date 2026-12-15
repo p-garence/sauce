@@ -8,7 +8,7 @@
 	import { searchMemory } from '$lib/client/searchMemory.svelte';
 	import type { PostData } from '$lib/types';
 	import { page } from '$app/state';
-	import PostGrid from '$lib/components/post/PostGrid.svelte'; // 👈 Import du composant
+	import PostGrid from '$lib/components/post/PostGrid.svelte';
 	import SortSelect from '$lib/components/ui/SortSelect.svelte';
 	import SearchInput from '$lib/components/ui/SearchInput.svelte';
 

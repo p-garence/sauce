@@ -1,3 +1,8 @@
+/**
+ * @module server/media/orphans
+ * @description Détection et purge des fichiers médias orphelins sur le disque.
+ */
+
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '$lib/server/db';

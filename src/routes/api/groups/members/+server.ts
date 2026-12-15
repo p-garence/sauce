@@ -17,7 +17,10 @@ export const GET: RequestHandler = async ({ request, url }) => {
 // 2. Ajouter l'utilisateur à un groupe
 export const POST: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
-	const { targetId, groupId } = await request.json();
+	const { targetId, groupId } = (await request.json().catch(() => ({}))) as {
+		targetId?: string;
+		groupId?: string;
+	};
 
 	if (!targetId || !groupId) {
 		return json({ error: 'Données manquantes' }, { status: 400 });
@@ -35,7 +38,10 @@ export const POST: RequestHandler = async ({ request }) => {
 // 3. Retirer l'utilisateur d'un groupe
 export const DELETE: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
-	const { targetId, groupId } = await request.json();
+	const { targetId, groupId } = (await request.json().catch(() => ({}))) as {
+		targetId?: string;
+		groupId?: string;
+	};
 
 	if (!targetId || !groupId) {
 		return json({ error: 'Données manquantes' }, { status: 400 });

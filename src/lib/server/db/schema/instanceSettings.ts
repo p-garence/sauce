@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/instanceSettings
+ * @description Table des paramètres globaux de l'instance et configurations de sauvegarde.
+ */
+
 import { pgTable, varchar, jsonb, uuid, timestamp } from 'drizzle-orm/pg-core';
 import { iconSets } from './icons';
 import type {

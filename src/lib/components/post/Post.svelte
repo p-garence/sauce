@@ -19,6 +19,7 @@
 	import { trackView } from '$lib/client/viewTracker';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	import { togglePostHide } from '$lib/client/postActions';
 	import { getEffectiveHidden } from '$lib/client/postState.svelte';
@@ -28,6 +29,12 @@
 	import { clearProfileState } from '$lib/client/profileMemory.svelte';
 	import AssetPostCard from '$lib/components/post/AssetPostCard.svelte';
 	import RssPostCard from '$lib/components/post/RssPostCard.svelte';
+	import OpenOnMyInstanceBar from '$lib/components/post/OpenOnMyInstanceBar.svelte';
+	import {
+		applyMaterializedPostId,
+		isEphemeralFederatedPost,
+		materializeFederatedPost
+	} from '$lib/client/federation';
 
 	interface Props {
 		/** Données complètes de la publication */
@@ -52,7 +59,10 @@
 
 	let isLoggedIn = $derived(Boolean(page.data.sessionUser));
 	let isAdmin = $derived(page.data.sessionUser?.role === 'admin');
-	let isOwnPost = $derived(page.data.sessionUser?.id === post.author.id && !post.isSystem);
+	let isEphemeralRemote = $derived(isEphemeralFederatedPost(post.id));
+	let isOwnPost = $derived(
+		page.data.sessionUser?.id === post.author.id && !post.isSystem && !post.remoteDomain
+	);
 	let isSystemPost = $derived(Boolean(post.isSystem));
 	let isSimpleText = $derived(
 		post.mediaUrls && post.mediaUrls.length === 1 && post.mediaUrls[0].type === 'text'
@@ -75,7 +85,8 @@
 			: Math.max(0, (post.likesCount ?? 1) - 1);
 
 		try {
-			await apiToggleLike(post.id, 'like');
+			const res = await apiToggleLike(post.id, nextLiked ? 'like' : 'unlike');
+			applyMaterializedPostId(post, res?.materializedPostId);
 			clearProfileState(post.author.username, 'likes');
 		} catch (e) {
 			console.error('Erreur double tap like:', e);
@@ -116,7 +127,11 @@
 			const res = await fetch('/api/users/block', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ targetUserId: post.author.id, action: 'block' })
+				body: JSON.stringify({
+					targetUserId: post.author.id,
+					targetUsername: post.author.username,
+					action: 'block'
+				})
 			});
 			if (res.ok) {
 				isBlockedAuthor = true;
@@ -175,7 +190,7 @@
 {:else if isBlockedAuthor}
 	<div class="deleted-message">
 		<span class="icon"><Icon name="status.lock" size={24} /></span>
-		<p>Utilisateur @{post.author.username} bloqué</p>
+		<p>Utilisateur {formatUserHandle(post.author.username, page.url.host)} bloqué</p>
 	</div>
 {:else if isHidden}
 	<div class="hidden-post">
@@ -187,7 +202,11 @@
 {:else if isRssPost}
 	<RssPostCard {post} />
 {:else}
-	<article id="post-{post.id}" class="post" use:trackView={isLoggedIn ? post.id : ''}>
+	<article
+		id="post-{post.id}"
+		class="post"
+		use:trackView={isLoggedIn && !isEphemeralRemote ? post.id : ''}
+	>
 		<PostHeader
 			{post}
 			{isLoggedIn}
@@ -223,7 +242,7 @@
 				{/if}
 			</div>
 		{:else if post.mediaUrls && post.mediaUrls.length > 0}
-			{#if isDoubleTapEnabled && !post.isRemote}
+			{#if isDoubleTapEnabled && (isLoggedIn || !isEphemeralRemote)}
 				<DoubleTapDetector showHeartFeedback={!post.isLiked} onDoubleTap={handleDoubleTapLike}>
 					<PostCarousel mediaUrls={post.mediaUrls} />
 				</DoubleTapDetector>
@@ -258,7 +277,7 @@
 			</div>
 		{/if}
 
-		{#if post.isRemote}
+		{#if !isLoggedIn && isEphemeralRemote}
 			<div class="remote-post-footer">
 				<span class="remote-stats">
 					{post.likesCount} j'aime · {post.commentsCount} commentaire{post.commentsCount > 1
@@ -285,11 +304,17 @@
 				likesCount={post.likesCount}
 				commentsCount={post.commentsCount}
 				authorUsername={post.author.username}
-				onlikechange={(liked, count) => {
+				onlikechange={(liked, count, materializedPostId) => {
 					post.isLiked = liked;
 					post.likesCount = count;
+					applyMaterializedPostId(post, materializedPostId);
 				}}
-				ontogglecomments={() => (isCommentSectionOpen = !isCommentSectionOpen)}
+				ontogglecomments={async () => {
+					if (!isCommentSectionOpen && isLoggedIn && isEphemeralRemote) {
+						await materializeFederatedPost(post);
+					}
+					isCommentSectionOpen = !isCommentSectionOpen;
+				}}
 			/>
 
 			<CommentSection
@@ -302,6 +327,10 @@
 					post.commentsCount = Math.max(0, post.commentsCount - deletedCount);
 				}}
 			/>
+
+			{#if !isLoggedIn && !isSystemPost && !post.remoteDomain}
+				<OpenOnMyInstanceBar postId={post.id} />
+			{/if}
 		{/if}
 	</article>
 {/if}

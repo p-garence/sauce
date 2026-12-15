@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/groups
+ * @description Tables des groupes d'audience personnalisés et de leurs membres.
+ */
+
 import { pgTable, varchar, timestamp, primaryKey, uuid, index } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 import { posts } from './posts';

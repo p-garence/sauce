@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -269,7 +270,9 @@
 				</div>
 				<div class="user-meta">
 					<span class="user-name">{data.sessionUser.name}</span>
-					<span class="user-handle">@{data.sessionUser.username}</span>
+					<span class="user-handle">
+						{formatUserHandle(data.sessionUser.username, page.url.host)}
+					</span>
 				</div>
 			</div>
 		</div>

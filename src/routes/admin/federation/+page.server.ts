@@ -11,10 +11,12 @@ import {
 	getFederationMediaCacheStats,
 	getInstances,
 	getLocalInstanceManifest,
+	getOutboxStats,
 	normalizeFederationSettings,
 	pingFederatedInstance,
 	purgeFederationMediaCache,
 	purgeRemoteFeedCache,
+	retryFailedOutboxEvents,
 	revokeFriendship,
 	sendFriendRequest,
 	syncAllFriendDirectories,
@@ -22,13 +24,15 @@ import {
 } from '$lib/server/federation';
 
 export const load: PageServerLoad = async ({ url }) => {
-	const [settings, manifest, instances, cacheConfig, mediaCacheStats] = await Promise.all([
-		getInstanceSettings(),
-		getLocalInstanceManifest(url.origin),
-		getInstances(),
-		getFederationCacheConfig(),
-		getFederationMediaCacheStats()
-	]);
+	const [settings, manifest, instances, cacheConfig, mediaCacheStats, outboxStats] =
+		await Promise.all([
+			getInstanceSettings(),
+			getLocalInstanceManifest(url.origin),
+			getInstances(),
+			getFederationCacheConfig(),
+			getFederationMediaCacheStats(),
+			getOutboxStats()
+		]);
 
 	return {
 		manifest,
@@ -36,7 +40,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		federationEnabled: Boolean(settings.federationSettings?.enabled),
 		instances,
 		cacheConfig,
-		mediaCacheStats
+		mediaCacheStats,
+		outboxStats
 	};
 };
 
@@ -271,6 +276,18 @@ export const actions: Actions = {
 		return {
 			success: true,
 			message: 'Caches des flux distants et médias inter-instances vidés.'
+		};
+	},
+
+	retryOutbox: async ({ request }) => {
+		await requireAdmin(request);
+		const count = await retryFailedOutboxEvents();
+		return {
+			success: true,
+			message:
+				count > 0
+					? `${count} événement(s) en échec remis en file d'envoi.`
+					: 'Aucun événement en échec à relancer.'
 		};
 	}
 };

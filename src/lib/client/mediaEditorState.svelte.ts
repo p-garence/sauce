@@ -1,3 +1,8 @@
+/**
+ * @module client/mediaEditorState
+ * @description État réactif de l'éditeur média/carrousel (ordre des slides, recadrage, filtres et upload).
+ */
+
 type RatioType = '1:1' | '4:5';
 
 // La callback que la page appelante fournit pour recevoir le fichier recadré

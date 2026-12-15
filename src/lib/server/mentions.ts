@@ -1,8 +1,18 @@
+/**
+ * @module server/mentions
+ * @description Détection, vérification des permissions, suggestions et notifications de mentions @pseudo.
+ */
+
 import { db } from '$lib/server/db';
-import { user as userTable, posts } from '$lib/server/db/schema';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { user as userTable, posts, chatParticipants, follows } from '$lib/server/db/schema';
+import { and, eq, ilike, inArray, not, or, sql } from 'drizzle-orm';
 import { sendNotification } from '$lib/server/notifications';
-import { isBlockedBidirectional, canSeePostSql } from '$lib/server/permissions';
+import {
+	assertChatParticipant,
+	isBlockedBidirectional,
+	canSeePostSql,
+	notBlockedSql
+} from '$lib/server/permissions';
 
 /**
  * Extrait les mentions uniques (@username) d'un texte.
@@ -100,4 +110,154 @@ export async function notifyMentions(params: {
 	}
 
 	return notifiedUserIds;
+}
+
+export interface MentionSuggestion {
+	id: string;
+	username: string;
+	name: string | null;
+	image: string | null;
+	isChatMember?: boolean;
+}
+
+/**
+ * Retourne des suggestions d'utilisateurs mentionnables (membres du chat en priorité,
+ * puis personnes suivies, puis recherche globale hors comptes bannis et profils distants privés).
+ */
+export async function getMentionSuggestions(
+	currentUserId: string,
+	q: string,
+	chatId?: string | null
+): Promise<MentionSuggestion[]> {
+	const results: MentionSuggestion[] = [];
+	const seenIds = new Set<string>();
+
+	const allowMentionsCondition = sql`(${userTable.profileVisibility}->>'allowMentions' IS NULL OR ${userTable.profileVisibility}->>'allowMentions' != 'false')`;
+	const notBanned = eq(userTable.isBanned, false);
+	const notBlocked = notBlockedSql(currentUserId, userTable.id);
+
+	// 1. Membres du chat en priorité
+	if (chatId) {
+		await assertChatParticipant(currentUserId, chatId, { allowPendingOrRefusedRead: true });
+
+		const members = await db
+			.select({
+				id: userTable.id,
+				username: userTable.username,
+				name: userTable.name,
+				image: userTable.image
+			})
+			.from(chatParticipants)
+			.innerJoin(userTable, eq(chatParticipants.userId, userTable.id))
+			.where(
+				and(
+					eq(chatParticipants.chatId, chatId),
+					not(eq(chatParticipants.userId, currentUserId)),
+					notBanned,
+					allowMentionsCondition,
+					notBlocked,
+					q ? or(ilike(userTable.username, `${q}%`), ilike(userTable.name, `%${q}%`)) : undefined
+				)
+			)
+			.limit(6);
+
+		for (const m of members) {
+			if (m.username && !seenIds.has(m.id)) {
+				seenIds.add(m.id);
+				results.push({ ...m, username: m.username, isChatMember: true });
+			}
+		}
+	}
+
+	// 2. Personnes suivies
+	if (results.length < 8) {
+		const followed = await db
+			.select({
+				id: userTable.id,
+				username: userTable.username,
+				name: userTable.name,
+				image: userTable.image
+			})
+			.from(follows)
+			.innerJoin(userTable, eq(follows.followingId, userTable.id))
+			.where(
+				and(
+					eq(follows.followerId, currentUserId),
+					eq(follows.status, 'accepted'),
+					notBanned,
+					allowMentionsCondition,
+					notBlocked,
+					q ? or(ilike(userTable.username, `${q}%`), ilike(userTable.name, `%${q}%`)) : undefined
+				)
+			)
+			.limit(8 - results.length);
+
+		for (const u of followed) {
+			if (u.username && !seenIds.has(u.id)) {
+				seenIds.add(u.id);
+				results.push({ ...u, username: u.username });
+			}
+		}
+	}
+
+	// 3. Recherche globale (hors bannis et profils distants privés)
+	if (results.length < 8) {
+		const others = await db
+			.select({
+				id: userTable.id,
+				username: userTable.username,
+				name: userTable.name,
+				image: userTable.image
+			})
+			.from(userTable)
+			.where(
+				and(
+					not(eq(userTable.id, currentUserId)),
+					notBanned,
+					sql`(${userTable.isRemote} = false OR COALESCE((${userTable.profileVisibility}->>'isPublicProfile')::boolean, true) = true)`,
+					allowMentionsCondition,
+					notBlocked,
+					q ? or(ilike(userTable.username, `${q}%`), ilike(userTable.name, `%${q}%`)) : undefined
+				)
+			)
+			.limit(8 - results.length);
+
+		for (const u of others) {
+			if (u.username && !seenIds.has(u.id)) {
+				seenIds.add(u.id);
+				results.push({ ...u, username: u.username });
+			}
+		}
+	}
+
+	return results;
+}
+
+/**
+ * Indique pour une liste de pseudos s'ils existent et autorisent les mentions `@`.
+ */
+export async function getMentionStatuses(usernames: string[]): Promise<Record<string, boolean>> {
+	if (usernames.length === 0) return {};
+
+	const foundUsers = await db.query.user.findMany({
+		where: inArray(sql`LOWER(${userTable.username})`, usernames),
+		columns: {
+			username: true,
+			profileVisibility: true
+		}
+	});
+
+	const statuses: Record<string, boolean> = {};
+	for (const uname of usernames) {
+		statuses[uname] = false;
+	}
+
+	for (const u of foundUsers) {
+		if (u.username) {
+			const lower = u.username.toLowerCase();
+			statuses[lower] = u.profileVisibility?.allowMentions ?? true;
+		}
+	}
+
+	return statuses;
 }

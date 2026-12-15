@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/enums
+ * @description Énumérations PostgreSQL partagées (rôles, visibilités, notifications, fédération).
+ */
+
 import { pgEnum } from 'drizzle-orm/pg-core';
 
 export const consentLevelEnum = pgEnum('consent_level', ['none', 'partial', 'total']);
@@ -18,7 +23,6 @@ export const trustLevelEnum = pgEnum('trust_level', [
 	'banned'
 ]);
 export type TrustLevel = 'fusion' | 'ally' | 'known' | 'accessible' | 'banned';
-export const interactionTypeEnum = pgEnum('interaction_type', ['like', 'view', 'share', 'comment']);
 export const roleEnum = pgEnum('role', ['user', 'admin']);
 export const notificationTypeEnum = pgEnum('notification_type', [
 	'follow',
@@ -50,4 +54,11 @@ export const postVisibilityEnum = pgEnum('post_visibility', [
 	'group',
 	'private',
 	'network'
+]);
+export const commentVisibilityEnum = pgEnum('comment_visibility', [
+	'inherit',
+	'public',
+	'network',
+	'followers',
+	'private'
 ]);

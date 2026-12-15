@@ -13,6 +13,7 @@
 	import type { StoryItem, EmojiItem } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
+	import { splitUserHandle } from '$lib/utils/handle';
 
 	interface Props {
 		currentStory: StoryItem;
@@ -51,6 +52,11 @@
 		onInputFocus,
 		onInputBlur
 	}: Props = $props();
+
+	let authorHandle = $derived(splitUserHandle(authorUsername));
+	let authorDisplayLabel = $derived(
+		authorHandle.domain ? `${authorHandle.username}@${authorHandle.domain}` : authorHandle.username
+	);
 </script>
 
 <footer class="story-footer" style={keyboardOffset > 0 ? `bottom: ${keyboardOffset}px;` : ''}>
@@ -95,7 +101,7 @@
 					type="text"
 					class="reply-input"
 					class:has-send={Boolean(replyText.trim())}
-					placeholder="Répondre à @{authorUsername}..."
+					placeholder="Répondre à {authorDisplayLabel}..."
 					bind:value={replyText}
 					onfocus={onInputFocus}
 					onblur={onInputBlur}
@@ -143,7 +149,7 @@
 				<a
 					href={resolve(`/api/chat/direct/${authorUsername}`)}
 					class="btn-message"
-					title="Envoyer un message à @{authorUsername}"
+					title="Envoyer un message à {authorDisplayLabel}"
 					aria-label="Envoyer un message"
 					onclick={onClose}
 				>

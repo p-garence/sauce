@@ -1,9 +1,16 @@
+/**
+ * @module server/posts/profile
+ * @description Requêtes paginées des publications d'un profil et des publications aimées.
+ */
+
 import { and, sql, eq, lt, gt, or, desc, asc, type SQL } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { posts, postLikes, hiddenPosts, user } from '$lib/server/db/schema';
+import { posts, postLikes, hiddenPosts, user, instances } from '$lib/server/db/schema';
 import type { PostData, PostSortMode } from '$lib/types';
 import type { CursorData } from '../cursor';
 import { getTagsForPosts } from '$lib/server/tags';
+import { fetchRemoteInstanceFeed, mapFederatedPostToPostData } from '$lib/server/federation';
+import { isEphemeralFederatedPostId } from '$lib/server/federation/helpers';
 import { canSeePost, notHidden, formatPosts } from './helpers';
 import { queryPosts } from './feed';
 import type { DbPostRow } from './types';
@@ -20,11 +27,12 @@ import type { DbPostRow } from './types';
  * @param sortMode - Mode de tri ('chrono' | 'popular' | 'oldest')
  */
 export async function getProfilePosts(
-	currentUserId: string,
+	currentUserId: string | null,
 	targetUserId: string,
 	limitCount: number,
 	cursor?: CursorData | null,
-	sortMode: PostSortMode = 'chrono'
+	sortMode: PostSortMode = 'chrono',
+	options?: { fallbackOrigin?: string }
 ): Promise<{ posts: PostData[]; nextCursor: CursorData | null }> {
 	const isTargetSystem = targetUserId === 'server-system-user';
 	const conditions: (SQL | undefined)[] = [
@@ -65,27 +73,91 @@ export async function getProfilePosts(
 		orderByClause = [desc(posts.likesCount), desc(posts.id)];
 	}
 
-	const fetchedPosts = await queryPosts({
+	let fetchedPosts = await queryPosts({
 		where: and(...conditions),
 		limit: limitCount,
-		viewerId: currentUserId,
+		viewerId: currentUserId || '',
 		orderBy: orderByClause
 	});
+
+	// Pour un profil distant sur la 1re page : fusionner les posts matérialisés (PostUpsert, followers, etc.)
+	// avec le flux public de l'instance si celle-ci est une instance amie, sans aucun doublon.
+	if (!cursor && !isTargetSystem) {
+		const targetUser = await db.query.user.findFirst({
+			where: eq(user.id, targetUserId),
+			columns: { isRemote: true, homeDomain: true, username: true, profileVisibility: true }
+		});
+
+		if (
+			targetUser?.isRemote &&
+			targetUser.homeDomain &&
+			targetUser.username &&
+			targetUser.profileVisibility?.isPublicProfile !== false
+		) {
+			const [inst] = await db
+				.select({ friendshipStatus: instances.friendshipStatus, trustLevel: instances.trustLevel })
+				.from(instances)
+				.where(eq(instances.domain, targetUser.homeDomain))
+				.limit(1);
+
+			// Toute instance non bannie peut exposer les publications publiques d'un profil public précis (?author=...)
+			if (!inst || inst.trustLevel !== 'banned') {
+				const localAuthorUsername = targetUser.username.split('@')[0];
+				const remoteItems = await fetchRemoteInstanceFeed({
+					domain: targetUser.homeDomain,
+					limit: Math.max(limitCount, 20),
+					authorUsername: localAuthorUsername,
+					fallbackOrigin: options?.fallbackOrigin
+				}).catch(() => []);
+
+				if (remoteItems.length > 0) {
+					const existingRemoteIds = await db
+						.select({ remotePostId: posts.remotePostId })
+						.from(posts)
+						.where(eq(posts.authorId, targetUserId));
+					const materializedIdSet = new Set(
+						existingRemoteIds.map((r) => r.remotePostId).filter((id): id is string => Boolean(id))
+					);
+
+					const extraEphemeral = remoteItems
+						.filter((item) => !materializedIdSet.has(item.id))
+						.map(mapFederatedPostToPostData);
+
+					if (extraEphemeral.length > 0) {
+						const combined = [...fetchedPosts, ...extraEphemeral];
+						if (sortMode === 'popular') {
+							combined.sort((a, b) => b.likesCount - a.likesCount);
+						} else if (sortMode === 'oldest') {
+							combined.sort(
+								(a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+							);
+						} else {
+							combined.sort(
+								(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+							);
+						}
+						fetchedPosts = combined.slice(0, limitCount);
+					}
+				}
+			}
+		}
+	}
 
 	let nextCursor: CursorData | null = null;
 	if (fetchedPosts.length === limitCount) {
 		const lastPost = fetchedPosts[fetchedPosts.length - 1];
+		if (!isEphemeralFederatedPostId(lastPost.id)) {
+			let lastValue: string | number = lastPost.createdAt.toISOString();
+			if (sortMode === 'popular') {
+				lastValue = lastPost.likesCount;
+			}
 
-		let lastValue: string | number = lastPost.createdAt.toISOString();
-		if (sortMode === 'popular') {
-			lastValue = lastPost.likesCount;
+			nextCursor = {
+				type: `profile_${sortMode}` as CursorData['type'],
+				lastValue,
+				lastId: lastPost.id
+			};
 		}
-
-		nextCursor = {
-			type: `profile_${sortMode}` as CursorData['type'],
-			lastValue,
-			lastId: lastPost.id
-		};
 	}
 	return { posts: fetchedPosts, nextCursor };
 }

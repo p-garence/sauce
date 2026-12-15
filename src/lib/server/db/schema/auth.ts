@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/auth
+ * @description Tables d'authentification et utilisateurs (Better Auth, profils et clés d'invitation).
+ */
+
 import {
 	pgTable,
 	text,

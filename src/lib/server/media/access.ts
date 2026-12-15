@@ -10,6 +10,8 @@ import {
 	stories,
 	messages,
 	chatParticipants,
+	follows,
+	userGroupMembers,
 	user as userTable,
 	iconSets,
 	userSavedIconSets,
@@ -29,28 +31,54 @@ export interface MediaAccessResult {
 	isPublicImmutable: boolean;
 }
 
+async function authorHasAcceptedRemoteFollowerOnDomain(
+	authorId: string,
+	remoteDomain: string
+): Promise<boolean> {
+	const [rel] = await db
+		.select({ followerId: follows.followerId })
+		.from(follows)
+		.innerJoin(userTable, eq(follows.followerId, userTable.id))
+		.where(
+			and(
+				eq(follows.followingId, authorId),
+				eq(follows.status, 'accepted'),
+				eq(userTable.isRemote, true),
+				eq(userTable.homeDomain, remoteDomain)
+			)
+		)
+		.limit(1);
+	return Boolean(rel);
+}
+
+async function groupHasRemoteMemberOnDomain(
+	groupId: string,
+	remoteDomain: string
+): Promise<boolean> {
+	const [rel] = await db
+		.select({ userId: userGroupMembers.userId })
+		.from(userGroupMembers)
+		.innerJoin(userTable, eq(userGroupMembers.userId, userTable.id))
+		.where(
+			and(
+				eq(userGroupMembers.groupId, groupId),
+				eq(userTable.isRemote, true),
+				eq(userTable.homeDomain, remoteDomain)
+			)
+		)
+		.limit(1);
+	return Boolean(rel);
+}
+
 /**
- * Vérifie si un utilisateur (ou visiteur anonyme) est autorisé à accéder à un fichier média.
+ * Vérifie si un utilisateur (ou visiteur anonyme / instance fédérée signée) est autorisé à accéder à un fichier média.
  * Lève une exception HttpError (401 si non authentifié alors que requis, 403 si interdit).
- *
- * Règles appliquées :
- * - Instance privée : Accès strictement réservé aux utilisateurs connectés.
- * - Avatars d'utilisateurs : Publics (ou réseau si instance privée).
- * - Pièces jointes de chat : Privées, réservées aux participants de la conversation.
- * - Publications : Selon la visibilité du post (public, followers, réseau, groupe, privé).
- * - Stories : Selon la visibilité de la story ou si référencée dans une réponse de chat.
- * - Packs d'icônes / émojis : Publics si publiés ou packs par défaut, sinon réservés au créateur ou utilisateur l'ayant enregistré.
- * - Brouillons / nouveaux uploads : Fenêtre de grâce configurée réservée aux utilisateurs connectés.
- *
- * @param filename Nom de base du fichier nettoyé (ex: `uuid.webp`)
- * @param viewerId Identifiant de l'utilisateur connecté ou `null` si visiteur anonyme
- * @param fileMtimeMs Timestamp de modification du fichier sur le disque en millisecondes
- * @returns Informations sur les droits et la politique de mise en cache
  */
 export async function canAccessMediaFile(
 	filename: string,
 	viewerId: string | null,
-	fileMtimeMs: number
+	fileMtimeMs: number,
+	options?: { federatedRequesterDomain?: string | null }
 ): Promise<MediaAccessResult> {
 	const settings = await getInstanceSettings();
 	const isPublicInstance = settings.privacySettings.isPublicInstance !== false;
@@ -59,7 +87,9 @@ export async function canAccessMediaFile(
 		throw error(401, 'Non autorisé. Cette instance est privée.');
 	}
 
+	const federatedDomain = options?.federatedRequesterDomain ?? null;
 	const mediaUrl = `/media/${filename}`;
+	let isRestrictedFederatedAccess = false;
 
 	// A0. Vérification rapide pour les avatars d'utilisateurs
 	const [userWithAvatar] = await db
@@ -69,7 +99,13 @@ export async function canAccessMediaFile(
 		.limit(1);
 	const isAvatar = Boolean(userWithAvatar);
 	if (isAvatar && !viewerId && userWithAvatar?.profileVisibility?.isPublicProfile === false) {
-		throw error(403, 'Accès interdit. Ce profil est privé.');
+		const allowedViaFederation =
+			Boolean(federatedDomain) &&
+			(await authorHasAcceptedRemoteFollowerOnDomain(userWithAvatar.id, federatedDomain!));
+		if (!allowedViaFederation) {
+			throw error(403, 'Accès interdit. Ce profil est privé.');
+		}
+		isRestrictedFederatedAccess = true;
 	}
 
 	let isChatAttachment = false;
@@ -120,16 +156,18 @@ export async function canAccessMediaFile(
 		}
 
 		const [parentPost] = await db
-			.select({ id: posts.id, visibility: posts.visibility })
+			.select({
+				id: posts.id,
+				authorId: posts.authorId,
+				visibility: posts.visibility,
+				groupId: posts.groupId
+			})
 			.from(posts)
 			.where(or(...orConditions))
 			.limit(1);
 
 		if (parentPost) {
 			isPublicPost = parentPost.visibility === 'public';
-			if (!isPublicPost && !viewerId) {
-				throw error(401, 'Non autorisé. Vous devez être connecté pour voir ce média.');
-			}
 			const [visiblePost] = await db
 				.select({ id: posts.id })
 				.from(posts)
@@ -137,7 +175,25 @@ export async function canAccessMediaFile(
 				.limit(1);
 
 			if (!visiblePost) {
-				throw error(403, "Vous n'avez pas accès à ce média.");
+				const allowedViaFederation =
+					!viewerId &&
+					Boolean(federatedDomain) &&
+					(((parentPost.visibility === 'public' || parentPost.visibility === 'followers') &&
+						(await authorHasAcceptedRemoteFollowerOnDomain(
+							parentPost.authorId,
+							federatedDomain!
+						))) ||
+						(parentPost.visibility === 'group' &&
+							Boolean(parentPost.groupId) &&
+							(await groupHasRemoteMemberOnDomain(parentPost.groupId!, federatedDomain!))));
+
+				if (allowedViaFederation) {
+					isRestrictedFederatedAccess = true;
+				} else if (!isPublicPost && !viewerId) {
+					throw error(401, 'Non autorisé. Vous devez être connecté pour voir ce média.');
+				} else {
+					throw error(403, "Vous n'avez pas accès à ce média.");
+				}
 			}
 		}
 
@@ -317,6 +373,7 @@ export async function canAccessMediaFile(
 
 	const isPublicImmutable =
 		isPublicInstance &&
+		!isRestrictedFederatedAccess &&
 		(isAvatar || isPublicPost || isPublicStory || isPublicAsset) &&
 		!isChatAttachment;
 

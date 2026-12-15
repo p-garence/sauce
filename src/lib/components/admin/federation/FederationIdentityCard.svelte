@@ -9,7 +9,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import type { InstanceManifest } from '$lib/server/federation/types';
+	import type { InstanceManifest } from '$lib/types';
 
 	interface Props {
 		manifest: InstanceManifest;

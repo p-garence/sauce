@@ -57,7 +57,7 @@
 	<PageHeader
 		title={data.profile.name}
 		username={data.profile.username}
-		back_location={`/profil/${data.sessionUser.username}`}
+		back_location={`/profil/${data.profile.username}`}
 	>
 		<button
 			type="submit"

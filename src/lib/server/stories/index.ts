@@ -7,4 +7,9 @@ export { canSeeStory, getStoriesFeed, getStoryBundleForStory, getUserStoryBundle
 
 export { createStory, updateStory, deleteStory, cleanupExpiredStories } from './crud';
 
-export { recordStoryView, toggleStoryLike, replyToStory } from './interactions';
+export {
+	recordStoryView,
+	toggleStoryLike,
+	replyToStory,
+	getStoryInteractions
+} from './interactions';

@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema
+ * @description Point d'entrée barrel du schéma Drizzle PostgreSQL.
+ */
+
 export * from './enums';
 export * from './auth';
 export * from './groups';

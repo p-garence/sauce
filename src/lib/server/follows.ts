@@ -1,8 +1,18 @@
+/**
+ * @module server/follows
+ * @description Gestion des abonnements, demandes d'abonnement, statuts relationnels et listes abonnés/abonnements.
+ */
+
 import { db } from '$lib/server/db';
 import { follows, user as userTable, notifications } from '$lib/server/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { sendNotification } from '$lib/server/notifications';
 import { isBlockedBidirectional } from '$lib/server/permissions';
+import {
+	sendFederatedFollowDecision,
+	sendFederatedFollowEvent,
+	sortRequestsByOriginPriority
+} from '$lib/server/federation';
 import type { NotificationPayload } from '$lib/types';
 
 export interface FollowRelationshipStatus {
@@ -15,6 +25,8 @@ export interface UserSummary {
 	username: string | null;
 	name: string | null;
 	image: string | null;
+	isRemote?: boolean;
+	homeDomain?: string | null;
 }
 
 /**
@@ -52,18 +64,26 @@ export async function toggleFollow(
 	}
 
 	let resultingStatus: 'accepted' | 'pending' | 'none' = 'none';
+	let targetIsRemote = false;
 
 	await db.transaction(async (tx) => {
+		const [targetMeta] = await tx
+			.select({
+				isRemote: userTable.isRemote,
+				profileVisibility: userTable.profileVisibility
+			})
+			.from(userTable)
+			.where(eq(userTable.id, targetId));
+
+		targetIsRemote = Boolean(targetMeta?.isRemote);
+
 		if (action === 'follow') {
 			// A. Vérification de la configuration de confidentialité de la cible
-			const [targetUser] = await tx
-				.select({ profileVisibility: userTable.profileVisibility })
-				.from(userTable)
-				.where(eq(userTable.id, targetId));
-
+			// Pour un compte distant, on démarre en 'pending' jusqu'à confirmation FollowAccept
 			const requiresRequest =
-				targetUser?.profileVisibility?.requireFollowRequest ||
-				targetUser?.profileVisibility?.isPublicProfile === false;
+				targetIsRemote ||
+				Boolean(targetMeta?.profileVisibility?.requireFollowRequest) ||
+				targetMeta?.profileVisibility?.isPublicProfile === false;
 			const newStatus = requiresRequest ? 'pending' : 'accepted';
 
 			// B. Insérer le follow (ou demande)
@@ -93,15 +113,17 @@ export async function toggleFollow(
 						.where(eq(userTable.id, targetId));
 				}
 
-				// D. Notification
-				const notif: NotificationPayload = {
-					recipientId: targetId,
-					type: 'follow',
-					actorId: currentUserId,
-					content: requiresRequest ? 'a demandé à vous suivre.' : 'vous suit !',
-					actionState: requiresRequest ? 'pending' : null
-				};
-				sendNotification(notif);
+				// D. Notification locale uniquement pour les cibles locales
+				if (!targetIsRemote) {
+					const notif: NotificationPayload = {
+						recipientId: targetId,
+						type: 'follow',
+						actorId: currentUserId,
+						content: requiresRequest ? 'a demandé à vous suivre.' : 'vous suit !',
+						actionState: requiresRequest ? 'pending' : null
+					};
+					sendNotification(notif);
+				}
 			} else {
 				// Déjà existant
 				const [existing] = await tx
@@ -137,6 +159,14 @@ export async function toggleFollow(
 		}
 	});
 
+	if (targetIsRemote) {
+		void sendFederatedFollowEvent({
+			followerId: currentUserId,
+			targetId,
+			action
+		}).catch((err) => console.error('[Federation] Erreur envoi follow:', err));
+	}
+
 	return { success: true, status: resultingStatus };
 }
 
@@ -148,7 +178,15 @@ export async function manageFollowRequest(
 	followerId: string,
 	action: 'accept' | 'refuse'
 ): Promise<{ success: boolean }> {
+	let followerIsRemote = false;
+
 	await db.transaction(async (tx) => {
+		const [followerMeta] = await tx
+			.select({ isRemote: userTable.isRemote })
+			.from(userTable)
+			.where(eq(userTable.id, followerId));
+		followerIsRemote = Boolean(followerMeta?.isRemote);
+
 		// Modifier la notification
 		await tx
 			.update(notifications)
@@ -185,12 +223,14 @@ export async function manageFollowRequest(
 					.set({ followersCount: sql`${userTable.followersCount} + 1` })
 					.where(eq(userTable.id, currentUserId));
 
-				sendNotification({
-					recipientId: followerId,
-					type: 'follow',
-					actorId: currentUserId,
-					content: "a accepté votre demande d'abonnement."
-				});
+				if (!followerIsRemote) {
+					sendNotification({
+						recipientId: followerId,
+						type: 'follow',
+						actorId: currentUserId,
+						content: "a accepté votre demande d'abonnement."
+					});
+				}
 			}
 		} else if (action === 'refuse') {
 			await tx
@@ -204,6 +244,14 @@ export async function manageFollowRequest(
 				);
 		}
 	});
+
+	if (followerIsRemote) {
+		void sendFederatedFollowDecision({
+			targetLocalUserId: currentUserId,
+			remoteFollowerId: followerId,
+			action
+		}).catch((err) => console.error('[Federation] Erreur envoi décision follow:', err));
+	}
 
 	return { success: true };
 }
@@ -241,22 +289,26 @@ export async function getFollowers(userId: string): Promise<UserSummary[]> {
 }
 
 /**
- * Get pending follow requests for a user (with request timestamp).
+ * Get pending follow requests for a user (sorted: local -> friend instances -> external instances).
  */
 export async function getPendingFollowRequests(
 	userId: string
-): Promise<(UserSummary & { createdAt: Date })[]> {
-	return db
+): Promise<(UserSummary & { createdAt: Date; originTier: 'local' | 'friend' | 'external' })[]> {
+	const rows = await db
 		.select({
 			id: userTable.id,
 			username: userTable.username,
 			name: userTable.name,
 			image: userTable.image,
+			isRemote: userTable.isRemote,
+			homeDomain: userTable.homeDomain,
 			createdAt: follows.createdAt
 		})
 		.from(follows)
 		.innerJoin(userTable, eq(follows.followerId, userTable.id))
 		.where(and(eq(follows.followingId, userId), eq(follows.status, 'pending')));
+
+	return sortRequestsByOriginPriority(rows);
 }
 
 /**

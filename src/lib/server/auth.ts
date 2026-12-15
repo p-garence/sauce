@@ -1,3 +1,8 @@
+/**
+ * @module server/auth
+ * @description Configuration Better Auth, sessions serveur/API et génération de codes d'invitation.
+ */
+
 import { env } from '$env/dynamic/private';
 import { betterAuth } from 'better-auth/minimal';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';

@@ -1,17 +1,31 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { getPostById } from '$lib/server/posts';
 import { isValidUuid } from '$lib/utils/validation';
-import { db } from '$lib/server/db';
-import { notifications } from '$lib/server/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { isEphemeralFederatedPostId, resolveLocalOrFederatedPostId } from '$lib/server/federation';
+import { markEntityNotificationsAsRead } from '$lib/server/notifications';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params, parent }) => {
+export const load: PageServerLoad = async ({ params, parent, url }) => {
+	const { sessionUser } = await parent();
+
+	if (isEphemeralFederatedPostId(params.id)) {
+		if (!sessionUser) {
+			throw redirect(302, `/login?redirectTo=${encodeURIComponent(url.pathname)}`);
+		}
+		const resolved = await resolveLocalOrFederatedPostId(params.id, {
+			fallbackOrigin: url.origin,
+			forceRefresh: true
+		});
+		if (!resolved?.materializedPostId) {
+			throw error(404, 'Publication distante introuvable ou non publique.');
+		}
+		throw redirect(302, `/post/${resolved.materializedPostId}`);
+	}
+
 	if (!isValidUuid(params.id)) {
 		throw error(404, "Post introuvable ou vous n'avez pas les droits pour le voir.");
 	}
 
-	const { sessionUser } = await parent();
 	const post = await getPostById(params.id, sessionUser?.id ?? null);
 
 	if (!post) {
@@ -19,16 +33,9 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	}
 
 	if (sessionUser) {
-		db.update(notifications)
-			.set({ isRead: true })
-			.where(
-				and(
-					eq(notifications.recipientId, sessionUser.id),
-					eq(notifications.entityId, params.id),
-					eq(notifications.isRead, false)
-				)
-			)
-			.catch((e) => console.error('[PostRead] Erreur notifications lues:', e));
+		void markEntityNotificationsAsRead(sessionUser.id, params.id).catch((e) =>
+			console.error('[PostRead] Erreur notifications lues:', e)
+		);
 	}
 
 	return {

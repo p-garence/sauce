@@ -8,7 +8,7 @@
 	 * - Orchestrer la gestion et sélection des packs d'émojis par défaut (AdminEmojisManager)
 	 */
 	import type { EmojiSet, IconSet } from '$lib/types';
-	import type { InstanceSettingsData } from '$lib/server/instanceSettings';
+	import type { InstanceSettingsData } from '$lib/types';
 	import AdminIconsManager from './AdminIconsManager.svelte';
 	import AdminEmojisManager from './AdminEmojisManager.svelte';
 

@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/posts
+ * @description Tables des publications, likes, vues et publications masquées.
+ */
+
 import {
 	pgTable,
 	uuid,
@@ -9,12 +14,13 @@ import {
 	jsonb,
 	primaryKey,
 	type AnyPgColumn,
-	index
+	index,
+	uniqueIndex
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 import { iconSets } from './icons';
 import { emojiSets } from './emojis';
-import { postTypeEnum, interactionTypeEnum, postVisibilityEnum } from './enums';
+import { postTypeEnum, postVisibilityEnum, commentVisibilityEnum } from './enums';
 
 export const posts = pgTable(
 	'posts',
@@ -29,10 +35,13 @@ export const posts = pgTable(
 		iconSetId: uuid('icon_set_id').references(() => iconSets.id, { onDelete: 'set null' }),
 		emojiSetId: uuid('emoji_set_id').references(() => emojiSets.id, { onDelete: 'set null' }),
 		visibility: postVisibilityEnum('visibility').default('public').notNull(),
+		commentVisibility: commentVisibilityEnum('comment_visibility').default('inherit').notNull(),
 		groupId: text('group_id'),
 		expiresAt: timestamp('expires_at'),
 		isFederated: boolean('is_federated').default(false).notNull(),
 		isSystem: boolean('is_system').default(false).notNull(),
+		sourceDomain: varchar('source_domain', { length: 255 }),
+		remotePostId: varchar('remote_post_id', { length: 255 }),
 		originalUrl: varchar('original_url', { length: 512 }),
 		likesCount: integer('likes_count').default(0).notNull(),
 		commentsCount: integer('comments_count').default(0).notNull(),
@@ -48,7 +57,8 @@ export const posts = pgTable(
 		index('posts_visibility_idx').on(t.visibility),
 		index('posts_created_at_id_idx').on(t.createdAt.desc(), t.id.desc()),
 		index('posts_author_created_id_idx').on(t.authorId, t.createdAt.desc(), t.id.desc()),
-		index('posts_likes_id_idx').on(t.likesCount.desc(), t.id.desc())
+		index('posts_likes_id_idx').on(t.likesCount.desc(), t.id.desc()),
+		uniqueIndex('posts_source_remote_uidx').on(t.sourceDomain, t.remotePostId)
 	]
 );
 
@@ -65,6 +75,9 @@ export const comments = pgTable(
 		parentId: uuid('parent_id').references((): AnyPgColumn => comments.id, { onDelete: 'cascade' }),
 		content: text('content').notNull(),
 		likesCount: integer('likes_count').default(0).notNull(),
+		sourceDomain: varchar('source_domain', { length: 255 }),
+		remoteCommentId: varchar('remote_comment_id', { length: 255 }),
+		revokedRemotelyAt: timestamp('revoked_remotely_at'),
 		createdAt: timestamp('created_at').defaultNow().notNull(),
 		updatedAt: timestamp('updated_at')
 			.defaultNow()
@@ -74,7 +87,8 @@ export const comments = pgTable(
 	(table) => [
 		index('comments_post_id_idx').on(table.postId),
 		index('comments_author_id_idx').on(table.authorId),
-		index('comments_post_created_idx').on(table.postId, table.createdAt.asc())
+		index('comments_post_created_idx').on(table.postId, table.createdAt.asc()),
+		uniqueIndex('comments_source_remote_uidx').on(table.sourceDomain, table.remoteCommentId)
 	]
 );
 
@@ -138,15 +152,19 @@ export const postViews = pgTable(
 	(t) => [primaryKey({ columns: [t.userId, t.postId] })]
 );
 
-export const interactions = pgTable('interactions', {
-	id: uuid('id').defaultRandom().primaryKey(),
-	userId: text('user_id')
-		.references(() => user.id, { onDelete: 'cascade' })
-		.notNull(),
-	postId: uuid('post_id')
-		.references(() => posts.id, { onDelete: 'cascade' })
-		.notNull(),
-	type: interactionTypeEnum('type').notNull(),
-	watchTimeSeconds: integer('watch_time_seconds').default(0),
-	createdAt: timestamp('created_at').defaultNow().notNull()
-});
+export const federatedPostRecipients = pgTable(
+	'federated_post_recipients',
+	{
+		postId: uuid('post_id')
+			.references(() => posts.id, { onDelete: 'cascade' })
+			.notNull(),
+		userId: text('user_id')
+			.references(() => user.id, { onDelete: 'cascade' })
+			.notNull(),
+		createdAt: timestamp('created_at').defaultNow().notNull()
+	},
+	(t) => [
+		primaryKey({ columns: [t.postId, t.userId] }),
+		index('federated_post_recipients_user_idx').on(t.userId)
+	]
+);

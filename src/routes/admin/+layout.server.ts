@@ -1,9 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { user as userTable } from '$lib/server/db/schema';
+import { getUserById } from '$lib/server/users';
 import type { User } from '$lib/types';
-import { eq } from 'drizzle-orm';
 
 export const load: LayoutServerLoad = async ({ parent }) => {
 	// 1. On récupère la session de base fournie par le layout racine
@@ -13,12 +11,8 @@ export const load: LayoutServerLoad = async ({ parent }) => {
 		throw redirect(302, '/login');
 	}
 
-	// 2. On récupère notre utilisateur complet depuis notre table
-	const [dbUser] = await db
-		.select()
-		.from(userTable)
-		.where(eq(userTable.id, session.user.id))
-		.limit(1);
+	// 2. On récupère notre utilisateur complet depuis le service users
+	const dbUser = await getUserById(session.user.id);
 
 	if (!dbUser) {
 		throw redirect(302, '/login');

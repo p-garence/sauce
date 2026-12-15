@@ -223,6 +223,7 @@
 			console.error('Erreur rafraîchissement flux:', e);
 		} finally {
 			// On met à jour les données du layout (stories, notifs) en arrière-plan
+			window.dispatchEvent(new CustomEvent('stories:refresh'));
 			invalidateAll().catch(() => {});
 			isRefreshing = false;
 		}

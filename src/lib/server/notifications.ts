@@ -1,6 +1,11 @@
+/**
+ * @module server/notifications
+ * @description Création, lecture, marquage, diffusion temps réel (SSE/Postgres NOTIFY) et Web Push des notifications.
+ */
+
 import { db, client } from '$lib/server/db';
 import { notifications, user as userTable } from '$lib/server/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc, lt, sql } from 'drizzle-orm';
 import type {
 	AppNotification,
 	NotificationActorData,
@@ -109,6 +114,10 @@ function sendPushForNotification(
 		.catch((err) => console.error('[PushNotification] Erreur lecture destinataire:', err));
 }
 
+/**
+ * Enregistre une notification en base (avec déduplication pour les likes),
+ * la diffuse en temps réel via Postgres NOTIFY (SSE) et déclenche une notification Web Push.
+ */
 export async function sendNotification(payload: NotificationPayload) {
 	if (payload.recipientId === payload.actorId) return;
 
@@ -312,4 +321,125 @@ export async function broadcastSystemNotification(payload: { postId: string; mes
 			}
 		}).catch(console.error);
 	}
+}
+
+/**
+ * Récupère une page paginée des notifications d'un utilisateur ainsi que son compteur total de non-lues
+ * (calculé uniquement sur la première page).
+ */
+export async function getUserNotifications(
+	userId: string,
+	limit: number,
+	cursorDate?: Date | null
+) {
+	let totalUnreadCount = 0;
+	if (!cursorDate) {
+		const countResult = await db.execute(sql`
+			SELECT COUNT(*) as count
+			FROM ${notifications}
+			WHERE recipient_id = ${userId} AND is_read = false
+		`);
+		totalUnreadCount = Number(countResult[0]?.count || 0);
+	}
+
+	const whereClause = cursorDate
+		? and(eq(notifications.recipientId, userId), lt(notifications.createdAt, cursorDate))
+		: eq(notifications.recipientId, userId);
+
+	const notifs = await db.query.notifications.findMany({
+		where: whereClause,
+		with: { actor: { columns: { username: true, name: true, image: true } } },
+		orderBy: [desc(notifications.createdAt)],
+		limit: limit + 1
+	});
+
+	const hasMore = notifs.length > limit;
+	const results = hasMore ? notifs.slice(0, limit) : notifs;
+
+	return {
+		notifications: results,
+		hasMore,
+		unreadCount: totalUnreadCount
+	};
+}
+
+/**
+ * Marque comme lue une notification spécifique (si `specificId` est fourni) ou toutes les notifications
+ * de l'utilisateur, puis purge en arrière-plan les notifications lues de plus de 7 jours.
+ */
+export async function markNotificationsAsRead(userId: string, specificId?: string | null) {
+	if (specificId) {
+		await db
+			.update(notifications)
+			.set({ isRead: true })
+			.where(and(eq(notifications.id, specificId), eq(notifications.recipientId, userId)));
+	} else {
+		await db
+			.update(notifications)
+			.set({ isRead: true })
+			.where(eq(notifications.recipientId, userId));
+	}
+
+	const oneWeekAgo = new Date();
+	oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+	db.delete(notifications)
+		.where(
+			and(
+				eq(notifications.recipientId, userId),
+				eq(notifications.isRead, true),
+				lt(notifications.createdAt, oneWeekAgo)
+			)
+		)
+		.catch((e) => console.error('Erreur nettoyage notifs:', e));
+}
+
+/**
+ * Marque comme lues toutes les notifications non lues liées à une entité donnée (ex: post, story, chat).
+ */
+export async function markEntityNotificationsAsRead(userId: string, entityId: string) {
+	await db
+		.update(notifications)
+		.set({ isRead: true })
+		.where(
+			and(
+				eq(notifications.recipientId, userId),
+				eq(notifications.entityId, entityId),
+				eq(notifications.isRead, false)
+			)
+		);
+}
+
+/**
+ * Marque comme lues toutes les notifications de type `follow` non lues d'un utilisateur.
+ */
+export async function markFollowNotificationsAsRead(userId: string) {
+	await db
+		.update(notifications)
+		.set({ isRead: true })
+		.where(
+			and(
+				eq(notifications.recipientId, userId),
+				eq(notifications.type, 'follow'),
+				eq(notifications.isRead, false)
+			)
+		);
+}
+
+/**
+ * Supprime définitivement toutes les notifications d'un utilisateur.
+ */
+export async function clearAllNotifications(userId: string) {
+	await db.delete(notifications).where(eq(notifications.recipientId, userId));
+}
+
+/**
+ * Ouvre une écoute PostgreSQL `LISTEN` sur le canal temps réel dédié à un utilisateur.
+ */
+export async function listenUserEventStream(
+	userId: string,
+	onPayload: (payload: string) => void
+): Promise<{ unlisten: () => Promise<void> }> {
+	const channelName = `events_user_${userId.replace(/-/g, '_')}`;
+	return client.listen(channelName, onPayload);
 }

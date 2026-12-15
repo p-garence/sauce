@@ -1,3 +1,8 @@
+/**
+ * @module server/media
+ * @description Point d'entrée barrel du domaine médias (stockage, traitement, quotas et orphelins).
+ */
+
 export * from './config';
 export * from './processing';
 export * from './storage';

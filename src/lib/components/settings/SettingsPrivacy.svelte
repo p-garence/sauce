@@ -39,9 +39,18 @@
 		groups?: UserGroup[];
 		/** Utilisateurs bloqués par l'utilisateur connecté */
 		blockedUsers?: BlockedUserItem[];
+		/** Nombre d'anciens commentaires externes révoqués lors d'un passage en profil privé */
+		revokedExternalCommentsCount?: number;
 	}
 
-	let { user, form, groups = [], blockedUsers = [] }: Props = $props();
+	let {
+		user,
+		form,
+		groups = [],
+		blockedUsers = [],
+		revokedExternalCommentsCount = 0
+	}: Props = $props();
+	let isRestoringComments = $state(false);
 
 	let userGroups = $derived(
 		groups && groups.length > 0 ? groups : (page.data?.userGroups as UserGroup[]) || []
@@ -184,6 +193,38 @@
 	</SettingsCard>
 </form>
 
+{#if isPublicProfile && revokedExternalCommentsCount > 0}
+	<SettingsCard
+		title="Commentaires sur d'autres instances"
+		description="Lors de votre passage en profil privé, vos commentaires sur d'autres instances ont été retirés là-bas mais conservés en local."
+	>
+		<form
+			method="POST"
+			action="?/restoreExternalComments"
+			class="restore-comments-form"
+			use:enhance={() => {
+				isRestoringComments = true;
+				return async ({ update }) => {
+					await update();
+					isRestoringComments = false;
+				};
+			}}
+		>
+			<p class="restore-info">
+				{revokedExternalCommentsCount} ancien{revokedExternalCommentsCount > 1 ? 's' : ''} commentaire{revokedExternalCommentsCount >
+				1
+					? 's'
+					: ''} disponible{revokedExternalCommentsCount > 1 ? 's' : ''}.
+			</p>
+			<button type="submit" class="btn-restore-comments" disabled={isRestoringComments}>
+				{isRestoringComments
+					? 'Republication...'
+					: 'Republier mes anciens commentaires sur les autres instances'}
+			</button>
+		</form>
+	</SettingsCard>
+{/if}
+
 <!-- BLOC 2 : Actions rétroactives -->
 <PrivacyRetroactiveCard {userGroups} />
 
@@ -207,5 +248,30 @@
 		background: #fee2e2;
 		color: #dc2626;
 		border-color: #fecaca;
+	}
+	.restore-comments-form {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.restore-info {
+		margin: 0;
+		font-size: 0.9rem;
+		color: #475569;
+	}
+	.btn-restore-comments {
+		align-self: flex-start;
+		padding: 9px 14px;
+		border-radius: 8px;
+		border: 1px solid #0f172a;
+		background: #0f172a;
+		color: #ffffff;
+		font-size: 0.88rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.btn-restore-comments:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
 	}
 </style>

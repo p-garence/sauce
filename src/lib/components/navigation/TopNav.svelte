@@ -7,7 +7,16 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import NotificationMenu from '$lib/components/navigation/NotificationMenu.svelte';
+	import Icon from '$lib/components/ui/Icon.svelte';
 	import type { Snippet } from 'svelte';
+
+	interface FeedOption {
+		id: string;
+		name: string;
+		source?: string | null;
+		sortMode?: string | null;
+	}
+
 	// 1. Les props permettent d'adapter le centre du Header selon la page
 	let {
 		title,
@@ -20,7 +29,7 @@
 	}: {
 		title?: string;
 		showFeedSelector?: boolean;
-		feeds?: { id: string; name: string }[];
+		feeds?: FeedOption[];
 		selectedFeed?: string;
 		isChangingFeed?: boolean;
 		onFeedChange?: (feedId: string) => void;
@@ -28,12 +37,51 @@
 	} = $props();
 
 	let user = $derived(page.data.sessionUser);
+	let isFeedMenuOpen = $state(false);
+	let menuWrapperRef = $state<HTMLDivElement | null>(null);
 
-	function handleSelectChange(e: Event) {
-		const target = e.target as HTMLSelectElement;
-		if (onFeedChange) onFeedChange(target.value);
+	let activeFeed = $derived(feeds.find((f) => f.id === selectedFeed) || feeds[0] || null);
+
+	function getSourceShortLabel(source?: string | null): string {
+		switch (source) {
+			case 'friends_network':
+				return 'Fédération';
+			case 'following':
+				return 'Abonnements';
+			case 'groups':
+				return 'Groupes';
+			case 'blend':
+				return 'Fusion';
+			case 'rss':
+				return 'RSS';
+			case 'public':
+			default:
+				return 'Mon instance';
+		}
+	}
+
+	function selectFeed(feedId: string) {
+		isFeedMenuOpen = false;
+		if (onFeedChange && feedId !== selectedFeed) {
+			onFeedChange(feedId);
+		}
+	}
+
+	function handleWindowClick(e: MouseEvent) {
+		if (!isFeedMenuOpen) return;
+		if (menuWrapperRef && !menuWrapperRef.contains(e.target as Node)) {
+			isFeedMenuOpen = false;
+		}
+	}
+
+	function handleWindowKeydown(e: KeyboardEvent) {
+		if (isFeedMenuOpen && e.key === 'Escape') {
+			isFeedMenuOpen = false;
+		}
 	}
 </script>
+
+<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
 
 <header class="top-nav">
 	<!-- GAUCHE : L'utilisateur -->
@@ -45,23 +93,68 @@
 				<div class="placeholder">{user.username?.charAt(0).toUpperCase() || '?'}</div>
 			{/if}
 		</div>
-		<span class="username">@{user.username || 'Profil'}</span>
+		<span class="username">{user.username || 'Profil'}</span>
 	</a>
 
 	<!-- CENTRE : Sélecteur de flux OU Titre de la page -->
 	<div class="center-content">
 		{#if showFeedSelector}
-			<select
-				value={selectedFeed}
-				onchange={handleSelectChange}
-				disabled={isChangingFeed}
-				class:loading={isChangingFeed}
-				class="feed-selector"
-			>
-				{#each feeds as feed (feed.id)}
-					<option value={feed.id}>{feed.name}</option>
-				{/each}
-			</select>
+			<div class="feed-selector-wrapper" bind:this={menuWrapperRef}>
+				<button
+					type="button"
+					class="feed-selector"
+					class:loading={isChangingFeed}
+					class:open={isFeedMenuOpen}
+					disabled={isChangingFeed}
+					aria-haspopup="listbox"
+					aria-expanded={isFeedMenuOpen}
+					onclick={() => (isFeedMenuOpen = !isFeedMenuOpen)}
+				>
+					<span class="feed-selector-label">{activeFeed?.name || 'Flux'}</span>
+					<span class="feed-selector-chevron" aria-hidden="true">▾</span>
+				</button>
+
+				{#if isFeedMenuOpen}
+					<div class="feed-dropdown" role="listbox" aria-label="Choisir un flux">
+						<div class="feed-dropdown-list">
+							{#each feeds as feed (feed.id)}
+								{@const isSelected = feed.id === selectedFeed}
+								<button
+									type="button"
+									role="option"
+									aria-selected={isSelected}
+									class="feed-option"
+									class:active={isSelected}
+									onclick={() => selectFeed(feed.id)}
+								>
+									<span class="feed-option-main">
+										<span class="feed-option-name">{feed.name}</span>
+										{#if feed.source}
+											<span class="feed-option-source">{getSourceShortLabel(feed.source)}</span>
+										{/if}
+									</span>
+									{#if isSelected}
+										<span class="feed-option-check" aria-hidden="true">✓</span>
+									{/if}
+								</button>
+							{/each}
+						</div>
+
+						<div class="feed-dropdown-footer">
+							<!-- eslint-disable svelte/no-navigation-without-resolve -->
+							<a
+								href={`${resolve('/parametres')}?tab=feeds`}
+								class="feed-manage-link"
+								onclick={() => (isFeedMenuOpen = false)}
+							>
+								<Icon name="nav.settings" size={14} />
+								<span>Gérer mes flux</span>
+							</a>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
+						</div>
+					</div>
+				{/if}
+			</div>
 		{:else if title}
 			<h2 class="page-title">{title}</h2>
 		{/if}
@@ -171,29 +264,143 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.feed-selector-wrapper {
+		position: relative;
+		max-width: 100%;
+		display: flex;
+		justify-content: center;
+	}
 	.feed-selector {
-		appearance: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 		background-color: var(--bg-default, #f0f0f0);
-		border: none;
-		padding: 6px 28px 6px 12px;
-		border-radius: 6px;
-		font-weight: bold;
+		border: 1px solid transparent;
+		padding: 6px 12px;
+		border-radius: 8px;
+		font-weight: 700;
 		font-size: 0.9rem;
 		color: var(--text-default, #1a1a1a);
 		cursor: pointer;
-		outline: none;
 		max-width: 100%;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-		background-repeat: no-repeat;
-		background-position: right 8px center;
-		background-size: 16px;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.feed-selector:hover,
+	.feed-selector.open {
+		background-color: var(--border-color, #e5e7eb);
 	}
 	.feed-selector.loading {
 		opacity: 0.5;
 		cursor: wait;
+	}
+	.feed-selector-label {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.feed-selector-chevron {
+		font-size: 0.78rem;
+		opacity: 0.7;
+		flex-shrink: 0;
+		transition: transform 0.15s ease;
+	}
+	.feed-selector.open .feed-selector-chevron {
+		transform: rotate(180deg);
+	}
+
+	.feed-dropdown {
+		position: absolute;
+		top: calc(100% + 6px);
+		left: 50%;
+		transform: translateX(-50%);
+		min-width: 220px;
+		max-width: min(300px, calc(100vw - 24px));
+		background: var(--bg-surface, #ffffff);
+		border: 1px solid var(--border-color, #e2e8f0);
+		border-radius: 12px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+		overflow: hidden;
+		z-index: calc(var(--z-nav, 100) + 10);
+	}
+	.feed-dropdown-list {
+		max-height: 280px;
+		overflow-y: auto;
+		padding: 4px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.feed-option {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 8px 10px;
+		border: none;
+		border-radius: 8px;
+		background: transparent;
+		text-align: left;
+		cursor: pointer;
+		color: var(--text-default, #1a1a1a);
+		transition: background-color 0.12s ease;
+	}
+	.feed-option:hover {
+		background: var(--bg-default, #f3f4f6);
+	}
+	.feed-option.active {
+		background: rgba(14, 165, 233, 0.1);
+		color: var(--primary, #0284c7);
+	}
+	.feed-option-main {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		gap: 1px;
+	}
+	.feed-option-name {
+		font-size: 0.9rem;
+		font-weight: 600;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.feed-option-source {
+		font-size: 0.72rem;
+		color: var(--text-muted, #64748b);
+	}
+	.feed-option.active .feed-option-source {
+		color: var(--primary, #0284c7);
+		opacity: 0.85;
+	}
+	.feed-option-check {
+		font-size: 0.85rem;
+		font-weight: 700;
+		flex-shrink: 0;
+	}
+	.feed-dropdown-footer {
+		border-top: 1px solid var(--border-color, #eaeaea);
+		padding: 4px;
+	}
+	.feed-manage-link {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 10px;
+		border-radius: 8px;
+		text-decoration: none;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-muted, #475569);
+		transition:
+			background-color 0.12s ease,
+			color 0.12s ease;
+	}
+	.feed-manage-link:hover {
+		background: var(--bg-default, #f3f4f6);
+		color: var(--text-default, #1a1a1a);
 	}
 
 	/* DROITE */

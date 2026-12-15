@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/feeds
+ * @description Table des flux personnalisés par utilisateur.
+ */
+
 import {
 	pgTable,
 	uuid,

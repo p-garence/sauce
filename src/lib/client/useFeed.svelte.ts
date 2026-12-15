@@ -1,3 +1,8 @@
+/**
+ * @module client/useFeed
+ * @description Composable Svelte 5 gérant la pagination infinie, le tri et le cache d'un flux de publications.
+ */
+
 import { saveProfileState, getProfileState } from './profileMemory.svelte';
 import { saveMainFeedState, getMainFeedState } from './feedMemory.svelte';
 import type { PostData, PostSortMode, SerializedPost } from '$lib/types';
@@ -14,7 +19,9 @@ type FeedOptions = {
 	loadNumber: number;
 };
 
-// This function acts as a reusable state container for any feed
+/**
+ * Initialise un contrôleur réactif de flux (publications, curseur, chargement progressif et persistance en cache).
+ */
 export function useFeed(optionsParam: FeedOptions | (() => FeedOptions)) {
 	const getOpts = typeof optionsParam === 'function' ? optionsParam : () => optionsParam;
 	const initial = getOpts();
@@ -31,10 +38,6 @@ export function useFeed(optionsParam: FeedOptions | (() => FeedOptions)) {
 	} else if (initial.feedType === 'flux') {
 		cache = getMainFeedState(initial.feedId || '');
 	}
-
-	console.log(
-		`Init Feed for ${initial.username || initial.feedId || 'flux'} ${initial.feedType} from ${cache?.posts ? 'cache:' + cache?.posts.length : 'server:' + initial.initialPosts.length}`
-	);
 
 	// 2. Initialize state
 	let posts = $state<PostData[]>(cache?.posts || initial.initialPosts);
@@ -55,8 +58,6 @@ export function useFeed(optionsParam: FeedOptions | (() => FeedOptions)) {
 		if (isLoadingMore || !nextCursor) return;
 		isLoadingMore = true;
 
-		console.log(`Load More Feed for ${opts.username} ${opts.feedType}`);
-
 		try {
 			let url = '';
 
@@ -74,8 +75,6 @@ export function useFeed(optionsParam: FeedOptions | (() => FeedOptions)) {
 					...p,
 					createdAt: new SvelteDate(p.createdAt)
 				}));
-
-				console.log(`Loaded ${formattedPosts.length}`);
 
 				posts = [...posts, ...formattedPosts];
 				nextCursor = json.nextCursor;
@@ -102,7 +101,6 @@ export function useFeed(optionsParam: FeedOptions | (() => FeedOptions)) {
 	// A helper to manually reset the feed (useful when changing sort mode or refreshing)
 	function reset(newPosts: PostData[], newCursor: string | null) {
 		const opts = getOpts();
-		console.log(`Reset Feed for ${opts.username || opts.feedId || 'flux'} ${opts.feedType}`);
 
 		posts = newPosts;
 		nextCursor = newCursor;

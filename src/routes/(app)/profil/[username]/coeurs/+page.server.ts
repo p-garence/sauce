@@ -1,7 +1,5 @@
-import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
+import { error, redirect } from '@sveltejs/kit';
+import { getUserByUsername } from '$lib/server/users';
 import { getLikedPosts } from '$lib/server/posts';
 import { encodeCursor } from '$lib/server/cursor';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
@@ -10,10 +8,9 @@ import type { PostSortMode } from '$lib/types';
 
 export const load: PageServerLoad = async ({ params, parent, url }) => {
 	const { sessionUser } = await parent();
+	if (!sessionUser) throw redirect(302, '/login');
 
-	const targetUser = await db.query.user.findFirst({
-		where: eq(user.username, params.username)
-	});
+	const targetUser = await getUserByUsername(params.username);
 
 	if (!targetUser) throw error(404, 'Utilisateur introuvable');
 	if (sessionUser.id !== targetUser.id) {

@@ -1,18 +1,7 @@
 import { requireSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { user, userGroups, userGroupMembers, userFeeds } from '$lib/server/db/schema';
-import { eq, sql } from 'drizzle-orm';
 import { fail, redirect } from '@sveltejs/kit';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import type { Actions, PageServerLoad } from './$types';
-import type {
-	User,
-	UserGroup,
-	DefaultFeedConfig,
-	FeedSource,
-	FeedSortMode,
-	FeedTimeWindow
-} from '$lib/types';
 import {
 	getUserFeeds,
 	createUserFeed,
@@ -21,72 +10,28 @@ import {
 	parseFeedFormData
 } from '$lib/server/flux';
 import { getTrendingTags } from '$lib/server/tags';
+import { getUserById, ensureDefaultUserGroupsAndList, completeUserSetup } from '$lib/server/users';
 
 export const load: PageServerLoad = async ({ request }) => {
 	const session = await requireSession(request);
 
-	// 1. Récupération de l'utilisateur complet depuis la base de données
-	const [dbUser] = await db.select().from(user).where(eq(user.id, session.user.id)).limit(1);
-
+	const dbUser = await getUserById(session.user.id);
 	if (!dbUser) {
 		throw redirect(302, '/login');
 	}
 
-	// 2. Si la configuration est déjà terminée, redirection vers le flux principal
 	if (dbUser.hasCompletedSetup) {
 		throw redirect(302, '/flux');
 	}
 
 	const settings = await getInstanceSettings();
+	const myGroups = await ensureDefaultUserGroupsAndList(session.user.id);
 
-	// 3. S'assurer que le groupe par défaut existe
-	const existingGroups = await db
-		.select({ id: userGroups.id })
-		.from(userGroups)
-		.where(eq(userGroups.ownerId, session.user.id))
-		.limit(1);
-
-	if (existingGroups.length === 0) {
-		const defaultGroups =
-			settings.contentDefaults.defaultGroups && settings.contentDefaults.defaultGroups.length > 0
-				? settings.contentDefaults.defaultGroups
-				: [
-						{
-							name: settings.contentDefaults.defaultGroupName || 'Amis proches',
-							color: settings.contentDefaults.defaultGroupColor || '#10b981'
-						}
-					];
-
-		await db.insert(userGroups).values(
-			defaultGroups.map((g) => ({
-				ownerId: session.user.id,
-				name: g.name,
-				color: g.color || '#10b981'
-			}))
-		);
-	}
-
-	const myGroups: UserGroup[] = await db
-		.select({
-			id: userGroups.id,
-			name: userGroups.name,
-			icon: userGroups.icon,
-			color: userGroups.color,
-			membersCount: sql<number>`count(${userGroupMembers.userId})::int`
-		})
-		.from(userGroups)
-		.leftJoin(userGroupMembers, eq(userGroups.id, userGroupMembers.groupId))
-		.where(eq(userGroups.ownerId, session.user.id))
-		.groupBy(userGroups.id)
-		.orderBy(userGroups.createdAt);
-
-	// 4. Récupérer les flux (initialise automatiquement le flux par défaut si inexistant)
 	const { feeds: myFeeds, activeFeedId } = await getUserFeeds(
 		session.user.id,
 		dbUser.activeFeedId as string | null
 	);
 
-	// 5. Récupérer les tags populaires pour les suggestions
 	const trendingTags = await getTrendingTags(
 		settings.performanceSettings.trendingTagsLimit,
 		7,
@@ -94,7 +39,7 @@ export const load: PageServerLoad = async ({ request }) => {
 	);
 
 	return {
-		sessionUser: dbUser as User,
+		sessionUser: dbUser,
 		feeds: myFeeds,
 		groups: myGroups,
 		trendingTags,
@@ -163,7 +108,7 @@ export const actions: Actions = {
 		) {
 			return fail(400, { error: "URL d'avatar invalide." });
 		}
-		const avatarUrl = rawAvatarUrl || session.user.image;
+		const avatarUrl = rawAvatarUrl || session.user.image || null;
 
 		const isPublicProfile = data.get('isPublicProfile') !== 'false';
 		const requireFollowRequest = !isPublicProfile
@@ -174,115 +119,19 @@ export const actions: Actions = {
 		const showFollowing = data.get('showFollowing') === 'true';
 
 		try {
-			const [currentUser] = await db
-				.select({
-					profileVisibility: user.profileVisibility,
-					hasCompletedSetup: user.hasCompletedSetup,
-					activeFeedId: user.activeFeedId
-				})
-				.from(user)
-				.where(eq(user.id, session.user.id));
-
-			if (currentUser?.hasCompletedSetup) {
-				return fail(400, { error: 'La configuration initiale a déjà été effectuée.' });
-			}
-
-			const newVisibility = {
-				...(currentUser?.profileVisibility || {}),
+			const result = await completeUserSetup(session.user.id, {
+				name,
+				bio,
+				avatarUrl,
 				isPublicProfile,
 				requireFollowRequest,
 				requireMessageApproval,
 				showFollowers,
-				showFollowing,
-				allowMentions: currentUser?.profileVisibility?.allowMentions ?? true
-			};
-
-			const settings = await getInstanceSettings();
-
-			// TRANSACTION GLOBALE
-			await db.transaction(async (tx) => {
-				// A. S'assurer que les groupes par défaut existent
-				const [existingGroup] = await tx
-					.select({ id: userGroups.id })
-					.from(userGroups)
-					.where(eq(userGroups.ownerId, session.user.id))
-					.limit(1);
-
-				if (!existingGroup) {
-					const defaultGroups =
-						settings.contentDefaults.defaultGroups &&
-						settings.contentDefaults.defaultGroups.length > 0
-							? settings.contentDefaults.defaultGroups
-							: [
-									{
-										name: settings.contentDefaults.defaultGroupName || 'Amis proches',
-										color: settings.contentDefaults.defaultGroupColor || '#10b981'
-									}
-								];
-
-					await tx.insert(userGroups).values(
-						defaultGroups.map((g) => ({
-							ownerId: session.user.id,
-							name: g.name,
-							color: g.color || '#10b981'
-						}))
-					);
-				}
-
-				// B. S'assurer qu'un flux existe et récupérer le flux actif
-				let activeFeedId = currentUser?.activeFeedId;
-				const existingFeeds = await tx
-					.select({ id: userFeeds.id })
-					.from(userFeeds)
-					.where(eq(userFeeds.userId, session.user.id));
-
-				if (existingFeeds.length === 0) {
-					const defaultFeeds: DefaultFeedConfig[] =
-						settings.contentDefaults.defaultFeeds &&
-						settings.contentDefaults.defaultFeeds.length > 0
-							? settings.contentDefaults.defaultFeeds
-							: [
-									{
-										name: 'Chronologique',
-										source: 'public',
-										sortMode: 'chrono',
-										timeWindow: '7d'
-									}
-								];
-
-					const inserted = await tx
-						.insert(userFeeds)
-						.values(
-							defaultFeeds.map((feed) => ({
-								userId: session.user.id,
-								name: feed.name,
-								source: (feed.source as FeedSource) || 'public',
-								sortMode: (feed.sortMode as FeedSortMode) || 'chrono',
-								timeWindow: (feed.timeWindow as FeedTimeWindow) || '7d',
-								icon: feed.icon || null,
-								hideSeen: false,
-								showStories: true
-							}))
-						)
-						.returning();
-					activeFeedId = inserted[0]?.id;
-				} else if (!activeFeedId || !existingFeeds.some((f) => f.id === activeFeedId)) {
-					activeFeedId = existingFeeds[0].id;
-				}
-
-				// C. On met à jour l'utilisateur
-				await tx
-					.update(user)
-					.set({
-						name,
-						bio,
-						image: avatarUrl ? avatarUrl : null,
-						profileVisibility: newVisibility,
-						activeFeedId,
-						hasCompletedSetup: true
-					})
-					.where(eq(user.id, session.user.id));
+				showFollowing
 			});
+			if (!result.ok) {
+				return fail(result.status, { error: result.error });
+			}
 		} catch (error) {
 			console.error('Erreur completeSetup:', error);
 			return fail(500, { error: "Une erreur est survenue lors de l'enregistrement." });

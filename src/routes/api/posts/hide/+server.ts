@@ -1,32 +1,38 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { hiddenPosts } from '$lib/server/db/schema';
 import { requireApiSession } from '$lib/server/auth';
-import { assertCanSeePost } from '$lib/server/permissions';
-import { eq, and } from 'drizzle-orm';
+import { togglePostHide } from '$lib/server/posts';
 import type { RequestHandler } from './$types';
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);
 
-	const { postId, action } = await request.json();
-	const userId = session.user.id;
+	const body = (await request.json().catch(() => ({}))) as {
+		postId?: unknown;
+		action?: unknown;
+	};
+	const rawPostId = typeof body?.postId === 'string' ? body.postId : '';
+	const action = body?.action === 'hide' || body?.action === 'unhide' ? body.action : null;
 
-	if (!postId || !['hide', 'unhide'].includes(action)) {
+	if (!rawPostId || !action) {
 		return json({ error: 'Requête invalide' }, { status: 400 });
 	}
 
 	try {
-		if (action === 'hide') {
-			await assertCanSeePost(userId, postId);
-			await db.insert(hiddenPosts).values({ userId, postId }).onConflictDoNothing();
-		} else {
-			await db
-				.delete(hiddenPosts)
-				.where(and(eq(hiddenPosts.userId, userId), eq(hiddenPosts.postId, postId)));
+		const res = await togglePostHide({
+			userId: session.user.id,
+			rawPostId,
+			action,
+			fallbackOrigin: url.origin
+		});
+
+		if (!res.ok) {
+			return json({ error: res.error }, { status: res.status });
 		}
 
-		return json({ success: true });
+		return json({
+			success: true,
+			...(res.materializedPostId ? { materializedPostId: res.materializedPostId } : {})
+		});
 	} catch (err) {
 		if (isHttpError(err)) throw err;
 		console.error('Erreur toggle hide post:', err);

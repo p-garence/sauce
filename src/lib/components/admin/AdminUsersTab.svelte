@@ -9,9 +9,11 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import type { MenuAction } from '$lib/types';
+	import { formatUserHandle } from '$lib/utils/handle';
 
 	export interface AdminUserItem {
 		id: string;
@@ -279,7 +281,7 @@
 						</td>
 						<td>
 							{#if u.inviter}
-								@{u.inviter.username}
+								{formatUserHandle(u.inviter.username, page.url.host)}
 							{:else}
 								<span class="sub-text italic">Racine (Aucun)</span>
 							{/if}

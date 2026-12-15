@@ -21,12 +21,16 @@ export const GET: RequestHandler = async ({ request, url }) => {
 
 export const POST: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
-	const { targetId, action } = await request.json();
+	const { targetId, action } = (await request.json().catch(() => ({}))) as {
+		targetId?: string;
+		action?: 'follow' | 'unfollow' | 'cancel';
+	};
 	const currentUserId = session.user.id;
 
 	if (
 		!targetId ||
 		currentUserId === targetId ||
+		!action ||
 		!['follow', 'unfollow', 'cancel'].includes(action)
 	) {
 		return json({ error: 'Requête invalide' }, { status: 400 });

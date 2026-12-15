@@ -1,3 +1,8 @@
+/**
+ * @module server/posts/types
+ * @description Types internes Drizzle pour les requêtes de publications.
+ */
+
 import type { PostType, PostVisibility } from '$lib/types';
 
 export interface DbPostRow {
@@ -18,6 +23,9 @@ export interface DbPostRow {
 	emojiSetId?: string | null;
 	iconSet?: unknown;
 	emojiSet?: unknown;
+	sourceDomain?: string | null;
+	remotePostId?: string | null;
+	originalUrl?: string | null;
 	author: { id: string; username: string | null; name: string | null; image: string | null };
 	likedAt?: Date;
 }

@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Emoji from '$lib/components/ui/Emoji.svelte';
 	import type { EmojiItem, MessageReactionGroup, MessageReactionUser } from '$lib/types';
@@ -145,7 +147,7 @@
 									<div class="names">
 										<strong class="display-name">{u.name || u.username}</strong>
 										{#if u.username}
-											<span class="username">@{u.username}</span>
+											<span class="username">{formatUserHandle(u.username, page.url.host)}</span>
 										{/if}
 									</div>
 								</a>

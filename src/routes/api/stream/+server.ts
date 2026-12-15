@@ -1,12 +1,9 @@
 import { requireApiSession } from '$lib/server/auth';
-import { client } from '$lib/server/db';
+import { listenUserEventStream } from '$lib/server/notifications';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);
-
-	// Canal unique pour TOUT ce qui concerne cet utilisateur
-	const channelName = `events_user_${session.user.id.replace(/-/g, '_')}`;
 
 	let listenConnection: { unlisten: () => Promise<void> } | undefined;
 	let keepAliveInterval: ReturnType<typeof setInterval> | undefined;
@@ -43,9 +40,9 @@ export const GET: RequestHandler = async ({ request }) => {
 			// les en-têtes HTTP 200 immédiatement (sinon EventSource reste en CONNECTING pendant 25s)
 			safeEnqueue(controller, `: connected\n\n`);
 
-			// 1. Abonnement à Postgres
+			// 1. Abonnement au canal temps réel de l'utilisateur
 			try {
-				listenConnection = await client.listen(channelName, (payload) => {
+				listenConnection = await listenUserEventStream(session.user.id, (payload) => {
 					safeEnqueue(controller, `data: ${payload}\n\n`);
 				});
 				if (isClosed && listenConnection) {

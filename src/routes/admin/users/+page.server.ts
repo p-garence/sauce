@@ -16,9 +16,7 @@ import {
 	updateUserQuota
 } from '$lib/server/admin';
 import { auth } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
+import { getUserById } from '$lib/server/users';
 
 function getErrorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : 'Une erreur est survenue';
@@ -42,9 +40,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Identifiant utilisateur manquant.' });
 		}
 
-		const targetUser = await db.query.user.findFirst({
-			where: eq(user.id, userId)
-		});
+		const targetUser = await getUserById(userId);
 
 		if (!targetUser || !targetUser.email) {
 			return fail(404, { message: 'Utilisateur ou adresse email introuvable.' });

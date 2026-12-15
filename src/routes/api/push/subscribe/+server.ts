@@ -1,7 +1,6 @@
 import { json, error } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { pushSubscriptions } from '$lib/server/db/schema';
+import { upsertPushSubscription } from '$lib/server/push';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
@@ -22,24 +21,13 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		await db
-			.insert(pushSubscriptions)
-			.values({
-				userId: session.user.id,
-				endpoint,
-				p256dh,
-				auth,
-				userAgent
-			})
-			.onConflictDoUpdate({
-				target: pushSubscriptions.endpoint,
-				set: {
-					userId: session.user.id,
-					p256dh,
-					auth,
-					userAgent
-				}
-			});
+		await upsertPushSubscription({
+			userId: session.user.id,
+			endpoint,
+			p256dh,
+			auth,
+			userAgent
+		});
 
 		return json({ success: true, message: 'Appareil enregistré pour les notifications Push' });
 	} catch (err) {

@@ -10,6 +10,12 @@ import { error } from '@sveltejs/kit';
 import { notifyMentions } from '$lib/server/mentions';
 import { sendPushNotification } from '$lib/server/push';
 import { deleteMediaFiles } from '$lib/server/media';
+import {
+	getRemoteDirectChatRecipient,
+	sendFederatedDirectMessage,
+	sendFederatedDirectMessageDelete,
+	sendFederatedDirectMessageUpdate
+} from '$lib/server/federation/dm';
 import { assertCanSendChatMessage } from './conversations';
 
 /**
@@ -39,6 +45,15 @@ export async function sendChatMessage(
 		throw error(400, 'Les pièces jointes ne sont pas autorisées dans une discussion chiffrée.');
 	}
 
+	const remoteRecipient =
+		chatInfo.type === 'direct' ? await getRemoteDirectChatRecipient(chatId, senderId) : null;
+	if (remoteRecipient && media) {
+		throw error(
+			400,
+			'Les pièces jointes ne sont pas encore prises en charge dans les messages inter-instances.'
+		);
+	}
+
 	// 1. On insère le message
 	const [newMessage] = await db
 		.insert(messages)
@@ -52,6 +67,17 @@ export async function sendChatMessage(
 			mediaSize: media?.size ?? null
 		})
 		.returning();
+
+	if (remoteRecipient && newMessage.content.trim()) {
+		void sendFederatedDirectMessage({
+			chatId,
+			messageId: newMessage.id,
+			senderId,
+			content: newMessage.content,
+			isEncrypted: Boolean(chatInfo.isEncrypted),
+			createdAt: newMessage.createdAt
+		}).catch((err) => console.error('[Federation] Erreur envoi DM:', err));
+	}
 
 	// 2. On "réveille" la conversation pour tout le monde
 	await db
@@ -182,6 +208,15 @@ export async function updateChatMessage(messageId: string, userId: string, conte
 		.where(eq(messages.id, messageId))
 		.returning();
 
+	if (trimmed) {
+		void sendFederatedDirectMessageUpdate({
+			chatId: msg.chatId,
+			messageId: msg.id,
+			senderId: userId,
+			content: trimmed
+		}).catch((err) => console.error('[Federation] Erreur modification DM:', err));
+	}
+
 	const senderInfo = await db.query.user.findFirst({
 		where: eq(userTable.id, userId),
 		columns: { name: true, username: true, image: true }
@@ -248,6 +283,12 @@ export async function deleteChatMessage(messageId: string, userId: string) {
 		})
 		.where(eq(messages.id, messageId))
 		.returning();
+
+	void sendFederatedDirectMessageDelete({
+		chatId: msg.chatId,
+		messageId: msg.id,
+		senderId: userId
+	}).catch((err) => console.error('[Federation] Erreur suppression DM:', err));
 
 	const senderInfo = await db.query.user.findFirst({
 		where: eq(userTable.id, userId),

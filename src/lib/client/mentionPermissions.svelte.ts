@@ -1,3 +1,8 @@
+/**
+ * @module client/mentionPermissions
+ * @description Cache client des statuts de mention autorisée/refusée par nom d'utilisateur.
+ */
+
 import { browser } from '$app/environment';
 
 class MentionPermissionStore {

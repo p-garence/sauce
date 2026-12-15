@@ -1,6 +1,7 @@
 import { json, isHttpError } from '@sveltejs/kit';
 import { requireApiSession, getOptionalSession } from '$lib/server/auth';
 import { getComments, createComment } from '$lib/server/comments';
+import { isEphemeralFederatedPostId, resolveLocalOrFederatedPostId } from '$lib/server/federation';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { clampLimit } from '$lib/constants';
 import type { RequestHandler } from './$types';
@@ -9,8 +10,20 @@ export const GET: RequestHandler = async ({ request, url }) => {
 	const session = await getOptionalSession(request);
 	const settings = await getInstanceSettings();
 
-	const postId = url.searchParams.get('postId');
-	if (!postId) return json({ error: 'Post ID manquant' }, { status: 400 });
+	if (!session && !settings.privacySettings.isPublicInstance) {
+		return json({ error: 'Authentification requise' }, { status: 401 });
+	}
+
+	const rawPostId = url.searchParams.get('postId') || '';
+	if (!rawPostId) return json({ error: 'Post ID manquant' }, { status: 400 });
+
+	if (isEphemeralFederatedPostId(rawPostId) && !session?.user?.id) {
+		return json([]);
+	}
+
+	const resolved = await resolveLocalOrFederatedPostId(rawPostId, { fallbackOrigin: url.origin });
+	if (!resolved) return json([]);
+	const { postId } = resolved;
 
 	const parentId = url.searchParams.get('parentId');
 	const sort = url.searchParams.get('sort') || 'newest';
@@ -38,11 +51,18 @@ export const GET: RequestHandler = async ({ request, url }) => {
 	}
 };
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);
-	const { postId, content, parentId } = await request.json();
+	const body = (await request.json().catch(() => null)) as {
+		postId?: unknown;
+		content?: unknown;
+		parentId?: string | null;
+	} | null;
+	const rawPostId = typeof body?.postId === 'string' ? body.postId : '';
+	const content = body?.content;
+	const parentId = body?.parentId;
 
-	if (!postId || typeof content !== 'string' || content.trim() === '') {
+	if (!rawPostId || typeof content !== 'string' || content.trim() === '') {
 		return json({ error: 'Données invalides' }, { status: 400 });
 	}
 
@@ -57,8 +77,13 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
+		const resolved = await resolveLocalOrFederatedPostId(rawPostId, { fallbackOrigin: url.origin });
+		if (!resolved) {
+			return json({ error: 'Publication distante introuvable' }, { status: 404 });
+		}
+
 		const newComment = await createComment({
-			postId,
+			postId: resolved.postId,
 			authorId: session.user.id,
 			content,
 			parentId

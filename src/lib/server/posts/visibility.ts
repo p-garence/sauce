@@ -1,7 +1,17 @@
+/**
+ * @module server/posts/visibility
+ * @description Mise à jour en masse de la visibilité des publications et stories.
+ */
+
 import { db } from '$lib/server/db';
 import { posts, stories, userGroups } from '$lib/server/db/schema';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, and, inArray, isNull } from 'drizzle-orm';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import {
+	deliverPostDeleteToRemoteFollowers,
+	deliverPostUpsertToRemoteFollowers,
+	isFederatablePostVisibility
+} from '$lib/server/federation/postDelivery';
 import type { PostVisibility } from '$lib/types';
 
 export interface BulkVisibilityInput {
@@ -11,12 +21,25 @@ export interface BulkVisibilityInput {
 	updateStories?: boolean;
 }
 
+async function propagateBulkPostVisibilityToFederation(
+	userId: string,
+	postIds: string[],
+	newVisibility: PostVisibility
+): Promise<void> {
+	if (postIds.length === 0) return;
+
+	for (const postId of postIds) {
+		if (isFederatablePostVisibility(newVisibility)) {
+			await deliverPostUpsertToRemoteFollowers(postId);
+		} else {
+			await deliverPostDeleteToRemoteFollowers({ postId, authorId: userId });
+		}
+	}
+}
+
 /**
  * Met à jour en masse la visibilité des posts et/ou stories d'un utilisateur
  * (ex: passage en followers, privé ou groupe dédié).
- *
- * @param userId - ID du propriétaire des contenus
- * @param input - Paramètres de visibilité, ciblage de groupe, et périmètre (posts, stories)
  */
 export async function bulkUpdateVisibility(userId: string, input: BulkVisibilityInput) {
 	const { visibility, groupId, updatePosts = true, updateStories = true } = input;
@@ -43,14 +66,23 @@ export async function bulkUpdateVisibility(userId: string, input: BulkVisibility
 	}
 
 	if (updatePosts) {
-		await db
+		const updated = await db
 			.update(posts)
 			.set({
 				visibility,
 				groupId: visibility === 'group' ? (groupId ?? null) : null,
 				isFederated: visibility === 'public'
 			})
-			.where(eq(posts.authorId, userId));
+			.where(and(eq(posts.authorId, userId), isNull(posts.sourceDomain)))
+			.returning({ id: posts.id });
+
+		if (updated.length > 0) {
+			void propagateBulkPostVisibilityToFederation(
+				userId,
+				updated.map((r) => r.id),
+				visibility
+			).catch((err) => console.error('[Federation] Erreur propagation bulkUpdateVisibility:', err));
+		}
 	}
 
 	if (updateStories) {
@@ -66,26 +98,46 @@ export async function bulkUpdateVisibility(userId: string, input: BulkVisibility
 
 /**
  * Restreint tous les posts publics d'un utilisateur au cercle de ses abonnés ('followers').
- *
- * @param userId - ID de l'utilisateur
  */
 export async function makePostsConnections(userId: string) {
-	await db
+	const updated = await db
 		.update(posts)
-		.set({ visibility: 'followers' })
-		.where(and(eq(posts.authorId, userId), eq(posts.visibility, 'public')));
+		.set({ visibility: 'followers', isFederated: false })
+		.where(
+			and(eq(posts.authorId, userId), eq(posts.visibility, 'public'), isNull(posts.sourceDomain))
+		)
+		.returning({ id: posts.id });
+
+	if (updated.length > 0) {
+		void propagateBulkPostVisibilityToFederation(
+			userId,
+			updated.map((r) => r.id),
+			'followers'
+		).catch((err) => console.error('[Federation] Erreur propagation makePostsConnections:', err));
+	}
 }
 
 /**
  * Restreint tous les posts non-privés d'un utilisateur en mode strictement 'private'.
- *
- * @param userId - ID de l'utilisateur
  */
 export async function makePostsPrivate(userId: string) {
-	await db
+	const updated = await db
 		.update(posts)
-		.set({ visibility: 'private' })
+		.set({ visibility: 'private', isFederated: false })
 		.where(
-			and(eq(posts.authorId, userId), inArray(posts.visibility, ['public', 'followers', 'network']))
-		);
+			and(
+				eq(posts.authorId, userId),
+				inArray(posts.visibility, ['public', 'followers', 'network']),
+				isNull(posts.sourceDomain)
+			)
+		)
+		.returning({ id: posts.id });
+
+	if (updated.length > 0) {
+		void propagateBulkPostVisibilityToFederation(
+			userId,
+			updated.map((r) => r.id),
+			'private'
+		).catch((err) => console.error('[Federation] Erreur propagation makePostsPrivate:', err));
+	}
 }

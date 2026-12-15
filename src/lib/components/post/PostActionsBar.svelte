@@ -22,7 +22,7 @@
 		commentsCount: number;
 		authorUsername: string;
 		ontogglecomments: () => void;
-		onlikechange?: (liked: boolean, count: number) => void;
+		onlikechange?: (liked: boolean, count: number, materializedPostId?: string) => void;
 	} = $props();
 </script>
 

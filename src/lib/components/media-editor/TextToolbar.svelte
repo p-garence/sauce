@@ -1,3 +1,8 @@
+<!--
+  @component TextToolbar
+  @domain media-editor
+  @description Barre d'outils d'ajout et de mise en forme de texte superposé dans l'éditeur média.
+-->
 <script lang="ts">
 	import type { TextItem } from './types';
 	import Icon from '$lib/components/ui/Icon.svelte';

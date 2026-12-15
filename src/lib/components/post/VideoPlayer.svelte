@@ -88,7 +88,7 @@
 	<!-- Interface superposée -->
 	<div class="overlay">
 		<div class="info">
-			<h3>@{post.author.username}</h3>
+			<h3>{post.author.name || post.author.username}</h3>
 			<p>{post.content}</p>
 		</div>
 	</div>

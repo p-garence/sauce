@@ -1,8 +1,6 @@
 import { json, error } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { pushSubscriptions } from '$lib/server/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { deletePushSubscription } from '$lib/server/push';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {
@@ -14,14 +12,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		await db
-			.delete(pushSubscriptions)
-			.where(
-				and(
-					eq(pushSubscriptions.endpoint, body.endpoint),
-					eq(pushSubscriptions.userId, session.user.id)
-				)
-			);
+		await deletePushSubscription(session.user.id, body.endpoint);
 
 		return json({ success: true, message: 'Appareil désabonné des notifications' });
 	} catch (err) {

@@ -1,3 +1,8 @@
+/**
+ * @module server/db/schema/push
+ * @description Table des souscriptions Web Push par appareil.
+ */
+
 import { pgTable, uuid, text, timestamp, index } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 

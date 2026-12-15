@@ -1,3 +1,8 @@
+/**
+ * @module server/comments
+ * @description Lecture, création, modification, suppression et likes des commentaires (locaux et fédérés).
+ */
+
 import { error } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
 import { comments, commentLikes, follows, posts, user as userTable } from '$lib/server/db/schema';
@@ -12,6 +17,12 @@ import {
 } from '$lib/server/permissions';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { clampLimit } from '$lib/constants';
+import {
+	assertCanCommentOnPost,
+	sendFederatedCommentCreate,
+	sendFederatedCommentDelete,
+	sendFederatedCommentUpdate
+} from '$lib/server/federation/comments';
 import type { NotificationPayload } from '$lib/types';
 
 export interface CommentFetchOptions {
@@ -23,6 +34,10 @@ export interface CommentFetchOptions {
 	limit?: number;
 }
 
+/**
+ * Récupère les commentaires (racines ou réponses) d'une publication en respectant
+ * la visibilité du post, les blocages et les profils privés.
+ */
 export async function getComments(options: CommentFetchOptions) {
 	const { postId, viewerId, parentId, sort = 'newest' } = options;
 	const settings = await getInstanceSettings();
@@ -164,6 +179,10 @@ export async function getComments(options: CommentFetchOptions) {
 	});
 }
 
+/**
+ * Crée un commentaire (ou une réponse) sur une publication, notifie l'auteur/les mentions
+ * et propage l'événement fédéré si nécessaire.
+ */
 export async function createComment(params: {
 	postId: string;
 	authorId: string;
@@ -184,8 +203,8 @@ export async function createComment(params: {
 		);
 	}
 
-	// SÉCURITÉ : Vérifier que l'auteur du commentaire a accès à la publication
-	await assertCanSeePost(authorId, postId);
+	// SÉCURITÉ : Vérifier accès au post, commentVisibility et règle profil privé fédéré
+	await assertCanCommentOnPost(authorId, postId);
 
 	if (parentId) {
 		if (!isValidUuid(parentId)) {
@@ -286,6 +305,15 @@ export async function createComment(params: {
 		await sendNotification(notif);
 	}
 
+	void sendFederatedCommentCreate({
+		commentId: insertedData.comment.id,
+		postId,
+		authorId,
+		content: trimmed,
+		parentId: parentId || null,
+		createdAt: insertedData.comment.createdAt
+	}).catch((err) => console.error('[Federation] Erreur CreateComment:', err));
+
 	return {
 		...insertedData.comment,
 		author,
@@ -294,6 +322,9 @@ export async function createComment(params: {
 	};
 }
 
+/**
+ * Ajoute ou retire un like sur un commentaire et met à jour son compteur en transaction.
+ */
 export async function toggleCommentLike(
 	userId: string,
 	commentId: string,
@@ -347,6 +378,10 @@ export async function toggleCommentLike(
 	return { success: true };
 }
 
+/**
+ * Modifie le contenu d'un commentaire appartenant à l'utilisateur, notifie les nouvelles mentions
+ * et propage la mise à jour fédérée.
+ */
 export async function updateComment(params: {
 	commentId: string;
 	userId: string;
@@ -403,6 +438,13 @@ export async function updateComment(params: {
 		context: 'comment'
 	});
 
+	void sendFederatedCommentUpdate({
+		commentId,
+		postId: existing.postId,
+		authorId: userId,
+		content: trimmed
+	}).catch((err) => console.error('[Federation] Erreur UpdateComment:', err));
+
 	const author = await db.query.user.findFirst({
 		where: eq(userTable.id, userId),
 		columns: { id: true, username: true, image: true, name: true }
@@ -414,6 +456,10 @@ export async function updateComment(params: {
 	};
 }
 
+/**
+ * Supprime un commentaire (ou le remplace par `[deleted]` s'il possède des réponses)
+ * et propage la suppression vers l'instance distante si nécessaire.
+ */
 export async function deleteComment(params: {
 	commentId: string;
 	userId: string;
@@ -504,6 +550,12 @@ export async function deleteComment(params: {
 			};
 		}
 	});
+
+	void sendFederatedCommentDelete({
+		commentId,
+		postId: existing.postId,
+		authorId: existing.authorId
+	}).catch((err) => console.error('[Federation] Erreur DeleteComment:', err));
 
 	return {
 		success: true,

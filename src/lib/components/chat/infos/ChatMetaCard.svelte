@@ -12,6 +12,8 @@
 
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import { globalStream } from '$lib/client/globalStreamState.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
@@ -133,7 +135,7 @@
 			</div>
 
 			{#if chat.type === 'direct' && otherUser}
-				<span class="user-handle">@{otherUser.username}</span>
+				<span class="user-handle">{formatUserHandle(otherUser.username, page.url.host)}</span>
 				{#if otherUser.bio}
 					<p class="chat-desc">{otherUser.bio}</p>
 				{/if}

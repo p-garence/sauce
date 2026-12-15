@@ -1,11 +1,6 @@
-import { auth } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { user, inviteKeys } from '$lib/server/db/schema';
-import { eq, and, isNull, or } from 'drizzle-orm';
 import { redirect, fail } from '@sveltejs/kit';
+import { registerUserWithInviteKey } from '$lib/server/users';
 import type { Actions, PageServerLoad } from './$types';
-
-import { getInstanceSettings } from '$lib/server/instanceSettings';
 
 const REGISTER_RATE_WINDOW_MS = 15 * 60 * 1000;
 const REGISTER_MAX_FAILED_ATTEMPTS = 10;
@@ -85,83 +80,20 @@ export const actions: Actions = {
 		}
 
 		try {
-			// 1. Vérification ciblée : est-ce que l'email OU le username existe déjà ?
-			const [existingUser] = await db
-				.select({ email: user.email, username: user.username })
-				.from(user)
-				.where(or(eq(user.email, email), eq(user.username, username)));
-
-			if (existingUser) {
-				if (existingUser.email === email) {
-					return fail(400, { message: 'Cet email est déjà utilisé par un autre compte.' });
-				}
-				if (existingUser.username === username) {
-					return fail(400, { message: "Ce nom d'utilisateur est déjà pris." });
-				}
-			}
-
-			// 2. On cherche la clé dans la base de données
-			const [validKey] = await db
-				.select()
-				.from(inviteKeys)
-				.where(
-					and(
-						eq(inviteKeys.key, key),
-						isNull(inviteKeys.usedBy) // Doit être null (non utilisée)
-					)
-				);
-
-			if (!validKey) {
-				recordFailedRegisterAttempt(clientIp);
-				return fail(400, { message: "Clé d'invitation invalide ou déjà utilisée." });
-			}
-
-			// 3. On crée l'utilisateur avec Better Auth (Côté serveur !)
-			const newUser = await auth.api.signUpEmail({
-				body: { email, password, name: username },
+			const res = await registerUserWithInviteKey({
+				email,
+				password,
+				username,
+				key,
 				headers: request.headers
 			});
 
-			if (!newUser || !newUser.user) {
-				return fail(500, { message: 'Erreur lors de la création du compte.' });
+			if (!res.ok) {
+				if (res.invalidKey) {
+					recordFailedRegisterAttempt(clientIp);
+				}
+				return fail(res.status, { message: res.message });
 			}
-
-			// 4. On met à jour la clé de façon atomique pour empêcher toute réutilisation concurrente
-			const updatedKey = await db
-				.update(inviteKeys)
-				.set({ usedBy: newUser.user.id, usedAt: new Date() })
-				.where(and(eq(inviteKeys.id, validKey.id), isNull(inviteKeys.usedBy)))
-				.returning({ id: inviteKeys.id });
-
-			if (updatedKey.length === 0) {
-				await db.delete(user).where(eq(user.id, newUser.user.id));
-				return fail(400, { message: "Clé d'invitation invalide ou déjà utilisée." });
-			}
-
-			const settings = await getInstanceSettings();
-			const defaultPrivacy = settings.privacySettings;
-
-			await db
-				.update(user)
-				.set({
-					invitedById: validKey.createdBy,
-					username: username,
-					maxInvites: settings.contentDefaults.defaultMaxInvites,
-					storageQuotaBytes: settings.mediaSettings.defaultStorageQuotaBytes,
-					profileVisibility: {
-						bio: true,
-						site: false,
-						age: false,
-						genre: false,
-						contactEmail: false,
-						requireFollowRequest: defaultPrivacy.defaultRequireFollowRequest ?? false,
-						requireMessageApproval: defaultPrivacy.defaultRequireMessageApproval ?? false,
-						showFollowers: defaultPrivacy.defaultShowFollowers ?? true,
-						showFollowing: defaultPrivacy.defaultShowFollowing ?? true,
-						allowMentions: true
-					}
-				})
-				.where(eq(user.id, newUser.user.id));
 		} catch (error: unknown) {
 			const err = error as { body?: { message?: string } };
 			const errorMessage =

@@ -13,9 +13,11 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import type { EmojiItem, EmojiSet } from '$lib/types';
 	import { emojiStore } from '$lib/client/emojiStore.svelte';
+	import { formatUserHandle } from '$lib/utils/handle';
 	import AssetLibraryTabs from './assets/AssetLibraryTabs.svelte';
 	import AssetPackCard from './assets/AssetPackCard.svelte';
 	import EmojiFavoritesCard from './emojis/EmojiFavoritesCard.svelte';
@@ -319,7 +321,11 @@
 										<strong class="set-title">{set.name}</strong>
 										<span class="instance-badge">⭐ Instance</span>
 									</div>
-									<span class="set-owner">par @{set.owner?.username || 'anonyme'}</span>
+									<span class="set-owner">
+										par {set.owner?.username
+											? formatUserHandle(set.owner.username, page.url.host)
+											: 'anonyme'}
+									</span>
 								</div>
 							</label>
 							<span class="instance-status-indicator" class:active={isEnabled}>
