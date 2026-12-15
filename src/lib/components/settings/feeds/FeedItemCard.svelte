@@ -184,19 +184,19 @@
 
 <style>
 	.feed-card {
-		border: 1px solid #eaeaea;
+		border: 1px solid var(--border-subtle);
 		border-radius: 12px;
 		padding: 16px;
 		display: flex;
 		justify-content: space-between;
 		align-items: flex-start;
-		background: #fafafa;
+		background: var(--bg-page);
 	}
 
 	.feed-info h3 {
 		margin: 0 0 8px 0;
 		font-size: 1.1rem;
-		color: #1a1a1a;
+		color: var(--text-primary);
 	}
 
 	.feed-badges {
@@ -207,8 +207,8 @@
 
 	.badge {
 		font-size: 0.8rem;
-		background: #e2e8f0;
-		color: #475569;
+		background: var(--bg-hover);
+		color: var(--text-secondary);
 		padding: 4px 8px;
 		border-radius: 12px;
 		font-weight: 500;
@@ -224,7 +224,7 @@
 
 	.badge-group {
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 	}
 
 	.badge-blend {
@@ -243,8 +243,8 @@
 	}
 
 	.badge-tag {
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 	}
 
 	.badge-trending {
@@ -254,8 +254,8 @@
 	}
 
 	.badge-discussed {
-		background: #ecfdf5;
-		color: #047857;
+		background: var(--success-soft);
+		color: var(--success-text);
 		font-weight: 600;
 	}
 
@@ -266,15 +266,15 @@
 	}
 
 	.badge-oldest {
-		background: #f1f5f9;
-		color: #334155;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		font-weight: 600;
 	}
 
 	.badge-time {
-		background: #f8fafc;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-page);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		font-weight: 500;
 	}
 
@@ -286,7 +286,7 @@
 
 	.badge-excluded {
 		background: #fee2e2;
-		color: #991b1b;
+		color: var(--danger-text);
 		font-weight: 600;
 	}
 
@@ -303,8 +303,8 @@
 	}
 
 	.btn-icon {
-		background: white;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		padding: 8px;
 		cursor: pointer;
@@ -312,7 +312,7 @@
 	}
 
 	.btn-icon:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.btn-icon.danger:hover {

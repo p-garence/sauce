@@ -228,69 +228,6 @@
 </SettingsCard>
 
 <style>
-	.posts-controls {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 16px;
-		flex-wrap: wrap;
-		gap: 12px;
-	}
-
-	.stories-tabs {
-		display: flex;
-		gap: 8px;
-		flex-wrap: wrap;
-	}
-
-	.filter-chip {
-		padding: 5px 12px;
-		border-radius: 20px;
-		border: 1px solid #d1d5db;
-		background: white;
-		color: #4b5563;
-		font-size: 0.85rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: all 0.15s ease;
-	}
-
-	.filter-chip:hover {
-		background: #f3f4f6;
-		color: #111827;
-	}
-
-	.filter-chip.active {
-		background: #0ea5e9;
-		color: white;
-		border-color: #0ea5e9;
-	}
-
-	.sort-selector {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 0.85rem;
-		color: #4b5563;
-	}
-
-	.sort-selector select {
-		padding: 6px 10px;
-		border-radius: 6px;
-		border: 1px solid #d1d5db;
-		background: white;
-		font-size: 0.85rem;
-		color: #1f2937;
-		cursor: pointer;
-	}
-
-	.empty-state {
-		padding: 32px 16px;
-		text-align: center;
-		color: #6b7280;
-		font-size: 0.95rem;
-	}
-
 	.media-chat-files-list {
 		display: flex;
 		flex-direction: column;
@@ -302,14 +239,14 @@
 		align-items: center;
 		gap: 14px;
 		padding: 12px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		transition: background-color 0.15s;
 	}
 
 	.media-chat-item:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.chat-item-thumb {
@@ -319,7 +256,7 @@
 		border-radius: 8px;
 		overflow: hidden;
 		flex-shrink: 0;
-		background: #e2e8f0;
+		background: var(--bg-hover);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -345,7 +282,7 @@
 	}
 
 	.file-icon-box {
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.chat-item-info {
@@ -366,7 +303,7 @@
 	.chat-item-name {
 		font-weight: 600;
 		font-size: 0.92rem;
-		color: #1e293b;
+		color: var(--text-heading);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -374,7 +311,7 @@
 
 	.chat-item-size {
 		font-size: 0.78rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: 500;
 		flex-shrink: 0;
 	}
@@ -383,7 +320,7 @@
 		display: flex;
 		justify-content: space-between;
 		font-size: 0.76rem;
-		color: #64748b;
+		color: var(--text-muted);
 		gap: 8px;
 	}
 
@@ -400,7 +337,7 @@
 	.chat-item-caption {
 		margin: 2px 0 0 0;
 		font-size: 0.8rem;
-		color: #475569;
+		color: var(--text-secondary);
 		font-style: italic;
 		white-space: nowrap;
 		overflow: hidden;
@@ -429,31 +366,31 @@
 	}
 
 	.btn-chat-view {
-		background: #ffffff;
-		border-color: #cbd5e1;
-		color: #475569;
+		background: var(--bg-surface);
+		border-color: var(--border-strong);
+		color: var(--text-secondary);
 	}
 
 	.btn-chat-view:hover {
-		background: #f1f5f9;
-		color: #0ea5e9;
+		background: var(--bg-subtle);
+		color: var(--accent);
 	}
 
 	.btn-chat-goto {
-		background: #ffffff;
-		border-color: #cbd5e1;
-		color: #475569;
+		background: var(--bg-surface);
+		border-color: var(--border-strong);
+		color: var(--text-secondary);
 	}
 
 	.btn-chat-goto:hover {
-		background: #f1f5f9;
-		color: #0ea5e9;
+		background: var(--bg-subtle);
+		color: var(--accent);
 	}
 
 	.btn-chat-delete {
-		background: #fef2f2;
-		border-color: #fecaca;
-		color: #dc2626;
+		background: var(--danger-soft);
+		border-color: var(--danger-border);
+		color: var(--danger-hover);
 	}
 
 	.btn-chat-delete:hover:not(:disabled) {
@@ -463,37 +400,6 @@
 	.btn-chat-delete:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
-	}
-
-	.pagination-footer {
-		display: flex;
-		justify-content: center;
-		margin-top: 14px;
-		gap: 10px;
-	}
-
-	.btn-show-more,
-	.btn-show-less {
-		padding: 8px 20px;
-		border-radius: 20px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: all 0.15s;
-		border: 1px solid #cbd5e1;
-		background: #ffffff;
-		color: #334155;
-	}
-
-	.btn-show-more:hover {
-		background: #f1f5f9;
-		color: #0ea5e9;
-		border-color: #0ea5e9;
-	}
-
-	.btn-show-less:hover {
-		background: #f1f5f9;
-		color: #64748b;
 	}
 
 	@media (max-width: 640px) {

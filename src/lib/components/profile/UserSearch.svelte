@@ -10,6 +10,7 @@
 	import { formatUserHandle } from '$lib/utils/handle';
 	import type { UserSearchResult } from '$lib/types';
 	import SearchInput from '$lib/components/ui/SearchInput.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 
 	let {
 		onSelect,
@@ -134,13 +135,7 @@
 			{/if}
 
 			<button class="user-row" onclick={() => onSelect(user)}>
-				<div class="avatar-container">
-					{#if user.image}
-						<img src={user.image} alt={user.username} class="avatar" />
-					{:else}
-						<div class="avatar-placeholder">{(user.username || '?').charAt(0).toUpperCase()}</div>
-					{/if}
-				</div>
+				<Avatar src={user.image} name={user.name} username={user.username} size={44} />
 
 				<div class="user-details">
 					<span class="user-name">{user.name || user.username}</span>
@@ -170,22 +165,21 @@
 	.user-search-component {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: var(--space-4);
 	}
 
 	.section-title {
-		font-size: 0.85rem;
+		font-size: var(--text-sm);
 		font-weight: 700;
-		color: #94a3b8;
+		color: var(--text-faint);
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
-		margin-bottom: 8px; /* On remet un margin positif */
-		padding-left: 12px;
+		margin-bottom: var(--space-2);
+		padding-left: var(--space-3);
 	}
 
-	/* Le séparateur ajoute un peu d'espace au-dessus s'il sépare deux listes */
 	.section-title.separator {
-		margin-top: 16px;
+		margin-top: var(--space-4);
 	}
 
 	.search-results {
@@ -193,49 +187,27 @@
 		flex-direction: column;
 	}
 	.no-results {
-		padding: 20px;
+		padding: var(--space-5);
 		text-align: center;
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 
 	.user-row {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		padding: 12px;
+		gap: var(--space-3);
+		padding: var(--space-3);
 		border: none;
 		background: none;
 		width: 100%;
 		text-align: left;
 		cursor: pointer;
-		border-radius: 12px;
-		transition: background 0.2s;
+		border-radius: var(--radius-lg);
+		transition: background var(--transition-normal);
 	}
 	.user-row:hover {
-		background: #f1f5f9;
-	}
-
-	.avatar-container {
-		flex-shrink: 0;
-	}
-	.avatar {
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		object-fit: cover;
-	}
-	.avatar-placeholder {
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: #e2e8f0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.1rem;
-		font-weight: bold;
-		color: #475569;
+		background: var(--bg-subtle);
 	}
 
 	.user-details {
@@ -246,27 +218,27 @@
 	}
 	.user-name {
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 	.user-handle {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.relation-badge {
 		font-size: 0.7rem;
-		background: #e0f2fe;
-		color: #0284c7;
+		background: var(--accent-soft);
+		color: var(--accent-hover);
 		padding: 4px 8px;
 		border-radius: 12px;
 		font-weight: 600;
 	}
 	.relation-badge.mutual {
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 	}
 
 	.load-more-btn {
@@ -277,16 +249,16 @@
 		text-align: center;
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #0ea5e9;
+		color: var(--accent);
 		cursor: pointer;
 		transition: background 0.2s;
 		border-radius: 12px;
 	}
 	.load-more-btn:hover:not(:disabled) {
-		background: #f8fafc;
+		background: var(--bg-page);
 	}
 	.load-more-btn:disabled {
-		color: #94a3b8;
+		color: var(--text-faint);
 		cursor: not-allowed;
 	}
 </style>

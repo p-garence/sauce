@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import type { ChatContact, MenuAction } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
@@ -58,15 +59,7 @@
 
 <div class="contact-row">
 	<a href={resolve(`/chat/${contact.id}`)} class="contact-link">
-		<div class="avatar-container">
-			{#if contact.image}
-				<img src={contact.image} alt={contact.title} class="avatar" />
-			{:else}
-				<div class="avatar-placeholder">
-					{(contact.title || '?').charAt(0).toUpperCase()}
-				</div>
-			{/if}
-		</div>
+		<Avatar src={contact.image} name={contact.title} alt={contact.title} size="50px" />
 		<div class="contact-info">
 			<div class="contact-title-row">
 				<span class="username {contact.isUnread ? 'unread-text' : ''}">{contact.title}</span>
@@ -121,7 +114,7 @@
 	}
 
 	.contact-row:hover {
-		background: #f8fafc;
+		background: var(--bg-page);
 	}
 
 	.contact-link {
@@ -139,32 +132,6 @@
 		align-items: center;
 		margin-left: 6px;
 		flex-shrink: 0;
-	}
-
-	.avatar-container {
-		position: relative;
-		flex-shrink: 0;
-	}
-
-	.avatar,
-	.avatar-placeholder {
-		width: 50px;
-		height: 50px;
-		border-radius: 50%;
-	}
-
-	.avatar {
-		object-fit: cover;
-	}
-
-	.avatar-placeholder {
-		background: #f0f0f0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.2rem;
-		font-weight: bold;
-		color: #666;
 	}
 
 	.contact-info {
@@ -217,7 +184,7 @@
 
 	.last-message {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -225,7 +192,7 @@
 
 	.encrypted-preview-placeholder {
 		font-style: italic;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.unread-text {
@@ -236,7 +203,7 @@
 	.unread-dot {
 		width: 10px;
 		height: 10px;
-		background: #0ea5e9;
+		background: var(--accent);
 		border-radius: 50%;
 		margin-left: 8px;
 		flex-shrink: 0;

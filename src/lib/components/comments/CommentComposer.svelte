@@ -247,7 +247,7 @@
 	.comment-footer {
 		padding: 12px 16px;
 		border-top: 1px solid #f0f0f0;
-		background: #ffffff;
+		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -258,8 +258,8 @@
 		align-items: center;
 		justify-content: space-between;
 		font-size: 0.8rem;
-		color: #64748b;
-		background: #f1f5f9;
+		color: var(--text-muted);
+		background: var(--bg-subtle);
 		padding: 4px 8px;
 		border-radius: 4px;
 	}
@@ -269,12 +269,12 @@
 		border: none;
 		cursor: pointer;
 		font-size: 0.8rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		padding: 0 4px;
 	}
 
 	.cancel-reply:hover {
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.comment-form {
@@ -295,13 +295,13 @@
 		min-height: 38px;
 		max-height: 120px;
 		overflow-y: auto;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 20px;
 		padding: 8px 16px;
 		font-size: 0.9rem;
 		font-family: inherit;
-		color: #0f172a;
+		color: var(--text-primary);
 		outline: none;
 		box-sizing: border-box;
 		white-space: pre-wrap;
@@ -309,13 +309,13 @@
 	}
 
 	.rich-comment-input:focus {
-		border-color: #0284c7;
-		background: #ffffff;
+		border-color: var(--accent-hover);
+		background: var(--bg-surface);
 	}
 
 	.rich-comment-input:empty::before {
 		content: attr(data-placeholder);
-		color: #94a3b8;
+		color: var(--text-faint);
 		pointer-events: none;
 	}
 
@@ -329,7 +329,7 @@
 	.btn-submit {
 		background: none;
 		border: none;
-		color: #0284c7;
+		color: var(--accent-hover);
 		font-weight: 700;
 		font-size: 0.9rem;
 		cursor: pointer;
@@ -350,12 +350,12 @@
 	.login-to-comment {
 		text-align: center;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		padding: 6px 0;
 	}
 
 	.login-comment-link {
-		color: #0284c7;
+		color: var(--accent-hover);
 		font-weight: 600;
 		text-decoration: underline;
 	}

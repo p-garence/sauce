@@ -210,7 +210,7 @@
 		justify-content: space-between;
 		gap: 12px;
 		padding: 8px 16px;
-		background: #fef2f2;
+		background: var(--danger-soft);
 		border-bottom: 1px solid #fee2e2;
 	}
 
@@ -219,7 +219,7 @@
 		align-items: center;
 		gap: 8px;
 		font-weight: 700;
-		color: #ef4444;
+		color: var(--danger);
 		font-variant-numeric: tabular-nums;
 		font-size: 0.9rem;
 	}
@@ -228,7 +228,7 @@
 		width: 10px;
 		height: 10px;
 		border-radius: 50%;
-		background: #ef4444;
+		background: var(--danger);
 		animation: pulse-dot 1.2s infinite;
 	}
 
@@ -309,8 +309,8 @@
 		height: 32px;
 		border-radius: 50%;
 		border: 1px solid #fca5a5;
-		background: #fff;
-		color: #ef4444;
+		background: var(--bg-surface);
+		color: var(--danger);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -323,11 +323,11 @@
 	}
 
 	.btn-rec-stop {
-		border-color: #cbd5e1;
-		color: #475569;
+		border-color: var(--border-strong);
+		color: var(--text-secondary);
 	}
 	.btn-rec-stop:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.btn-rec-send {
@@ -335,7 +335,7 @@
 		height: 34px;
 		border-radius: 50%;
 		border: none;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #fff;
 		display: flex;
 		align-items: center;
@@ -349,6 +349,6 @@
 	}
 	.btn-rec-send:hover {
 		transform: scale(1.05);
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 </style>

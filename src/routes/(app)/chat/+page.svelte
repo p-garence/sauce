@@ -237,7 +237,7 @@
 
 	.tabs {
 		display: flex;
-		border-bottom: 1px solid #eaeaea;
+		border-bottom: 1px solid var(--border-subtle);
 		margin-bottom: 16px;
 	}
 
@@ -248,7 +248,7 @@
 		background: none;
 		font-weight: bold;
 		font-size: 0.95rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		cursor: pointer;
 		border-bottom: 2px solid transparent;
 		transition: all 0.2s;
@@ -256,12 +256,12 @@
 	}
 
 	.tab.active {
-		color: #0ea5e9;
-		border-bottom-color: #0ea5e9;
+		color: var(--accent);
+		border-bottom-color: var(--accent);
 	}
 
 	.pending-badge {
-		background: #ef4444;
+		background: var(--danger);
 		color: white;
 		font-size: 0.7rem;
 		padding: 2px 6px;
@@ -278,12 +278,12 @@
 	.empty-state {
 		text-align: center;
 		padding: 40px 16px;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.pending-header {
 		padding: 12px 16px;
-		border-bottom: 1px solid #eaeaea;
+		border-bottom: 1px solid var(--border-subtle);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -294,7 +294,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		color: #64748b;
+		color: var(--text-muted);
 		text-decoration: none;
 		font-size: 0.85rem;
 		font-weight: 500;
@@ -302,20 +302,20 @@
 	}
 
 	.blocked-settings-link:hover {
-		color: #0ea5e9;
+		color: var(--accent);
 	}
 
 	.toggle-refused-btn {
 		background: none;
 		border: none;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: bold;
 		cursor: pointer;
 		font-size: 0.85rem;
 	}
 
 	.toggle-refused-btn:hover {
-		color: #1e293b;
+		color: var(--text-heading);
 		text-decoration: underline;
 	}
 

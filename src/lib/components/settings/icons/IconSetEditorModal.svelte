@@ -185,7 +185,7 @@
 	.mosaic-hint {
 		margin: 0 0 16px 0;
 		font-size: 0.88rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -198,8 +198,8 @@
 
 	.mosaic-tile {
 		aspect-ratio: 1;
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		display: flex;
 		align-items: center;
@@ -207,12 +207,12 @@
 		cursor: pointer;
 		position: relative;
 		transition: all 0.15s ease;
-		color: #1e293b;
+		color: var(--text-heading);
 		padding: 0;
 	}
 
 	.mosaic-tile:hover {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		background: #f0f9ff;
 		transform: translateY(-2px);
 		box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.15);
@@ -220,7 +220,7 @@
 
 	.mosaic-tile.has-custom {
 		border-color: #10b981;
-		background: #ecfdf5;
+		background: var(--success-soft);
 	}
 
 	.custom-dot {
@@ -230,12 +230,12 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: #10b981;
+		background: var(--success);
 	}
 
 	.save-set-box {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		padding: 16px;
 		display: flex;
@@ -247,13 +247,13 @@
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.save-box-desc {
 		margin: 0;
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
@@ -266,16 +266,16 @@
 	.text-input {
 		width: 100%;
 		padding: 10px 12px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.88rem;
 		outline: none;
-		background: #ffffff;
+		background: var(--bg-surface);
 		box-sizing: border-box;
 	}
 
 	.text-input:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 
 	.save-buttons-row {
@@ -286,7 +286,7 @@
 
 	.btn-save-pack {
 		padding: 10px 18px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 8px;
@@ -296,7 +296,7 @@
 	}
 
 	.btn-save-pack:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-save-pack:disabled {
@@ -306,9 +306,9 @@
 
 	.btn-cancel-edit {
 		padding: 10px 14px;
-		background: #ffffff;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.88rem;
 		font-weight: 600;
@@ -318,7 +318,7 @@
 	.alert-error {
 		padding: 8px 12px;
 		background: #fee2e2;
-		color: #991b1b;
+		color: var(--danger-text);
 		border-radius: 6px;
 		font-size: 0.82rem;
 		font-weight: 600;
@@ -327,7 +327,7 @@
 	.alert-success {
 		padding: 8px 12px;
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 		border-radius: 6px;
 		font-size: 0.82rem;
 		font-weight: 600;

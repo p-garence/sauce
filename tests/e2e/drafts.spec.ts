@@ -103,7 +103,7 @@ test.describe
 
 	test('4. Réouverture du brouillon, publication sur le flux et suppression automatique du brouillon', async () => {
 		await pageA.click('button:has-text("Ouvrir un brouillon")');
-		const modal = pageA.locator('[role="dialog"][aria-label="Mes brouillons"]');
+		const modal = pageA.getByRole('dialog', { name: 'Mes brouillons' });
 		await expect(modal).toBeVisible();
 		await expect(modal).toContainText(draftText);
 

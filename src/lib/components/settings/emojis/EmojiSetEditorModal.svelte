@@ -253,7 +253,7 @@
 	.editor-desc {
 		margin: 0 0 16px 0;
 		font-size: 0.88rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -274,22 +274,22 @@
 		margin-bottom: 6px;
 		font-weight: 700;
 		font-size: 0.85rem;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.text-input {
 		width: 100%;
 		padding: 10px 12px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.88rem;
 		outline: none;
-		background: #ffffff;
+		background: var(--bg-surface);
 		box-sizing: border-box;
 	}
 
 	.text-input:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 
 	.emojis-management-section {
@@ -311,7 +311,7 @@
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 700;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.add-emoji-bar {
@@ -322,7 +322,7 @@
 
 	.btn-add-emoji {
 		padding: 8px 14px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 8px;
@@ -333,7 +333,7 @@
 	}
 
 	.btn-add-emoji:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.emojis-grid {
@@ -349,7 +349,7 @@
 		align-items: center;
 		padding: 8px;
 		background: transparent;
-		border: 1px solid #f1f5f9;
+		border: 1px solid var(--border-subtle);
 		border-radius: 10px;
 		position: relative;
 		gap: 4px;
@@ -357,7 +357,7 @@
 	}
 
 	.emoji-card:hover {
-		background: #f8fafc;
+		background: var(--bg-page);
 	}
 
 	.emoji-preview-img {
@@ -376,7 +376,7 @@
 		background: none;
 		border: none;
 		font-size: 0.75rem;
-		color: #ef4444;
+		color: var(--danger);
 		cursor: pointer;
 		padding: 2px 4px;
 	}
@@ -385,11 +385,11 @@
 		grid-column: 1 / -1;
 		padding: 20px;
 		text-align: center;
-		background: #f8fafc;
-		border: 1px dashed #cbd5e1;
+		background: var(--bg-page);
+		border: 1px dashed var(--border-strong);
 		border-radius: 10px;
 		font-size: 0.85rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 
 	.editor-actions {
@@ -401,7 +401,7 @@
 
 	.btn-save-collection {
 		padding: 10px 18px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 8px;
@@ -411,7 +411,7 @@
 	}
 
 	.btn-save-collection:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-save-collection:disabled {
@@ -421,9 +421,9 @@
 
 	.btn-cancel-edit {
 		padding: 10px 14px;
-		background: #f1f5f9;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.88rem;
 		font-weight: 600;
@@ -433,7 +433,7 @@
 	.alert-error {
 		padding: 8px 12px;
 		background: #fee2e2;
-		color: #991b1b;
+		color: var(--danger-text);
 		border-radius: 6px;
 		font-size: 0.82rem;
 		font-weight: 600;
@@ -443,7 +443,7 @@
 	.alert-success {
 		padding: 8px 12px;
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 		border-radius: 6px;
 		font-size: 0.82rem;
 		font-weight: 600;

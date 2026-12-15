@@ -88,7 +88,7 @@
 <style>
 	.error-box {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		padding: 12px;
 		border-radius: 6px;
 		margin-bottom: 16px;
@@ -103,24 +103,24 @@
 	}
 
 	.feed-card {
-		border: 1px solid #eaeaea;
+		border: 1px solid var(--border-subtle);
 		border-radius: 12px;
 		padding: 16px;
 		display: flex;
 		justify-content: space-between;
 		align-items: flex-start;
-		background: #fafafa;
+		background: var(--bg-page);
 	}
 
 	.feed-card.editing {
-		background: #ffffff;
-		border-color: #0ea5e9;
+		background: var(--bg-surface);
+		border-color: var(--accent);
 		box-shadow: 0 4px 12px rgba(14, 165, 233, 0.08);
 	}
 
 	.feed-card.new-feed {
-		background: #fff;
-		border: 2px dashed #0ea5e9;
+		background: var(--bg-surface);
+		border: 2px dashed var(--accent);
 		flex-direction: column;
 		gap: 16px;
 	}
@@ -128,15 +128,15 @@
 	.feed-card.new-feed h3 {
 		margin: 0;
 		font-size: 1.15rem;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.btn-create {
 		width: 100%;
 		padding: 16px;
 		background: #f0f9ff;
-		color: #0ea5e9;
-		border: 2px dashed #bae6fd;
+		color: var(--accent);
+		border: 2px dashed var(--accent-border);
 		border-radius: 12px;
 		font-weight: bold;
 		font-size: 1rem;
@@ -145,6 +145,6 @@
 	}
 
 	.btn-create:hover {
-		background: #e0f2fe;
+		background: var(--accent-soft);
 	}
 </style>

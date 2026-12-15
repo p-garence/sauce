@@ -13,6 +13,7 @@
 	import { splitUserHandle } from '$lib/utils/handle';
 	import type { StoryBundle, StoryItem, IconId } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
 
@@ -54,13 +55,7 @@
 			class="author-avatar"
 			style={currentStory.groupColor ? `border-color: ${currentStory.groupColor};` : ''}
 		>
-			{#if author.image}
-				<img src={author.image} alt="Avatar" />
-			{:else}
-				<div class="avatar-placeholder">
-					{authorHandle.username.charAt(0).toUpperCase() || '?'}
-				</div>
-			{/if}
+			<Avatar src={author.image} username={authorHandle.username} size="100%" />
 		</div>
 
 		<div class="author-meta">
@@ -163,24 +158,7 @@
 		border: 2px solid #fff;
 		flex-shrink: 0;
 		background: #222;
-	}
-
-	.author-avatar img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	.avatar-placeholder {
-		width: 100%;
-		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-weight: bold;
-		background: #3b82f6;
-		color: #fff;
+		text-shadow: none;
 	}
 
 	.author-meta {

@@ -64,20 +64,20 @@
 		color: white;
 	}
 	.secondary {
-		background: white;
-		color: #1a1a1a;
-		border-color: #eaeaea;
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		border-color: var(--border-subtle);
 	}
 	.secondary:hover {
-		background: #f9fafb;
+		background: var(--bg-page);
 	}
 	.danger {
-		background: white;
-		color: #dc2626;
+		background: var(--bg-surface);
+		color: var(--danger-hover);
 		border-color: #dc2626;
 	}
 	.danger:hover {
-		background: #fef2f2;
+		background: var(--danger-soft);
 	}
 	.info {
 		background: #eff6ff;

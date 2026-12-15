@@ -653,7 +653,7 @@
 	.video-crop-backdrop {
 		position: fixed;
 		inset: 0;
-		z-index: 1200;
+		z-index: calc(var(--z-modal) + 200);
 		background: rgba(0, 0, 0, 0.85);
 		display: flex;
 		align-items: center;
@@ -728,7 +728,7 @@
 	}
 
 	.btn-header.apply {
-		background: var(--color-primary, #2563eb);
+		background: var(--accent);
 		color: #ffffff;
 	}
 
@@ -964,8 +964,8 @@
 		top: 0;
 		bottom: 0;
 		background: rgba(37, 99, 235, 0.28);
-		border-top: 2px solid var(--color-primary, #3b82f6);
-		border-bottom: 2px solid var(--color-primary, #3b82f6);
+		border-top: 2px solid var(--accent);
+		border-bottom: 2px solid var(--accent);
 		box-sizing: border-box;
 		pointer-events: none;
 	}
@@ -975,7 +975,7 @@
 		top: 2px;
 		bottom: 2px;
 		width: 2px;
-		background: #ffffff;
+		background: var(--bg-surface);
 		transform: translateX(-50%);
 		pointer-events: none;
 		z-index: 2;
@@ -989,7 +989,7 @@
 		padding: 0;
 		border: 2px solid #ffffff;
 		border-radius: 6px;
-		background: var(--color-primary, #2563eb);
+		background: var(--accent);
 		transform: translateX(-50%);
 		cursor: ew-resize;
 		touch-action: none;

@@ -113,9 +113,9 @@
 		justify-content: center;
 		gap: 8px;
 		padding: 10px 16px;
-		background: #fffbeb;
-		border-bottom: 1px solid #fde68a;
-		color: #b45309;
+		background: var(--warning-soft);
+		border-bottom: 1px solid var(--warning-border);
+		color: var(--warning-text);
 		font-size: 0.85rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -133,8 +133,8 @@
 		flex-direction: column;
 		gap: 10px;
 		padding: 12px 16px;
-		background: #f0fdf4;
-		border-bottom: 1px solid #bbf7d0;
+		background: var(--success-soft);
+		border-bottom: 1px solid var(--success-border);
 		flex-shrink: 0;
 	}
 
@@ -175,7 +175,7 @@
 		margin: 0;
 		font-size: 0.8rem;
 		line-height: 1.35;
-		color: #166534;
+		color: var(--success-text);
 	}
 
 	.btn-banner-dismiss {
@@ -227,8 +227,8 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 6px 10px;
-		background: #ffffff;
-		color: #166534;
+		background: var(--bg-surface);
+		color: var(--success-text);
 		border: 1px solid #86efac;
 		border-radius: 8px;
 		font-size: 0.8rem;

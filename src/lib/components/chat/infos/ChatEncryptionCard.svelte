@@ -245,8 +245,8 @@
 
 <style>
 	.encryption-card {
-		background: #f8fafc;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-page);
+		border: 1px solid var(--border-strong);
 		border-radius: 12px;
 		padding: 16px;
 		display: flex;
@@ -267,7 +267,7 @@
 		height: 38px;
 		border-radius: 10px;
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -278,13 +278,13 @@
 		margin: 0 0 4px 0;
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.header-titles p {
 		margin: 0;
 		font-size: 0.84rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -296,15 +296,15 @@
 	}
 
 	.alert-error {
-		background: #fef2f2;
-		color: #b91c1c;
-		border: 1px solid #fecaca;
+		background: var(--danger-soft);
+		color: var(--danger-text);
+		border: 1px solid var(--danger-border);
 	}
 
 	.alert-success {
-		background: #f0fdf4;
+		background: var(--success-soft);
 		color: #15803d;
-		border: 1px solid #bbf7d0;
+		border: 1px solid var(--success-border);
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -329,8 +329,8 @@
 
 	.key-active-box,
 	.key-missing-box {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 14px;
 		display: flex;
@@ -361,15 +361,15 @@
 	.status-text {
 		font-size: 0.9rem;
 		font-weight: 700;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.secret-key-display {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		background: #f1f5f9;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		padding: 8px 10px;
 	}
@@ -378,14 +378,14 @@
 		flex: 1;
 		font-family: monospace;
 		font-size: 0.82rem;
-		color: #0f172a;
+		color: var(--text-primary);
 		word-break: break-all;
 	}
 
 	.btn-icon-small {
 		background: none;
 		border: none;
-		color: #475569;
+		color: var(--text-secondary);
 		cursor: pointer;
 		padding: 4px;
 		display: flex;
@@ -395,14 +395,14 @@
 	}
 
 	.btn-icon-small:hover {
-		background: #e2e8f0;
-		color: #0f172a;
+		background: var(--bg-hover);
+		color: var(--text-primary);
 	}
 
 	.key-help {
 		margin: 0;
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
@@ -421,7 +421,7 @@
 		justify-content: center;
 		gap: 6px;
 		padding: 10px 14px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 8px;
@@ -432,7 +432,7 @@
 	}
 
 	.btn-copy:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-remove-key {
@@ -443,8 +443,8 @@
 		justify-content: center;
 		gap: 6px;
 		padding: 10px 14px;
-		background: #ffffff;
-		color: #dc2626;
+		background: var(--bg-surface);
+		color: var(--danger-hover);
 		border: 1px solid #fca5a5;
 		border-radius: 8px;
 		font-weight: 600;
@@ -454,7 +454,7 @@
 	}
 
 	.btn-remove-key:hover {
-		background: #fef2f2;
+		background: var(--danger-soft);
 		border-color: #ef4444;
 	}
 
@@ -468,7 +468,7 @@
 		flex: 1;
 		min-width: 200px;
 		padding: 10px 12px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.9rem;
 		font-family: monospace;
@@ -476,7 +476,7 @@
 
 	.btn-add-key {
 		padding: 10px 16px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 8px;
@@ -491,7 +491,7 @@
 	}
 
 	.reset-section {
-		border-top: 1px solid #e2e8f0;
+		border-top: 1px solid var(--border-default);
 		padding-top: 14px;
 		display: flex;
 		flex-direction: column;
@@ -503,19 +503,19 @@
 		flex-direction: column;
 		gap: 2px;
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.reset-info strong {
-		color: #334155;
+		color: var(--text-secondary);
 		font-size: 0.86rem;
 	}
 
 	.btn-reset {
 		width: 100%;
 		padding: 10px 14px;
-		background: #ffffff;
-		color: #b45309;
+		background: var(--bg-surface);
+		color: var(--warning-text);
 		border: 1px solid #fcd34d;
 		border-radius: 8px;
 		font-weight: 700;
@@ -525,7 +525,7 @@
 	}
 
 	.btn-reset:hover {
-		background: #fffbeb;
+		background: var(--warning-soft);
 		border-color: #f59e0b;
 	}
 </style>

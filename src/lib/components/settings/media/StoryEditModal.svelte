@@ -330,7 +330,7 @@
 		position: fixed;
 		inset: 0;
 		background: rgba(0, 0, 0, 0.5);
-		z-index: var(--z-modal, 9999);
+		z-index: var(--z-modal);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -339,7 +339,7 @@
 	}
 
 	.story-edit-card {
-		background: #ffffff;
+		background: var(--bg-surface);
 		border-radius: 14px;
 		max-width: 480px;
 		width: 100%;
@@ -366,21 +366,21 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 16px 20px;
-		border-bottom: 1px solid #e5e7eb;
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	.story-edit-title {
 		margin: 0;
 		font-size: 1.05rem;
 		font-weight: 600;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.btn-close-modal {
 		background: none;
 		border: none;
 		cursor: pointer;
-		color: #6b7280;
+		color: var(--text-muted);
 		padding: 4px;
 		border-radius: 6px;
 		display: flex;
@@ -389,8 +389,8 @@
 	}
 
 	.btn-close-modal:hover {
-		color: #111827;
-		background: #f3f4f6;
+		color: var(--text-primary);
+		background: var(--bg-subtle);
 	}
 
 	.story-edit-body {
@@ -405,9 +405,9 @@
 		align-items: center;
 		gap: 12px;
 		padding: 10px 12px;
-		background: #f8fafc;
+		background: var(--bg-page);
 		border-radius: 10px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 	}
 
 	.mini-thumb {
@@ -429,7 +429,7 @@
 	.mini-summary-caption {
 		font-size: 0.85rem;
 		font-weight: 500;
-		color: #1e293b;
+		color: var(--text-heading);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -437,7 +437,7 @@
 
 	.mini-summary-date {
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.edit-field {
@@ -449,29 +449,29 @@
 	.field-label {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #374151;
+		color: var(--text-secondary);
 	}
 
 	.field-select {
 		padding: 9px 12px;
 		border-radius: 8px;
-		border: 1px solid #d1d5db;
-		background: #ffffff;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
 		font-size: 0.9rem;
-		color: #1f2937;
+		color: var(--text-heading);
 		outline: none;
 		cursor: pointer;
 	}
 
 	.field-select:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
 	}
 
 	.field-help {
 		margin: 0;
 		font-size: 0.78rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.35;
 	}
 
@@ -480,14 +480,14 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 9px 12px;
-		background: #f8fafc;
+		background: var(--bg-page);
 		border-radius: 8px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 	}
 
 	.expiration-status-label {
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
@@ -497,7 +497,7 @@
 		gap: 6px;
 		font-size: 0.86rem;
 		font-weight: 600;
-		color: #0369a1;
+		color: var(--accent-text);
 	}
 
 	.custom-hours-row {
@@ -507,14 +507,14 @@
 		gap: 12px;
 		margin-top: 4px;
 		padding: 8px 12px;
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-radius: 8px;
 	}
 
 	.field-sublabel {
 		font-size: 0.82rem;
 		font-weight: 500;
-		color: #475569;
+		color: var(--text-secondary);
 	}
 
 	.custom-hours-inputs {
@@ -527,29 +527,29 @@
 		width: 70px;
 		padding: 5px 8px;
 		border-radius: 6px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 		outline: none;
-		background: #ffffff;
+		background: var(--bg-surface);
 	}
 
 	.custom-hours-field:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 
 	.custom-hours-hint {
 		font-size: 0.78rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.edit-toggle-card {
 		display: flex;
 		align-items: flex-start;
 		gap: 12px;
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 12px;
 		cursor: pointer;
@@ -557,7 +557,7 @@
 	}
 
 	.edit-toggle-card:hover {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 
 	.edit-checkbox {
@@ -578,21 +578,21 @@
 	.edit-toggle-title {
 		font-size: 0.88rem;
 		font-weight: 600;
-		color: #1f2937;
+		color: var(--text-heading);
 	}
 
 	.edit-toggle-desc {
 		font-size: 0.78rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.35;
 	}
 
 	.edit-error-box {
 		padding: 8px 12px;
 		border-radius: 6px;
-		background: #fef2f2;
-		border: 1px solid #fecaca;
-		color: #b91c1c;
+		background: var(--danger-soft);
+		border: 1px solid var(--danger-border);
+		color: var(--danger-text);
 		font-size: 0.82rem;
 	}
 
@@ -601,30 +601,30 @@
 		justify-content: flex-end;
 		gap: 10px;
 		padding: 14px 20px;
-		border-top: 1px solid #e5e7eb;
-		background: #fafafa;
+		border-top: 1px solid var(--border-default);
+		background: var(--bg-page);
 	}
 
 	.btn-modal-cancel {
 		padding: 8px 16px;
 		border-radius: 8px;
-		border: 1px solid #d1d5db;
-		background: #ffffff;
-		color: #374151;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
 		font-size: 0.85rem;
 		font-weight: 500;
 		cursor: pointer;
 	}
 
 	.btn-modal-cancel:hover:not(:disabled) {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 
 	.btn-modal-save {
 		padding: 8px 18px;
 		border-radius: 8px;
 		border: none;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -633,7 +633,7 @@
 	}
 
 	.btn-modal-save:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-modal-save:disabled,

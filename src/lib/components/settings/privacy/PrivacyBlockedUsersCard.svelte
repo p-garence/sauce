@@ -86,7 +86,7 @@
 
 <style>
 	.empty-blocked-text {
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin: 8px 0;
 	}
@@ -101,8 +101,8 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 10px 14px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		gap: 12px;
 	}
@@ -116,14 +116,14 @@
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
-		background: #e2e8f0;
+		background: var(--bg-hover);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
 		flex-shrink: 0;
 		font-weight: 700;
-		color: #475569;
+		color: var(--text-secondary);
 	}
 	.blocked-avatar img {
 		width: 100%;
@@ -137,21 +137,21 @@
 	}
 	.blocked-name {
 		font-size: 0.95rem;
-		color: #1e293b;
+		color: var(--text-heading);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 	.blocked-handle {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 	.btn-unblock {
 		padding: 6px 14px;
 		border-radius: 6px;
-		border: 1px solid #cbd5e1;
-		background: #ffffff;
-		color: #0f172a;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -159,7 +159,7 @@
 		white-space: nowrap;
 	}
 	.btn-unblock:hover:not(:disabled) {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-color: #94a3b8;
 	}
 	.btn-unblock:disabled {

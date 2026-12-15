@@ -168,7 +168,7 @@
 
 	.encryption-option-bar {
 		padding: 12px 16px;
-		background: #f8fafc;
+		background: var(--bg-page);
 		border-bottom: 1px solid var(--border-color, #eaeaea);
 	}
 
@@ -178,7 +178,7 @@
 		gap: 8px;
 		font-size: 0.92rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 		cursor: pointer;
 		user-select: none;
 	}
@@ -198,7 +198,7 @@
 	.group-name-input {
 		width: 100%;
 		padding: 12px 16px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 1rem;
 		margin-bottom: 12px;
@@ -218,8 +218,8 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 		padding: 4px 8px 4px 4px;
 		border-radius: 20px;
 		font-size: 0.85rem;
@@ -234,7 +234,7 @@
 	.user-chip button {
 		background: none;
 		border: none;
-		color: #0369a1;
+		color: var(--accent-text);
 		font-weight: bold;
 		cursor: pointer;
 		padding: 0 4px;

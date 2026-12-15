@@ -189,7 +189,7 @@
 	}
 	.author-info strong {
 		font-size: 0.95rem;
-		color: var(--text-main, #000);
+		color: var(--text-primary);
 	}
 	.author-info :global(.date) {
 		font-size: 0.8rem;

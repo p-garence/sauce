@@ -51,8 +51,8 @@
 	}
 
 	.card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 16px;
 		padding: 32px 24px;
 		max-width: 420px;
@@ -70,13 +70,13 @@
 	h2 {
 		font-size: 1.3rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 		margin: 0 0 8px;
 	}
 
 	p {
 		font-size: 0.95rem;
-		color: #64748b;
+		color: var(--text-muted);
 		margin: 0 0 24px;
 		line-height: 1.4;
 	}

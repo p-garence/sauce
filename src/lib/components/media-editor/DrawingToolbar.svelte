@@ -136,7 +136,7 @@
 		appearance: none;
 		width: 18px;
 		height: 18px;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		margin-top: -8px;
 		cursor: pointer;
@@ -151,7 +151,7 @@
 	input[type='range']::-moz-range-thumb {
 		width: 18px;
 		height: 18px;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		border: none;
 		cursor: pointer;

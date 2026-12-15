@@ -14,6 +14,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
 	import type { MenuAction } from '$lib/types';
@@ -74,13 +75,7 @@
 	</a>
 
 	<a href={resolve(`/chat/${chatId}/infos`)} class="chat-user-info">
-		{#if image}
-			<img src={image} alt={title} class="avatar-small" />
-		{:else}
-			<div class="avatar-placeholder">
-				{(title || '?').charAt(0).toUpperCase()}
-			</div>
-		{/if}
+		<Avatar src={image} name={title} alt={title} size="40px" />
 		<div class="header-text-container">
 			<div class="header-title-row">
 				<h1 class="header-username">{title}</h1>
@@ -116,7 +111,7 @@
 		display: flex;
 		align-items: center;
 		padding: 12px 16px;
-		background: #ffffff;
+		background: var(--bg-surface);
 		border-bottom: 1px solid #f0f0f0;
 		flex-shrink: 0;
 		gap: 12px;
@@ -127,7 +122,7 @@
 		background: none;
 		border: none;
 		cursor: pointer;
-		color: #0f172a;
+		color: var(--text-primary);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -137,7 +132,7 @@
 	}
 
 	.back-btn:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.chat-user-info {
@@ -148,28 +143,6 @@
 		min-width: 0;
 		text-decoration: none;
 		color: inherit;
-	}
-
-	.avatar-small {
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		object-fit: cover;
-		flex-shrink: 0;
-	}
-
-	.avatar-placeholder {
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		background: #e2e8f0;
-		color: #475569;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-weight: 700;
-		font-size: 1.1rem;
-		flex-shrink: 0;
 	}
 
 	.header-text-container {
@@ -188,7 +161,7 @@
 		margin: 0;
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -201,14 +174,14 @@
 	}
 
 	.mute-header-badge {
-		color: #94a3b8;
+		color: var(--text-faint);
 		display: flex;
 		align-items: center;
 	}
 
 	.header-description {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

@@ -316,7 +316,7 @@
 		justify-content: center;
 		padding: 10px 20px;
 		border-radius: 999px;
-		background: var(--color-primary, #111827);
+		background: var(--accent);
 		color: #ffffff;
 		text-decoration: none;
 		font-weight: 600;

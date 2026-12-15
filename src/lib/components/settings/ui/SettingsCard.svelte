@@ -28,8 +28,8 @@
 
 <style>
 	.settings-card {
-		background: white;
-		border: 1px solid #eaeaea;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		padding: 16px; /* Padding optimisé mobile */
 		border-radius: 12px;
 		margin-bottom: 24px;
@@ -43,12 +43,12 @@
 	h2 {
 		margin: 0 0 12px 0;
 		font-size: 1.2rem;
-		border-bottom: 1px solid #eaeaea;
+		border-bottom: 1px solid var(--border-subtle);
 		padding-bottom: 12px;
-		color: #1a1a1a;
+		color: var(--text-primary);
 	}
 	.desc {
-		color: #666;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		margin-bottom: 16px;
 		line-height: 1.4;

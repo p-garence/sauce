@@ -1,0 +1,194 @@
+/* ==========================================================================
+   Styles mutualisés des paramètres utilisateur (/parametres)
+   Scopés via :where(.settings-container) : aucune fuite hors /parametres et
+   spécificité faible (0,1,0) pour permettre les surcharges locales propres.
+   ========================================================================== */
+
+/* --- Contrôles de listes médias (posts, stories, fichiers chat) --- */
+
+:where(.settings-container) .posts-controls {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16px;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+:where(.settings-container) .stories-tabs {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+:where(.settings-container) .filter-chip {
+	padding: 5px 12px;
+	border-radius: 20px;
+	border: 1px solid var(--border-strong);
+	background: var(--bg-surface);
+	color: var(--text-secondary);
+	font-size: 0.85rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+:where(.settings-container) .filter-chip:hover {
+	background: var(--bg-subtle);
+	color: var(--text-primary);
+}
+
+:where(.settings-container) .filter-chip.active {
+	background: var(--accent);
+	color: var(--bg-surface);
+	border-color: var(--accent);
+}
+
+:where(.settings-container) .sort-selector {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.85rem;
+	color: var(--text-secondary);
+}
+
+:where(.settings-container) .sort-selector select {
+	padding: 6px 10px;
+	border-radius: var(--radius-xs);
+	border: 1px solid var(--border-strong);
+	background: var(--bg-surface);
+	font-size: 0.85rem;
+	color: var(--text-heading);
+	cursor: pointer;
+}
+
+/* --- États vides et indicateurs --- */
+
+:where(.settings-container) .empty-state {
+	padding: 32px 16px;
+	text-align: center;
+	color: var(--text-muted);
+	font-size: 0.95rem;
+}
+
+:where(.settings-container) .loading-hint {
+	font-size: 0.88rem;
+	color: var(--text-muted);
+}
+
+:where(.settings-container) .empty-hint {
+	font-size: 0.88rem;
+	color: var(--text-faint);
+	font-style: italic;
+	padding: 12px 0;
+}
+
+:where(.settings-container) .meta-dot {
+	color: var(--border-strong);
+}
+
+:where(.settings-container) .meta-size {
+	font-weight: 600;
+	color: #2563eb;
+	background: #eff6ff;
+	padding: 2px 6px;
+	border-radius: 4px;
+}
+
+/* --- Boutons d'action de listes --- */
+
+:where(.settings-container) .btn-action {
+	padding: 6px 12px;
+	border-radius: var(--radius-xs);
+	font-size: 0.8rem;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+	border: 1px solid transparent;
+	transition: all 0.15s ease;
+}
+
+:where(.settings-container) .btn-edit {
+	background: var(--bg-surface);
+	border-color: var(--border-strong);
+	color: var(--text-secondary);
+}
+
+:where(.settings-container) .btn-edit:hover {
+	background: var(--bg-subtle);
+	color: var(--text-primary);
+}
+
+:where(.settings-container) .btn-delete {
+	background: #fee2e2;
+	color: var(--danger-text);
+}
+
+:where(.settings-container) .btn-delete:hover:not(:disabled) {
+	background: var(--danger-border);
+}
+
+:where(.settings-container) .btn-delete:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* --- Pagination "Afficher plus / Réduire" --- */
+
+:where(.settings-container) .pagination-footer {
+	display: flex;
+	justify-content: center;
+	margin-top: 14px;
+	gap: 10px;
+}
+
+:where(.settings-container) .btn-show-more,
+:where(.settings-container) .btn-show-less {
+	padding: 8px 20px;
+	border-radius: 20px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.15s;
+	border: 1px solid var(--border-strong);
+	background: var(--bg-surface);
+	color: var(--text-secondary);
+}
+
+:where(.settings-container) .btn-show-more:hover {
+	background: var(--bg-subtle);
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+:where(.settings-container) .btn-show-less:hover {
+	background: var(--bg-subtle);
+	color: var(--text-muted);
+}
+
+/* --- Bannières de packs actifs (icônes & émojis) --- */
+
+:where(.settings-container) .active-pack-banner {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 12px 16px;
+	background: var(--success-soft);
+	border: 1px solid var(--success-border);
+	border-radius: var(--radius-md);
+	gap: 12px;
+}
+
+:where(.settings-container) .banner-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+:where(.settings-container) .banner-badge {
+	font-size: 0.72rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	font-weight: 700;
+	color: #16a34a;
+}

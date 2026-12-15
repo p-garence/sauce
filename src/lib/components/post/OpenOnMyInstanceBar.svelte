@@ -189,8 +189,8 @@
 <style>
 	.open-remote-bar {
 		padding: 10px 16px 12px;
-		border-top: 1px solid #f1f5f9;
-		background: #f8fafc;
+		border-top: 1px solid var(--border-subtle);
+		background: var(--bg-page);
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
@@ -199,7 +199,7 @@
 	.open-remote-bar.profile-variant {
 		margin-top: 12px;
 		padding: 10px 12px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 	}
 
@@ -217,9 +217,9 @@
 		align-items: center;
 		gap: 7px;
 		align-self: flex-start;
-		background: #ffffff;
-		border: 1px solid #cbd5e1;
-		color: #0f172a;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--text-primary);
 		font-size: 0.85rem;
 		font-weight: 500;
 		padding: 6px 12px;
@@ -232,14 +232,14 @@
 
 	.btn-trigger-instance:hover,
 	.btn-open-instance:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-color: #94a3b8;
 	}
 
 	.btn-change-instance {
 		background: none;
 		border: none;
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.8rem;
 		text-decoration: underline;
 		cursor: pointer;
@@ -247,7 +247,7 @@
 	}
 
 	.btn-change-instance:hover {
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.instance-form {
@@ -261,11 +261,11 @@
 		flex: 1;
 		min-width: 190px;
 		padding: 7px 11px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.88rem;
-		background: #ffffff;
-		color: #0f172a;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 	}
 
 	.instance-input:focus {
@@ -297,8 +297,8 @@
 
 	.btn-cancel {
 		background: transparent;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		padding: 7px 11px;
 		font-size: 0.85rem;
@@ -308,7 +308,7 @@
 	.instance-error {
 		margin: 0;
 		font-size: 0.8rem;
-		color: #dc2626;
+		color: var(--danger-hover);
 	}
 
 	.sr-only {

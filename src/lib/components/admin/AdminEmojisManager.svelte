@@ -141,8 +141,8 @@
 
 <style>
 	.card-section {
-		background: #ffffff;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		padding: 24px;
 	}
@@ -157,13 +157,13 @@
 		margin: 0 0 4px 0;
 		font-size: 1.25rem;
 		font-weight: 700;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.section-subtitle {
 		margin: 0;
 		font-size: 0.9rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
@@ -174,7 +174,7 @@
 	.search-input {
 		width: 100%;
 		padding: 10px 14px;
-		border: 1px solid #d1d5db;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.9rem;
 	}
@@ -192,7 +192,7 @@
 	}
 
 	.emoji-card {
-		border: 1px solid #e5e7eb;
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 16px;
 		background: #fdfdfd;
@@ -205,7 +205,7 @@
 
 	.emoji-card.is-default {
 		border-color: #fbbf24;
-		background: #fffbeb;
+		background: var(--warning-soft);
 	}
 
 	.emoji-card-header {
@@ -219,18 +219,18 @@
 		margin: 0;
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.set-meta {
 		font-size: 0.8rem;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.badge-default {
 		background: #fef3c7;
 		color: #92400e;
-		border: 1px solid #fde68a;
+		border: 1px solid var(--warning-border);
 		padding: 3px 8px;
 		border-radius: 9999px;
 		font-size: 0.75rem;
@@ -241,7 +241,7 @@
 	.set-desc {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #4b5563;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -265,7 +265,7 @@
 	.more-emojis {
 		font-size: 0.75rem;
 		font-weight: 700;
-		color: #6b7280;
+		color: var(--text-muted);
 		padding: 0 4px;
 	}
 
@@ -280,7 +280,7 @@
 
 	.emojis-count {
 		font-size: 0.8rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
@@ -290,14 +290,14 @@
 		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
-		border: 1px solid #d1d5db;
-		background: white;
-		color: #374151;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
 		transition: all 0.15s;
 	}
 
 	.btn-toggle-default:hover:not(:disabled) {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 		border-color: #9ca3af;
 	}
 
@@ -309,14 +309,14 @@
 
 	.btn-toggle-default.active:hover:not(:disabled) {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		border-color: #f87171;
 	}
 
 	.empty-state {
 		text-align: center;
 		padding: 32px 16px;
-		color: #6b7280;
+		color: var(--text-muted);
 		font-size: 0.95rem;
 	}
 </style>

@@ -113,7 +113,7 @@
 		background: none;
 		border: none;
 		font-size: 1.2rem;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		width: 34px;
 		height: 34px;
@@ -126,8 +126,8 @@
 			color 0.2s;
 	}
 	.btn-more:hover {
-		background: #e2e8f0;
-		color: #1e293b;
+		background: var(--bg-hover);
+		color: var(--text-heading);
 	}
 
 	.menu-overlay {
@@ -136,7 +136,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		z-index: 199;
+		z-index: calc(var(--z-dropdown) - 1);
 	}
 
 	.dropdown-menu {
@@ -144,14 +144,14 @@
 		top: 100%;
 		right: 0;
 		margin-top: 4px;
-		background: white;
-		border: 1px solid #eaeaea;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		border-radius: 8px;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 		min-width: 170px;
 		overflow-y: auto;
 		overflow-x: hidden;
-		z-index: 200;
+		z-index: var(--z-dropdown);
 		display: flex;
 		flex-direction: column;
 	}
@@ -174,23 +174,23 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		color: #1a1a1a;
+		color: var(--text-primary);
 		transition: background 0.2s;
 	}
 	.menu-item:hover {
-		background: #f8fafc;
+		background: var(--bg-page);
 	}
 	.menu-item.danger {
-		color: #ef4444;
+		color: var(--danger);
 		font-weight: 500;
 	}
 	.menu-item.danger:hover {
-		background: #fef2f2;
+		background: var(--danger-soft);
 	}
 
 	.menu-divider {
 		border: none;
-		border-top: 1px solid #eaeaea;
+		border-top: 1px solid var(--border-subtle);
 		margin: 0;
 	}
 </style>

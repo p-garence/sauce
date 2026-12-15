@@ -557,37 +557,12 @@
 		gap: 20px;
 	}
 
-	.active-pack-banner {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 12px 16px;
-		background: #f0fdf4;
-		border: 1px solid #bbf7d0;
-		border-radius: 12px;
-		gap: 12px;
-	}
-
-	.banner-info {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.banner-badge {
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		font-weight: 700;
-		color: #16a34a;
-	}
-
 	.btn-deactivate-banner {
 		padding: 6px 12px;
-		background: #ffffff;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
-		color: #475569;
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -596,7 +571,7 @@
 
 	.btn-deactivate-banner:hover {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		border-color: #fca5a5;
 	}
 
@@ -612,20 +587,20 @@
 		gap: 12px;
 		padding: 12px 14px;
 		border-radius: 10px;
-		border: 1px solid #e2e8f0;
-		background: #ffffff;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
 		cursor: pointer;
 		text-align: left;
 		transition: all 0.15s ease;
 	}
 
 	.theme-option:hover {
-		border-color: #cbd5e1;
-		background: #f8fafc;
+		border-color: var(--border-strong);
+		background: var(--bg-page);
 	}
 
 	.theme-option.active {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		background: #f0f9ff;
 	}
 
@@ -633,7 +608,7 @@
 		width: 18px;
 		height: 18px;
 		border-radius: 50%;
-		border: 2px solid #cbd5e1;
+		border: 2px solid var(--border-strong);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -641,7 +616,7 @@
 	}
 
 	.radio-indicator.checked {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 
 	.radio-indicator.checked::after {
@@ -649,13 +624,13 @@
 		width: 10px;
 		height: 10px;
 		border-radius: 50%;
-		background: #0ea5e9;
+		background: var(--accent);
 	}
 
 	.theme-name {
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -666,21 +641,21 @@
 		font-size: 0.68rem;
 		padding: 2px 6px;
 		border-radius: 6px;
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 		font-weight: 700;
 	}
 
 	.community-author {
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: normal;
 	}
 
 	.fallback-section {
 		margin-top: 14px;
 		padding-top: 14px;
-		border-top: 1px solid #f1f5f9;
+		border-top: 1px solid var(--border-subtle);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -690,7 +665,7 @@
 
 	.fallback-title {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
@@ -702,30 +677,18 @@
 	.fallback-btn {
 		padding: 4px 10px;
 		border-radius: 6px;
-		border: 1px solid #e2e8f0;
-		background: #ffffff;
-		color: #475569;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
 	.fallback-btn.active {
-		border-color: #0ea5e9;
-		background: #0ea5e9;
+		border-color: var(--accent);
+		background: var(--accent);
 		color: #ffffff;
-	}
-
-	.loading-hint {
-		font-size: 0.88rem;
-		color: #64748b;
-	}
-
-	.empty-hint {
-		font-size: 0.88rem;
-		color: #94a3b8;
-		font-style: italic;
-		padding: 12px 0;
 	}
 
 	.packs-list {

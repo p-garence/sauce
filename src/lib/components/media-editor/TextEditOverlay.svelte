@@ -387,22 +387,13 @@
 		background: rgba(0, 0, 0, 0.85);
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
-		z-index: 99999;
+		z-index: calc(var(--z-modal) + 100);
 		display: flex;
 		flex-direction: column;
 		touch-action: none;
 		overflow: hidden;
 		overscroll-behavior: none;
-		animation: fadeIn 0.15s ease-out;
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
+		animation: ui-fade-in 0.15s ease-out;
 	}
 
 	.insta-header {
@@ -528,7 +519,7 @@
 		transition: all 0.15s ease;
 	}
 	.btn-icon-only.danger {
-		color: #ef4444;
+		color: var(--danger);
 	}
 	.btn-icon-only.danger:hover {
 		background: rgba(239, 68, 68, 0.15);

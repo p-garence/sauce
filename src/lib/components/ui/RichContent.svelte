@@ -161,7 +161,7 @@
 	}
 	.mention-link.is-me {
 		background: rgba(14, 165, 233, 0.15);
-		color: #0284c7;
+		color: var(--accent-hover);
 		font-weight: 700;
 	}
 	.tag-link {
@@ -183,7 +183,7 @@
 	}
 	.mention-text-disabled.is-me {
 		background: rgba(14, 165, 233, 0.12);
-		color: #0284c7;
+		color: var(--accent-hover);
 		padding: 1px 4px;
 		border-radius: 4px;
 	}

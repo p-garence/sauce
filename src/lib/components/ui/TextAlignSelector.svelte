@@ -75,7 +75,7 @@
 	.btn-align-trigger {
 		background: none;
 		border: none;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
@@ -86,7 +86,7 @@
 	}
 
 	.btn-align-trigger:hover {
-		color: #0ea5e9;
+		color: var(--accent);
 	}
 
 	.btn-align-trigger:active svg {

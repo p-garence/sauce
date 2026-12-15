@@ -126,17 +126,6 @@
 </div>
 
 <style>
-	.step-content {
-		padding: 32px 24px;
-		animation: fadeIn 0.3s ease;
-	}
-
-	.title {
-		margin: 0 0 8px 0;
-		font-size: 1.25rem;
-		font-weight: 600;
-	}
-
 	/* Avatar */
 	.avatar-section {
 		display: flex;
@@ -148,9 +137,9 @@
 		width: 64px;
 		height: 64px;
 		border-radius: 50%;
-		border: 1px solid #e5e7eb;
+		border: 1px solid var(--border-default);
 		overflow: hidden;
-		background: #f3f4f6;
+		background: var(--bg-hover);
 		flex-shrink: 0;
 	}
 	.avatar-img,
@@ -165,17 +154,17 @@
 	.avatar-placeholder {
 		font-size: 1.5rem;
 		font-weight: 600;
-		color: #9ca3af;
+		color: var(--text-secondary);
 	}
 	.loader {
-		animation: pulse 1.5s infinite;
+		animation: ui-pulse 1.5s infinite;
 		font-size: 0.8rem;
 	}
 
 	.btn-text {
 		background: none;
 		border: none;
-		color: #111827;
+		color: var(--text-primary);
 		font-weight: 500;
 		font-size: 0.9rem;
 		cursor: pointer;
@@ -197,13 +186,13 @@
 	.form-group label {
 		font-size: 0.85rem;
 		font-weight: 500;
-		color: #4b5563;
+		color: var(--text-secondary);
 	}
 	.form-group input,
 	.form-group textarea {
 		width: 100%;
 		padding: 10px 12px;
-		border: 1px solid #d1d5db;
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
 		font-size: 0.95rem;
 		font-family: inherit;
@@ -213,69 +202,17 @@
 	}
 	.form-group input:focus,
 	.form-group textarea:focus {
-		border-color: #111827;
-	}
-
-	.actions {
-		display: flex;
-		align-items: center;
-		margin-top: 24px;
-	}
-	.actions.end {
-		justify-content: flex-end;
-	}
-
-	button {
-		font-family: inherit;
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		padding: 10px 16px;
-		border-radius: 6px;
-		transition: all 0.2s;
-	}
-	button:disabled {
-		opacity: 0.5;
-		cursor: wait;
-	}
-
-	.btn-primary {
-		background: #111827;
-		color: white;
-		border: 1px solid #111827;
-	}
-	.btn-primary:hover:not(:disabled) {
-		background: #374151;
+		border-color: var(--text-primary);
 	}
 
 	.required {
-		color: #dc2626;
+		color: var(--danger-hover);
 	}
 	.input-hint {
 		font-size: 0.8rem;
 		margin-top: 4px;
 	}
 	.input-hint.error {
-		color: #dc2626;
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-			transform: translateY(5px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-	@keyframes pulse {
-		0%,
-		100% {
-			opacity: 0.5;
-		}
-		50% {
-			opacity: 1;
-		}
+		color: var(--danger-hover);
 	}
 </style>

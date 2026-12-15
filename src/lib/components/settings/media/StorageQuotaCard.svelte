@@ -153,16 +153,16 @@
 	}
 
 	.quota-label {
-		color: #374151;
+		color: var(--text-secondary);
 		font-weight: 500;
 	}
 
 	.quota-values {
-		color: #4b5563;
+		color: var(--text-secondary);
 	}
 
 	.percentage {
-		color: #6b7280;
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		margin-left: 4px;
 	}
@@ -170,7 +170,7 @@
 	.progress-bar-bg {
 		width: 100%;
 		height: 10px;
-		background: #e5e7eb;
+		background: var(--bg-hover);
 		border-radius: 6px;
 		overflow: hidden;
 	}
@@ -188,13 +188,13 @@
 		justify-content: space-between;
 		align-items: center;
 		font-size: 0.85rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		flex-wrap: wrap;
 		gap: 8px;
 	}
 
 	.remaining-text strong {
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.quota-info {
@@ -221,12 +221,12 @@
 	.device-storage-title {
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #1f2937;
+		color: var(--text-heading);
 	}
 
 	.stat-bubble {
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 12px 14px;
 		display: flex;
@@ -240,26 +240,26 @@
 
 	.bubble-label {
 		font-size: 0.8rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
 	.bubble-value {
 		font-size: 1.35rem;
 		font-weight: 700;
-		color: #111827;
+		color: var(--text-primary);
 		line-height: 1.2;
 	}
 
 	.bubble-sub {
 		font-size: 0.75rem;
-		color: #9ca3af;
+		color: var(--text-faint);
 	}
 
 	.btn-clear-cache {
-		background: #ffffff;
-		border: 1px solid #d1d5db;
-		color: #374151;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 		font-weight: 500;
 		padding: 4px 10px;
@@ -269,7 +269,7 @@
 	}
 
 	.btn-clear-cache:hover:not(:disabled) {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 		border-color: #9ca3af;
 	}
 

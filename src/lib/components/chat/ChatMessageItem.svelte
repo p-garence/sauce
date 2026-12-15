@@ -358,7 +358,7 @@
 		gap: 3px;
 		padding: 2px 7px;
 		border-radius: 9999px;
-		background: #ffffff;
+		background: var(--bg-surface);
 		border: 1px solid rgba(0, 0, 0, 0.1);
 		box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
 		cursor: pointer;
@@ -406,12 +406,12 @@
 	.reactions-badge-count {
 		font-size: 0.75rem;
 		font-weight: 700;
-		color: #334155;
+		color: var(--text-secondary);
 		margin-left: 2px;
 	}
 
 	.message-reactions-badge.has-user-reacted .reactions-badge-count {
-		color: #0284c7;
+		color: var(--accent-hover);
 	}
 
 	.message p {
@@ -441,20 +441,20 @@
 	}
 
 	.message.received .time {
-		color: #334155;
+		color: var(--text-secondary);
 	}
 
 	.message.sent {
 		align-self: flex-end;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #fff;
 		border-bottom-right-radius: 4px;
 	}
 
 	.message.received {
 		align-self: flex-start;
-		background: #e2e8f0;
-		color: #1e293b;
+		background: var(--bg-hover);
+		color: var(--text-heading);
 		border-bottom-left-radius: 4px;
 	}
 
@@ -467,7 +467,7 @@
 	.group-sender {
 		font-size: 0.7rem;
 		font-weight: bold;
-		color: #0ea5e9;
+		color: var(--accent);
 		display: block;
 		margin-bottom: 2px;
 	}
@@ -488,9 +488,9 @@
 	}
 
 	.message.deleted {
-		background: #f1f5f9;
-		color: #94a3b8;
-		border: 1px dashed #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-faint);
+		border: 1px dashed var(--border-strong);
 	}
 
 	.message.sent.deleted {
@@ -505,11 +505,11 @@
 		margin: 0;
 		font-style: italic;
 		font-size: 0.9rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 
 	.message.deleted .time {
-		color: #94a3b8;
+		color: var(--text-faint);
 		opacity: 0.8;
 	}
 
@@ -519,7 +519,7 @@
 	}
 
 	.message.sent.editing {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.edited-badge {
@@ -534,7 +534,7 @@
 	}
 
 	.message.received .edited-badge {
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.message-action-menu {
@@ -560,7 +560,7 @@
 	}
 
 	.message.received .message-action-menu :global(.btn-more) {
-		color: #475569;
+		color: var(--text-secondary);
 		opacity: 0.85;
 	}
 

@@ -178,7 +178,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		// Admin A demande l'amitié à Instance B (localhost:4175)
 		await adminA.fill('input[name="domain"]', DOMAIN_B);
 		await adminA.locator('button:has-text("Demander l\'amitié")').click();
-		await expect(adminA.locator('.alert-box.success')).toBeVisible({ timeout: 10000 });
+		await expect(adminA.locator('.alert.alert-success')).toBeVisible({ timeout: 10000 });
 		await expect(adminA.locator('body')).toContainText('Demandes envoyées (1)');
 
 		// Admin B recharge /admin/federation et voit la demande entrante de localhost:4174
@@ -188,7 +188,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 
 		// Admin B accepte la demande -> amitié mutuelle validée !
 		await adminB.locator('button:has-text("Accepter")').click();
-		await expect(adminB.locator('.alert-box.success')).toBeVisible({ timeout: 10000 });
+		await expect(adminB.locator('.alert.alert-success')).toBeVisible({ timeout: 10000 });
 		await expect(adminB.locator('body')).toContainText('Instances amies (1)');
 
 		// Admin A recharge /admin/federation -> localhost:4175 est maintenant "Amie"
@@ -198,7 +198,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 
 		// Test du ping depuis Admin A
 		await adminA.locator('button:has-text("Tester")').click();
-		await expect(adminA.locator('.alert-box.success')).toContainText('est joignable');
+		await expect(adminA.locator('.alert.alert-success')).toContainText('est joignable');
 	});
 
 	test('3. Profil public vs privé sur B, synchro annuaire et recherche unifiée sur A', async () => {
@@ -240,7 +240,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		// Admin A synchronise les annuaires manuellement
 		await adminA.goto(`${INSTANCE_A}/admin/federation`);
 		await adminA.locator('button:has-text("Synchroniser les annuaires maintenant")').click();
-		await expect(adminA.locator('.alert-box.success')).toContainText('Annuaires synchronisés');
+		await expect(adminA.locator('.alert.alert-success')).toContainText('Annuaires synchronisés');
 
 		// Recherche unifiée sur Instance A : bob_public@localhost:4175 présent, bob_prive absent !
 		const searchRes = await adminA.request.get(`${INSTANCE_A}/api/search-users?q=bob`);
@@ -307,7 +307,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		// Vider le cache fédération pour forcer le fetch du nouveau post texte sur B
 		await adminA.goto(`${INSTANCE_A}/admin/federation`);
 		await adminA.locator('button:has-text("Vider les caches")').click();
-		await expect(adminA.locator('.alert-box.success')).toContainText('vidés');
+		await expect(adminA.locator('.alert.alert-success')).toContainText('vidés');
 
 		await adminA.goto(`${INSTANCE_A}/flux`);
 		await selectFeedByName(adminA, 'Flux Fed Texte');
@@ -338,11 +338,11 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		await adminA.selectOption('select[name="feedCacheStrategy"]', 'db');
 		await adminA.fill('input[name="feedCacheTtlSeconds"]', '240');
 		await adminA.locator('button:has-text("Enregistrer les réglages de cache")').click();
-		await expect(adminA.locator('.alert-box.success')).toContainText('PostgreSQL');
+		await expect(adminA.locator('.alert.alert-success')).toContainText('PostgreSQL');
 
 		// Vider les caches puis recharger le flux (alimenté en stratégie DB)
 		await adminA.locator('button:has-text("Vider les caches")').click();
-		await expect(adminA.locator('.alert-box.success')).toContainText('vidés');
+		await expect(adminA.locator('.alert.alert-success')).toContainText('vidés');
 
 		await adminA.goto(`${INSTANCE_A}/flux`);
 		await selectFeedByName(adminA, 'Flux Amis Test');
@@ -771,7 +771,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		// C. Révocation d'amitié ("Retirer") : l'instance repasse en externe découverte (known)
 		await adminA.goto(`${INSTANCE_A}/admin/federation`);
 		await adminA.locator('button:has-text("Retirer")').click();
-		await expect(adminA.locator('.alert-box.success')).toBeVisible({ timeout: 10000 });
+		await expect(adminA.locator('.alert.alert-success')).toBeVisible({ timeout: 10000 });
 		await expect(adminA.locator('body')).toContainText('Instances amies (0)');
 		await expect(adminA.locator('body')).toContainText('Instances externes découvertes (1)');
 
@@ -844,7 +844,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		// E. Blocage complet ("Bloquer" / defederation) : purge totale des profils, relations et rejet 403 du proxy média
 		await adminA.goto(`${INSTANCE_A}/admin/federation`);
 		await adminA.locator('button:has-text("Bloquer")').first().click();
-		await expect(adminA.locator('.alert-box.success')).toBeVisible({ timeout: 10000 });
+		await expect(adminA.locator('.alert.alert-success')).toBeVisible({ timeout: 10000 });
 		await expect(adminA.locator('body')).toContainText('Instances bloquées (1)');
 
 		const blockedProfileRes = await adminA.goto(`${INSTANCE_A}/profil/charlie_ext@${DOMAIN_B}`);

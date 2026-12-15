@@ -327,7 +327,7 @@
 	}
 
 	.btn-send {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #fff;
 		border: none;
 		padding: 5px 12px;
@@ -342,7 +342,7 @@
 	}
 
 	.btn-send:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-send:disabled {

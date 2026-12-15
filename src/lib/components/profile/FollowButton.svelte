@@ -255,21 +255,21 @@
 		min-width: 0;
 	}
 	.btn-action.follow {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 	}
 	.btn-action.unfollow {
-		background: #f1f5f9;
-		color: #1e293b;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-heading);
+		border: 1px solid var(--border-strong);
 	}
 	.btn-action.unfollow:hover {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 	.btn-action.pending {
-		background: #f8fafc;
-		color: #64748b;
-		border: 1px dashed #cbd5e1;
+		background: var(--bg-page);
+		color: var(--text-muted);
+		border: 1px dashed var(--border-strong);
 	}
 	.btn-action:disabled {
 		opacity: 0.5;
@@ -290,26 +290,26 @@
 			color 0.2s;
 	}
 	.btn-action-trigger.follow {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		border-left: 1px solid rgba(255, 255, 255, 0.25);
 	}
 	.btn-action-trigger.follow:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 	.btn-action-trigger.unfollow {
-		background: #f1f5f9;
-		color: #1e293b;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-heading);
+		border: 1px solid var(--border-strong);
 		border-left: none;
 	}
 	.btn-action-trigger.unfollow:hover {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 	.btn-action-trigger.pending {
-		background: #f8fafc;
-		color: #64748b;
-		border: 1px dashed #cbd5e1;
+		background: var(--bg-page);
+		color: var(--text-muted);
+		border: 1px dashed var(--border-strong);
 		border-left: none;
 	}
 
@@ -323,7 +323,7 @@
 		background: none;
 		border: none;
 		font-weight: bold;
-		color: #0ea5e9;
+		color: var(--accent);
 		font-size: 0.9rem;
 		cursor: pointer;
 		padding: 12px;
@@ -334,13 +334,13 @@
 		background: #f0f9ff;
 	}
 	.btn-follow-small.following {
-		color: #64748b;
+		color: var(--text-muted);
 	}
 	.btn-follow-small.following:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 	.btn-follow-small.pending {
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-style: italic;
 	}
 	.btn-follow-small:disabled {
@@ -351,7 +351,7 @@
 	.btn-small-trigger {
 		background: none;
 		border: none;
-		color: #0ea5e9;
+		color: var(--accent);
 		cursor: pointer;
 		padding: 8px 6px;
 		border-radius: 4px;
@@ -364,9 +364,9 @@
 		background: #f0f9ff;
 	}
 	.btn-small-trigger.following {
-		color: #64748b;
+		color: var(--text-muted);
 	}
 	.btn-small-trigger.following:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 </style>

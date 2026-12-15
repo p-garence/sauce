@@ -45,7 +45,7 @@
 	.not-found-message {
 		padding: 64px 20px;
 		text-align: center;
-		color: #475569;
+		color: var(--text-secondary);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -57,15 +57,15 @@
 	}
 	.not-found-message h2 {
 		margin: 0 0 8px 0;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 	.not-found-message p {
 		margin: 0 0 24px 0;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.btn-home {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		text-decoration: none;
 		padding: 10px 20px;

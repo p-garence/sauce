@@ -159,21 +159,21 @@
 		margin: 0;
 		font-size: 1.35rem;
 		font-weight: 800;
-		color: #0f172a;
+		color: var(--text-primary);
 		word-break: break-all;
 	}
 
 	.tag-stats {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
 	.tag-tabs {
 		display: flex;
 		border-bottom: 1px solid var(--border-color, #e2e8f0);
-		background: #ffffff;
+		background: var(--bg-surface);
 		position: sticky;
 		top: 52px;
 		z-index: 10;
@@ -186,7 +186,7 @@
 		background: none;
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		position: relative;
 		transition: color 0.15s;
@@ -194,7 +194,7 @@
 	}
 
 	.tab-btn:hover {
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.tab-btn.active {

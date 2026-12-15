@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 	import type { IconId } from '$lib/icons/types';
 	import { iconTheme } from '$lib/client/iconTheme.svelte';
 
@@ -47,148 +48,81 @@
 	}
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="modal-backdrop" onclick={onClose}>
-	<div class="modal-content" onclick={(e) => e.stopPropagation()}>
-		<div class="modal-header">
-			<h3>Modifier l'icône : {icon.label}</h3>
-			<button type="button" class="btn-close-modal" onclick={onClose}>✕</button>
+<Modal
+	isOpen={true}
+	title={`Modifier l'icône : ${icon.label}`}
+	maxWidth="360px"
+	bodyPadding="24px 16px"
+	onclose={onClose}
+>
+	<div class="icon-edit-body">
+		<div class="preview-bubble">
+			<Icon name={icon.id} size={48} />
 		</div>
 
-		<div class="modal-body">
-			<div class="preview-bubble">
-				<Icon name={icon.id} size={48} />
-			</div>
+		{#if iconTheme.pack === 'sauce' && iconTheme.getCustomIcon(icon.id)}
+			<span class="status-pill custom">✓ Personnalisée (Active)</span>
+		{:else if iconTheme.getCustomIcon(icon.id)}
+			<span class="status-pill in-memory">En mémoire (Active en mode Custom)</span>
+		{:else}
+			<span class="status-pill default">Rendu par défaut</span>
+		{/if}
 
-			{#if iconTheme.pack === 'sauce' && iconTheme.getCustomIcon(icon.id)}
-				<span class="status-pill custom">✓ Personnalisée (Active)</span>
-			{:else if iconTheme.getCustomIcon(icon.id)}
-				<span class="status-pill in-memory">En mémoire (Active en mode Custom)</span>
-			{:else}
-				<span class="status-pill default">Rendu par défaut</span>
-			{/if}
+		<input
+			type="file"
+			accept="image/svg+xml,image/png,image/jpeg,image/webp,.svg,.png"
+			bind:this={fileInputRef}
+			onchange={handleFileChange}
+			style="display: none;"
+		/>
 
-			<input
-				type="file"
-				accept="image/svg+xml,image/png,image/jpeg,image/webp,.svg,.png"
-				bind:this={fileInputRef}
-				onchange={handleFileChange}
-				style="display: none;"
-			/>
+		<div class="modal-actions">
+			<button
+				type="button"
+				class="btn-action-primary"
+				disabled={isUploading}
+				onclick={() => fileInputRef?.click()}
+			>
+				{isUploading ? 'Téléversement...' : 'Choisir un SVG ou une image'}
+			</button>
 
-			<div class="modal-actions">
+			{#if iconTheme.pack !== 'sauce' && iconTheme.getCustomIcon(icon.id)}
 				<button
 					type="button"
-					class="btn-action-primary"
-					disabled={isUploading}
-					onclick={() => fileInputRef?.click()}
+					class="btn-action-switch-custom"
+					onclick={() => iconTheme.setPack('sauce')}
 				>
-					{isUploading ? 'Téléversement...' : 'Choisir un SVG ou une image'}
+					Basculer sur le thème custom
 				</button>
+			{/if}
 
-				{#if iconTheme.pack !== 'sauce' && iconTheme.getCustomIcon(icon.id)}
-					<button
-						type="button"
-						class="btn-action-switch-custom"
-						onclick={() => iconTheme.setPack('sauce')}
-					>
-						Basculer sur le thème custom
-					</button>
-				{/if}
-
-				{#if iconTheme.getCustomIcon(icon.id)}
-					<button type="button" class="btn-action-secondary" onclick={() => onReset(icon.id)}>
-						Rétablir le défaut
-					</button>
-				{/if}
-			</div>
+			{#if iconTheme.getCustomIcon(icon.id)}
+				<button type="button" class="btn-action-secondary" onclick={() => onReset(icon.id)}>
+					Rétablir le défaut
+				</button>
+			{/if}
 		</div>
 	</div>
-</div>
+</Modal>
 
 <style>
-	.modal-backdrop {
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.45);
-		backdrop-filter: blur(4px);
-		z-index: 1000;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 16px;
-	}
-
-	.modal-content {
-		width: 100%;
-		max-width: 360px;
-		background: #ffffff;
-		border-radius: 16px;
-		overflow: hidden;
-		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
-		animation: modalPop 0.15s ease-out;
-	}
-
-	@keyframes modalPop {
-		from {
-			opacity: 0;
-			transform: scale(0.92);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
-	}
-
-	.modal-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 16px;
-		border-bottom: 1px solid #f1f5f9;
-	}
-
-	.modal-header h3 {
-		margin: 0;
-		font-size: 1rem;
-		font-weight: 700;
-		color: #0f172a;
-	}
-
-	.btn-close-modal {
-		background: none;
-		border: none;
-		font-size: 1rem;
-		color: #94a3b8;
-		cursor: pointer;
-		padding: 4px 8px;
-		border-radius: 6px;
-	}
-
-	.btn-close-modal:hover {
-		color: #0f172a;
-		background: #f1f5f9;
-	}
-
-	.modal-body {
-		padding: 24px 16px;
+	.icon-edit-body {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 16px;
+		gap: var(--space-4);
 	}
 
 	.preview-bubble {
 		width: 80px;
 		height: 80px;
 		border-radius: 20px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.status-pill {
@@ -204,13 +138,13 @@
 	}
 
 	.status-pill.in-memory {
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 	}
 
 	.status-pill.default {
-		background: #f1f5f9;
-		color: #64748b;
+		background: var(--bg-subtle);
+		color: var(--text-muted);
 	}
 
 	.modal-actions {
@@ -224,7 +158,7 @@
 	.btn-action-primary {
 		width: 100%;
 		padding: 12px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 10px;
@@ -235,7 +169,7 @@
 	}
 
 	.btn-action-primary:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-action-primary:disabled {
@@ -246,9 +180,9 @@
 	.btn-action-switch-custom {
 		width: 100%;
 		padding: 10px;
-		background: #f0fdf4;
+		background: var(--success-soft);
 		color: #16a34a;
-		border: 1px solid #bbf7d0;
+		border: 1px solid var(--success-border);
 		border-radius: 10px;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -263,9 +197,9 @@
 	.btn-action-secondary {
 		width: 100%;
 		padding: 10px;
-		background: #f8fafc;
-		color: #ef4444;
-		border: 1px solid #fecaca;
+		background: var(--bg-page);
+		color: var(--danger);
+		border: 1px solid var(--danger-border);
 		border-radius: 10px;
 		font-size: 0.85rem;
 		font-weight: 600;

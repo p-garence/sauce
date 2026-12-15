@@ -226,7 +226,7 @@
 		position: absolute;
 		top: 3px;
 		right: 3px;
-		background: #ef4444;
+		background: var(--danger);
 		color: white;
 		border-radius: 50px;
 		padding: 2px 5px;
@@ -239,7 +239,7 @@
 	.overlay {
 		position: fixed;
 		inset: 0;
-		z-index: 90;
+		z-index: calc(var(--z-dropdown) - 1);
 	}
 	.dropdown {
 		position: absolute;
@@ -247,11 +247,11 @@
 		top: calc(100% + 10px);
 		width: 360px;
 		max-width: 90vw;
-		background: white;
-		border: 1px solid #eaeaea;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		border-radius: 12px;
 		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-		z-index: 100;
+		z-index: var(--z-dropdown);
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
@@ -264,15 +264,15 @@
 		right: 18px;
 		width: 12px;
 		height: 12px;
-		background: white;
-		border-top: 1px solid #eaeaea;
-		border-left: 1px solid #eaeaea;
+		background: var(--bg-surface);
+		border-top: 1px solid var(--border-subtle);
+		border-left: 1px solid var(--border-subtle);
 		transform: rotate(45deg);
 	}
 	.dropdown-header {
 		padding: 16px;
-		border-bottom: 1px solid #eaeaea;
-		background: white;
+		border-bottom: 1px solid var(--border-subtle);
+		background: var(--bg-surface);
 		position: relative;
 		display: flex;
 		justify-content: space-between;
@@ -285,7 +285,7 @@
 	.clear-btn {
 		background: none;
 		border: none;
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-size: 0.8rem;
 		cursor: pointer;
 		padding: 4px 8px;
@@ -293,7 +293,7 @@
 		transition: all 0.2s;
 	}
 	.clear-btn:hover {
-		color: #ef4444;
+		color: var(--danger);
 		background: #fee2e2;
 	}
 	.notif-list {
@@ -302,24 +302,24 @@
 	.empty {
 		padding: 32px 16px;
 		text-align: center;
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-size: 0.9rem;
 	}
 	.load-more-btn {
 		width: 100%;
 		padding: 12px;
-		background: #f8fafc;
+		background: var(--bg-page);
 		border: none;
-		border-top: 1px solid #eaeaea;
-		color: #64748b;
+		border-top: 1px solid var(--border-subtle);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		font-weight: 500;
 		cursor: pointer;
 		transition: background-color 0.2s;
 	}
 	.load-more-btn:hover {
-		background: #f1f5f9;
-		color: #0f172a;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
 	}
 	.load-more-btn:disabled {
 		opacity: 0.6;

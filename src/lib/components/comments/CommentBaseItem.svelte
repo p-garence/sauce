@@ -16,6 +16,7 @@
 	import type { Snippet } from 'svelte';
 	import type { CommentData, MenuAction, EmojiItem } from '$lib/types';
 	import RichContent from '$lib/components/ui/RichContent.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
 	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
@@ -193,13 +194,13 @@
 			class="avatar"
 			class:small={isReply}
 		>
-			{#if comment.author?.image}
-				<img src={comment.author.image} alt={comment.author.username} />
-			{:else}
-				<div class="avatar-placeholder">
-					{(comment.author?.username || '?').charAt(0).toUpperCase()}
-				</div>
-			{/if}
+			<Avatar
+				src={comment.author?.image}
+				name={comment.author?.name}
+				username={comment.author?.username}
+				alt={comment.author?.username || 'Avatar'}
+				size={isReply ? '28px' : '36px'}
+			/>
 		</a>
 	{/if}
 
@@ -344,27 +345,16 @@
 		pointer-events: none;
 	}
 
-	.avatar img {
+	.avatar-placeholder.deleted {
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
-	}
-
-	.avatar-placeholder {
-		width: 100%;
-		height: 100%;
-		background: #e2e8f0;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-faint);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-weight: bold;
 		font-size: 0.9rem;
-	}
-
-	.avatar-placeholder.deleted {
-		background: #f1f5f9;
-		color: #94a3b8;
 	}
 
 	.comment-body {
@@ -383,7 +373,7 @@
 	}
 
 	.author-link {
-		color: #1e293b;
+		color: var(--text-heading);
 		text-decoration: none;
 		white-space: nowrap;
 		overflow: hidden;
@@ -395,7 +385,7 @@
 	}
 
 	.author-deleted {
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-size: 0.85rem;
 	}
 
@@ -406,13 +396,13 @@
 	}
 
 	:global(.time) {
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-size: 0.75rem;
 	}
 
 	.edited-badge {
 		font-size: 0.75rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		cursor: help;
 	}
 
@@ -425,11 +415,11 @@
 		margin: 0;
 		line-height: 1.4;
 		word-break: break-word;
-		color: #334155;
+		color: var(--text-secondary);
 	}
 
 	.comment-deleted {
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 
 	.comment-actions {
@@ -443,14 +433,14 @@
 		background: none;
 		border: none;
 		padding: 0;
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
 	.action-text-btn:hover {
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.like-btn {
@@ -460,17 +450,17 @@
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-size: 0.75rem;
 		cursor: pointer;
 	}
 
 	.like-btn:hover {
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.like-btn.liked {
-		color: #ef4444;
+		color: var(--danger);
 	}
 
 	.like-btn .icon {
@@ -485,8 +475,8 @@
 		flex-direction: column;
 		gap: 8px;
 		margin-top: 4px;
-		background: #f8fafc;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-page);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		padding: 8px;
 	}
@@ -507,7 +497,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding-top: 4px;
-		border-top: 1px solid #e2e8f0;
+		border-top: 1px solid var(--border-default);
 	}
 
 	.edit-toolbar-left {
@@ -526,19 +516,19 @@
 		border: none;
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 4px 8px;
 		border-radius: 4px;
 	}
 
 	.btn-cancel-edit:hover {
-		background: #e2e8f0;
-		color: #0f172a;
+		background: var(--bg-hover);
+		color: var(--text-primary);
 	}
 
 	.btn-save-edit {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		font-size: 0.8rem;
@@ -550,7 +540,7 @@
 	}
 
 	.btn-save-edit:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-save-edit:disabled {

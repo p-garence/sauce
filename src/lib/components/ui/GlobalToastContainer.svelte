@@ -96,7 +96,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		z-index: 1100;
+		z-index: var(--z-toast);
 		pointer-events: none;
 	}
 
@@ -168,8 +168,8 @@
 	}
 
 	.toast-action-btn {
-		background: #ffffff;
-		color: #111827;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		border: none;
 		border-radius: 8px;
 		padding: 6px 12px;

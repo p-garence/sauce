@@ -715,8 +715,8 @@
 	}
 	.alert-box.error {
 		background: #fee2e2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		color: var(--danger-hover);
+		border: 1px solid var(--danger-border);
 	}
 
 	.simple-actions {
@@ -800,7 +800,7 @@
 		gap: 8px;
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: #334155;
+		color: var(--text-secondary);
 		line-height: 1;
 	}
 	.submit-section {
@@ -827,9 +827,9 @@
 		line-height: 1.4;
 	}
 	.alert-box.success {
-		background: #ecfdf5;
+		background: var(--success-soft);
 		color: #065f46;
-		border: 1px solid #a7f3d0;
+		border: 1px solid var(--success-border);
 	}
 	.confirm-backdrop {
 		position: fixed;
@@ -839,10 +839,10 @@
 		align-items: center;
 		justify-content: center;
 		padding: 16px;
-		z-index: 1000;
+		z-index: var(--z-modal);
 	}
 	.confirm-card {
-		background: #ffffff;
+		background: var(--bg-surface);
 		border-radius: 14px;
 		padding: 20px;
 		width: 100%;
@@ -852,12 +852,12 @@
 	.confirm-card h3 {
 		margin: 0 0 8px 0;
 		font-size: 1.05rem;
-		color: #111827;
+		color: var(--text-primary);
 	}
 	.confirm-card p {
 		margin: 0 0 18px 0;
 		font-size: 0.9rem;
-		color: #4b5563;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 	.confirm-actions {
@@ -874,12 +874,12 @@
 		cursor: pointer;
 	}
 	.btn-confirm-cancel {
-		background: #ffffff;
-		color: #374151;
-		border: 1px solid #d1d5db;
+		background: var(--bg-surface);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 	}
 	.btn-confirm-delete {
-		background: #dc2626;
+		background: var(--danger-hover);
 		color: #ffffff;
 		border: 1px solid #dc2626;
 	}

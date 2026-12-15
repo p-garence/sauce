@@ -87,32 +87,15 @@
 </div>
 
 <style>
-	.step-content {
-		padding: 32px 24px;
-		animation: fadeIn 0.3s ease;
-	}
-
-	.title {
-		margin: 0 0 8px 0;
-		font-size: 1.25rem;
-		font-weight: 600;
-	}
-	.subtitle {
-		margin: 0 0 24px 0;
-		font-size: 0.9rem;
-		color: #6b7280;
-		line-height: 1.45;
-	}
-
 	.privacy-group {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		margin-bottom: 20px;
 		padding: 12px 14px;
-		border: 1px solid #e5e7eb;
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
-		background: #fafafa;
+		background: var(--bg-page);
 	}
 
 	.group-label {
@@ -120,55 +103,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		color: #6b7280;
+		color: var(--text-muted);
 		margin-bottom: 4px;
-	}
-
-	.actions {
-		display: flex;
-		align-items: center;
-		margin-top: 24px;
-	}
-	.actions.space-between {
-		justify-content: space-between;
-	}
-
-	button {
-		font-family: inherit;
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		padding: 10px 16px;
-		border-radius: 6px;
-		transition: all 0.2s;
-	}
-
-	.btn-primary {
-		background: #111827;
-		color: white;
-		border: 1px solid #111827;
-	}
-	.btn-primary:hover {
-		background: #374151;
-	}
-
-	.btn-secondary {
-		background: #ffffff;
-		color: #374151;
-		border: 1px solid #d1d5db;
-	}
-	.btn-secondary:hover {
-		background: #f9fafb;
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-			transform: translateY(5px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
 	}
 </style>

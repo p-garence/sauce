@@ -16,6 +16,7 @@
 	import { formatUserHandle } from '$lib/utils/handle';
 	import { globalStream } from '$lib/client/globalStreamState.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import FollowButton from '$lib/components/profile/FollowButton.svelte';
 
 	interface Props {
@@ -57,13 +58,13 @@
 </script>
 
 <section class="info-section">
-	<div class="avatar-large">
-		{#if displayImage}
-			<img src={displayImage} alt={displayTitle} class="avatar-img" />
-		{:else}
-			<div class="avatar-placeholder">{displayTitle.charAt(0).toUpperCase()}</div>
-		{/if}
-	</div>
+	<Avatar
+		src={displayImage}
+		name={displayTitle}
+		alt={displayTitle}
+		size="100px"
+		class="chat-meta-avatar"
+	/>
 
 	{#if chat.type === 'group' && isAdmin && isEditingInfos}
 		<form
@@ -213,31 +214,8 @@
 		box-sizing: border-box;
 	}
 
-	.avatar-large {
-		width: 100px;
-		height: 100px;
-		border-radius: 50%;
-		overflow: hidden;
-		background: #f1f5f9;
-		border: 2px solid #eaeaea;
-		flex-shrink: 0;
-	}
-
-	.avatar-img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.avatar-placeholder {
-		width: 100%;
-		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 2.5rem;
-		font-weight: bold;
-		color: #94a3b8;
+	:global(.chat-meta-avatar) {
+		border: 2px solid var(--border-subtle);
 	}
 
 	.meta-display {
@@ -261,7 +239,7 @@
 		font-size: 1.5rem;
 		font-weight: 800;
 		text-align: center;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.encrypted-pill {
@@ -271,21 +249,21 @@
 		padding: 3px 10px;
 		border-radius: 16px;
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 		font-size: 0.78rem;
 		font-weight: 700;
 	}
 
 	.user-handle {
 		font-size: 0.92rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
 	.chat-desc {
 		margin: 0;
 		font-size: 0.96rem;
-		color: #475569;
+		color: var(--text-secondary);
 		text-align: center;
 		max-width: 460px;
 		line-height: 1.45;
@@ -306,9 +284,9 @@
 		gap: 6px;
 		padding: 8px 16px;
 		border-radius: 20px;
-		background: #f1f5f9;
-		color: #0f172a;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
+		border: 1px solid var(--border-strong);
 		font-size: 0.88rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -316,7 +294,7 @@
 	}
 
 	.btn-profile:hover {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 
 	.readonly-badge {
@@ -331,9 +309,9 @@
 
 	.btn-edit {
 		margin-top: 8px;
-		background: #f1f5f9;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		padding: 6px 14px;
 		border-radius: 20px;
 		font-size: 0.85rem;
@@ -346,8 +324,8 @@
 	}
 
 	.btn-edit:hover {
-		background: #e2e8f0;
-		color: #1e293b;
+		background: var(--bg-hover);
+		color: var(--text-heading);
 	}
 
 	.edit-group-form {
@@ -355,10 +333,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		background: #f8fafc;
+		background: var(--bg-page);
 		padding: 16px;
 		border-radius: 12px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		box-sizing: border-box;
 	}
 
@@ -367,14 +345,14 @@
 		flex-direction: column;
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #475569;
+		color: var(--text-secondary);
 		gap: 6px;
 	}
 
 	.edit-group-form input[type='text'],
 	.edit-group-form textarea {
 		padding: 10px 14px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 1rem;
 		font-family: inherit;
@@ -398,7 +376,7 @@
 	}
 
 	.error-msg {
-		color: #ef4444;
+		color: var(--danger);
 		font-size: 0.9rem;
 		font-weight: 600;
 		text-align: center;
@@ -412,9 +390,9 @@
 
 	.btn-cancel {
 		flex: 1;
-		background: white;
-		border: 1px solid #cbd5e1;
-		color: #475569;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
 		padding: 12px;
 		border-radius: 8px;
 		font-weight: bold;
@@ -423,7 +401,7 @@
 
 	.btn-primary {
 		flex: 2;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		font-weight: bold;
 		padding: 12px;
@@ -434,7 +412,7 @@
 	}
 
 	.btn-primary:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-primary:disabled {
@@ -443,9 +421,9 @@
 	}
 
 	.mute-section {
-		background: #f8fafc;
+		background: var(--bg-page);
 		border-radius: 12px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		overflow: hidden;
 		width: 100%;
 		box-sizing: border-box;
@@ -467,7 +445,7 @@
 	}
 
 	.mute-btn-row:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.mute-icon-box {
@@ -486,12 +464,12 @@
 	.mute-label {
 		font-weight: 600;
 		font-size: 0.95rem;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.mute-sublabel {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.mute-action-pill {
@@ -499,13 +477,13 @@
 		font-weight: 600;
 		padding: 4px 10px;
 		border-radius: 12px;
-		background: #e2e8f0;
-		color: #475569;
+		background: var(--bg-hover);
+		color: var(--text-secondary);
 		flex-shrink: 0;
 	}
 
 	.mute-action-pill.is-muted {
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 	}
 </style>

@@ -121,10 +121,10 @@
 	.tags-title {
 		font-weight: 600;
 		font-size: 0.95rem;
-		color: #334155;
+		color: var(--text-secondary);
 	}
 	.tags-icon {
-		color: #0284c7;
+		color: var(--accent-hover);
 		display: flex;
 		align-items: center;
 	}
@@ -136,17 +136,17 @@
 	.tag-input {
 		flex: 1;
 		padding: 8px 12px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.9rem;
 		outline: none;
 	}
 	.tag-input:focus {
-		border-color: #0284c7;
+		border-color: var(--accent-hover);
 	}
 	.btn-add-tag {
 		padding: 8px 16px;
-		background: #0284c7;
+		background: var(--accent-hover);
 		color: #ffffff;
 		border: none;
 		border-radius: 20px;
@@ -175,15 +175,15 @@
 		gap: 6px;
 		padding: 4px 10px;
 		border-radius: 14px;
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 		font-size: 0.85rem;
 		font-weight: 600;
 	}
 	.btn-remove-tag {
 		background: none;
 		border: none;
-		color: #0284c7;
+		color: var(--accent-hover);
 		font-size: 0.75rem;
 		cursor: pointer;
 		padding: 0 2px;
@@ -193,6 +193,6 @@
 		justify-content: center;
 	}
 	.btn-remove-tag:hover {
-		color: #ef4444;
+		color: var(--danger);
 	}
 </style>

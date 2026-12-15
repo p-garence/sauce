@@ -14,6 +14,7 @@
 		SetupFeedsStep,
 		SetupFinishStep
 	} from '$lib/components/setup';
+	import '$lib/styles/setup.css';
 
 	let { data, form } = $props();
 	let user = $derived(data.sessionUser);
@@ -132,20 +133,20 @@
 <style>
 	.setup-layout {
 		min-height: 100vh;
-		background: #f9fafb;
+		background: var(--bg-page);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		padding: 16px;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.setup-card {
-		background: #ffffff;
+		background: var(--bg-surface);
 		width: 100%;
 		max-width: 440px;
 		border-radius: 12px;
-		border: 1px solid #e5e7eb;
+		border: 1px solid var(--border-default);
 		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 		overflow: hidden;
 		transition: max-width 0.25s ease;
@@ -158,7 +159,7 @@
 	.progress-bar {
 		width: 100%;
 		height: 4px;
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 	.progress-fill {
 		height: 100%;
@@ -167,16 +168,6 @@
 	}
 
 	.alert-box {
-		padding: 12px;
-		border-radius: 6px;
 		margin: 16px;
-		font-size: 0.85rem;
-		text-align: center;
-		border: 1px solid transparent;
-	}
-	.alert-box.error {
-		background: #fef2f2;
-		color: #991b1b;
-		border-color: #fecaca;
 	}
 </style>

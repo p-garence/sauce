@@ -12,6 +12,7 @@
 	import BackupWebdavSection from '$lib/components/admin/backups/BackupWebdavSection.svelte';
 	import BackupWebdavModal from '$lib/components/admin/backups/BackupWebdavModal.svelte';
 	import BackupImportCard from '$lib/components/admin/backups/BackupImportCard.svelte';
+	import Alert from '$lib/components/ui/Alert.svelte';
 	import type { BackupConfigItem, RestoreStatusState } from '$lib/components/admin/backups/types';
 
 	interface Props {
@@ -159,9 +160,9 @@
 	</header>
 
 	{#if form?.message && form?.action !== 'testConnection'}
-		<div class="alert {form.success ? 'alert-success' : 'alert-error'}">
-			<span>{form.message}</span>
-		</div>
+		<Alert variant={form.success ? 'success' : 'error'}>
+			{form.message}
+		</Alert>
 	{/if}
 
 	<!-- MÉTRIQUES VOLUME -->
@@ -239,84 +240,10 @@
 
 <style>
 	.admin-page {
-		display: flex;
-		flex-direction: column;
 		gap: 24px;
 	}
 
-	.page-header {
-		border-bottom: 1px solid #e2e8f0;
-		padding-bottom: 16px;
-	}
-
-	.page-title {
-		margin: 0 0 6px 0;
-		font-size: 1.5rem;
-		font-weight: 700;
-		color: #0f172a;
-		letter-spacing: -0.02em;
-	}
-
-	.page-desc {
-		margin: 0;
-		color: #64748b;
-		font-size: 0.95rem;
-	}
-
-	.alert {
-		padding: 12px 16px;
-		border-radius: 8px;
-		font-size: 0.9rem;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.alert-success {
-		background: #f0fdf4;
-		border: 1px solid #bbf7d0;
-		color: #166534;
-	}
-
-	.alert-error {
-		background: #fef2f2;
-		border: 1px solid #fecaca;
-		color: #991b1b;
-	}
-
 	.metrics-grid {
-		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-		gap: 16px;
-	}
-
-	.metric-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	.metric-label {
-		font-size: 0.8rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: #64748b;
-	}
-
-	.metric-value {
-		font-size: 1.7rem;
-		font-weight: 700;
-		color: #0f172a;
-		letter-spacing: -0.02em;
-	}
-
-	.metric-desc {
-		font-size: 0.82rem;
-		color: #94a3b8;
 	}
 </style>

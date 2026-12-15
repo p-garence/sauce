@@ -305,7 +305,7 @@
 
 	.bubble-name {
 		font-size: 0.72rem;
-		color: var(--text-main, #333);
+		color: var(--text-primary);
 		max-width: 66px;
 		overflow: hidden;
 		text-overflow: ellipsis;

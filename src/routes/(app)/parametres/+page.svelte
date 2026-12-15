@@ -13,6 +13,7 @@
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import type { IconId, UserFeed } from '$lib/types';
 	import { page } from '$app/state';
+	import '$lib/styles/settings.css';
 
 	let { data, form } = $props();
 	let activeTab = $state(page.url.searchParams.get('tab') || 'general');
@@ -169,7 +170,7 @@
 		margin: 0 calc(var(--space-4, 16px) * -1) 20px;
 		padding: 10px var(--space-4, 16px);
 		background: var(--bg-page, #ffffff);
-		border-bottom: 1px solid #e2e8f0;
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	.tabs-nav-wrapper::before,
@@ -226,12 +227,12 @@
 		gap: 7px;
 		flex: 0 0 auto;
 		padding: 9px 14px;
-		border: 1px solid #e2e8f0;
-		background: #f8fafc;
+		border: 1px solid var(--border-default);
+		background: var(--bg-page);
 		border-radius: 999px;
 		font-weight: 600;
 		font-size: 0.9rem;
-		color: #475569;
+		color: var(--text-secondary);
 		white-space: nowrap;
 		scroll-snap-align: center;
 		cursor: pointer;
@@ -256,18 +257,7 @@
 	}
 
 	.tab-content {
-		animation: fadeIn 0.18s ease-out;
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-			transform: translateY(6px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
+		animation: ui-fade-slide-in 0.18s ease-out;
 	}
 
 	/* NAVIGATION - DESKTOP / TABLETTE (Grille horizontale complète) */
@@ -303,8 +293,8 @@
 		}
 
 		.tab-btn.active {
-			background: white;
-			color: #0f172a;
+			background: var(--bg-surface);
+			color: var(--text-primary);
 			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 		}
 	}

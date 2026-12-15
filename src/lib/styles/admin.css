@@ -1,0 +1,493 @@
+/* ==========================================================================
+   Styles mutualisés de la console d'administration (/admin/*)
+   Scopés via :where(.admin-main) : aucune fuite hors /admin et spécificité
+   faible (0,1,0) pour permettre les surcharges locales propres.
+   ========================================================================== */
+
+/* --- Structure de page admin --- */
+
+:where(.admin-main) .admin-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+:where(.admin-main) .page-header {
+	border-bottom: 1px solid var(--border-default);
+	padding-bottom: 16px;
+}
+
+:where(.admin-main) .page-title {
+	margin: 0 0 6px 0;
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: var(--text-primary);
+	letter-spacing: -0.02em;
+}
+
+:where(.admin-main) .page-desc {
+	margin: 0;
+	color: var(--text-muted);
+	font-size: 0.95rem;
+}
+
+:where(.admin-main) .page-body {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-radius: 10px;
+	padding: 24px;
+}
+
+/* --- Cartes admin --- */
+
+:where(.admin-main) .card,
+:where(.admin-main) .admin-card,
+:where(.admin-main) .fed-card {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-radius: 10px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+:where(.admin-main) .fed-card {
+	border-radius: var(--radius-md);
+}
+
+:where(.admin-main) .fed-card .card-header h2 {
+	margin: 0;
+	font-size: 1.1rem;
+	color: var(--text-primary);
+}
+
+:where(.admin-main) .fed-card .subtitle {
+	margin: 4px 0 0;
+	font-size: 0.88rem;
+	color: var(--text-muted);
+}
+
+:where(.admin-main) .card-header,
+:where(.admin-main) .admin-card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+:where(.admin-main) .card-header h2 {
+	margin: 0 0 4px 0;
+	font-size: 1.2rem;
+	font-weight: 600;
+	color: var(--text-primary);
+}
+
+:where(.admin-main) .card-header p {
+	margin: 0;
+	font-size: 0.88rem;
+	color: var(--text-muted);
+}
+
+:where(.admin-main) .card-title,
+:where(.admin-main) .admin-card-title {
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: var(--text-primary);
+}
+
+:where(.admin-main) .card-desc,
+:where(.admin-main) .admin-card-desc {
+	margin: 4px 0 0;
+	font-size: 0.86rem;
+	color: var(--text-muted);
+	line-height: 1.45;
+}
+
+/* --- Boutons admin (primaire uniforme sombre) --- */
+
+:where(.admin-main) .btn,
+:where(.admin-main) .btn-primary,
+:where(.admin-main) .btn-secondary,
+:where(.admin-main) .btn-danger,
+:where(.admin-main) .admin-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 9px 16px;
+	border-radius: var(--radius-sm);
+	font-size: 0.88rem;
+	font-weight: 600;
+	cursor: pointer;
+	border: 1px solid transparent;
+	text-decoration: none;
+	font-family: inherit;
+	white-space: nowrap;
+	transition:
+		background 0.15s ease,
+		border-color 0.15s ease,
+		opacity 0.15s ease;
+}
+
+:where(.admin-main) .btn:disabled,
+:where(.admin-main) .btn-primary:disabled,
+:where(.admin-main) .btn-secondary:disabled,
+:where(.admin-main) .btn-danger:disabled,
+:where(.admin-main) .admin-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+:where(.admin-main) .btn-primary,
+:where(.admin-main) .admin-btn-primary {
+	background: var(--text-primary);
+	color: var(--bg-surface);
+	border-color: var(--text-primary);
+}
+
+:where(.admin-main) .btn-primary:hover:not(:disabled),
+:where(.admin-main) .admin-btn-primary:hover:not(:disabled) {
+	background: var(--text-heading);
+	border-color: var(--text-heading);
+}
+
+:where(.admin-main) .btn-secondary,
+:where(.admin-main) .admin-btn-secondary {
+	background: var(--bg-surface);
+	color: var(--text-heading);
+	border-color: var(--border-strong);
+}
+
+:where(.admin-main) .btn-secondary:hover:not(:disabled),
+:where(.admin-main) .admin-btn-secondary:hover:not(:disabled) {
+	background: var(--bg-subtle);
+	border-color: var(--text-faint);
+}
+
+:where(.admin-main) .btn-danger,
+:where(.admin-main) .admin-btn-danger {
+	background: var(--danger-soft);
+	color: var(--danger-text);
+	border-color: var(--danger-border);
+}
+
+:where(.admin-main) .btn-danger:hover:not(:disabled),
+:where(.admin-main) .admin-btn-danger:hover:not(:disabled) {
+	background: #fee2e2;
+}
+
+:where(.admin-main) .btn-sm,
+:where(.admin-main) .admin-btn-sm {
+	padding: 6px 12px;
+	font-size: 0.82rem;
+}
+
+:where(.admin-main) .btn-large {
+	padding: 12px 24px;
+	font-size: 0.95rem;
+}
+
+/* --- Alertes / Bannières de retour --- */
+
+:where(.admin-main) .admin-alert {
+	padding: 12px 16px;
+	border-radius: var(--radius-sm);
+	font-size: 0.9rem;
+	font-weight: 500;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+:where(.admin-main) .admin-alert-success {
+	background: var(--success-soft);
+	border: 1px solid var(--success-border);
+	color: var(--success-text);
+}
+
+:where(.admin-main) .admin-alert-error {
+	background: var(--danger-soft);
+	border: 1px solid var(--danger-border);
+	color: var(--danger-text);
+}
+
+:where(.admin-main) .admin-alert-warning {
+	background: var(--warning-soft);
+	border: 1px solid var(--warning-border);
+	color: var(--warning-text);
+}
+
+/* --- Grilles de métriques --- */
+
+:where(.admin-main) .metrics-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 16px;
+}
+
+:where(.admin-main) .metric-card {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-radius: 10px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+:where(.admin-main) .metric-label {
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+}
+
+:where(.admin-main) .metric-value {
+	font-size: 1.7rem;
+	font-weight: 700;
+	color: var(--text-primary);
+	letter-spacing: -0.02em;
+}
+
+:where(.admin-main) .metric-desc {
+	font-size: 0.82rem;
+	color: var(--text-faint);
+}
+
+/* --- Cartes et formulaires de paramètres admin --- */
+
+:where(.admin-main) .settings-card {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-radius: 10px;
+	padding: 24px;
+	margin-bottom: 24px;
+}
+
+:where(.admin-main) .settings-card .card-header {
+	display: block;
+	margin-bottom: 20px;
+}
+
+:where(.admin-main) .settings-card .card-title {
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--text-primary);
+	margin: 0 0 6px 0;
+}
+
+:where(.admin-main) .settings-card .card-description {
+	font-size: 0.9rem;
+	color: var(--text-muted);
+	margin: 0;
+}
+
+:where(.admin-main) .settings-form {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+:where(.admin-main) .form-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 20px;
+}
+
+:where(.admin-main) .form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+:where(.admin-main) .form-label {
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--text-heading);
+}
+
+:where(.admin-main) .form-input,
+:where(.admin-main) .form-select {
+	padding: 8px 12px;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-xs);
+	font-size: 0.9rem;
+	color: var(--text-primary);
+	background: var(--bg-surface);
+	outline: none;
+}
+
+:where(.admin-main) .form-input:focus,
+:where(.admin-main) .form-select:focus {
+	border-color: var(--accent-hover);
+}
+
+:where(.admin-main) .field-hint {
+	font-size: 0.8rem;
+	color: var(--text-muted);
+}
+
+:where(.admin-main) .sub-section {
+	border-top: 1px solid var(--border-default);
+	padding-top: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+:where(.admin-main) .sub-section-title {
+	font-size: 1.02rem;
+	font-weight: 600;
+	color: var(--text-primary);
+	margin: 0;
+}
+
+:where(.admin-main) .sub-section-desc {
+	font-size: 0.85rem;
+	color: var(--text-muted);
+	margin: 0;
+}
+
+:where(.admin-main) .form-actions {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 8px;
+}
+
+:where(.admin-main) .btn-save {
+	padding: 9px 20px;
+	border-radius: var(--radius-xs);
+	border: none;
+	background: var(--accent-hover);
+	color: var(--bg-surface);
+	font-weight: 600;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+:where(.admin-main) .btn-save:hover:not(:disabled) {
+	background: #0369a1;
+}
+
+:where(.admin-main) .btn-save:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* --- Tableaux, barres d'outils, badges & pagination admin --- */
+
+:where(.admin-main) .hidden-form {
+	display: none;
+}
+
+:where(.admin-main) .section-toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16px;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+:where(.admin-main) .section-toolbar .search-input {
+	flex: 1;
+	max-width: 400px;
+	padding: 8px 14px;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius-md);
+	font-size: 0.9rem;
+	background: var(--bg-surface);
+	color: var(--text-primary);
+}
+
+:where(.admin-main) .results-count {
+	font-size: 0.85rem;
+	color: var(--text-muted);
+}
+
+:where(.admin-main) .table-container {
+	overflow-x: auto;
+}
+
+:where(.admin-main) .admin-table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+:where(.admin-main) .admin-table th {
+	background: var(--bg-page);
+	padding: 12px;
+	font-size: 0.85rem;
+	color: var(--text-secondary);
+	border-bottom: 2px solid var(--border-subtle);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+:where(.admin-main) .admin-table td {
+	padding: 14px 12px;
+	border-bottom: 1px solid var(--border-subtle);
+	vertical-align: middle;
+	font-size: 0.9rem;
+}
+
+:where(.admin-main) .sub-text {
+	font-size: 0.8rem;
+	color: var(--text-muted);
+}
+
+:where(.admin-main) .italic {
+	font-style: italic;
+}
+
+:where(.admin-main) .admin-table .badge {
+	font-size: 0.72rem;
+	padding: 3px 8px;
+	border-radius: 12px;
+	font-weight: 600;
+}
+
+:where(.admin-main) .badge-active {
+	background: #dcfce7;
+	color: var(--success-text);
+}
+
+:where(.admin-main) .badge-banned {
+	background: #fee2e2;
+	color: var(--danger-text);
+}
+
+:where(.admin-main) .badge-media {
+	background: var(--bg-subtle);
+	color: var(--text-secondary);
+}
+
+:where(.admin-main) .badge-vis {
+	background: #e0e7ff;
+	color: #3730a3;
+}
+
+:where(.admin-main) .badge-private {
+	background: var(--danger-soft);
+	color: var(--danger-text);
+	border: 1px solid var(--danger-border);
+}
+
+:where(.admin-main) .actions-header {
+	text-align: right;
+	width: 80px;
+}
+
+:where(.admin-main) .actions-cell {
+	text-align: right;
+}
+
+:where(.admin-main) .actions-wrapper {
+	display: inline-flex;
+	justify-content: flex-end;
+}

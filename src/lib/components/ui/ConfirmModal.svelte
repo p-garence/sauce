@@ -78,7 +78,7 @@
 	.confirm-message {
 		margin: 0;
 		font-size: 0.92rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.5;
 	}
 
@@ -92,9 +92,9 @@
 	.btn-cancel {
 		padding: 0.55rem 1rem;
 		border-radius: 10px;
-		border: 1px solid #e2e8f0;
-		background: #ffffff;
-		color: #475569;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
 		font-weight: 600;
 		font-size: 0.88rem;
 		cursor: pointer;
@@ -102,7 +102,7 @@
 	}
 
 	.btn-cancel:hover:not(:disabled) {
-		background: #f8fafc;
+		background: var(--bg-page);
 	}
 
 	.btn-confirm {
@@ -119,7 +119,7 @@
 	}
 
 	.btn-confirm.danger {
-		background: #ef4444;
+		background: var(--danger);
 	}
 
 	.btn-confirm.primary {

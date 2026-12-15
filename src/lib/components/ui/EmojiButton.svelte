@@ -99,7 +99,7 @@
 	.btn-emoji-trigger {
 		background: none;
 		border: none;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		display: flex;
 		align-items: center;
@@ -109,12 +109,12 @@
 	}
 
 	.btn-emoji-trigger:hover:not(:disabled) {
-		color: #0ea5e9;
+		color: var(--accent);
 	}
 
 	.btn-emoji-trigger.active {
-		color: #0ea5e9;
-		background: #e0f2fe;
+		color: var(--accent);
+		background: var(--accent-soft);
 	}
 
 	.btn-emoji-trigger:disabled {
@@ -139,7 +139,7 @@
 		border-radius: 8px;
 	}
 	.btn-emoji-trigger.toolbar:hover:not(:disabled) {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	/* Variant: compact (pour formulaire d'édition) */
@@ -149,7 +149,7 @@
 		border-radius: 4px;
 	}
 	.btn-emoji-trigger.compact:hover:not(:disabled) {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 
 	/* Variant: editor (pour éditeur d'images TextEditOverlay) */

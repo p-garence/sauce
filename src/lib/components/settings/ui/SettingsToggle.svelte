@@ -38,7 +38,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 12px 0;
-		border-bottom: 1px solid #f1f5f9;
+		border-bottom: 1px solid var(--border-subtle);
 		cursor: pointer;
 		gap: 16px;
 		transition: opacity 0.15s ease;
@@ -54,12 +54,12 @@
 	.setting-text strong {
 		display: block;
 		font-size: 0.95rem;
-		color: #1a1a1a;
+		color: var(--text-primary);
 		margin-bottom: 2px;
 	}
 	.setting-text p {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		margin: 0;
 		line-height: 1.3;
 	}
@@ -93,12 +93,12 @@
 		width: 18px;
 		left: 3px;
 		bottom: 3px;
-		background-color: white;
+		background-color: var(--bg-surface);
 		transition: 0.4s;
 		border-radius: 50%;
 	}
 	input:checked + .slider {
-		background-color: #10b981;
+		background-color: var(--success);
 	}
 	input:checked + .slider:before {
 		transform: translateX(20px);

@@ -145,7 +145,7 @@
 		justify-content: center;
 		padding: 8px 16px;
 		border-radius: 999px;
-		background: var(--color-primary, #111827);
+		background: var(--accent);
 		color: #ffffff;
 		text-decoration: none;
 		font-size: 0.88rem;

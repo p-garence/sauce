@@ -78,23 +78,23 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 8px;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	:global(.edit-textarea) {
 		width: 100%;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
 		padding: 6px 10px;
 		font-size: 0.9rem;
 		line-height: 1.4;
 		outline: none;
-		background: #ffffff;
-		color: #1e293b;
+		background: var(--bg-surface);
+		color: var(--text-heading);
 		box-sizing: border-box;
 		min-height: 44px;
 		max-height: 180px;
@@ -103,7 +103,7 @@
 	}
 
 	:global(.edit-textarea:focus) {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		box-shadow: 0 0 0 1px #0ea5e9;
 	}
 
@@ -124,23 +124,23 @@
 
 	.btn-cancel-edit {
 		background: none;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
 		padding: 4px 10px;
 		font-size: 0.78rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		transition: all 0.15s;
 	}
 
 	.btn-cancel-edit:hover:not(:disabled) {
-		background: #f1f5f9;
-		color: #1e293b;
+		background: var(--bg-subtle);
+		color: var(--text-heading);
 	}
 
 	.btn-save-edit {
-		background: #0ea5e9;
+		background: var(--accent);
 		border: none;
 		border-radius: 6px;
 		padding: 4px 10px;
@@ -152,7 +152,7 @@
 	}
 
 	.btn-save-edit:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-save-edit:disabled {

@@ -299,18 +299,9 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		animation: drawerSlideUp 0.22s ease-out;
+		animation: ui-drawer-slide-up 0.22s ease-out;
 		border-top: 1px solid rgba(255, 255, 255, 0.15);
 		box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
-	}
-
-	@keyframes drawerSlideUp {
-		from {
-			transform: translateY(100%);
-		}
-		to {
-			transform: translateY(0);
-		}
 	}
 
 	.drawer-header {
@@ -527,7 +518,7 @@
 		padding: 9px 20px;
 		border-radius: 10px;
 		border: none;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #fff;
 		font-size: 0.88rem;
 		font-weight: 600;
@@ -538,7 +529,7 @@
 	}
 
 	.btn-drawer-save:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-drawer-save:disabled,

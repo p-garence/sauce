@@ -293,15 +293,13 @@
 		border-radius: 50%;
 		object-fit: cover;
 		border: 2px solid var(--border-color, #eaeaea);
-		background: var(--bg-default, #f0f0f0);
-	}
-	.avatar-placeholder {
+		background: var(--bg-hover);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 2.5rem;
 		font-weight: bold;
-		color: var(--text-muted, #666);
+		color: var(--text-secondary);
 	}
 	.change-avatar-btn {
 		position: absolute;
@@ -345,16 +343,7 @@
 	}
 	.loader {
 		font-size: 2rem;
-		animation: pulse 1.5s infinite;
-	}
-	@keyframes pulse {
-		0%,
-		100% {
-			opacity: 0.5;
-		}
-		50% {
-			opacity: 1;
-		}
+		animation: ui-pulse 1.5s infinite;
 	}
 
 	/* === FORMULAIRE === */
@@ -365,23 +354,23 @@
 	/* Couleurs sémantiques gardées en dur car elles ne dépendent pas du thème principal */
 	.success-banner {
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 		padding: 12px;
 		border-radius: 8px;
 		text-align: center;
 		font-weight: bold;
 		margin-bottom: 24px;
-		border: 1px solid #bbf7d0;
+		border: 1px solid var(--success-border);
 	}
 	.error-banner {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		padding: 12px;
 		border-radius: 8px;
 		text-align: center;
 		font-weight: bold;
 		margin-bottom: 24px;
-		border: 1px solid #fecaca;
+		border: 1px solid var(--danger-border);
 	}
 
 	.edit-form {

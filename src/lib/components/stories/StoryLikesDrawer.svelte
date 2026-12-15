@@ -112,17 +112,8 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		animation: drawerSlideUp 0.22s ease-out;
+		animation: ui-drawer-slide-up 0.22s ease-out;
 		border-top: 1px solid rgba(255, 255, 255, 0.12);
-	}
-
-	@keyframes drawerSlideUp {
-		from {
-			transform: translateY(100%);
-		}
-		to {
-			transform: translateY(0);
-		}
 	}
 
 	.drawer-header {

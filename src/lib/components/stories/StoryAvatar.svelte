@@ -195,8 +195,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--bg-default, #f0f0f0);
-		color: var(--text-muted, #666);
+		background: var(--bg-hover);
+		color: var(--text-secondary);
 		font-weight: 700;
 		font-size: calc(var(--avatar-size, 62px) * 0.4);
 		text-transform: uppercase;

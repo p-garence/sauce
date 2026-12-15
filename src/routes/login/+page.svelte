@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import '$lib/styles/auth.css';
 
 	let { form } = $props();
 
@@ -308,14 +309,6 @@
 </main>
 
 <style>
-	.auth-container {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 40px 16px;
-		min-height: 100vh;
-		background: #fafafa;
-	}
 	.instance-intro {
 		width: 100%;
 		max-width: 400px;
@@ -326,29 +319,20 @@
 		margin: 0;
 		font-size: 1.5rem;
 		font-weight: 700;
-		color: #111827;
+		color: var(--text-primary);
 	}
 	.instance-intro p {
 		margin: 6px 0 0;
 		font-size: 0.92rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.45;
-	}
-	.auth-box {
-		background: white;
-		padding: 32px;
-		border-radius: 12px;
-		border: 1px solid #eaeaea;
-		width: 100%;
-		max-width: 400px;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 	}
 	.public-access-card {
 		margin-top: 16px;
 		width: 100%;
 		max-width: 400px;
-		background: #ffffff;
-		border: 1px solid #eaeaea;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		border-radius: 12px;
 		padding: 16px 20px;
 		text-align: center;
@@ -361,7 +345,7 @@
 	.public-access-card p {
 		margin: 0;
 		font-size: 0.88rem;
-		color: #4b5563;
+		color: var(--text-secondary);
 	}
 	.btn-public-access {
 		display: inline-flex;
@@ -370,9 +354,9 @@
 		width: 100%;
 		padding: 10px 16px;
 		border-radius: 8px;
-		border: 1px solid #d1d5db;
-		background: #f9fafb;
-		color: #111827;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-page);
+		color: var(--text-primary);
 		text-decoration: none;
 		font-size: 0.92rem;
 		font-weight: 600;
@@ -382,14 +366,14 @@
 			border-color 0.15s ease;
 	}
 	.btn-public-access:hover {
-		background: #f3f4f6;
-		border-color: #9ca3af;
+		background: var(--bg-subtle);
+		border-color: var(--text-faint);
 	}
 
 	.tabs {
 		display: flex;
 		margin-bottom: 24px;
-		border-bottom: 2px solid #eaeaea;
+		border-bottom: 2px solid var(--border-subtle);
 	}
 	.tabs button {
 		flex: 1;
@@ -397,51 +381,25 @@
 		border: none;
 		padding: 12px;
 		font-weight: bold;
-		color: #999;
+		color: var(--text-faint);
 		cursor: pointer;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -2px;
 	}
 	.tabs button.active {
-		color: #1a1a1a;
-		border-bottom-color: #1a1a1a;
+		color: var(--text-primary);
+		border-bottom-color: var(--text-primary);
 	}
 
-	.auth-form {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
 	.auth-form h2 {
 		margin: 0 0 8px 0;
 		font-size: 1.5rem;
 		text-align: center;
 	}
-	.error-box {
-		background-color: #fee2e2;
-		color: #dc2626;
-		padding: 12px;
-		border-radius: 6px;
-		font-size: 0.9rem;
-	}
-	.input-group label {
-		display: block;
-		margin-bottom: 6px;
-		font-weight: 500;
-		font-size: 0.9rem;
-	}
-	.input-group input {
-		width: 100%;
-		padding: 12px;
-		border: 1px solid #ccc;
-		border-radius: 6px;
-		font-size: 1rem;
-		box-sizing: border-box;
-	}
 	button[type='submit'] {
 		padding: 14px;
-		background-color: #1a1a1a;
-		color: white;
+		background-color: var(--text-primary);
+		color: #ffffff;
 		border: none;
 		border-radius: 6px;
 		font-size: 1rem;
@@ -462,33 +420,17 @@
 		background: none;
 		border: none;
 		padding: 0;
-		color: #666;
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		text-decoration: underline;
 		cursor: pointer;
 	}
 	.link-btn:hover {
-		color: #1a1a1a;
+		color: var(--text-primary);
 	}
 	.back-action-wrapper {
 		display: flex;
 		justify-content: center;
 		margin-top: 8px;
-	}
-	.info-box {
-		background-color: #ecfdf5;
-		color: #065f46;
-		padding: 12px;
-		border-radius: 6px;
-		font-size: 0.9rem;
-		border: 1px solid #a7f3d0;
-		line-height: 1.4;
-	}
-	.desc-text {
-		font-size: 0.9rem;
-		color: #666;
-		line-height: 1.4;
-		margin: 0 0 4px 0;
-		text-align: center;
 	}
 </style>

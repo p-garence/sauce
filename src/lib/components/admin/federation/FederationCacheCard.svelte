@@ -203,36 +203,6 @@
 </section>
 
 <style>
-	.fed-card {
-		background: #ffffff;
-		border: 1px solid #e5e7eb;
-		border-radius: 12px;
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.card-header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 12px;
-		flex-wrap: wrap;
-	}
-
-	.card-header h2 {
-		margin: 0;
-		font-size: 1.1rem;
-		color: #111827;
-	}
-
-	.subtitle {
-		margin: 4px 0 0;
-		font-size: 0.88rem;
-		color: #6b7280;
-	}
-
 	.strategy-pill {
 		font-size: 0.78rem;
 		font-weight: 600;
@@ -244,8 +214,8 @@
 	}
 
 	.quota-box {
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 12px 14px;
 		display: flex;
@@ -260,18 +230,18 @@
 		gap: 10px;
 		flex-wrap: wrap;
 		font-size: 0.88rem;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.quota-numbers {
 		font-size: 0.84rem;
-		color: #4b5563;
+		color: var(--text-secondary);
 		font-weight: 500;
 	}
 
 	.quota-bar {
 		height: 8px;
-		background: #e5e7eb;
+		background: var(--bg-hover);
 		border-radius: 999px;
 		overflow: hidden;
 	}
@@ -284,7 +254,7 @@
 	}
 
 	.quota-fill.high {
-		background: #dc2626;
+		background: var(--danger-hover);
 	}
 
 	.cache-form {
@@ -308,17 +278,17 @@
 	.field span {
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: #374151;
+		color: var(--text-secondary);
 	}
 
 	.field input,
 	.field select {
 		padding: 9px 10px;
-		border: 1px solid #d1d5db;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.9rem;
-		background: #ffffff;
-		color: #111827;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 	}
 
 	.form-footer {
@@ -331,43 +301,21 @@
 		gap: 10px;
 		flex-wrap: wrap;
 		padding-top: 12px;
-		border-top: 1px solid #f1f5f9;
-	}
-
-	.btn-primary {
-		border: none;
-		border-radius: 8px;
-		padding: 9px 16px;
-		background: #111827;
-		color: #ffffff;
-		font-size: 0.88rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.btn-secondary {
-		border: 1px solid #d1d5db;
-		border-radius: 8px;
-		padding: 8px 14px;
-		background: #ffffff;
-		color: #111827;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.btn-danger-outline {
 		border: 1px solid #fca5a5;
 		border-radius: 8px;
 		padding: 8px 14px;
-		background: #ffffff;
-		color: #dc2626;
+		background: var(--bg-surface);
+		color: var(--danger-hover);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
-	button:disabled {
+	.btn-danger-outline:disabled {
 		opacity: 0.55;
 		cursor: not-allowed;
 	}

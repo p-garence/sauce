@@ -247,8 +247,8 @@
 	.asset-post-card {
 		margin: 0 16px 12px;
 		padding: 16px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		display: flex;
 		flex-direction: column;
@@ -288,15 +288,15 @@
 
 	.asset-type-badge.emoji_set {
 		background: #fef3c7;
-		color: #b45309;
-		border: 1px solid #fde68a;
+		color: var(--warning-text);
+		border: 1px solid var(--warning-border);
 	}
 
 	.asset-post-creator {
 		font-size: 0.78rem;
 		font-weight: 600;
-		color: #0284c7;
-		background: #e0f2fe;
+		color: var(--accent-hover);
+		background: var(--accent-soft);
 		padding: 2px 8px;
 		border-radius: 999px;
 		text-decoration: none;
@@ -317,13 +317,13 @@
 		margin: 0;
 		font-size: 1.1rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.asset-post-desc {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.asset-preview-grid {
@@ -356,7 +356,7 @@
 
 	.btn-asset-activate {
 		padding: 8px 14px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		border-radius: 8px;
@@ -367,13 +367,13 @@
 	}
 
 	.btn-asset-activate:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-asset-deactivate {
 		padding: 8px 14px;
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		border: 1px solid #fca5a5;
 		border-radius: 8px;
 		font-size: 0.85rem;
@@ -388,9 +388,9 @@
 
 	.btn-asset-deleted {
 		padding: 8px 14px;
-		background: #f1f5f9;
-		color: #94a3b8;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-subtle);
+		color: var(--text-faint);
+		border: 1px solid var(--border-default);
 		border-radius: 8px;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -399,9 +399,9 @@
 
 	.btn-asset-save {
 		padding: 8px 14px;
-		background: #ffffff;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -410,15 +410,15 @@
 	}
 
 	.btn-asset-save:hover:not(:disabled) {
-		background: #f8fafc;
+		background: var(--bg-page);
 		border-color: #94a3b8;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.btn-asset-save.saved {
-		background: #f0fdf4;
-		color: #166534;
-		border-color: #bbf7d0;
+		background: var(--success-soft);
+		color: var(--success-text);
+		border-color: var(--success-border);
 	}
 
 	.btn-asset-save.saved:hover:not(:disabled) {

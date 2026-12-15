@@ -13,6 +13,7 @@
 	import AdminPerformanceSettings from '$lib/components/admin/settings/AdminPerformanceSettings.svelte';
 	import AdminMediaSettings from '$lib/components/admin/settings/AdminMediaSettings.svelte';
 	import AdminDefaultsSettings from '$lib/components/admin/settings/AdminDefaultsSettings.svelte';
+	import Alert from '$lib/components/ui/Alert.svelte';
 
 	interface Props {
 		data: PageData;
@@ -27,11 +28,11 @@
 	let instanceSettings = $derived(data.instanceSettings);
 </script>
 
-<div class="admin-settings-container">
+<div class="admin-page admin-settings-container">
 	<header class="page-header">
 		<div>
 			<h1 class="page-title">Paramètres du serveur</h1>
-			<p class="page-subtitle">
+			<p class="page-desc">
 				Configuration en direct des constantes, quotas, limites et règles de visibilité de
 				l'instance.
 			</p>
@@ -39,14 +40,9 @@
 	</header>
 
 	{#if form?.message}
-		<div
-			class="feedback-banner"
-			class:feedback-success={form.success}
-			class:feedback-error={!form.success}
-			role="status"
-		>
-			<span>{form.message}</span>
-		</div>
+		<Alert variant={form.success ? 'success' : 'error'}>
+			{form.message}
+		</Alert>
 	{/if}
 
 	<div class="tabs-nav" role="tablist">
@@ -107,55 +103,13 @@
 
 <style>
 	.admin-settings-container {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
 		max-width: 960px;
-	}
-
-	.page-header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px;
-	}
-
-	.page-title {
-		font-size: 1.4rem;
-		font-weight: 700;
-		color: #0f172a;
-		margin: 0 0 6px 0;
-	}
-
-	.page-subtitle {
-		font-size: 0.92rem;
-		color: #64748b;
-		margin: 0;
-	}
-
-	.feedback-banner {
-		padding: 12px 16px;
-		border-radius: 8px;
-		font-size: 0.9rem;
-		font-weight: 500;
-	}
-
-	.feedback-success {
-		background: #f0fdf4;
-		color: #166534;
-		border: 1px solid #bbf7d0;
-	}
-
-	.feedback-error {
-		background: #fef2f2;
-		color: #991b1b;
-		border: 1px solid #fecaca;
 	}
 
 	.tabs-nav {
 		display: flex;
 		gap: 8px;
-		border-bottom: 2px solid #e2e8f0;
+		border-bottom: 2px solid var(--border-default);
 		overflow-x: auto;
 		padding-bottom: 2px;
 	}
@@ -166,7 +120,7 @@
 		padding: 10px 16px;
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		border-bottom: 2px solid transparent;
 		margin-bottom: -4px;
@@ -177,12 +131,12 @@
 	}
 
 	.tab-btn:hover {
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.tab-btn.active {
-		color: #0284c7;
-		border-bottom-color: #0284c7;
+		color: var(--accent-hover);
+		border-bottom-color: var(--accent-hover);
 	}
 
 	.tab-content {

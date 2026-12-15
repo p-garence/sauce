@@ -263,69 +263,6 @@
 </SettingsCard>
 
 <style>
-	.posts-controls {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 16px;
-		flex-wrap: wrap;
-		gap: 12px;
-	}
-
-	.stories-tabs {
-		display: flex;
-		gap: 8px;
-		flex-wrap: wrap;
-	}
-
-	.filter-chip {
-		padding: 5px 12px;
-		border-radius: 20px;
-		border: 1px solid #d1d5db;
-		background: white;
-		color: #4b5563;
-		font-size: 0.85rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: all 0.15s ease;
-	}
-
-	.filter-chip:hover {
-		background: #f3f4f6;
-		color: #111827;
-	}
-
-	.filter-chip.active {
-		background: #0ea5e9;
-		color: white;
-		border-color: #0ea5e9;
-	}
-
-	.sort-selector {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 0.85rem;
-		color: #4b5563;
-	}
-
-	.sort-selector select {
-		padding: 6px 10px;
-		border-radius: 6px;
-		border: 1px solid #d1d5db;
-		background: white;
-		font-size: 0.85rem;
-		color: #1f2937;
-		cursor: pointer;
-	}
-
-	.empty-state {
-		padding: 32px 16px;
-		text-align: center;
-		color: #6b7280;
-		font-size: 0.95rem;
-	}
-
 	.media-stories-list {
 		display: flex;
 		flex-direction: column;
@@ -337,14 +274,14 @@
 		align-items: center;
 		gap: 14px;
 		padding: 10px 12px;
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 8px;
 		transition: background-color 0.15s ease;
 	}
 
 	.media-story-item:hover {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 
 	.story-preview {
@@ -387,12 +324,12 @@
 	.story-caption {
 		margin: 0;
 		font-size: 0.9rem;
-		color: #1f2937;
+		color: var(--text-heading);
 		word-break: break-word;
 	}
 
 	.no-text {
-		color: #9ca3af;
+		color: var(--text-faint);
 	}
 
 	.story-meta {
@@ -400,7 +337,7 @@
 		align-items: center;
 		gap: 6px;
 		font-size: 0.8rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		flex-wrap: wrap;
 	}
 
@@ -424,21 +361,21 @@
 	}
 
 	.status-chip.active-chip {
-		background: #ecfdf5;
+		background: var(--success-soft);
 		color: #059669;
-		border: 1px solid #a7f3d0;
+		border: 1px solid var(--success-border);
 	}
 
 	.status-chip.archived-chip {
-		background: #f1f5f9;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 	}
 
 	.status-chip.expired-chip {
-		background: #fffbeb;
-		color: #b45309;
-		border: 1px solid #fde68a;
+		background: var(--warning-soft);
+		color: var(--warning-text);
+		border: 1px solid var(--warning-border);
 	}
 
 	.visibility-chip {
@@ -449,15 +386,15 @@
 		font-weight: 500;
 		padding: 2px 8px;
 		border-radius: 12px;
-		background: #f3f4f6;
-		color: #374151;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-default);
 	}
 
 	.retention-chip {
 		font-size: 0.72rem;
 		font-weight: 500;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.story-actions {
@@ -466,81 +403,14 @@
 		flex-shrink: 0;
 	}
 
-	.btn-action {
-		padding: 6px 12px;
-		border-radius: 6px;
-		font-size: 0.8rem;
-		font-weight: 500;
-		text-decoration: none;
-		cursor: pointer;
-		border: 1px solid transparent;
-		transition: all 0.15s ease;
-	}
-
-	.btn-edit {
-		background: white;
-		border-color: #d1d5db;
-		color: #374151;
-	}
-
-	.btn-edit:hover {
-		background: #f3f4f6;
-		color: #111827;
-	}
-
 	.btn-view {
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 	}
 
 	.btn-view:hover {
 		background: #bae6fd;
-		color: #0284c7;
-	}
-
-	.btn-delete {
-		background: #fee2e2;
-		color: #991b1b;
-	}
-
-	.btn-delete:hover:not(:disabled) {
-		background: #fecaca;
-	}
-
-	.btn-delete:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.pagination-footer {
-		display: flex;
-		justify-content: center;
-		margin-top: 14px;
-		gap: 10px;
-	}
-
-	.btn-show-more,
-	.btn-show-less {
-		padding: 8px 20px;
-		border-radius: 20px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: all 0.15s;
-		border: 1px solid #cbd5e1;
-		background: #ffffff;
-		color: #334155;
-	}
-
-	.btn-show-more:hover {
-		background: #f1f5f9;
-		color: #0ea5e9;
-		border-color: #0ea5e9;
-	}
-
-	.btn-show-less:hover {
-		background: #f1f5f9;
-		color: #64748b;
+		color: var(--accent-hover);
 	}
 
 	@media (max-width: 640px) {

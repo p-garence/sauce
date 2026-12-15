@@ -254,7 +254,7 @@
 		border: 1px solid var(--border-color, #e2e8f0);
 		border-radius: 12px;
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-		z-index: 1000;
+		z-index: var(--z-modal);
 		display: flex;
 		flex-direction: column;
 		padding: 4px;
@@ -282,7 +282,7 @@
 
 	.mention-item:hover,
 	.mention-item.active {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.avatar {
@@ -294,7 +294,7 @@
 	}
 
 	.avatar.placeholder {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		display: flex;
 		align-items: center;
@@ -312,7 +312,7 @@
 	.user-name {
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -324,14 +324,14 @@
 	.chat-badge {
 		font-size: 0.65rem;
 		font-weight: 700;
-		background: #e0f2fe;
-		color: #0284c7;
+		background: var(--accent-soft);
+		color: var(--accent-hover);
 		padding: 1px 6px;
 		border-radius: 6px;
 	}
 
 	.user-handle {
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 </style>

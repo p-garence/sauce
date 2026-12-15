@@ -137,7 +137,7 @@
 		appearance: none;
 		width: 18px;
 		height: 18px;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		margin-top: -8px;
 		cursor: pointer;
@@ -152,7 +152,7 @@
 	input[type='range']::-moz-range-thumb {
 		width: 18px;
 		height: 18px;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		border: none;
 		cursor: pointer;
@@ -251,7 +251,7 @@
 		border-color: #0095f6;
 	}
 	.btn-icon.danger {
-		color: #ef4444;
+		color: var(--danger);
 	}
 	.btn-icon.danger:hover {
 		background: rgba(239, 68, 68, 0.15);

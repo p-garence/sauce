@@ -247,7 +247,7 @@
 		position: absolute;
 		top: -4px;
 		right: -8px;
-		background: #ef4444;
+		background: var(--danger);
 		color: white;
 		border-radius: 50px;
 		padding: 2px 5px;

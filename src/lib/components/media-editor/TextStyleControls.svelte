@@ -148,8 +148,8 @@
 	}
 
 	.btn-picker.active {
-		background: #ffffff;
-		color: #0f172a;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		border-color: #ffffff;
 	}
 
@@ -210,8 +210,8 @@
 	}
 
 	.chip-option.selected {
-		background: #ffffff;
-		color: #0f172a;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		border-color: #ffffff;
 	}
 

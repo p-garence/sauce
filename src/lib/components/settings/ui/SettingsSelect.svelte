@@ -38,7 +38,7 @@
 		flex-direction: column;
 		align-items: stretch;
 		padding: 12px 0;
-		border-bottom: 1px solid #f1f5f9;
+		border-bottom: 1px solid var(--border-subtle);
 		gap: 8px;
 	}
 	@media (min-width: 480px) {
@@ -55,19 +55,19 @@
 	.setting-text strong {
 		display: block;
 		font-size: 0.95rem;
-		color: #1a1a1a;
+		color: var(--text-primary);
 		margin-bottom: 2px;
 	}
 	.setting-text p {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		margin: 0;
 		line-height: 1.3;
 	}
 
 	.custom-select {
 		padding: 10px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.95rem;
 		background: #f8f9fa;

@@ -118,8 +118,8 @@
 	}
 
 	.stat-card {
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 16px;
 		display: flex;
@@ -129,14 +129,14 @@
 
 	.stat-label {
 		font-size: 0.85rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
 	.stat-value {
 		font-size: 1.8rem;
 		font-weight: bold;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.actions-grid {
@@ -146,7 +146,7 @@
 	}
 
 	.action-card {
-		border: 1px solid #e5e7eb;
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 20px;
 		background: #fdfdfd;
@@ -155,13 +155,13 @@
 	.action-card h3 {
 		margin: 0 0 8px 0;
 		font-size: 1.1rem;
-		color: #1f2937;
+		color: var(--text-heading);
 	}
 
 	.action-desc {
 		margin: 0 0 16px 0;
 		font-size: 0.88rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 

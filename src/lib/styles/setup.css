@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Styles mutualisés de l'assistant d'onboarding (/setup)
+   Scopés via :where(.setup-card) : aucune fuite hors /setup.
+   ========================================================================== */
+
+:where(.setup-card) .step-content {
+	padding: 32px 24px;
+	animation: ui-fade-slide-in 0.3s ease;
+}
+
+:where(.setup-card) .title {
+	margin: 0 0 8px 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: var(--text-primary);
+}
+
+:where(.setup-card) .subtitle {
+	margin: 0 0 24px 0;
+	font-size: 0.9rem;
+	color: var(--text-muted);
+	line-height: 1.45;
+}
+
+:where(.setup-card) .actions {
+	display: flex;
+	align-items: center;
+	margin-top: 24px;
+}
+
+:where(.setup-card) .actions.end {
+	justify-content: flex-end;
+}
+
+:where(.setup-card) .actions.space-between {
+	justify-content: space-between;
+}
+
+:where(.setup-card) .btn-primary,
+:where(.setup-card) .btn-secondary {
+	font-family: inherit;
+	font-size: 0.9rem;
+	font-weight: 500;
+	cursor: pointer;
+	padding: 10px 16px;
+	border-radius: var(--radius-sm);
+	transition: all 0.2s;
+}
+
+:where(.setup-card) .btn-primary {
+	background: var(--text-primary);
+	color: #ffffff;
+	border: 1px solid var(--text-primary);
+}
+
+:where(.setup-card) .btn-primary:hover:not(:disabled) {
+	background: var(--text-secondary);
+}
+
+:where(.setup-card) .btn-secondary {
+	background: var(--bg-surface);
+	color: var(--text-secondary);
+	border: 1px solid var(--border-strong);
+}
+
+:where(.setup-card) .btn-secondary:hover:not(:disabled) {
+	background: var(--bg-page);
+}
+
+:where(.setup-card) .btn-primary:disabled,
+:where(.setup-card) .btn-secondary:disabled {
+	opacity: 0.5;
+	cursor: wait;
+}
+
+:where(.setup-card) .alert-box {
+	padding: 12px;
+	border-radius: var(--radius-sm);
+	margin-bottom: 16px;
+	font-size: 0.85rem;
+	text-align: center;
+	border: 1px solid transparent;
+}
+
+:where(.setup-card) .alert-box.error {
+	background: var(--danger-soft);
+	color: var(--danger-text);
+	border-color: var(--danger-border);
+}
+
+:where(.setup-card) .alert-box.success {
+	background: var(--success-soft);
+	color: var(--success-text);
+	border-color: var(--success-border);
+}
+
+:where(.setup-card) .alert-box.info {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+	border-color: var(--accent-border);
+}
+
+:where(.setup-card) .alert-box.mini {
+	padding: 8px 12px;
+	margin-bottom: 12px;
+	font-size: 0.8rem;
+}

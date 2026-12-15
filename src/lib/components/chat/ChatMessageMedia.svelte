@@ -133,7 +133,7 @@
 
 	.message-file-card.received {
 		background: rgba(0, 0, 0, 0.05);
-		color: #1e293b;
+		color: var(--text-heading);
 		border: 1px solid rgba(0, 0, 0, 0.1);
 	}
 

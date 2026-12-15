@@ -168,28 +168,7 @@
 
 <style>
 	.admin-page {
-		display: flex;
-		flex-direction: column;
 		gap: 24px;
-	}
-
-	.page-header {
-		border-bottom: 1px solid #e2e8f0;
-		padding-bottom: 16px;
-	}
-
-	.page-title {
-		margin: 0 0 6px 0;
-		font-size: 1.5rem;
-		font-weight: 700;
-		color: #0f172a;
-		letter-spacing: -0.02em;
-	}
-
-	.page-desc {
-		margin: 0;
-		color: #64748b;
-		font-size: 0.95rem;
 	}
 
 	/* RÔLES */
@@ -200,8 +179,8 @@
 	}
 
 	.role-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 20px;
 		display: flex;
@@ -220,34 +199,34 @@
 	}
 	.role-badge.admin {
 		background: #fee2e2;
-		color: #991b1b;
+		color: var(--danger-text);
 	}
 	.role-badge.moderator {
 		background: #fef3c7;
 		color: #92400e;
 	}
 	.role-badge.user {
-		background: #f1f5f9;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 	}
 
 	.role-count {
 		font-size: 1.4rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.role-desc {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
 	/* MATRICE */
 	.matrix-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 24px;
 		display: flex;
@@ -267,14 +246,14 @@
 		margin: 0;
 		font-size: 1.15rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.info-tag {
 		font-size: 0.75rem;
 		font-weight: 600;
-		background: #f1f5f9;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		padding: 4px 10px;
 		border-radius: 6px;
 	}
@@ -293,23 +272,23 @@
 	.permissions-table th {
 		padding: 10px 14px;
 		font-weight: 600;
-		color: #475569;
-		border-bottom: 2px solid #e2e8f0;
-		background: #f8fafc;
+		color: var(--text-secondary);
+		border-bottom: 2px solid var(--border-default);
+		background: var(--bg-page);
 	}
 
 	.permissions-table td {
 		padding: 12px 14px;
-		border-bottom: 1px solid #f1f5f9;
+		border-bottom: 1px solid var(--border-subtle);
 	}
 
 	.section-row td {
-		background: #f8fafc;
+		background: var(--bg-page);
 		font-weight: 700;
 		font-size: 0.8rem;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: #64748b;
+		color: var(--text-muted);
 		padding: 10px 14px;
 	}
 
@@ -319,7 +298,7 @@
 	}
 
 	.perm-name {
-		color: #1e293b;
+		color: var(--text-heading);
 		font-weight: 500;
 	}
 

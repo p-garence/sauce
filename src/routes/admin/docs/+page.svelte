@@ -22,37 +22,3 @@
 		<AdminDocsTab />
 	</div>
 </div>
-
-<style>
-	.admin-page {
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-	}
-
-	.page-header {
-		border-bottom: 1px solid #e2e8f0;
-		padding-bottom: 16px;
-	}
-
-	.page-title {
-		margin: 0 0 6px 0;
-		font-size: 1.5rem;
-		font-weight: 700;
-		color: #0f172a;
-		letter-spacing: -0.02em;
-	}
-
-	.page-desc {
-		margin: 0;
-		color: #64748b;
-		font-size: 0.95rem;
-	}
-
-	.page-body {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 24px;
-	}
-</style>

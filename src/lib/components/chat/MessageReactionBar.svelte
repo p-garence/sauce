@@ -204,8 +204,8 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		background: #f3f4f6;
-		color: #4b5563;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		text-decoration: none;
 		transition: all 0.15s ease;
 		margin-left: 2px;
@@ -213,8 +213,8 @@
 	}
 
 	.add-favorites-btn:hover {
-		background: #e5e7eb;
-		color: #111827;
+		background: var(--bg-hover);
+		color: var(--text-primary);
 		transform: scale(1.1);
 	}
 
@@ -225,7 +225,7 @@
 		padding: 4px 10px;
 		font-size: 0.82rem;
 		font-weight: 500;
-		color: #0284c7;
+		color: var(--accent-hover);
 		text-decoration: none;
 		border-radius: 9999px;
 		transition: background 0.15s ease;

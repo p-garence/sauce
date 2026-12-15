@@ -241,13 +241,13 @@
 	}
 	.alert-box.success {
 		background: #dcfce7;
-		color: #166534;
-		border-color: #bbf7d0;
+		color: var(--success-text);
+		border-color: var(--success-border);
 	}
 	.alert-box.error {
 		background: #fee2e2;
-		color: #dc2626;
-		border-color: #fecaca;
+		color: var(--danger-hover);
+		border-color: var(--danger-border);
 	}
 	.restore-comments-form {
 		display: flex;
@@ -257,7 +257,7 @@
 	.restore-info {
 		margin: 0;
 		font-size: 0.9rem;
-		color: #475569;
+		color: var(--text-secondary);
 	}
 	.btn-restore-comments {
 		align-self: flex-start;

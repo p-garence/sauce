@@ -230,7 +230,7 @@
 
 <style>
 	.comment-section {
-		border-top: 1px solid #eaeaea;
+		border-top: 1px solid var(--border-subtle);
 		background: #fdfdfd;
 		display: flex;
 		flex-direction: column;
@@ -253,40 +253,40 @@
 
 	.filter-label {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: 500;
 	}
 
 	.sort-select {
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		padding: 4px 8px;
 		font-size: 0.8rem;
-		color: #1e293b;
-		background: #ffffff;
+		color: var(--text-heading);
+		background: var(--bg-surface);
 		outline: none;
 		cursor: pointer;
 	}
 
 	.sort-select:focus {
-		border-color: #0284c7;
+		border-color: var(--accent-hover);
 	}
 
 	.loading-state,
 	.empty-comments {
 		text-align: center;
 		padding: 24px;
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-size: 0.9rem;
 	}
 
 	.btn-load-more {
 		background: none;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		border-radius: 16px;
 		padding: 8px 16px;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		margin: 8px auto 0;
 		display: block;
@@ -294,9 +294,9 @@
 	}
 
 	.btn-load-more:hover {
-		background: #f8fafc;
-		color: #0f172a;
-		border-color: #cbd5e1;
+		background: var(--bg-page);
+		color: var(--text-primary);
+		border-color: var(--border-strong);
 	}
 
 	.btn-load-more:disabled {

@@ -302,8 +302,8 @@
 
 <style>
 	.card-section {
-		background: #ffffff;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		padding: 24px;
 	}
@@ -318,40 +318,40 @@
 		margin: 0 0 4px 0;
 		font-size: 1.25rem;
 		font-weight: 700;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.section-subtitle {
 		margin: 0;
 		font-size: 0.9rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
 	.form-block {
 		margin-bottom: 20px;
 		padding-bottom: 20px;
-		border-bottom: 1px dashed #e5e7eb;
+		border-bottom: 1px dashed var(--border-default);
 	}
 
 	.block-title {
 		margin: 0 0 4px 0;
 		font-size: 1rem;
 		font-weight: 600;
-		color: #1f2937;
+		color: var(--text-heading);
 	}
 
 	.sub-block-title {
 		margin: 14px 0 8px 0;
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #374151;
+		color: var(--text-secondary);
 	}
 
 	.block-desc {
 		margin: 0 0 12px 0;
 		font-size: 0.85rem;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.checkbox-group {
@@ -365,15 +365,15 @@
 		align-items: flex-start;
 		gap: 12px;
 		padding: 12px 16px;
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 8px;
 		cursor: pointer;
 		transition: background 0.15s;
 	}
 
 	.custom-checkbox:hover {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 
 	.custom-checkbox input[type='checkbox'] {
@@ -391,12 +391,12 @@
 
 	.box-label strong {
 		font-size: 0.95rem;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.box-label small {
 		font-size: 0.82rem;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.added-community-section {
@@ -414,8 +414,8 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 10px 14px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 8px;
 	}
 
@@ -427,18 +427,18 @@
 
 	.pack-title {
 		font-size: 0.92rem;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.pack-author {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.btn-remove-community {
 		background: none;
 		border: 1px solid #fca5a5;
-		color: #dc2626;
+		color: var(--danger-hover);
 		padding: 4px 10px;
 		border-radius: 6px;
 		font-size: 0.78rem;
@@ -454,7 +454,7 @@
 	.add-community-box {
 		margin-top: 16px;
 		padding: 12px 14px;
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-radius: 8px;
 		display: flex;
 		flex-direction: column;
@@ -464,7 +464,7 @@
 	.add-label {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #334155;
+		color: var(--text-secondary);
 	}
 
 	.add-community-controls {
@@ -476,19 +476,19 @@
 
 	.styled-select {
 		padding: 8px 12px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
 		font-size: 0.9rem;
-		background: white;
-		color: #1e293b;
+		background: var(--bg-surface);
+		color: var(--text-heading);
 		flex: 1;
 		min-width: 220px;
 	}
 
 	.btn-secondary {
 		padding: 8px 16px;
-		background: #e2e8f0;
-		color: #1e293b;
+		background: var(--bg-hover);
+		color: var(--text-heading);
 		border: none;
 		border-radius: 6px;
 		font-size: 0.85rem;
@@ -517,18 +517,18 @@
 		align-items: center;
 		gap: 10px;
 		font-size: 0.95rem;
-		color: #1e293b;
+		color: var(--text-heading);
 		cursor: pointer;
 		padding: 8px 12px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 8px;
 		transition: all 0.15s;
 	}
 
 	.custom-radio:hover {
-		background: #f1f5f9;
-		border-color: #cbd5e1;
+		background: var(--bg-subtle);
+		border-color: var(--border-strong);
 	}
 
 	.custom-radio input[type='radio'] {
@@ -549,7 +549,7 @@
 	}
 
 	.text-muted {
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.82rem;
 		margin-left: 4px;
 	}
@@ -558,27 +558,6 @@
 		display: flex;
 		justify-content: flex-end;
 		margin-top: 20px;
-	}
-
-	.btn-primary {
-		padding: 10px 20px;
-		background: #2563eb;
-		color: white;
-		border: none;
-		border-radius: 8px;
-		font-size: 0.9rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: background 0.15s;
-	}
-
-	.btn-primary:hover:not(:disabled) {
-		background: #1d4ed8;
-	}
-
-	.btn-primary:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 
 	.alert-success {
@@ -593,7 +572,7 @@
 
 	.alert-error {
 		background: #fee2e2;
-		color: #b91c1c;
+		color: var(--danger-text);
 		padding: 10px 14px;
 		border-radius: 8px;
 		font-size: 0.9rem;

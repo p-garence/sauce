@@ -429,35 +429,10 @@
 		gap: 20px;
 	}
 
-	.active-pack-banner {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 12px 16px;
-		background: #f0fdf4;
-		border: 1px solid #bbf7d0;
-		border-radius: 12px;
-		gap: 12px;
-	}
-
-	.banner-info {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.banner-badge {
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		font-weight: 700;
-		color: #16a34a;
-	}
-
 	.instance-desc {
 		margin: 0 0 16px 0;
 		font-size: 0.88rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -468,8 +443,8 @@
 	}
 
 	.instance-set-card {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		padding: 14px 16px;
 		display: flex;
@@ -479,8 +454,8 @@
 	}
 
 	.instance-set-card.is-enabled {
-		background: #ffffff;
-		border-color: #cbd5e1;
+		background: var(--bg-surface);
+		border-color: var(--border-strong);
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 	}
 
@@ -511,7 +486,7 @@
 	.set-title {
 		font-size: 0.95rem;
 		font-weight: 700;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.instance-badge {
@@ -525,16 +500,16 @@
 
 	.set-owner {
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.instance-status-indicator {
 		font-size: 0.75rem;
 		font-weight: 700;
-		color: #94a3b8;
+		color: var(--text-faint);
 		padding: 4px 8px;
 		border-radius: 6px;
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.instance-status-indicator.active {
@@ -545,7 +520,7 @@
 	.set-description-text {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.set-mini-preview {
@@ -565,22 +540,10 @@
 	.more-indicator {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #64748b;
-		background: #f1f5f9;
+		color: var(--text-muted);
+		background: var(--bg-subtle);
 		padding: 4px 8px;
 		border-radius: 10px;
-	}
-
-	.loading-hint {
-		font-size: 0.88rem;
-		color: #64748b;
-	}
-
-	.empty-hint {
-		font-size: 0.88rem;
-		color: #94a3b8;
-		font-style: italic;
-		padding: 12px 0;
 	}
 
 	.sets-list {

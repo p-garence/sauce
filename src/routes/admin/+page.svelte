@@ -134,49 +134,10 @@
 		gap: 28px;
 	}
 
-	.page-header {
-		border-bottom: 1px solid #e2e8f0;
-		padding-bottom: 16px;
-	}
-
-	.page-title {
-		margin: 0 0 6px 0;
-		font-size: 1.6rem;
-		font-weight: 700;
-		color: #0f172a;
-		letter-spacing: -0.02em;
-	}
-
-	.page-desc {
-		margin: 0;
-		color: #64748b;
-		font-size: 0.95rem;
-	}
-
 	/* MÉTRIQUES */
-	.metrics-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 16px;
-	}
-
 	.metric-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
 		padding: 18px 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-	}
-
-	.metric-label {
-		font-size: 0.8rem;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: #64748b;
 	}
 
 	.metric-value-row {
@@ -187,14 +148,11 @@
 
 	.metric-value {
 		font-size: 1.85rem;
-		font-weight: 700;
-		color: #0f172a;
-		letter-spacing: -0.02em;
 	}
 
 	.metric-subtext {
 		font-size: 0.8rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		flex: 1;
 	}
 
@@ -212,7 +170,7 @@
 
 	/* ALERTE */
 	.alert-banner.warning {
-		background: #fffbeb;
+		background: var(--warning-soft);
 		border: 1px solid #fef3c7;
 		border-left: 4px solid #f59e0b;
 		border-radius: 8px;
@@ -234,7 +192,7 @@
 	.alert-content p {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #b45309;
+		color: var(--warning-text);
 	}
 
 	.alert-action-btn {
@@ -263,7 +221,7 @@
 		margin: 0;
 		font-size: 1.15rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.quick-cards-grid {
@@ -273,8 +231,8 @@
 	}
 
 	.quick-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 18px;
 		text-decoration: none;
@@ -285,7 +243,7 @@
 	}
 
 	.quick-card:hover {
-		border-color: #cbd5e1;
+		border-color: var(--border-strong);
 		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 		transform: translateY(-1px);
 	}
@@ -294,13 +252,13 @@
 		margin: 0;
 		font-size: 1rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.quick-card p {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 </style>

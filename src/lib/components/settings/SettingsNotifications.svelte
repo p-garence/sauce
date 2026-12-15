@@ -243,13 +243,13 @@
 	}
 	.alert-box.success {
 		background: #dcfce7;
-		color: #166534;
-		border-color: #bbf7d0;
+		color: var(--success-text);
+		border-color: var(--success-border);
 	}
 	.alert-box.error {
 		background: #fee2e2;
-		color: #dc2626;
-		border-color: #fecaca;
+		color: var(--danger-hover);
+		border-color: var(--danger-border);
 	}
 	.alert-box.info {
 		background: #eff6ff;
@@ -262,9 +262,9 @@
 		gap: 12px;
 		padding: 14px;
 		border-radius: 8px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		color: #334155;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
+		color: var(--text-secondary);
 		margin-bottom: 8px;
 	}
 	.ios-icon {
@@ -274,7 +274,7 @@
 	.ios-content strong {
 		display: block;
 		font-size: 0.95rem;
-		color: #0f172a;
+		color: var(--text-primary);
 		margin-bottom: 4px;
 	}
 	.ios-content p {

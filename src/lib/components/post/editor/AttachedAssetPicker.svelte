@@ -154,9 +154,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		background: #f8fafc;
-		border: 1px dashed #cbd5e1;
-		color: #475569;
+		background: var(--bg-page);
+		border: 1px dashed var(--border-strong);
+		color: var(--text-secondary);
 		padding: 10px 14px;
 		border-radius: 10px;
 		font-size: 0.88rem;
@@ -168,23 +168,23 @@
 	}
 
 	.btn-open-attach-modal:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-color: #94a3b8;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.attach-icons-pair {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		color: #0284c7;
+		color: var(--accent-hover);
 	}
 
 	.attached-card {
 		padding: 14px;
 		border-radius: 12px;
-		border: 1px solid #e2e8f0;
-		background: #ffffff;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -197,8 +197,8 @@
 	}
 
 	.attached-card.emoji-theme {
-		background: #fffbeb;
-		border-color: #fde68a;
+		background: var(--warning-soft);
+		border-color: var(--warning-border);
 	}
 
 	.attached-header {
@@ -226,16 +226,16 @@
 
 	.attached-card.emoji-theme .attached-badge {
 		background: #fef3c7;
-		color: #b45309;
+		color: var(--warning-text);
 	}
 
 	.btn-detach {
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		background: #ffffff;
-		border: 1px solid #cbd5e1;
-		color: #dc2626;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--danger-hover);
 		font-size: 0.78rem;
 		font-weight: 600;
 		padding: 3px 8px;
@@ -258,13 +258,13 @@
 	.attached-name {
 		font-size: 1rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.attached-desc {
 		margin: 0;
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.attached-preview-grid {

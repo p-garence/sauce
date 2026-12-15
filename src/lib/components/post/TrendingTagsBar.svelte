@@ -83,7 +83,7 @@
 	.trending-tags-label {
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.trending-tags-list {
@@ -121,9 +121,9 @@
 		gap: 4px;
 		padding: 4px 10px;
 		border-radius: 14px;
-		border: 1px solid #cbd5e1;
-		background: #ffffff;
-		color: #334155;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -135,7 +135,7 @@
 	.trending-tag-chip:hover {
 		background: #f0f9ff;
 		border-color: #7dd3fc;
-		color: #0369a1;
+		color: var(--accent-text);
 	}
 
 	.trending-tag-chip.selected {

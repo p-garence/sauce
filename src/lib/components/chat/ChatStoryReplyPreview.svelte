@@ -73,7 +73,7 @@
 	.story-reply-preview.received {
 		background: rgba(0, 0, 0, 0.06);
 		border-color: rgba(0, 0, 0, 0.12);
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.story-reply-preview:hover {

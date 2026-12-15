@@ -85,43 +85,25 @@
 
 <style>
 	.card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
 		padding: 24px;
-		display: flex;
-		flex-direction: column;
 		gap: 20px;
 	}
 
-	.card-header h2 {
-		margin: 0 0 4px 0;
-		font-size: 1.2rem;
-		font-weight: 600;
-		color: #0f172a;
-	}
-
-	.card-header p {
-		margin: 0;
-		font-size: 0.88rem;
-		color: #64748b;
-	}
-
 	.security-card {
-		border-left: 4px solid #0284c7;
+		border-left: 4px solid var(--accent-hover);
 	}
 
 	.security-warning {
 		background: #f0f9ff;
-		border: 1px solid #bae6fd;
-		border-radius: 8px;
+		border: 1px solid var(--accent-border);
+		border-radius: var(--radius-sm);
 		padding: 14px 18px;
 	}
 
 	.security-warning strong {
 		display: block;
 		font-size: 0.9rem;
-		color: #0369a1;
+		color: var(--accent-text);
 		margin-bottom: 4px;
 	}
 
@@ -133,9 +115,9 @@
 	}
 
 	.key-container {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		border-radius: 8px;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-sm);
 		padding: 16px 20px;
 		display: flex;
 		align-items: center;
@@ -153,14 +135,14 @@
 	.key-badge {
 		font-size: 0.82rem;
 		font-weight: 700;
-		color: #0369a1;
+		color: var(--accent-text);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 	}
 
 	.key-subtext {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.key-actions {
@@ -169,44 +151,13 @@
 		gap: 10px;
 	}
 
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-family: inherit;
-		font-size: 0.875rem;
-		font-weight: 600;
-		padding: 9px 16px;
-		border-radius: 6px;
-		cursor: pointer;
-		text-decoration: none;
-		transition: all 0.15s ease;
-		border: 1px solid transparent;
-		white-space: nowrap;
-	}
-
-	.btn-secondary {
-		background: #ffffff;
-		color: #334155;
-		border-color: #cbd5e1;
-	}
-
-	.btn-secondary:hover:not(:disabled) {
-		background: #f8fafc;
-	}
-
 	.btn-danger-outline {
-		background: #ffffff;
-		color: #dc2626;
+		background: var(--bg-surface);
+		color: var(--danger-hover);
 		border: 1px solid #fca5a5;
 	}
 
 	.btn-danger-outline:hover:not(:disabled) {
-		background: #fef2f2;
-	}
-
-	.btn:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
+		background: var(--danger-soft);
 	}
 </style>

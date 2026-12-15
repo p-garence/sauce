@@ -12,6 +12,7 @@
 	import { resolve } from '$app/paths';
 	import { formatUserHandle } from '$lib/utils/handle';
 	import type { Snippet } from 'svelte';
+	import '$lib/styles/admin.css';
 
 	interface Props {
 		children: Snippet;
@@ -292,8 +293,8 @@
 		height: 100vh;
 		height: 100dvh;
 		overflow: hidden;
-		background: #f8fafc;
-		color: #0f172a;
+		background: var(--bg-page);
+		color: var(--text-primary);
 		font-family: inherit;
 	}
 
@@ -305,8 +306,8 @@
 		left: 0;
 		right: 0;
 		height: 56px;
-		background: #ffffff;
-		border-bottom: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border-bottom: 1px solid var(--border-default);
 		padding: 0 16px;
 		align-items: center;
 		justify-content: space-between;
@@ -316,7 +317,7 @@
 	.burger-btn {
 		background: none;
 		border: none;
-		color: #1e293b;
+		color: var(--text-heading);
 		cursor: pointer;
 		display: flex;
 		align-items: center;
@@ -324,24 +325,24 @@
 		border-radius: 6px;
 	}
 	.burger-btn:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.brand-title {
 		font-size: 1rem;
 		font-weight: 700;
 		letter-spacing: -0.01em;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.mobile-exit-btn {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 		text-decoration: none;
 		padding: 6px 10px;
 		border-radius: 6px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 	}
 
 	.mobile-backdrop {
@@ -352,17 +353,17 @@
 	.admin-sidebar {
 		width: 260px;
 		flex-shrink: 0;
-		background: #ffffff;
-		border-right: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border-right: 1px solid var(--border-default);
 		display: flex;
 		flex-direction: column;
 		height: 100%;
-		z-index: 50;
+		z-index: var(--z-sticky);
 	}
 
 	.sidebar-header {
 		padding: 20px 20px 16px 20px;
-		border-bottom: 1px solid #f1f5f9;
+		border-bottom: 1px solid var(--border-subtle);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -377,7 +378,7 @@
 	.brand-name {
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 		letter-spacing: -0.01em;
 	}
 
@@ -388,8 +389,8 @@
 		letter-spacing: 0.05em;
 		padding: 2px 6px;
 		border-radius: 4px;
-		background: #f1f5f9;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 	}
 
 	.sidebar-close-btn {
@@ -398,7 +399,7 @@
 		border: none;
 		font-size: 1.1rem;
 		cursor: pointer;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.sidebar-nav {
@@ -415,7 +416,7 @@
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.06em;
-		color: #94a3b8;
+		color: var(--text-faint);
 		padding: 0 10px;
 		margin: 0 0 6px 0;
 	}
@@ -435,7 +436,7 @@
 		justify-content: space-between;
 		padding: 8px 10px;
 		border-radius: 6px;
-		color: #475569;
+		color: var(--text-secondary);
 		text-decoration: none;
 		font-size: 0.88rem;
 		font-weight: 500;
@@ -443,8 +444,8 @@
 	}
 
 	.nav-link:hover {
-		background: #f8fafc;
-		color: #0f172a;
+		background: var(--bg-page);
+		color: var(--text-primary);
 	}
 
 	.nav-link.active {
@@ -455,11 +456,11 @@
 
 	.sidebar-footer {
 		padding: 16px;
-		border-top: 1px solid #f1f5f9;
+		border-top: 1px solid var(--border-subtle);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		background: #fafafa;
+		background: var(--bg-page);
 	}
 
 	.btn-return-app {
@@ -468,19 +469,19 @@
 		gap: 8px;
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #475569;
+		color: var(--text-secondary);
 		text-decoration: none;
 		padding: 8px 10px;
 		border-radius: 6px;
-		border: 1px solid #e2e8f0;
-		background: #ffffff;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
 		transition: all 0.15s ease;
 	}
 
 	.btn-return-app:hover {
-		background: #f8fafc;
-		color: #0f172a;
-		border-color: #cbd5e1;
+		background: var(--bg-page);
+		color: var(--text-primary);
+		border-color: var(--border-strong);
 	}
 
 	.admin-user-profile {
@@ -494,14 +495,14 @@
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;
-		background: #e2e8f0;
+		background: var(--bg-hover);
 		overflow: hidden;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 0.8rem;
 		font-weight: bold;
-		color: #475569;
+		color: var(--text-secondary);
 		flex-shrink: 0;
 	}
 
@@ -520,7 +521,7 @@
 	.user-name {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -528,7 +529,7 @@
 
 	.user-handle {
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

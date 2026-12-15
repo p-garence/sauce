@@ -410,20 +410,20 @@
 		width: 34px;
 		height: 34px;
 		border-radius: 8px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		color: #475569;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
+		color: var(--text-secondary);
 		cursor: pointer;
 		transition: all 0.2s ease;
 	}
 	.edit-icon-btn:hover {
-		background: #f1f5f9;
-		color: #0f172a;
-		border-color: #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
+		border-color: var(--border-strong);
 	}
 	.inline-edit-box {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 14px;
 		margin: 8px 0;
@@ -437,7 +437,7 @@
 	.edit-title {
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 	.status-badge {
 		font-size: 0.75rem;
@@ -446,8 +446,8 @@
 		border-radius: 9999px;
 	}
 	.status-badge.checking {
-		background: #e2e8f0;
-		color: #64748b;
+		background: var(--bg-hover);
+		color: var(--text-muted);
 	}
 	.status-badge.available {
 		background: #dcfce7;
@@ -455,15 +455,15 @@
 	}
 	.status-badge.unavailable {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 	}
 	.text-input {
 		width: 100%;
 		padding: 9px 12px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
 		font-size: 0.95rem;
-		background: white;
+		background: var(--bg-surface);
 		box-sizing: border-box;
 		transition:
 			border-color 0.2s,
@@ -483,7 +483,7 @@
 	.field-hint {
 		display: block;
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 		margin-top: 4px;
 	}
 	.edit-actions {
@@ -493,9 +493,9 @@
 		margin-top: 12px;
 	}
 	.cancel-btn {
-		background: white;
-		border: 1px solid #cbd5e1;
-		color: #475569;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
 		padding: 7px 14px;
 		border-radius: 6px;
 		font-size: 0.85rem;
@@ -504,8 +504,8 @@
 		transition: background 0.15s ease;
 	}
 	.cancel-btn:hover {
-		background: #f1f5f9;
-		color: #0f172a;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
 	}
 	.save-btn {
 		background: #0f172a;
@@ -530,13 +530,13 @@
 		margin-bottom: 12px;
 	}
 	.feedback-banner.success {
-		background: #ecfdf5;
+		background: var(--success-soft);
 		color: #065f46;
-		border: 1px solid #a7f3d0;
+		border: 1px solid var(--success-border);
 	}
 	.feedback-banner.error {
-		background: #fef2f2;
-		color: #991b1b;
-		border: 1px solid #fecaca;
+		background: var(--danger-soft);
+		color: var(--danger-text);
+		border: 1px solid var(--danger-border);
 	}
 </style>

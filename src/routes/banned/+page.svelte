@@ -105,7 +105,7 @@
 		height: 80px;
 		border-radius: 50%;
 		background-color: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		margin-bottom: var(--space-4);
 	}
 
@@ -124,7 +124,7 @@
 	}
 
 	.ticket-notice {
-		background-color: #f3f4f6;
+		background-color: var(--bg-subtle);
 		color: var(--text-default);
 		border: 1px solid var(--border-color);
 		padding: var(--space-3);
@@ -167,7 +167,7 @@
 	}
 
 	.btn-secondary:hover:not(:disabled) {
-		background-color: #f9fafb;
+		background-color: var(--bg-page);
 		color: var(--text-default);
 	}
 

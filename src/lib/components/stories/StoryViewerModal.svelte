@@ -598,7 +598,7 @@
 		width: 100%;
 		height: 100%;
 		background: #000;
-		z-index: var(--z-modal, 9999);
+		z-index: var(--z-modal);
 		display: flex;
 		align-items: flex-start;
 		justify-content: center;

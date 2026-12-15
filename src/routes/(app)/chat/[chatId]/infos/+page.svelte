@@ -65,7 +65,7 @@
 		width: 100%;
 		max-width: var(--max-content-width, 600px);
 		margin: 0 auto;
-		background: #fff;
+		background: var(--bg-surface);
 		flex: 1;
 		display: flex;
 		flex-direction: column;

@@ -165,7 +165,7 @@
 		margin-top: 0;
 		font-size: 1.2rem;
 		margin-bottom: 16px;
-		border-bottom: 1px solid #eaeaea;
+		border-bottom: 1px solid var(--border-subtle);
 		padding-bottom: 8px;
 	}
 
@@ -180,7 +180,7 @@
 	.add-member-box h4 {
 		margin: 0 0 12px 0;
 		font-size: 0.95rem;
-		color: #0369a1;
+		color: var(--accent-text);
 	}
 
 	.checkbox-label {
@@ -214,7 +214,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 12px;
-		background: #fafafa;
+		background: var(--bg-page);
 		border-radius: 12px;
 	}
 
@@ -238,12 +238,12 @@
 	}
 
 	.avatar-small-placeholder {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-weight: bold;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.member-text {
@@ -254,7 +254,7 @@
 	.username {
 		font-weight: 600;
 		font-size: 1rem;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.badge.admin {
@@ -276,8 +276,8 @@
 
 	.btn-text {
 		background: none;
-		border: 1px solid #cbd5e1;
-		color: #475569;
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
 		padding: 4px 8px;
 		border-radius: 6px;
 		font-size: 0.75rem;
@@ -287,12 +287,12 @@
 	}
 
 	.btn-text:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.btn-remove {
 		background: #fee2e2;
-		color: #ef4444;
+		color: var(--danger);
 		border: none;
 		width: 32px;
 		height: 32px;
@@ -311,7 +311,7 @@
 	}
 
 	.error-msg {
-		color: #ef4444;
+		color: var(--danger);
 		font-size: 0.9rem;
 		font-weight: 600;
 		text-align: center;

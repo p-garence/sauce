@@ -146,21 +146,21 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		color: #64748b;
+		color: var(--text-muted);
 		flex-shrink: 0;
 	}
 	.visibility-select {
 		padding: 6px 10px;
 		border-radius: 8px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		background-color: var(--bg-surface, #ffffff);
 		font-size: 0.85rem;
-		color: #475569;
+		color: var(--text-secondary);
 		cursor: pointer;
 		outline: none;
 	}
 	.visibility-select:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 	.visibility-select:disabled {
 		opacity: 0.7;
@@ -169,18 +169,13 @@
 
 	option {
 		font-weight: normal;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.loader {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		animation: spin 1s linear infinite;
-	}
-	@keyframes spin {
-		100% {
-			transform: rotate(360deg);
-		}
+		animation: ui-spin 1s linear infinite;
 	}
 </style>

@@ -164,43 +164,9 @@
 </SettingsCard>
 
 <style>
-	.posts-controls {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 16px;
-		flex-wrap: wrap;
-		gap: 12px;
-	}
-
 	.posts-count {
 		font-size: 0.9rem;
-		color: #4b5563;
-	}
-
-	.sort-selector {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 0.85rem;
-		color: #4b5563;
-	}
-
-	.sort-selector select {
-		padding: 6px 10px;
-		border-radius: 6px;
-		border: 1px solid #d1d5db;
-		background: white;
-		font-size: 0.85rem;
-		color: #1f2937;
-		cursor: pointer;
-	}
-
-	.empty-state {
-		padding: 32px 16px;
-		text-align: center;
-		color: #6b7280;
-		font-size: 0.95rem;
+		color: var(--text-secondary);
 	}
 
 	.media-posts-list {
@@ -214,23 +180,23 @@
 		align-items: center;
 		gap: 14px;
 		padding: 12px;
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
-		border-radius: 8px;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-sm);
 		transition: background-color 0.15s ease;
 	}
 
 	.media-post-item:hover {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 
 	.post-preview {
 		width: 56px;
 		height: 56px;
 		flex-shrink: 0;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		overflow: hidden;
-		background: #e5e7eb;
+		background: var(--border-default);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -272,12 +238,12 @@
 	.post-caption {
 		margin: 0;
 		font-size: 0.9rem;
-		color: #1f2937;
+		color: var(--text-heading);
 		word-break: break-word;
 	}
 
 	.no-text {
-		color: #9ca3af;
+		color: var(--text-faint);
 	}
 
 	.post-meta {
@@ -285,93 +251,14 @@
 		align-items: center;
 		gap: 6px;
 		font-size: 0.8rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		flex-wrap: wrap;
-	}
-
-	.meta-dot {
-		color: #cbd5e1;
-	}
-
-	.meta-size {
-		font-weight: 600;
-		color: #2563eb;
-		background: #eff6ff;
-		padding: 2px 6px;
-		border-radius: 4px;
 	}
 
 	.post-actions {
 		display: flex;
 		gap: 8px;
 		flex-shrink: 0;
-	}
-
-	.btn-action {
-		padding: 6px 12px;
-		border-radius: 6px;
-		font-size: 0.8rem;
-		font-weight: 500;
-		text-decoration: none;
-		cursor: pointer;
-		border: 1px solid transparent;
-		transition: all 0.15s ease;
-	}
-
-	.btn-edit {
-		background: white;
-		border-color: #d1d5db;
-		color: #374151;
-	}
-
-	.btn-edit:hover {
-		background: #f3f4f6;
-		color: #111827;
-	}
-
-	.btn-delete {
-		background: #fee2e2;
-		color: #991b1b;
-	}
-
-	.btn-delete:hover:not(:disabled) {
-		background: #fecaca;
-	}
-
-	.btn-delete:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	.pagination-footer {
-		display: flex;
-		justify-content: center;
-		margin-top: 14px;
-		gap: 10px;
-	}
-
-	.btn-show-more,
-	.btn-show-less {
-		padding: 8px 20px;
-		border-radius: 20px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: all 0.15s;
-		border: 1px solid #cbd5e1;
-		background: #ffffff;
-		color: #334155;
-	}
-
-	.btn-show-more:hover {
-		background: #f1f5f9;
-		color: #0ea5e9;
-		border-color: #0ea5e9;
-	}
-
-	.btn-show-less:hover {
-		background: #f1f5f9;
-		color: #64748b;
 	}
 
 	@media (max-width: 640px) {

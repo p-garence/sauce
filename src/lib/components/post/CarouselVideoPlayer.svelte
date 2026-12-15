@@ -382,7 +382,7 @@
 
 	.progress-fill {
 		height: 100%;
-		background: #ffffff;
+		background: var(--bg-surface);
 		transition: width 0.1s linear;
 	}
 </style>

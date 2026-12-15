@@ -368,11 +368,11 @@
 		display: flex;
 		flex-direction: column;
 		height: 100vh;
-		background: #ffffff;
+		background: var(--bg-surface);
 	}
 
 	.header-save-btn {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		border: none;
 		padding: 6px 14px;
@@ -402,7 +402,7 @@
 
 	.success-banner {
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 		padding: 12px 16px;
 		font-size: 0.9rem;
 		text-align: center;
@@ -411,7 +411,7 @@
 
 	.error-banner {
 		background: #fee2e2;
-		color: #991b1b;
+		color: var(--danger-text);
 		padding: 12px 16px;
 		font-size: 0.9rem;
 		text-align: center;

@@ -91,7 +91,7 @@
 	.action-desc {
 		margin: 0;
 		font-size: 0.88rem;
-		color: #6b7280;
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
@@ -102,22 +102,22 @@
 	}
 
 	.doc-card {
-		border: 1px solid #e5e7eb;
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 18px;
-		background: #fafafa;
+		background: var(--bg-page);
 	}
 
 	.doc-card h3 {
 		margin: 0 0 8px 0;
 		font-size: 1rem;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.doc-card p {
 		margin: 0;
 		font-size: 0.88rem;
-		color: #4b5563;
+		color: var(--text-secondary);
 		line-height: 1.45;
 	}
 
@@ -125,14 +125,14 @@
 		margin: 0;
 		padding-left: 18px;
 		font-size: 0.85rem;
-		color: #374151;
+		color: var(--text-secondary);
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
 	}
 
 	.code-list code {
-		background: #e5e7eb;
+		background: var(--bg-hover);
 		padding: 2px 6px;
 		border-radius: 4px;
 		font-family: monospace;

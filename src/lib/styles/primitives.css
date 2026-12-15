@@ -1,0 +1,73 @@
+/**
+ * Animations globales (@keyframes ui-*) et utilitaires CSS minimaux partagés.
+ * Les briques UI structurées (Modal, Avatar, Alert, EmptyState, Badge, LoadMoreFooter)
+ * vivent en tant que composants Svelte dans src/lib/components/ui/.
+ */
+
+/* --- Animations globales --- */
+@keyframes ui-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes ui-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes ui-pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.45;
+	}
+}
+
+@keyframes ui-slide-up {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes ui-fade-slide-in {
+	from {
+		opacity: 0;
+		transform: translateY(5px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes ui-drawer-slide-up {
+	from {
+		transform: translateY(100%);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+/* --- Spinner minimal --- */
+.ui-spinner {
+	display: inline-block;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--border-default);
+	border-top-color: var(--accent);
+	border-radius: var(--radius-full);
+	animation: ui-spin 0.7s linear infinite;
+}

@@ -197,8 +197,8 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 16px;
-		background: white;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 	}
 	.group-info {
@@ -224,11 +224,11 @@
 	.group-name {
 		font-weight: bold;
 		font-size: 1.1rem;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 	.group-members {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 	.group-actions {
 		display: flex;
@@ -236,8 +236,8 @@
 		gap: 8px;
 	}
 	.btn-edit {
-		background: #f1f5f9;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		border: none;
 		width: 32px;
 		height: 32px;
@@ -249,12 +249,12 @@
 		transition: all 0.2s;
 	}
 	.btn-edit:hover {
-		background: #e2e8f0;
-		color: #0ea5e9;
+		background: var(--bg-hover);
+		color: var(--accent);
 	}
 	.btn-delete {
 		background: #fee2e2;
-		color: #ef4444;
+		color: var(--danger);
 		border: none;
 		width: 32px;
 		height: 32px;
@@ -285,19 +285,19 @@
 	.label-text {
 		font-weight: 600;
 		font-size: 0.9rem;
-		color: #475569;
+		color: var(--text-secondary);
 	}
 	input[type='text'] {
 		width: 100%;
 		padding: 10px 14px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 10px;
 		font-size: 0.95rem;
 		outline: none;
 		box-sizing: border-box;
 	}
 	input[type='text']:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 	.color-picker-label {
 		display: flex;
@@ -310,8 +310,8 @@
 		align-items: center;
 		gap: 12px;
 		padding: 6px 10px;
-		background: white;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
 		border-radius: 10px;
 		width: fit-content;
 	}
@@ -328,7 +328,7 @@
 	}
 	.color-hex {
 		font-family: monospace;
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 	.icon-selector-grid {
@@ -344,28 +344,28 @@
 		justify-content: center;
 		gap: 4px;
 		padding: 6px 4px;
-		background: white;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		cursor: pointer;
-		color: #475569;
+		color: var(--text-secondary);
 		transition: all 0.15s ease;
 		font-family: inherit;
 	}
 	.icon-option-btn:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-color: #94a3b8;
 	}
 	.icon-option-btn.active {
 		background: #f0f9ff;
-		border-color: #0ea5e9;
-		color: #0284c7;
+		border-color: var(--accent);
+		color: var(--accent-hover);
 		font-weight: 600;
 	}
 	.no-icon-label {
 		font-size: 1.1rem;
 		line-height: 1;
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 	.opt-name {
 		font-size: 0.72rem;
@@ -381,7 +381,7 @@
 	}
 	.btn-save-edit {
 		padding: 8px 16px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		border: none;
 		border-radius: 8px;
@@ -389,7 +389,7 @@
 		cursor: pointer;
 	}
 	.btn-save-edit:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 	.btn-save-edit:disabled {
 		opacity: 0.5;
@@ -397,14 +397,14 @@
 	}
 	.btn-cancel-edit {
 		padding: 8px 16px;
-		background: #f1f5f9;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-weight: 600;
 		cursor: pointer;
 	}
 	.btn-cancel-edit:hover {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 </style>

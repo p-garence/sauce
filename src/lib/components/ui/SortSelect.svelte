@@ -32,17 +32,17 @@
 	.sort-select {
 		padding: 6px 12px;
 		border-radius: 16px;
-		border: 1px solid #e2e8f0;
-		background: #f8fafc;
+		border: 1px solid var(--border-default);
+		background: var(--bg-page);
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #475569;
+		color: var(--text-secondary);
 		cursor: pointer;
 		outline: none;
 		transition: border-color 0.2s;
 	}
 	.sort-select:focus {
 		border-color: var(--primary, #0ea5e9);
-		background: #ffffff;
+		background: var(--bg-surface);
 	}
 </style>

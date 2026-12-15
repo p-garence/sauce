@@ -536,7 +536,7 @@
 		width: 100%;
 		height: 100dvh;
 		background: rgba(0, 0, 0, 0.95);
-		z-index: var(--z-modal, 9999);
+		z-index: var(--z-modal);
 		display: flex;
 		align-items: center;
 		justify-content: center;

@@ -44,7 +44,7 @@
 
 	.progress-fill {
 		height: 100%;
-		background: #fff;
+		background: var(--bg-surface);
 		transition: width 0.15s ease;
 	}
 </style>

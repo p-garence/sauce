@@ -506,8 +506,8 @@
 	}
 	.alert-box.error {
 		background: #fee2e2;
-		color: #dc2626;
-		border: 1px solid #fecaca;
+		color: var(--danger-hover);
+		border: 1px solid var(--danger-border);
 	}
 
 	.story-preview-container {
@@ -572,8 +572,8 @@
 		gap: 8px;
 		padding: 10px 12px;
 		border-radius: 8px;
-		background: #fffbeb;
-		border: 1px solid #fde68a;
+		background: var(--warning-soft);
+		border: 1px solid var(--warning-border);
 		color: #92400e;
 		font-size: 0.84rem;
 		line-height: 1.4;
@@ -676,7 +676,7 @@
 
 	.story-choice-btn .choice-desc {
 		font-size: 0.8rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 
 	.caption-section {
@@ -721,7 +721,7 @@
 		gap: 8px;
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: #334155;
+		color: var(--text-secondary);
 		line-height: 1;
 	}
 

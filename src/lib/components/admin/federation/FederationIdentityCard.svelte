@@ -129,54 +129,24 @@
 </section>
 
 <style>
-	.fed-card {
-		background: #ffffff;
-		border: 1px solid #e5e7eb;
-		border-radius: 12px;
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.card-header {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 12px;
-		flex-wrap: wrap;
-	}
-
-	.card-header h2 {
-		margin: 0;
-		font-size: 1.1rem;
-		color: #111827;
-	}
-
-	.subtitle {
-		margin: 4px 0 0;
-		font-size: 0.88rem;
-		color: #6b7280;
-	}
-
 	.status-pill {
 		font-size: 0.78rem;
 		font-weight: 600;
 		padding: 4px 10px;
 		border-radius: 999px;
-		background: #f3f4f6;
-		color: #4b5563;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		white-space: nowrap;
 	}
 
 	.status-pill.active {
 		background: #dcfce7;
-		color: #166534;
+		color: var(--success-text);
 	}
 
 	.notice-warning {
-		background: #fffbeb;
-		border: 1px solid #fde68a;
+		background: var(--warning-soft);
+		border: 1px solid var(--warning-border);
 		color: #92400e;
 		padding: 12px 14px;
 		border-radius: 8px;
@@ -196,21 +166,21 @@
 		gap: 16px;
 		padding: 14px;
 		border-radius: 10px;
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		flex-wrap: wrap;
 	}
 
 	.toggle-info strong {
 		display: block;
 		font-size: 0.94rem;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.toggle-info p {
 		margin: 3px 0 0;
 		font-size: 0.83rem;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.btn-toggle {
@@ -225,7 +195,7 @@
 	}
 
 	.btn-toggle.danger {
-		background: #dc2626;
+		background: var(--danger-hover);
 	}
 
 	.btn-toggle:disabled {
@@ -240,8 +210,8 @@
 	}
 
 	.identity-item {
-		background: #f9fafb;
-		border: 1px solid #f1f5f9;
+		background: var(--bg-page);
+		border: 1px solid var(--border-subtle);
 		border-radius: 8px;
 		padding: 10px 12px;
 		display: flex;
@@ -258,7 +228,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.meta-value-row {
@@ -272,19 +242,19 @@
 	code {
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.84rem;
-		color: #111827;
+		color: var(--text-primary);
 		word-break: break-all;
 	}
 
 	.fingerprint {
 		font-size: 0.8rem;
-		color: #374151;
+		color: var(--text-secondary);
 	}
 
 	.btn-mini {
-		border: 1px solid #d1d5db;
-		background: #ffffff;
-		color: #374151;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--text-secondary);
 		border-radius: 6px;
 		padding: 4px 10px;
 		font-size: 0.78rem;
@@ -293,7 +263,7 @@
 	}
 
 	.btn-mini:hover {
-		background: #f3f4f6;
+		background: var(--bg-subtle);
 	}
 
 	.manifest-link {

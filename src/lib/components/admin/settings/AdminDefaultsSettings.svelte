@@ -343,101 +343,10 @@
 </div>
 
 <style>
-	.settings-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
-		padding: 24px;
-		margin-bottom: 24px;
-	}
-
-	.card-header {
-		margin-bottom: 20px;
-	}
-
-	.card-title {
-		font-size: 1.15rem;
-		font-weight: 700;
-		color: #0f172a;
-		margin: 0 0 6px 0;
-	}
-
-	.card-description {
-		font-size: 0.9rem;
-		color: #64748b;
-		margin: 0;
-	}
-
-	.settings-form {
-		display: flex;
-		flex-direction: column;
-		gap: 24px;
-	}
-
-	.form-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-		gap: 20px;
-	}
-
-	.form-group {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	.form-label {
-		font-size: 0.88rem;
-		font-weight: 600;
-		color: #1e293b;
-	}
-
 	.form-label-sm {
 		font-size: 0.82rem;
 		font-weight: 600;
-		color: #475569;
-	}
-
-	.form-input,
-	.form-select {
-		padding: 8px 12px;
-		border: 1px solid #cbd5e1;
-		border-radius: 6px;
-		font-size: 0.9rem;
-		color: #0f172a;
-		background: #ffffff;
-		outline: none;
-	}
-
-	.form-input:focus,
-	.form-select:focus {
-		border-color: #0284c7;
-	}
-
-	.field-hint {
-		font-size: 0.8rem;
-		color: #64748b;
-	}
-
-	.sub-section {
-		border-top: 1px solid #e2e8f0;
-		padding-top: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.sub-section-title {
-		font-size: 1.02rem;
-		font-weight: 600;
-		color: #0f172a;
-		margin: 0;
-	}
-
-	.sub-section-desc {
-		font-size: 0.85rem;
-		color: #64748b;
-		margin: 0;
+		color: var(--text-secondary);
 	}
 
 	.items-list {
@@ -451,8 +360,8 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 10px 14px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 6px;
 		gap: 12px;
 	}
@@ -473,19 +382,19 @@
 
 	.item-name {
 		font-size: 0.92rem;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.color-code {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-family: monospace;
 	}
 
 	.active-badge {
 		padding: 2px 8px;
-		background: #e0f2fe;
-		color: #0369a1;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 		font-size: 0.76rem;
 		font-weight: 600;
 		border-radius: 4px;
@@ -493,7 +402,7 @@
 
 	.feed-meta {
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.item-actions {
@@ -505,8 +414,8 @@
 	.btn-delete {
 		padding: 4px 10px;
 		background: none;
-		border: 1px solid #fecaca;
-		color: #dc2626;
+		border: 1px solid var(--danger-border);
+		color: var(--danger-hover);
 		font-size: 0.8rem;
 		font-weight: 500;
 		border-radius: 4px;
@@ -514,13 +423,13 @@
 	}
 
 	.btn-delete:hover {
-		background: #fef2f2;
+		background: var(--danger-soft);
 	}
 
 	.add-box {
 		padding: 14px;
-		background: #ffffff;
-		border: 1px dashed #cbd5e1;
+		background: var(--bg-surface);
+		border: 1px dashed var(--border-strong);
 		border-radius: 8px;
 		display: flex;
 		flex-direction: column;
@@ -531,7 +440,7 @@
 		margin: 0;
 		font-size: 0.88rem;
 		font-weight: 600;
-		color: #334155;
+		color: var(--text-secondary);
 	}
 
 	.add-row {
@@ -550,61 +459,14 @@
 		width: 44px;
 		height: 38px;
 		padding: 2px;
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		border-radius: 6px;
 		cursor: pointer;
-		background: #ffffff;
-	}
-
-	.btn-secondary {
-		padding: 8px 16px;
-		border-radius: 6px;
-		border: 1px solid #cbd5e1;
-		background: #ffffff;
-		color: #0f172a;
-		font-weight: 600;
-		font-size: 0.85rem;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-
-	.btn-secondary:hover:not(:disabled) {
-		background: #f1f5f9;
-	}
-
-	.btn-secondary:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
+		background: var(--bg-surface);
 	}
 
 	.add-box-actions {
 		display: flex;
 		justify-content: flex-end;
-	}
-
-	.form-actions {
-		display: flex;
-		justify-content: flex-end;
-		padding-top: 8px;
-	}
-
-	.btn-save {
-		padding: 9px 20px;
-		border-radius: 6px;
-		border: none;
-		background: #0284c7;
-		color: #ffffff;
-		font-weight: 600;
-		font-size: 0.9rem;
-		cursor: pointer;
-	}
-
-	.btn-save:hover:not(:disabled) {
-		background: #0369a1;
-	}
-
-	.btn-save:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 </style>

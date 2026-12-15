@@ -16,6 +16,7 @@
 	import { untrack, tick } from 'svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
+	import LoadMoreFooter from '$lib/components/ui/LoadMoreFooter.svelte';
 	import type { MenuAction } from '$lib/types';
 	import { formatUserHandle } from '$lib/utils/handle';
 
@@ -222,177 +223,40 @@
 		</table>
 	</div>
 
-	<div class="pagination-footer">
-		{#if postsCursor}
-			<button class="btn btn-load-more" onclick={loadMorePosts} disabled={isLoadingMorePosts}>
-				{isLoadingMorePosts
-					? 'Chargement en cours...'
-					: `Afficher plus de publications (${postsList.length} sur ${totalPosts})`}
-			</button>
-		{:else}
-			<p class="all-loaded">Toutes les publications sont chargées ({postsList.length} au total)</p>
-		{/if}
-	</div>
+	<LoadMoreFooter
+		hasMore={Boolean(postsCursor)}
+		loading={isLoadingMorePosts}
+		loadedCount={postsList.length}
+		totalCount={totalPosts}
+		itemLabel="publications"
+		allLoadedText={`Toutes les publications sont chargées (${postsList.length} au total)`}
+		onLoadMore={loadMorePosts}
+	/>
 </section>
 
 <style>
-	.section-toolbar {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 16px;
-		gap: 16px;
-		flex-wrap: wrap;
-	}
-
-	.search-input {
-		flex: 1;
-		max-width: 400px;
-		padding: 8px 14px;
-		border: 1px solid #d1d5db;
-		border-radius: 8px;
-		font-size: 0.9rem;
-	}
-
-	.results-count {
-		font-size: 0.85rem;
-		color: #6b7280;
-	}
-
-	.table-container {
-		overflow-x: auto;
-	}
-
-	.admin-table {
-		width: 100%;
-		border-collapse: collapse;
-		text-align: left;
-	}
-
-	.admin-table th {
-		background: #f8f9fa;
-		padding: 12px;
-		font-size: 0.85rem;
-		color: #4b5563;
-		border-bottom: 2px solid #eaeaea;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-	.admin-table td {
-		padding: 14px 12px;
-		border-bottom: 1px solid #eaeaea;
-		vertical-align: middle;
-		font-size: 0.9rem;
-	}
-
-	.sub-text {
-		font-size: 0.8rem;
-		color: #6b7280;
-	}
-
-	.italic {
-		font-style: italic;
-	}
-
 	.post-content-cell {
 		max-width: 320px;
 	}
 
 	.post-snippet {
 		margin: 0 0 4px 0;
-		color: #1f2937;
+		color: var(--text-heading);
 		word-break: break-word;
-	}
-
-	.badge {
-		font-size: 0.72rem;
-		padding: 3px 8px;
-		border-radius: 12px;
-		font-weight: 600;
 	}
 
 	.badge-system {
 		background: #fef3c7;
 		color: #92400e;
-		border: 1px solid #fde68a;
+		border: 1px solid var(--warning-border);
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-	}
-
-	.badge-media {
-		background: #f3f4f6;
-		color: #374151;
-	}
-
-	.badge-vis {
-		background: #e0e7ff;
-		color: #3730a3;
-	}
-
-	.badge-private {
-		background: #fef2f2;
-		color: #b91c1c;
-		border: 1px solid #fecaca;
 	}
 
 	.private-content-warning {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-	}
-
-	.hidden-form {
-		display: none;
-	}
-
-	.actions-header {
-		text-align: right;
-		width: 80px;
-	}
-
-	.actions-cell {
-		text-align: right;
-	}
-
-	.actions-wrapper {
-		display: inline-flex;
-		justify-content: flex-end;
-	}
-
-	.pagination-footer {
-		display: flex;
-		justify-content: center;
-		padding: 24px 0 12px;
-	}
-
-	.btn-load-more {
-		background: #ffffff;
-		color: #1e293b;
-		border: 1px solid #cbd5e1;
-		padding: 10px 24px;
-		border-radius: 24px;
-		font-weight: 600;
-		font-size: 0.9rem;
-		cursor: pointer;
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-		transition: all 0.15s ease;
-	}
-
-	.btn-load-more:hover:not(:disabled) {
-		background: #f8fafc;
-		border-color: #94a3b8;
-	}
-
-	.btn-load-more:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
-
-	.all-loaded {
-		color: #94a3b8;
-		font-size: 0.85rem;
-		margin: 0;
 	}
 </style>

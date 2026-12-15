@@ -76,14 +76,14 @@
 		justify-content: center;
 		align-items: center;
 		min-height: 100vh;
-		background-color: #fafafa;
+		background-color: var(--bg-page);
 		padding: 16px;
 	}
 	.card {
-		background: white;
+		background: var(--bg-surface);
 		padding: 32px;
 		border-radius: 12px;
-		border: 1px solid #eaeaea;
+		border: 1px solid var(--border-subtle);
 		width: 100%;
 		max-width: 400px;
 	}
@@ -92,13 +92,13 @@
 		font-size: 1.5rem;
 	}
 	p {
-		color: #666;
+		color: var(--text-muted);
 		margin-bottom: 24px;
 		font-size: 0.95rem;
 	}
 	.error-box {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		padding: 12px;
 		border-radius: 6px;
 		margin-bottom: 16px;
@@ -106,7 +106,7 @@
 	.token-notice {
 		background: #fef3c7;
 		color: #92400e;
-		border: 1px solid #fde68a;
+		border: 1px solid var(--warning-border);
 		padding: 12px;
 		border-radius: 6px;
 		margin-bottom: 16px;

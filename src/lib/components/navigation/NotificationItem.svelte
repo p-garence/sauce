@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import type { AppNotification, NotificationActorData } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
 
 	export interface GroupedNotification {
@@ -153,28 +154,30 @@
 				<Icon name="status.server" size={18} />
 			</div>
 		{:else if item.actors.length > 1}
-			{#if item.actors[0]?.image}
-				<img src={item.actors[0].image} alt="" class="avatar avatar-front" />
-			{:else}
-				<div class="avatar-placeholder avatar-front">
-					{(item.actors[0]?.username || '?').charAt(0).toUpperCase()}
-				</div>
-			{/if}
-			{#if item.actors[1]?.image}
-				<img src={item.actors[1].image} alt="" class="avatar avatar-back" />
-			{:else}
-				<div class="avatar-placeholder avatar-back">
-					{(item.actors[1]?.username || '?').charAt(0).toUpperCase()}
-				</div>
-			{/if}
+			<Avatar
+				src={item.actors[0]?.image}
+				name={item.actors[0]?.name}
+				username={item.actors[0]?.username}
+				alt=""
+				size="30px"
+				class="avatar-front"
+			/>
+			<Avatar
+				src={item.actors[1]?.image}
+				name={item.actors[1]?.name}
+				username={item.actors[1]?.username}
+				alt=""
+				size="26px"
+				class="avatar-back"
+			/>
 		{:else}
-			{#if item.actors[0]?.image}
-				<img src={item.actors[0].image} alt="" class="avatar" />
-			{:else}
-				<div class="avatar-placeholder">
-					{(item.actors[0]?.username || '?').charAt(0).toUpperCase()}
-				</div>
-			{/if}
+			<Avatar
+				src={item.actors[0]?.image}
+				name={item.actors[0]?.name}
+				username={item.actors[0]?.username}
+				alt=""
+				size="40px"
+			/>
 		{/if}
 
 		<!-- Petite pastille du type d'action -->
@@ -239,7 +242,7 @@
 		position: relative;
 	}
 	.notif-item:hover {
-		background: #f8fafc;
+		background: var(--bg-page);
 	}
 	.notif-item.unread {
 		background: #f0f9ff;
@@ -248,7 +251,7 @@
 		content: '';
 		width: 8px;
 		height: 8px;
-		background: #0ea5e9;
+		background: var(--accent);
 		border-radius: 50%;
 		position: absolute;
 		left: 6px;
@@ -264,50 +267,29 @@
 		margin-left: 6px;
 	}
 
-	.avatar,
-	.avatar-placeholder {
+	.avatar-server {
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
-		object-fit: cover;
-	}
-
-	.avatar-placeholder {
-		background: #e2e8f0;
-		color: #475569;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-weight: 700;
-		font-size: 1rem;
-	}
-
-	.avatar-server {
-		background: #0f172a;
+		background: var(--text-primary);
 		color: #38bdf8;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 	}
 
-	.avatar-stacked .avatar-front {
+	.avatar-stacked :global(.avatar-front) {
 		position: absolute;
 		bottom: 0;
 		left: 0;
-		width: 30px;
-		height: 30px;
-		border-radius: 50%;
 		border: 2px solid #fff;
 		z-index: 2;
 	}
 
-	.avatar-stacked .avatar-back {
+	.avatar-stacked :global(.avatar-back) {
 		position: absolute;
 		top: 0;
 		right: 0;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
 		border: 2px solid #fff;
 		opacity: 0.85;
 		z-index: 1;
@@ -318,7 +300,7 @@
 		bottom: -2px;
 		right: -2px;
 		font-size: 0.72rem;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		width: 18px;
 		height: 18px;
@@ -337,13 +319,13 @@
 	}
 	.notif-content p {
 		margin: 0;
-		color: #334155;
+		color: var(--text-secondary);
 		word-break: break-word;
 	}
 	.notif-content :global(.time) {
 		display: block;
 		font-size: 0.75rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		margin-top: 4px;
 	}
 
@@ -361,19 +343,19 @@
 		border: none;
 	}
 	.btn-accept {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 	}
 	.btn-accept:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 	.btn-refuse {
-		background: #f1f5f9;
-		color: #475569;
-		border: 1px solid #cbd5e1 !important;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong) !important;
 	}
 	.btn-refuse:hover {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 
 	.status-feedback {
@@ -386,6 +368,6 @@
 		color: #10b981;
 	}
 	.status-feedback.refused {
-		color: #ef4444;
+		color: var(--danger);
 	}
 </style>

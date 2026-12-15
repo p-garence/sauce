@@ -133,8 +133,8 @@
 
 <style>
 	.pack-card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		padding: 14px 16px;
 		display: flex;
@@ -146,7 +146,7 @@
 	}
 
 	.pack-card.is-active {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		background: #f0f9ff;
 		box-shadow: 0 2px 8px rgba(14, 165, 233, 0.1);
 	}
@@ -166,19 +166,19 @@
 	.pack-title {
 		font-size: 1rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 		margin-right: 8px;
 	}
 
 	.pack-meta {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.active-badge {
 		font-size: 0.7rem;
 		font-weight: 600;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		padding: 2px 8px;
 		border-radius: 12px;
@@ -196,7 +196,7 @@
 	.published-badge {
 		font-size: 0.7rem;
 		font-weight: 600;
-		background: #10b981;
+		background: var(--success);
 		color: #ffffff;
 		padding: 2px 8px;
 		border-radius: 12px;
@@ -205,7 +205,7 @@
 	.pack-description {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -226,8 +226,8 @@
 	.more-indicator {
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #64748b;
-		background: #f1f5f9;
+		color: var(--text-muted);
+		background: var(--bg-subtle);
 		padding: 4px 8px;
 		border-radius: 10px;
 	}
@@ -254,48 +254,48 @@
 	}
 
 	.btn-pack-primary {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 	}
 	.btn-pack-primary:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-pack-secondary {
-		background: #e2e8f0;
-		color: #334155;
+		background: var(--bg-hover);
+		color: var(--text-secondary);
 	}
 	.btn-pack-secondary:hover {
 		background: #cbd5e1;
 	}
 
 	.btn-pack-edit {
-		background: #ffffff;
-		border-color: #cbd5e1;
-		color: #334155;
+		background: var(--bg-surface);
+		border-color: var(--border-strong);
+		color: var(--text-secondary);
 	}
 	.btn-pack-edit:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 	.btn-pack-edit.editing {
 		border-color: #f59e0b;
-		color: #b45309;
-		background: #fffbeb;
+		color: var(--warning-text);
+		background: var(--warning-soft);
 	}
 
 	.btn-pack-publish {
-		background: #ecfdf5;
-		border-color: #a7f3d0;
-		color: #047857;
+		background: var(--success-soft);
+		border-color: var(--success-border);
+		color: var(--success-text);
 	}
 	.btn-pack-publish:hover {
 		background: #d1fae5;
 	}
 
 	.btn-pack-delete {
-		background: #ffffff;
-		border-color: #fecaca;
-		color: #dc2626;
+		background: var(--bg-surface);
+		border-color: var(--danger-border);
+		color: var(--danger-hover);
 	}
 	.btn-pack-delete:hover {
 		background: #fee2e2;

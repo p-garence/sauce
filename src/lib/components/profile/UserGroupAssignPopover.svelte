@@ -117,11 +117,11 @@
 		top: calc(100% + 8px);
 		right: 0;
 		width: 240px;
-		background: white;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-		z-index: 100;
+		z-index: var(--z-dropdown);
 		padding: 8px;
 		display: flex;
 		flex-direction: column;
@@ -136,7 +136,7 @@
 	.section-title {
 		font-size: 0.8rem;
 		font-weight: bold;
-		color: #64748b;
+		color: var(--text-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
 		margin-bottom: 4px;
@@ -153,7 +153,7 @@
 		align-items: center;
 		gap: 10px;
 		font-size: 0.95rem;
-		color: #1e293b;
+		color: var(--text-heading);
 		cursor: pointer;
 	}
 	.group-label input[type='checkbox'] {
@@ -166,7 +166,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 	.group-name {
 		flex: 1;
@@ -183,12 +183,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		animation: spin 1s linear infinite;
-	}
-	@keyframes spin {
-		100% {
-			transform: rotate(360deg);
-		}
+		animation: ui-spin 1s linear infinite;
 	}
 
 	.groups-empty-state {
@@ -202,7 +197,7 @@
 	.empty-text {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		line-height: 1.3;
 	}
 	.btn-create-group {
@@ -210,7 +205,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		padding: 7px 12px;
 		border-radius: 6px;
@@ -222,6 +217,6 @@
 		box-sizing: border-box;
 	}
 	.btn-create-group:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 </style>

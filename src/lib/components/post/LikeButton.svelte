@@ -153,7 +153,7 @@
 		padding: 4px 6px;
 		font-size: 0.95rem;
 		font-weight: 500;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		border-radius: 6px;
 		transition:
@@ -162,13 +162,13 @@
 	}
 
 	.count-btn:hover {
-		background-color: #f1f5f9;
-		color: #0f172a;
+		background-color: var(--bg-subtle);
+		color: var(--text-primary);
 	}
 
 	.count-text {
 		font-size: 0.95rem;
-		color: #64748b;
+		color: var(--text-muted);
 		padding: 4px 6px;
 	}
 

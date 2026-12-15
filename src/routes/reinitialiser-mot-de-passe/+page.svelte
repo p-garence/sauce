@@ -13,6 +13,7 @@
 
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import '$lib/styles/auth.css';
 	import { goto } from '$app/navigation';
 	import { authClient } from '$lib/auth-client';
 
@@ -134,79 +135,29 @@
 </main>
 
 <style>
-	.auth-container {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		padding: 40px 16px;
-		min-height: 100vh;
-		background: #fafafa;
-	}
-	.auth-box {
-		background: white;
-		padding: 32px;
-		border-radius: 12px;
-		border: 1px solid #eaeaea;
-		width: 100%;
-		max-width: 400px;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-	}
 	h2 {
 		margin: 0 0 12px 0;
 		font-size: 1.5rem;
 		text-align: center;
 	}
 	.desc-text {
-		font-size: 0.9rem;
-		color: #666;
-		line-height: 1.4;
-		margin: 0 0 16px 0;
-		text-align: center;
+		margin-bottom: 16px;
 	}
 	.error-box {
-		background-color: #fee2e2;
-		color: #dc2626;
-		padding: 12px;
-		border-radius: 6px;
-		font-size: 0.9rem;
-		line-height: 1.4;
 		margin-bottom: 16px;
 	}
 	.info-box {
-		background-color: #ecfdf5;
-		color: #065f46;
 		padding: 16px;
-		border-radius: 6px;
 		font-size: 0.95rem;
-		border: 1px solid #a7f3d0;
 		line-height: 1.5;
 		text-align: center;
 		margin-bottom: 16px;
 	}
-	.auth-form {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-	.input-group label {
-		display: block;
-		margin-bottom: 6px;
-		font-weight: 500;
-		font-size: 0.9rem;
-	}
-	.input-group input {
-		width: 100%;
-		padding: 12px;
-		border: 1px solid #ccc;
-		border-radius: 6px;
-		font-size: 1rem;
-		box-sizing: border-box;
-	}
 	.submit-btn {
 		display: block;
 		padding: 14px;
-		background-color: #1a1a1a;
-		color: white;
+		background-color: var(--text-primary);
+		color: #ffffff;
 		border: none;
 		border-radius: 6px;
 		font-size: 1rem;
@@ -229,11 +180,11 @@
 	.back-link {
 		align-self: flex-start;
 		margin-bottom: 20px;
-		color: #666;
+		color: var(--text-muted);
 		text-decoration: none;
 		font-weight: bold;
 	}
 	.back-link:hover {
-		color: #1a1a1a;
+		color: var(--text-primary);
 	}
 </style>

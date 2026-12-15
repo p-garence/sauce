@@ -192,19 +192,19 @@
 		flex-shrink: 0;
 		padding: 16px;
 		text-align: center;
-		background: #f8fafc;
-		color: #64748b;
+		background: var(--bg-page);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		font-weight: 500;
-		border-top: 1px solid #eaeaea;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.intro-banner {
 		padding: 12px 16px;
 		background: #f0f9ff;
-		color: #0369a1;
+		color: var(--accent-text);
 		font-size: 0.85rem;
-		border-top: 1px solid #bae6fd;
+		border-top: 1px solid var(--accent-border);
 		text-align: center;
 	}
 
@@ -216,25 +216,25 @@
 		display: flex;
 		gap: 8px;
 		padding: 12px 16px;
-		background: #ffffff;
+		background: var(--bg-surface);
 		border-top: 1px solid #f0f0f0;
 	}
 
 	.message-form input {
 		flex: 1;
 		padding: 10px 16px;
-		border: 1px solid #e2e8f0;
+		border: 1px solid var(--border-default);
 		border-radius: 20px;
 		font-size: 0.95rem;
 		outline: none;
 	}
 
 	.message-form input:focus {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 	}
 
 	.message-form button {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		border: none;
 		padding: 0 20px;
@@ -245,7 +245,7 @@
 	}
 
 	.message-form button:hover:not(:disabled) {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.message-form button:disabled {
@@ -255,8 +255,8 @@
 
 	.pending-actions-banner {
 		padding: 16px;
-		background: #f8fafc;
-		border-top: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border-top: 1px solid var(--border-default);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -267,7 +267,7 @@
 	.pending-actions-banner p {
 		margin: 0;
 		font-size: 0.95rem;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.pending-buttons {
@@ -276,7 +276,7 @@
 	}
 
 	.btn-accept-large {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 		border: none;
 		padding: 8px 24px;
@@ -288,12 +288,12 @@
 	}
 
 	.btn-accept-large:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-reject-large {
-		background: #ffffff;
-		color: #dc2626;
+		background: var(--bg-surface);
+		color: var(--danger-hover);
 		border: 1px solid #fca5a5;
 		padding: 8px 24px;
 		border-radius: 20px;
@@ -304,6 +304,6 @@
 	}
 
 	.btn-reject-large:hover {
-		background: #fef2f2;
+		background: var(--danger-soft);
 	}
 </style>

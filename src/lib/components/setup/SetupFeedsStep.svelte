@@ -103,23 +103,6 @@
 </div>
 
 <style>
-	.step-content {
-		padding: 32px 24px;
-		animation: fadeIn 0.3s ease;
-	}
-
-	.title {
-		margin: 0 0 8px 0;
-		font-size: 1.25rem;
-		font-weight: 600;
-	}
-	.subtitle {
-		margin: 0 0 24px 0;
-		font-size: 0.9rem;
-		color: #6b7280;
-		line-height: 1.45;
-	}
-
 	.feeds-container {
 		display: flex;
 		flex-direction: column;
@@ -134,9 +117,9 @@
 	.btn-add-feed {
 		width: 100%;
 		padding: 12px;
-		background: #f0f9ff;
-		color: #0284c7;
-		border: 1.5px dashed #bae6fd;
+		background: var(--accent-soft);
+		color: var(--accent-hover);
+		border: 1.5px dashed var(--accent-border);
 		border-radius: 8px;
 		font-weight: 600;
 		font-size: 0.9rem;
@@ -144,12 +127,11 @@
 		transition: all 0.2s;
 	}
 	.btn-add-feed:hover {
-		background: #e0f2fe;
-		border-color: #7dd3fc;
+		border-color: var(--accent);
 	}
 	.feed-form-wrapper {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 16px;
 	}
@@ -157,68 +139,6 @@
 		margin: 0 0 16px 0;
 		font-size: 1.05rem;
 		font-weight: 600;
-		color: #0f172a;
-	}
-
-	.actions {
-		display: flex;
-		align-items: center;
-		margin-top: 24px;
-	}
-	.actions.space-between {
-		justify-content: space-between;
-	}
-
-	button {
-		font-family: inherit;
-		font-size: 0.9rem;
-		font-weight: 500;
-		cursor: pointer;
-		padding: 10px 16px;
-		border-radius: 6px;
-		transition: all 0.2s;
-	}
-
-	.btn-primary {
-		background: #111827;
-		color: white;
-		border: 1px solid #111827;
-	}
-	.btn-primary:hover {
-		background: #374151;
-	}
-
-	.btn-secondary {
-		background: #ffffff;
-		color: #374151;
-		border: 1px solid #d1d5db;
-	}
-	.btn-secondary:hover {
-		background: #f9fafb;
-	}
-
-	.alert-box {
-		padding: 12px;
-		border-radius: 6px;
-		margin-bottom: 16px;
-		font-size: 0.85rem;
-		text-align: center;
-		border: 1px solid transparent;
-	}
-	.alert-box.error {
-		background: #fef2f2;
-		color: #991b1b;
-		border-color: #fecaca;
-	}
-
-	@keyframes fadeIn {
-		from {
-			opacity: 0;
-			transform: translateY(5px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
+		color: var(--text-primary);
 	}
 </style>

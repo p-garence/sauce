@@ -237,7 +237,7 @@
 	.rss-source-name {
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: var(--text-color, #1e293b);
+		color: var(--text-primary);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -260,7 +260,7 @@
 
 	:global(.rss-date) {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.rss-actions {
@@ -281,7 +281,7 @@
 		font-weight: 700;
 		line-height: 1.35;
 		margin: 0;
-		color: var(--text-color, #0f172a);
+		color: var(--text-primary);
 	}
 
 	.rss-title a {
@@ -301,7 +301,7 @@
 		max-height: 380px;
 		border-radius: 12px;
 		overflow: hidden;
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.rss-cover-image {
@@ -320,7 +320,7 @@
 	.rss-description {
 		font-size: 0.95rem;
 		line-height: 1.5;
-		color: #334155;
+		color: var(--text-secondary);
 		margin: 0;
 		display: -webkit-box;
 		-webkit-line-clamp: 4;
@@ -338,8 +338,8 @@
 
 	.tag-pill {
 		padding: 3px 8px;
-		background: #f1f5f9;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		font-size: 0.8rem;
 		border-radius: 12px;
 		font-weight: 500;
@@ -356,10 +356,10 @@
 		align-items: center;
 		gap: 8px;
 		padding: 8px 16px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 20px;
-		color: #0f172a;
+		color: var(--text-primary);
 		font-size: 0.85rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -367,8 +367,8 @@
 	}
 
 	.rss-read-btn:hover {
-		background: #f1f5f9;
-		border-color: #cbd5e1;
+		background: var(--bg-subtle);
+		border-color: var(--border-strong);
 		color: var(--primary, #0ea5e9);
 	}
 </style>

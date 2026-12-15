@@ -84,42 +84,12 @@
 </section>
 
 <style>
-	.fed-card {
-		background: #ffffff;
-		border: 1px solid #e5e7eb;
-		border-radius: 12px;
-		padding: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.card-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
-		gap: 12px;
-		flex-wrap: wrap;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: 1.1rem;
-		color: #111827;
-	}
-
-	.subtitle {
-		margin: 4px 0 0;
-		font-size: 0.88rem;
-		color: #6b7280;
-	}
-
 	.btn-retry {
 		padding: 8px 14px;
 		border-radius: 8px;
 		border: 1px solid #dc2626;
-		background: #fef2f2;
-		color: #991b1b;
+		background: var(--danger-soft);
+		color: var(--danger-text);
 		font-weight: 600;
 		font-size: 0.85rem;
 		cursor: pointer;
@@ -137,8 +107,8 @@
 	}
 
 	.stat-box {
-		background: #f9fafb;
-		border: 1px solid #e5e7eb;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 12px 14px;
 		display: flex;
@@ -147,29 +117,29 @@
 	}
 
 	.stat-box.ok {
-		background: #f0fdf4;
-		border-color: #bbf7d0;
+		background: var(--success-soft);
+		border-color: var(--success-border);
 	}
 
 	.stat-box.err {
-		background: #fef2f2;
-		border-color: #fecaca;
+		background: var(--danger-soft);
+		border-color: var(--danger-border);
 	}
 
 	.stat-label {
 		font-size: 0.8rem;
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.stat-value {
 		font-size: 1.3rem;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.failures-list h3 {
 		margin: 0 0 8px;
 		font-size: 0.92rem;
-		color: #991b1b;
+		color: var(--danger-text);
 	}
 
 	.failures-list ul {
@@ -182,8 +152,8 @@
 	}
 
 	.failures-list li {
-		background: #fef2f2;
-		border: 1px solid #fecaca;
+		background: var(--danger-soft);
+		border: 1px solid var(--danger-border);
 		border-radius: 8px;
 		padding: 10px 12px;
 		font-size: 0.85rem;
@@ -193,16 +163,16 @@
 		display: flex;
 		gap: 8px;
 		flex-wrap: wrap;
-		color: #111827;
+		color: var(--text-primary);
 	}
 
 	.attempts {
-		color: #6b7280;
+		color: var(--text-muted);
 	}
 
 	.failure-error {
 		margin: 4px 0 0;
-		color: #991b1b;
+		color: var(--danger-text);
 		font-family: monospace;
 		font-size: 0.8rem;
 		word-break: break-word;

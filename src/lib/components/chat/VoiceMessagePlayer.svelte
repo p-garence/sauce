@@ -225,7 +225,7 @@
 	}
 
 	.voice-player:not(.is-sent) .btn-play-pause {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: #ffffff;
 	}
 
@@ -284,7 +284,7 @@
 	}
 
 	.wave-bar.played {
-		background: #ffffff;
+		background: var(--bg-surface);
 	}
 
 	.voice-player:not(.is-sent) .wave-bar {
@@ -292,7 +292,7 @@
 	}
 
 	.voice-player:not(.is-sent) .wave-bar.played {
-		background: #0ea5e9;
+		background: var(--accent);
 	}
 
 	.waveform-scrubber {

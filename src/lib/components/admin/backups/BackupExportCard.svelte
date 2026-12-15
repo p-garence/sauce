@@ -59,32 +59,14 @@
 
 <style>
 	.card {
-		background: #ffffff;
-		border: 1px solid #e2e8f0;
-		border-radius: 10px;
 		padding: 24px;
-		display: flex;
-		flex-direction: column;
 		gap: 20px;
 	}
 
-	.card-header h2 {
-		margin: 0 0 4px 0;
-		font-size: 1.2rem;
-		font-weight: 600;
-		color: #0f172a;
-	}
-
-	.card-header p {
-		margin: 0;
-		font-size: 0.88rem;
-		color: #64748b;
-	}
-
 	.archive-contents-info {
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
-		border-radius: 8px;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-sm);
 		padding: 16px 20px;
 	}
 
@@ -92,7 +74,7 @@
 		display: block;
 		font-size: 0.88rem;
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 		margin-bottom: 8px;
 	}
 
@@ -102,7 +84,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		color: #475569;
+		color: var(--text-secondary);
 		font-size: 0.85rem;
 	}
 
@@ -113,39 +95,8 @@
 		flex-wrap: wrap;
 	}
 
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-family: inherit;
-		font-size: 0.875rem;
-		font-weight: 600;
-		padding: 9px 16px;
-		border-radius: 6px;
-		cursor: pointer;
-		text-decoration: none;
-		transition: all 0.15s ease;
-		border: 1px solid transparent;
-		white-space: nowrap;
-	}
-
-	.btn-large {
-		padding: 12px 24px;
-		font-size: 0.95rem;
-	}
-
-	.btn-primary {
-		background: #0f172a;
-		color: #ffffff;
-		border-color: #0f172a;
-	}
-
-	.btn-primary:hover {
-		background: #1e293b;
-	}
-
 	.help-text {
 		font-size: 0.82rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 </style>

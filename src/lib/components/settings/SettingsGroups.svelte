@@ -63,15 +63,15 @@
 	h2 {
 		margin: 0;
 		font-size: 1.5rem;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 	h3 {
 		margin: 0 0 16px 0;
 		font-size: 1.1rem;
-		color: #334155;
+		color: var(--text-secondary);
 	}
 	.description {
-		color: #64748b;
+		color: var(--text-muted);
 		margin: -16px 0 0 0;
 		font-size: 0.95rem;
 		line-height: 1.5;
@@ -84,8 +84,8 @@
 	.empty-state {
 		padding: 20px;
 		text-align: center;
-		color: #64748b;
-		background: #f8fafc;
+		color: var(--text-muted);
+		background: var(--bg-page);
 		border-radius: 12px;
 	}
 </style>

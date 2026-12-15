@@ -10,13 +10,23 @@
 	let {
 		isOpen = $bindable(false),
 		title,
+		ariaLabel,
+		maxWidth = '520px',
+		bodyPadding = '20px',
+		showHeader = true,
 		onclose,
+		header,
 		children,
 		footer
 	}: {
 		isOpen: boolean;
 		title?: string;
+		ariaLabel?: string;
+		maxWidth?: string;
+		bodyPadding?: string;
+		showHeader?: boolean;
 		onclose?: () => void;
+		header?: Snippet;
 		children?: Snippet;
 		footer?: Snippet;
 	} = $props();
@@ -45,20 +55,26 @@
 	<div class="modal-backdrop" role="presentation" onclick={handleBackdrop}>
 		<div
 			class="modal-panel"
+			style:max-width={maxWidth}
 			role="dialog"
 			aria-modal="true"
-			aria-labelledby={title ? 'modal-title' : undefined}
+			aria-label={ariaLabel}
+			aria-labelledby={!ariaLabel && title && !header ? 'modal-title' : undefined}
 		>
-			<header class="modal-header">
-				{#if title}
-					<h3 id="modal-title" class="modal-title">{title}</h3>
-				{/if}
-				<button type="button" class="modal-close-btn" onclick={handleClose} aria-label="Fermer">
-					<Icon name="action.close" size={18} />
-				</button>
-			</header>
+			{#if showHeader}
+				<header class="modal-header">
+					{#if header}
+						{@render header()}
+					{:else if title}
+						<h3 id="modal-title" class="modal-title">{title}</h3>
+					{/if}
+					<button type="button" class="modal-close-btn" onclick={handleClose} aria-label="Fermer">
+						<Icon name="action.close" size={18} />
+					</button>
+				</header>
+			{/if}
 
-			<div class="modal-body">
+			<div class="modal-body" style:padding={bodyPadding}>
 				{#if children}
 					{@render children()}
 				{/if}
@@ -82,15 +98,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		z-index: var(--z-modal, 9999);
-		padding: 16px;
+		z-index: var(--z-modal);
+		padding: var(--space-4);
 	}
 
 	.modal-panel {
-		background: #ffffff;
-		border-radius: 16px;
+		background: var(--bg-surface);
+		border-radius: var(--radius-xl);
 		width: 100%;
-		max-width: 520px;
 		box-shadow:
 			0 20px 25px -5px rgba(0, 0, 0, 0.1),
 			0 8px 10px -6px rgba(0, 0, 0, 0.1);
@@ -116,47 +131,51 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 16px 20px;
-		border-bottom: 1px solid #f1f5f9;
+		gap: var(--space-3);
+		padding: var(--space-4) var(--space-5);
+		border-bottom: 1px solid var(--bg-subtle);
 	}
 
 	.modal-title {
 		margin: 0;
 		font-size: 1.15rem;
 		font-weight: 600;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.modal-close-btn {
 		background: none;
 		border: none;
 		font-size: 1.1rem;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 4px 8px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
 		transition:
-			background-color 0.2s,
-			color 0.2s;
+			background-color var(--transition-normal),
+			color var(--transition-normal);
 	}
 
 	.modal-close-btn:hover {
-		background: #f1f5f9;
-		color: #0f172a;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
 	}
 
 	.modal-body {
-		padding: 20px;
 		overflow-y: auto;
 		flex: 1;
 	}
 
 	.modal-footer {
-		padding: 12px 20px;
-		border-top: 1px solid #f1f5f9;
-		background: #fafafa;
+		padding: var(--space-3) var(--space-5);
+		border-top: 1px solid var(--bg-subtle);
+		background: var(--bg-page);
 		display: flex;
 		justify-content: flex-end;
-		gap: 12px;
+		gap: var(--space-3);
 	}
 </style>

@@ -69,7 +69,7 @@
 			color 0.2s;
 	}
 	.action-btn:hover {
-		background-color: #f1f5f9;
-		color: #0f172a;
+		background-color: var(--bg-subtle);
+		color: var(--text-primary);
 	}
 </style>

@@ -134,7 +134,7 @@
 			transform 0.3s;
 	}
 	.dot.active {
-		background: #ffffff;
+		background: var(--bg-surface);
 		transform: scale(1.3);
 	}
 	.post-carousel {

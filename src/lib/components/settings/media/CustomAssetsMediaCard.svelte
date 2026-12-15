@@ -102,8 +102,8 @@
 
 	.asset-category-box {
 		padding: 14px;
-		background: #f8fafc;
-		border: 1px solid #e2e8f0;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
 		border-radius: 12px;
 		display: flex;
 		flex-direction: column;
@@ -123,12 +123,12 @@
 		align-items: center;
 		gap: 8px;
 		font-size: 0.92rem;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.link-manage {
 		font-size: 0.8rem;
-		color: #0ea5e9;
+		color: var(--accent);
 		text-decoration: none;
 		font-weight: 600;
 	}
@@ -139,7 +139,7 @@
 
 	.asset-empty {
 		font-size: 0.82rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-style: italic;
 		margin: 6px 0;
 	}
@@ -155,8 +155,8 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 6px 10px;
-		background: #ffffff;
-		border: 1px solid #f1f5f9;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-subtle);
 		border-radius: 8px;
 	}
 
@@ -169,17 +169,17 @@
 	.asset-name {
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 
 	.asset-meta {
 		font-size: 0.75rem;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.asset-size {
 		font-size: 0.8rem;
 		font-weight: 700;
-		color: #475569;
+		color: var(--text-secondary);
 	}
 </style>

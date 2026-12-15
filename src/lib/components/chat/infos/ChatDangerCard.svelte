@@ -156,13 +156,13 @@
 	}
 
 	.btn-danger {
-		background: white;
-		color: #ef4444;
+		background: var(--bg-surface);
+		color: var(--danger);
 		border: 2px solid #ef4444;
 	}
 
 	.btn-danger:hover {
-		background: #ef4444;
+		background: var(--danger);
 		color: white;
 	}
 
@@ -177,17 +177,17 @@
 	}
 
 	.btn-neutral {
-		background: #f1f5f9;
-		color: #0f172a;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-primary);
+		border: 1px solid var(--border-strong);
 	}
 
 	.btn-neutral:hover {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 
 	.error-msg {
-		color: #ef4444;
+		color: var(--danger);
 		font-size: 0.9rem;
 		font-weight: 600;
 		text-align: center;

@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
+	import Modal from '$lib/components/ui/Modal.svelte';
 	import type { EmojiItem } from '$lib/types';
 
 	/**
@@ -126,84 +127,72 @@
 	</div>
 </SettingsCard>
 
-<!-- Modal de sélection d'émojis favoris -->
-{#if isPickerModalOpen}
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
-	<div class="modal-backdrop" onclick={closeEmojiPicker}>
-		<div class="modal-content picker-modal-content" onclick={(e) => e.stopPropagation()}>
-			<div class="modal-header">
-				<div>
-					<h3>
-						{#if targetReplacingEmoji}
-							Remplacer l'émoji favori
-						{:else}
-							Choisir un émoji favori
-						{/if}
-					</h3>
-					<p class="picker-modal-subtitle">
-						{#if targetReplacingEmoji}
-							Sélectionnez un nouvel émoji parmi vos collections pour remplacer cet emplacement.
-						{:else}
-							Sélectionnez un émoji parmi vos collections pour l'ajouter à vos favoris rapides.
-						{/if}
-					</p>
-				</div>
-				<button type="button" class="btn-close-modal" onclick={closeEmojiPicker}>✕</button>
-			</div>
-
-			<div class="picker-body-scroll">
-				{#if pickerCollections.length === 0}
-					<div class="picker-empty-hint">
-						Aucune collection d'émojis disponible dans votre bibliothèque.
-					</div>
+<Modal isOpen={isPickerModalOpen} maxWidth="580px" bodyPadding="0" onclose={closeEmojiPicker}>
+	{#snippet header()}
+		<div>
+			<h3 class="picker-modal-title">
+				{#if targetReplacingEmoji}
+					Remplacer l'émoji favori
 				{:else}
-					{#each pickerCollections as col (col.id)}
-						<div class="picker-collection-group">
-							<div class="picker-group-header">
-								<span class="picker-group-title">{col.name}</span>
-								<span class="picker-group-badge"
-									>{col.isOwned ? 'Ma collection' : 'Sauvegardée'}</span
-								>
-								<span class="picker-group-count">({col.emojis.length})</span>
-							</div>
-
-							<div class="picker-grid">
-								{#each col.emojis as emoji (col.id + '_' + emoji.id)}
-									{@const isCurrentFav = userFavoriteEmojiIds.includes(emoji.id)}
-									<button
-										type="button"
-										class="picker-item-btn"
-										class:is-already-fav={isCurrentFav}
-										title={isCurrentFav ? 'Actuellement en favori' : 'Choisir cet émoji'}
-										onclick={() => handleSelectEmoji(emoji.id)}
-									>
-										<img src={emoji.url} alt="Émoji" class="picker-item-img" />
-										{#if isCurrentFav}
-											<span class="picker-item-badge">Favori</span>
-										{/if}
-									</button>
-								{/each}
-							</div>
-						</div>
-					{/each}
+					Choisir un émoji favori
 				{/if}
-			</div>
-
-			<div class="modal-footer">
-				<button type="button" class="btn-action-secondary" onclick={closeEmojiPicker}>
-					Annuler
-				</button>
-			</div>
+			</h3>
+			<p class="picker-modal-subtitle">
+				{#if targetReplacingEmoji}
+					Sélectionnez un nouvel émoji parmi vos collections pour remplacer cet emplacement.
+				{:else}
+					Sélectionnez un émoji parmi vos collections pour l'ajouter à vos favoris rapides.
+				{/if}
+			</p>
 		</div>
+	{/snippet}
+
+	<div class="picker-body-scroll">
+		{#if pickerCollections.length === 0}
+			<div class="picker-empty-hint">
+				Aucune collection d'émojis disponible dans votre bibliothèque.
+			</div>
+		{:else}
+			{#each pickerCollections as col (col.id)}
+				<div class="picker-collection-group">
+					<div class="picker-group-header">
+						<span class="picker-group-title">{col.name}</span>
+						<span class="picker-group-badge">{col.isOwned ? 'Ma collection' : 'Sauvegardée'}</span>
+						<span class="picker-group-count">({col.emojis.length})</span>
+					</div>
+
+					<div class="picker-grid">
+						{#each col.emojis as emoji (col.id + '_' + emoji.id)}
+							{@const isCurrentFav = userFavoriteEmojiIds.includes(emoji.id)}
+							<button
+								type="button"
+								class="picker-item-btn"
+								class:is-already-fav={isCurrentFav}
+								title={isCurrentFav ? 'Actuellement en favori' : 'Choisir cet émoji'}
+								onclick={() => handleSelectEmoji(emoji.id)}
+							>
+								<img src={emoji.url} alt="Émoji" class="picker-item-img" />
+								{#if isCurrentFav}
+									<span class="picker-item-badge">Favori</span>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		{/if}
 	</div>
-{/if}
+
+	{#snippet footer()}
+		<button type="button" class="btn-action-secondary" onclick={closeEmojiPicker}> Annuler </button>
+	{/snippet}
+</Modal>
 
 <style>
 	.editor-desc {
 		margin: 0 0 16px 0;
 		font-size: 0.88rem;
-		color: #475569;
+		color: var(--text-secondary);
 		line-height: 1.4;
 	}
 
@@ -221,16 +210,16 @@
 		flex-direction: column;
 		position: relative;
 		transition: all 0.2s ease;
-		background: #ffffff;
+		background: var(--bg-surface);
 	}
 
 	.fav-slot-card.filled {
-		border: 1px solid #cbd5e1;
+		border: 1px solid var(--border-strong);
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 	}
 
 	.fav-slot-card.filled:hover {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.15);
 	}
 
@@ -257,7 +246,7 @@
 
 	.fav-slot-replace-hint {
 		font-size: 0.65rem;
-		color: #0284c7;
+		color: var(--accent-hover);
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
@@ -276,9 +265,9 @@
 		width: 20px;
 		height: 20px;
 		border-radius: 50%;
-		border: 1px solid #e2e8f0;
-		background: #ffffff;
-		color: #94a3b8;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		color: var(--text-faint);
 		font-size: 0.65rem;
 		display: flex;
 		align-items: center;
@@ -290,13 +279,13 @@
 
 	.btn-remove-slot:hover {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 		border-color: #fca5a5;
 	}
 
 	.fav-slot-card.empty {
-		border: 2px dashed #cbd5e1;
-		background: #f8fafc;
+		border: 2px dashed var(--border-strong);
+		background: var(--bg-page);
 		cursor: pointer;
 		align-items: center;
 		justify-content: center;
@@ -305,88 +294,44 @@
 	}
 
 	.fav-slot-card.empty:hover {
-		border-color: #0ea5e9;
+		border-color: var(--accent);
 		background: #f0f9ff;
 	}
 
 	.empty-slot-plus {
 		font-size: 1.4rem;
 		line-height: 1;
-		color: #94a3b8;
+		color: var(--text-faint);
 		font-weight: 300;
 	}
 
 	.fav-slot-card.empty:hover .empty-slot-plus {
-		color: #0ea5e9;
+		color: var(--accent);
 	}
 
 	.empty-slot-label {
 		font-size: 0.7rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 	}
 
 	.empty-slot-sub {
 		font-size: 0.65rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 
-	/* Modal Backdrop & Content */
-	.modal-backdrop {
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.45);
-		backdrop-filter: blur(4px);
-		z-index: 1000;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 16px;
-	}
-
-	.modal-content {
-		width: 100%;
-		background: #ffffff;
-		border-radius: 16px;
-		overflow: hidden;
-		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
-	}
-
-	.picker-modal-content {
-		max-width: 580px;
-		max-height: 85vh;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.modal-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 16px;
-		border-bottom: 1px solid #f1f5f9;
-	}
-
-	.modal-header h3 {
+	.picker-modal-title {
 		margin: 0;
 		font-size: 1rem;
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.picker-modal-subtitle {
 		margin: 2px 0 0 0;
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 		font-weight: normal;
-	}
-
-	.btn-close-modal {
-		background: none;
-		border: none;
-		font-size: 1rem;
-		color: #94a3b8;
-		cursor: pointer;
 	}
 
 	.picker-body-scroll {
@@ -401,7 +346,7 @@
 	.picker-empty-hint {
 		padding: 24px 16px;
 		text-align: center;
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.88rem;
 		line-height: 1.5;
 	}
@@ -421,21 +366,21 @@
 
 	.picker-group-title {
 		font-weight: 700;
-		color: #0f172a;
+		color: var(--text-primary);
 	}
 
 	.picker-group-badge {
 		font-size: 0.7rem;
 		padding: 2px 8px;
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border-radius: 6px;
-		color: #475569;
+		color: var(--text-secondary);
 		font-weight: 600;
 	}
 
 	.picker-group-count {
 		font-size: 0.75rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 	}
 
 	.picker-grid {
@@ -460,7 +405,7 @@
 	}
 
 	.picker-item-btn:hover {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		transform: translateY(-1px);
 	}
 
@@ -487,19 +432,11 @@
 		border-radius: 4px;
 	}
 
-	.modal-footer {
-		padding: 12px 16px;
-		border-top: 1px solid #f1f5f9;
-		display: flex;
-		justify-content: flex-end;
-		background: #ffffff;
-	}
-
 	.btn-action-secondary {
 		padding: 8px 16px;
-		background: #f1f5f9;
-		color: #475569;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-strong);
 		border-radius: 8px;
 		font-size: 0.85rem;
 		cursor: pointer;

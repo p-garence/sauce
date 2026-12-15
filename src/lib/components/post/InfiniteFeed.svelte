@@ -76,9 +76,9 @@
 		border-bottom: 1px solid #f1f1f1;
 	}
 	.refresh-btn {
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 		border: none;
-		color: #0ea5e9;
+		color: var(--accent);
 		font-weight: 600;
 		padding: 8px 16px;
 		border-radius: 20px;
@@ -87,7 +87,7 @@
 		transition: background 0.2s;
 	}
 	.refresh-btn:hover:not(:disabled) {
-		background: #e2e8f0;
+		background: var(--bg-hover);
 	}
 	.refresh-btn:disabled {
 		opacity: 0.6;
@@ -101,9 +101,9 @@
 		justify-content: center;
 	}
 	.load-more-btn {
-		background: white;
-		color: #1a1a1a;
-		border: 1px solid #cbd5e1;
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		border: 1px solid var(--border-strong);
 		padding: 12px 24px;
 		border-radius: 24px;
 		font-weight: bold;
@@ -113,17 +113,17 @@
 		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 	}
 	.load-more-btn:hover:not(:disabled) {
-		background: #f8fafc;
+		background: var(--bg-page);
 		border-color: #94a3b8;
 	}
 	.load-more-btn:disabled {
 		opacity: 0.6;
 		cursor: wait;
-		background: #f1f5f9;
+		background: var(--bg-subtle);
 	}
 
 	.end-message {
-		color: #666;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		text-align: center;
 		padding: 20px;

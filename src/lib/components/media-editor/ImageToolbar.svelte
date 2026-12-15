@@ -120,7 +120,7 @@
 		appearance: none;
 		width: 18px;
 		height: 18px;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		margin-top: -8px;
 		cursor: pointer;
@@ -135,7 +135,7 @@
 	input[type='range']::-moz-range-thumb {
 		width: 18px;
 		height: 18px;
-		background: #fff;
+		background: var(--bg-surface);
 		border-radius: 50%;
 		border: none;
 		cursor: pointer;
@@ -240,14 +240,14 @@
 		background: #333;
 	}
 	.btn-icon.danger {
-		color: #ef4444;
+		color: var(--danger);
 	}
 	.btn-icon.danger:hover {
 		background: rgba(239, 68, 68, 0.2);
 	}
 
 	.btn-validate {
-		background: #10b981;
+		background: var(--success);
 		border: none;
 		color: #fff;
 		padding: 6px 14px;
@@ -263,7 +263,7 @@
 			background 0.2s;
 	}
 	.btn-validate:hover {
-		background: #059669;
+		background: var(--success-hover);
 	}
 
 	.slider-box {

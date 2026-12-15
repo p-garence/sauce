@@ -259,10 +259,10 @@
 		margin-top: 8px;
 	}
 	.load-more-btn:disabled {
-		color: #94a3b8;
+		color: var(--text-faint);
 		cursor: wait;
 	}
 	.load-more-btn:hover:not(:disabled) {
-		color: #0284c7;
+		color: var(--accent-hover);
 	}
 </style>

@@ -13,6 +13,7 @@
 	import { enhance } from '$app/forms';
 	import type { ChatContact } from '$lib/types';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import Avatar from '$lib/components/ui/Avatar.svelte';
 
 	interface Props {
 		/** Demande de message à afficher */
@@ -24,15 +25,7 @@
 
 <div class="contact-row pending-row">
 	<a href={resolve(`/chat/${contact.id}`)} class="contact-link">
-		<div class="avatar-container">
-			{#if contact.image}
-				<img src={contact.image} alt={contact.title} class="avatar" />
-			{:else}
-				<div class="avatar-placeholder">
-					{(contact.title || '?').charAt(0).toUpperCase()}
-				</div>
-			{/if}
-		</div>
+		<Avatar src={contact.image} name={contact.title} alt={contact.title} size="50px" />
 		<div class="contact-info">
 			<div class="contact-title-row">
 				<span class="username unread-text">{contact.title}</span>
@@ -76,8 +69,8 @@
 	}
 
 	.pending-row {
-		background: #f8fafc;
-		border: 1px dashed #cbd5e1;
+		background: var(--bg-page);
+		border: 1px dashed var(--border-strong);
 	}
 
 	.contact-link {
@@ -88,32 +81,6 @@
 		color: inherit;
 		flex: 1;
 		min-width: 0;
-	}
-
-	.avatar-container {
-		position: relative;
-		flex-shrink: 0;
-	}
-
-	.avatar,
-	.avatar-placeholder {
-		width: 50px;
-		height: 50px;
-		border-radius: 50%;
-	}
-
-	.avatar {
-		object-fit: cover;
-	}
-
-	.avatar-placeholder {
-		background: #f0f0f0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 1.2rem;
-		font-weight: bold;
-		color: #666;
 	}
 
 	.contact-info {
@@ -153,7 +120,7 @@
 
 	.last-message {
 		font-size: 0.85rem;
-		color: #64748b;
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -167,7 +134,7 @@
 	}
 
 	.btn-accept {
-		background: #0ea5e9;
+		background: var(--accent);
 		color: white;
 		border: none;
 		padding: 6px 12px;
@@ -179,12 +146,12 @@
 	}
 
 	.btn-accept:hover {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 
 	.btn-reject {
-		background: #f1f5f9;
-		color: #64748b;
+		background: var(--bg-subtle);
+		color: var(--text-muted);
 		border: none;
 		width: 32px;
 		height: 32px;
@@ -199,6 +166,6 @@
 
 	.btn-reject:hover {
 		background: #fee2e2;
-		color: #dc2626;
+		color: var(--danger-hover);
 	}
 </style>

@@ -149,7 +149,7 @@
 	.toggle-replies-btn {
 		background: none;
 		border: none;
-		color: #64748b;
+		color: var(--text-muted);
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -161,7 +161,7 @@
 	}
 
 	.toggle-replies-btn:hover {
-		color: #0ea5e9;
+		color: var(--accent);
 	}
 
 	.toggle-replies-btn .arrow {
@@ -171,7 +171,7 @@
 	.replies-list {
 		margin-top: 8px;
 		padding-left: 12px;
-		border-left: 2px solid #f1f5f9;
+		border-left: 2px solid var(--border-subtle);
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
@@ -179,7 +179,7 @@
 
 	.loading-state-small {
 		font-size: 0.8rem;
-		color: #94a3b8;
+		color: var(--text-faint);
 		padding-left: 12px;
 	}
 
@@ -188,7 +188,7 @@
 		border: none;
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #64748b;
+		color: var(--text-muted);
 		cursor: pointer;
 		padding: 4px 12px;
 		text-align: left;
@@ -196,6 +196,6 @@
 	}
 
 	.load-more-replies-btn:hover {
-		color: #0ea5e9;
+		color: var(--accent);
 	}
 </style>

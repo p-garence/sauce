@@ -48,7 +48,7 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 14px 0;
-		border-bottom: 1px solid #f1f5f9;
+		border-bottom: 1px solid var(--border-subtle);
 		gap: 16px;
 	}
 	.settings-row:last-child {
@@ -64,16 +64,16 @@
 	.row-title {
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: #1e293b;
+		color: var(--text-heading);
 	}
 	.row-value {
 		font-size: 0.92rem;
-		color: #475569;
+		color: var(--text-secondary);
 		word-break: break-all;
 	}
 	.row-desc {
 		font-size: 0.8rem;
-		color: #64748b;
+		color: var(--text-muted);
 		margin: 2px 0 0 0;
 		line-height: 1.35;
 	}

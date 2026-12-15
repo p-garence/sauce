@@ -317,7 +317,7 @@
 		background: #e0245e;
 	}
 	.role-badge.system {
-		background: #0284c7;
+		background: var(--accent-hover);
 	}
 	.avatar-server-large {
 		width: 84px;
@@ -486,10 +486,10 @@
 		color: var(--primary, #0ea5e9);
 	}
 	.pending-box .pending-number {
-		color: #ef4444;
+		color: var(--danger);
 	}
 	.pending-box .pending-label {
-		color: #ef4444;
+		color: var(--danger);
 		font-weight: 600;
 	}
 	.opacity-50 {

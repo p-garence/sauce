@@ -349,7 +349,7 @@
 		padding: 0 16px 12px;
 		font-size: 0.95rem;
 		line-height: 1.4;
-		color: var(--text-main, #111);
+		color: var(--text-primary);
 	}
 	.post-content p {
 		margin: 0;
@@ -364,7 +364,7 @@
 	.tweet-text {
 		font-size: 1.1rem;
 		line-height: 1.5;
-		color: var(--text-main, #0f1419);
+		color: var(--text-primary);
 		white-space: pre-wrap;
 		word-break: break-word;
 	}
@@ -461,8 +461,8 @@
 			color 0.15s;
 	}
 	.tag-pill:hover {
-		background: #e0f2fe;
-		color: #0284c7;
+		background: var(--accent-soft);
+		color: var(--accent-hover);
 	}
 	.remote-post-footer {
 		display: flex;

@@ -837,7 +837,7 @@
 		width: 100%;
 		max-width: 600px;
 		margin: 0 auto;
-		background: #ffffff;
+		background: var(--bg-surface);
 		box-sizing: border-box;
 		position: fixed;
 		left: 0;
@@ -866,8 +866,8 @@
 	}
 
 	.load-more-btn {
-		background: #f1f5f9;
-		color: #475569;
+		background: var(--bg-subtle);
+		color: var(--text-secondary);
 		border: none;
 		padding: 6px 16px;
 		border-radius: 20px;
@@ -877,7 +877,7 @@
 
 	.empty-state {
 		text-align: center;
-		color: #94a3b8;
+		color: var(--text-faint);
 		margin-top: 20px;
 		display: flex;
 		flex-direction: column;
@@ -891,8 +891,8 @@
 		gap: 6px;
 		padding: 5px 12px;
 		border-radius: 999px;
-		background: #f0fdf4;
-		border: 1px solid #bbf7d0;
+		background: var(--success-soft);
+		border: 1px solid var(--success-border);
 		color: #15803d;
 		font-size: 0.78rem;
 		font-weight: 600;

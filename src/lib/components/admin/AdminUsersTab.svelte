@@ -12,6 +12,7 @@
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
+	import Alert from '$lib/components/ui/Alert.svelte';
 	import type { MenuAction } from '$lib/types';
 	import { formatUserHandle } from '$lib/utils/handle';
 
@@ -164,17 +165,14 @@
 <section class="tab-section">
 	<!-- RETOUR VISUEL APRÈS ACTION -->
 	{#if feedbackMessage}
-		<div class="feedback-banner {feedbackType}">
-			<span>{feedbackMessage}</span>
-			<button
-				type="button"
-				class="close-feedback-btn"
-				onclick={() => (feedbackMessage = null)}
-				aria-label="Fermer le message"
-			>
-				✕
-			</button>
-		</div>
+		<Alert
+			variant={feedbackType}
+			dismissible
+			onDismiss={() => (feedbackMessage = null)}
+			class="users-feedback"
+		>
+			{feedbackMessage}
+		</Alert>
 	{/if}
 
 	<!-- FORMULAIRE TECHNIQUE POUR LES ACTIONS DU MENU -->
@@ -299,101 +297,17 @@
 </section>
 
 <style>
-	.hidden-form {
-		display: none;
-	}
-
-	.feedback-banner {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 10px 16px;
-		border-radius: 8px;
-		font-size: 0.9rem;
+	:global(.users-feedback) {
 		margin-bottom: 16px;
-	}
-
-	.feedback-banner.success {
-		background-color: #ecfdf5;
-		color: #065f46;
-		border: 1px solid #a7f3d0;
-	}
-
-	.feedback-banner.error {
-		background-color: #fef2f2;
-		color: #991b1b;
-		border: 1px solid #fecaca;
-	}
-
-	.close-feedback-btn {
-		background: none;
-		border: none;
-		font-size: 1rem;
-		line-height: 1;
-		cursor: pointer;
-		color: inherit;
-		opacity: 0.7;
-		padding: 4px;
-	}
-
-	.close-feedback-btn:hover {
-		opacity: 1;
-	}
-
-	.section-toolbar {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 16px;
-		gap: 16px;
-		flex-wrap: wrap;
-	}
-
-	.search-input {
-		flex: 1;
-		max-width: 400px;
-		padding: 8px 14px;
-		border: 1px solid #d1d5db;
-		border-radius: 8px;
-		font-size: 0.9rem;
-	}
-
-	.results-count {
-		font-size: 0.85rem;
-		color: #6b7280;
 	}
 
 	.table-container {
-		overflow-x: auto;
 		min-height: 280px;
 		padding-bottom: 60px;
 	}
 
-	.admin-table {
-		width: 100%;
-		border-collapse: collapse;
-		text-align: left;
-	}
-
-	.admin-table th {
-		background: #f8f9fa;
-		padding: 12px;
-		font-size: 0.85rem;
-		color: #4b5563;
-		border-bottom: 2px solid #eaeaea;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-	.admin-table td {
-		padding: 14px 12px;
-		border-bottom: 1px solid #eaeaea;
-		vertical-align: middle;
-		font-size: 0.9rem;
-	}
-
 	.is-banned td {
-		background-color: #fef2f2;
+		background-color: var(--danger-soft);
 		opacity: 0.85;
 	}
 
@@ -412,24 +326,8 @@
 	}
 
 	.link-btn:hover strong {
-		color: #2563eb;
+		color: var(--accent-hover);
 		text-decoration: underline;
-	}
-
-	.sub-text {
-		font-size: 0.8rem;
-		color: #6b7280;
-	}
-
-	.italic {
-		font-style: italic;
-	}
-
-	.badge {
-		font-size: 0.72rem;
-		padding: 3px 8px;
-		border-radius: 12px;
-		font-weight: 600;
 	}
 
 	.badge-admin {
@@ -438,31 +336,13 @@
 		margin-left: 6px;
 	}
 
-	.badge-active {
-		background: #dcfce7;
-		color: #166534;
-	}
-
-	.badge-banned {
-		background: #fee2e2;
-		color: #991b1b;
-	}
-
-	.actions-header {
-		text-align: right;
-		width: 60px;
-		padding-right: 16px;
-	}
-
+	.actions-header,
 	.actions-cell {
-		text-align: right;
 		width: 60px;
 		padding-right: 16px;
 	}
 
 	.actions-wrapper {
-		display: inline-flex;
-		justify-content: flex-end;
 		position: relative;
 	}
 </style>
