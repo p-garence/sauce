@@ -1,7 +1,11 @@
 <!--
   @component AssetPostCard
   @domain post
-  @description Carte interactive de publication partageant un pack d'icônes ou une collection d'émojis.
+  @description Carte interactive de publication partageant un Asset Pack (icônes, émojis, etc.) avec matérialisation à la volée pour les posts fédérés éphémères.
+  @responsibilities
+    - Afficher l'aperçu du pack attaché à une publication (vignettes, titre, description, auteur)
+    - Matérialiser à la volée un post fédéré éphémère (`fed:...`) au premier clic (sauvegarde, activation, like)
+    - Appeler l'API unifiée `/api/asset-packs/[kind]/[id]/[action]` et synchroniser les stores locaux
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
@@ -10,156 +14,162 @@
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { iconTheme } from '$lib/client/iconTheme.svelte';
 	import { emojiStore } from '$lib/client/emojiStore.svelte';
-	import type { EmojiItem, EmojiSet, IconSet } from '$lib/types';
+	import { getAssetPackConfig } from '$lib/assets/registry';
+	import type { AssetPackSummary } from '$lib/assets/types';
+	import { setPackActive, toggleLikePack, toggleSavePack } from '$lib/client/assetPacksApi';
+	import type { AttachedAssetPack } from '$lib/types';
 	import { formatUserHandle } from '$lib/utils/handle';
 
-	let {
-		type,
-		asset,
-		authorUsername,
-		postAuthorId
-	}: {
-		type: 'icon_set' | 'emoji_set';
-		asset: (IconSet | EmojiSet) & {
-			isSaved?: boolean;
-			isActive?: boolean;
-			isDeletedByOwner?: boolean;
-			icons?: Record<string, string>;
-			emojis?: EmojiItem[];
-		};
+	interface Props {
+		/** Pack unifié attaché au post */
+		pack: AttachedAssetPack;
+		/** Identifiant du post parent (utile pour matérialiser les posts fédérés éphémères `fed:...`) */
+		postId?: string;
+		/** Nom d'utilisateur de l'auteur du post */
 		authorUsername?: string;
+		/** Identifiant de l'auteur du post */
 		postAuthorId?: string;
-	} = $props();
+	}
+
+	let { pack, postId, authorUsername, postAuthorId }: Props = $props();
+
+	let effectiveConfig = $derived(getAssetPackConfig(pack.kind));
+	let effectiveTypeClass = $derived<'icon_set' | 'emoji_set'>(
+		pack.kind === 'icon' ? 'icon_set' : 'emoji_set'
+	);
+
+	let materializedPackId = $state<string | null>(null);
+	let effectivePackId = $derived(materializedPackId ?? pack.id);
 
 	let isSaving = $state(false);
 	let isActivating = $state(false);
+	let isLiking = $state(false);
 	let savedOverride = $state<boolean | null>(null);
 	let activeOverride = $state<boolean | null>(null);
+	let likedOverride = $state<boolean | null>(null);
+	let likesCountOverride = $state<number | null>(null);
 
-	let isSaved = $derived(savedOverride ?? Boolean(asset.isSaved));
+	let isSaved = $derived(savedOverride ?? Boolean(pack.isSaved));
+	let isLiked = $derived(likedOverride ?? Boolean(pack.isLiked));
+	let likesCount = $derived(likesCountOverride ?? pack.likesCount ?? 0);
 
-	// Réactivité en temps réel pour le set d'icônes actif
+	// Réactivité en temps réel pour le pack d'icônes actif
 	let isRealtimeActiveIcon = $derived(
-		type === 'icon_set' && iconTheme.activeIconSetId === asset.id
+		pack.kind === 'icon' &&
+			Boolean(effectivePackId) &&
+			iconTheme.activeIconSetId === effectivePackId
 	);
 	let isActive = $derived(
-		activeOverride ?? (type === 'icon_set' ? isRealtimeActiveIcon : Boolean(asset.isActive))
+		activeOverride ?? (pack.kind === 'icon' ? isRealtimeActiveIcon : Boolean(pack.isActive))
 	);
 
 	let currentUserId = $derived(page.data.sessionUser?.id);
 	let isOwn = $derived(
 		Boolean(
 			currentUserId &&
-			(asset.ownerId === currentUserId || postAuthorId === currentUserId) &&
-			!asset.isDeletedByOwner
+			(pack.ownerId === currentUserId || postAuthorId === currentUserId) &&
+			!pack.isDeletedByOwner
 		)
 	);
 
-	let creatorUsername = $derived(asset.owner?.username || authorUsername || '');
+	let creatorUsername = $derived(pack.owner?.username || authorUsername || '');
 
-	// Détermine la liste d'aperçus à afficher
 	let previewItems = $derived.by<{ key: string; url: string; title: string }[]>(() => {
-		if (type === 'icon_set') {
-			const entries = Object.entries(asset.icons || {});
-			return entries.slice(0, 16).map(([k, u]) => ({ key: k, url: u, title: k }));
-		} else {
-			const list = asset.emojis || [];
-			return list.slice(0, 16).map((e) => ({
-				key: e.id || e.name || e.url,
-				url: e.url,
-				title: `:${e.name}:`
-			}));
-		}
+		const urls = effectiveConfig.extractPreviews(pack.payload as never, 16);
+		return urls.map((u, idx) => ({ key: `${pack.id}-${idx}`, url: u, title: pack.name }));
 	});
 
+	/**
+	 * Si la carte provient d'un post fédéré éphémère (`fed:...`), matérialise le post et son pack
+	 * sur l'instance locale avant d'exécuter une interaction (like, sauvegarde, activation).
+	 */
+	async function ensureLocalPackId(): Promise<string> {
+		if (materializedPackId) return materializedPackId;
+		if (!postId || !postId.startsWith('fed:')) return pack.id;
+
+		const res = await fetch('/api/federation/materialize', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ postId })
+		});
+		const data = (await res.json().catch(() => ({}))) as {
+			attachedPackId?: string | null;
+			error?: string;
+		};
+		if (!res.ok || !data.attachedPackId) {
+			throw new Error(data.error || 'Impossible de récupérer ce pack distant.');
+		}
+		materializedPackId = data.attachedPackId;
+		return data.attachedPackId;
+	}
+
+	async function handleToggleLike() {
+		if (!page.data.sessionUser) {
+			goto(resolve('/login'));
+			return;
+		}
+		isLiking = true;
+		try {
+			const targetId = await ensureLocalPackId();
+			const res = await toggleLikePack(pack.kind, targetId);
+			likedOverride = res.isLiked;
+			likesCountOverride = res.likesCount;
+		} catch (err) {
+			console.error('Erreur like pack:', err);
+		} finally {
+			isLiking = false;
+		}
+	}
+
 	async function handleToggleSave() {
-		if (!asset.id) return;
 		if (!page.data.sessionUser) {
 			goto(resolve('/login'));
 			return;
 		}
 		isSaving = true;
-		const endpoint =
-			type === 'icon_set'
-				? `/api/icon-sets/${asset.id}/toggle-save`
-				: `/api/emoji-sets/${asset.id}/toggle-save`;
-
 		try {
-			const res = await fetch(endpoint, { method: 'POST' });
-			if (res.ok) {
-				const data = await res.json();
-				const saved = Boolean(data.saved);
-				savedOverride = saved;
-				asset.isSaved = saved;
-
-				if (saved && data.isActive) {
-					activeOverride = true;
-					asset.isActive = true;
-					if (type === 'icon_set') {
-						iconTheme.applyServerIconSet(asset as unknown as IconSet);
-					} else {
-						emojiStore.loadActiveEmojis();
-					}
-				} else if (!saved) {
-					activeOverride = false;
-					asset.isActive = false;
-					if (type === 'icon_set' && iconTheme.activeIconSetId === asset.id) {
-						iconTheme.revertToDefault();
-					} else if (type === 'emoji_set') {
-						emojiStore.loadActiveEmojis();
-					}
+			const targetId = await ensureLocalPackId();
+			const data = await toggleSavePack(pack.kind, targetId);
+			savedOverride = data.isSaved;
+			if (!data.isSaved) {
+				activeOverride = false;
+				if (pack.kind === 'icon' && iconTheme.activeIconSetId === targetId) {
+					iconTheme.revertToDefault();
+				} else if (pack.kind === 'emoji') {
+					emojiStore.loadActiveEmojis();
 				}
-			} else {
-				const data = await res.json().catch(() => ({}));
-				alert(data.error || "Erreur lors de l'enregistrement.");
 			}
 		} catch (err) {
-			console.error('Erreur sauvegarde asset:', err);
-			alert("Erreur réseau lors de l'enregistrement.");
+			alert(err instanceof Error ? err.message : "Erreur lors de l'enregistrement.");
 		} finally {
 			isSaving = false;
 		}
 	}
 
 	async function handleToggleActivate() {
-		if (!asset.id) return;
 		if (!page.data.sessionUser) {
 			goto(resolve('/login'));
 			return;
 		}
 		isActivating = true;
 		const willActivate = !isActive;
-		const endpoint =
-			type === 'icon_set'
-				? `/api/icon-sets/${asset.id}/activate`
-				: `/api/emoji-sets/${asset.id}/activate`;
-
 		try {
-			const res = await fetch(endpoint, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ activate: willActivate })
-			});
-			if (res.ok) {
-				activeOverride = willActivate;
-				asset.isActive = willActivate;
+			const targetId = await ensureLocalPackId();
+			await setPackActive(pack.kind, targetId, willActivate);
+			activeOverride = willActivate;
+			if (willActivate) savedOverride = true;
 
-				if (type === 'icon_set') {
-					if (willActivate) {
-						iconTheme.applyServerIconSet(asset as unknown as IconSet);
-					} else {
-						iconTheme.revertToDefault();
-					}
+			if (pack.kind === 'icon') {
+				if (willActivate) {
+					iconTheme.applyAssetPack({ ...pack, id: targetId } as AssetPackSummary<'icon'>);
 				} else {
-					emojiStore.loadActiveEmojis();
+					iconTheme.revertToDefault();
 				}
-			} else {
-				const data = await res.json().catch(() => ({}));
-				alert(data.error || "Erreur lors de l'activation.");
+			} else if (pack.kind === 'emoji') {
+				emojiStore.loadActiveEmojis();
 			}
 		} catch (err) {
-			console.error('Erreur activation asset:', err);
-			alert("Erreur réseau lors de l'activation.");
+			alert(err instanceof Error ? err.message : "Erreur lors de l'activation.");
 		} finally {
 			isActivating = false;
 		}
@@ -169,9 +179,9 @@
 <div class="asset-post-card">
 	<div class="asset-post-header">
 		<div class="asset-badge-row">
-			<span class="asset-type-badge {type}">
-				<Icon name={type === 'icon_set' ? 'status.palette' : 'status.tag'} size={15} />
-				<span>{type === 'icon_set' ? "Pack d'icônes" : "Pack d'emojis"}</span>
+			<span class="asset-type-badge {effectiveTypeClass}">
+				<Icon name={pack.kind === 'icon' ? 'status.palette' : 'status.tag'} size={15} />
+				<span>Pack : {effectiveConfig.label}</span>
 			</span>
 			{#if creatorUsername}
 				<a
@@ -184,11 +194,11 @@
 		</div>
 
 		<div class="asset-post-title-row">
-			<h4 class="asset-post-title">{asset.name}</h4>
+			<h4 class="asset-post-title">{pack.name}</h4>
 		</div>
 
-		{#if asset.description}
-			<p class="asset-post-desc">{asset.description}</p>
+		{#if pack.description}
+			<p class="asset-post-desc">{pack.description}</p>
 		{/if}
 	</div>
 
@@ -201,7 +211,25 @@
 	</div>
 
 	<div class="asset-post-actions">
-		{#if asset.isDeletedByOwner && !isSaved}
+		{#if !pack.isDeletedByOwner}
+			<button
+				type="button"
+				class="btn-asset-like"
+				class:liked={isLiked}
+				aria-pressed={isLiked}
+				disabled={isLiking}
+				onclick={handleToggleLike}
+			>
+				{#if isLiking}
+					...
+				{:else}
+					{isLiked ? '♥' : '♡'}
+					{likesCount}
+				{/if}
+			</button>
+		{/if}
+
+		{#if pack.isDeletedByOwner && !isSaved}
 			<span class="btn-asset-deleted">Collection supprimée par l'auteur</span>
 		{:else}
 			{#if !isOwn}
@@ -212,7 +240,9 @@
 					disabled={isSaving}
 					onclick={handleToggleSave}
 				>
-					{#if isSaved}
+					{#if isSaving}
+						Chargement...
+					{:else if isSaved}
 						Dans la bibliothèque
 					{:else}
 						Ajouter à la bibliothèque
@@ -227,7 +257,7 @@
 					disabled={isActivating}
 					onclick={handleToggleActivate}
 				>
-					Désactiver
+					{isActivating ? 'Chargement...' : 'Désactiver'}
 				</button>
 			{:else}
 				<button
@@ -236,7 +266,7 @@
 					disabled={isActivating}
 					onclick={handleToggleActivate}
 				>
-					Activer
+					{isActivating ? 'Chargement...' : 'Activer'}
 				</button>
 			{/if}
 		{/if}
@@ -258,79 +288,68 @@
 	.asset-post-header {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 4px;
 	}
 
 	.asset-badge-row {
 		display: flex;
 		align-items: center;
+		gap: 10px;
 		flex-wrap: wrap;
-		gap: 8px;
 	}
 
 	.asset-type-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		font-size: 0.76rem;
+		gap: 5px;
+		padding: 3px 9px;
+		border-radius: 999px;
+		font-size: 0.75rem;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		padding: 3px 8px;
-		border-radius: 6px;
 	}
 
 	.asset-type-badge.icon_set {
-		background: #e0e7ff;
-		color: #4338ca;
-		border: 1px solid #c7d2fe;
+		background: var(--accent-soft, rgba(59, 130, 246, 0.12));
+		color: var(--accent-hover, var(--accent));
 	}
 
 	.asset-type-badge.emoji_set {
-		background: #fef3c7;
-		color: var(--warning-text);
-		border: 1px solid var(--warning-border);
+		background: var(--bg-surface-hover);
+		color: var(--text-primary);
 	}
 
 	.asset-post-creator {
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: var(--accent-hover);
-		background: var(--accent-soft);
-		padding: 2px 8px;
-		border-radius: 999px;
+		font-size: 0.8rem;
+		color: var(--text-muted);
 		text-decoration: none;
-		transition: background 0.15s ease;
 	}
 
 	.asset-post-creator:hover {
-		background: #bae6fd;
-	}
-
-	.asset-post-title-row {
-		display: flex;
-		align-items: center;
-		gap: 8px;
+		text-decoration: underline;
 	}
 
 	.asset-post-title {
-		margin: 0;
-		font-size: 1.1rem;
+		margin: 2px 0 0;
+		font-size: 1rem;
 		font-weight: 700;
 		color: var(--text-primary);
 	}
 
 	.asset-post-desc {
 		margin: 0;
-		font-size: 0.85rem;
-		color: var(--text-muted);
+		font-size: 0.86rem;
+		color: var(--text-secondary);
+		line-height: 1.4;
 	}
 
 	.asset-preview-grid {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		padding: 4px 0;
+		padding: 10px;
+		background: var(--bg-surface);
+		border-radius: 8px;
+		border: 1px solid var(--border-default);
 	}
 
 	.asset-preview-item {
@@ -342,86 +361,75 @@
 	}
 
 	.asset-preview-img {
-		width: 100%;
-		height: 100%;
+		max-width: 28px;
+		max-height: 28px;
 		object-fit: contain;
 	}
 
 	.asset-post-actions {
 		display: flex;
-		gap: 10px;
 		flex-wrap: wrap;
-		margin-top: 4px;
+		gap: 8px;
+		align-items: center;
 	}
 
-	.btn-asset-activate {
-		padding: 8px 14px;
-		background: var(--accent);
-		color: #ffffff;
-		border: none;
+	.btn-asset-like {
+		padding: 7px 12px;
 		border-radius: 8px;
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: background 0.15s;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
 	}
 
-	.btn-asset-activate:hover:not(:disabled) {
-		background: var(--accent-hover);
-	}
-
-	.btn-asset-deactivate {
-		padding: 8px 14px;
-		background: #fee2e2;
+	.btn-asset-like.liked {
 		color: var(--danger-hover);
-		border: 1px solid #fca5a5;
+		border-color: var(--danger-border);
+	}
+
+	.btn-asset-save,
+	.btn-asset-activate,
+	.btn-asset-deactivate {
+		padding: 7px 14px;
 		border-radius: 8px;
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all 0.15s;
-	}
-
-	.btn-asset-deactivate:hover:not(:disabled) {
-		background: #fecaca;
-	}
-
-	.btn-asset-deleted {
-		padding: 8px 14px;
-		background: var(--bg-subtle);
-		color: var(--text-faint);
-		border: 1px solid var(--border-default);
-		border-radius: 8px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: not-allowed;
+		border: 1px solid transparent;
 	}
 
 	.btn-asset-save {
-		padding: 8px 14px;
 		background: var(--bg-surface);
-		color: var(--text-secondary);
-		border: 1px solid var(--border-strong);
-		border-radius: 8px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: all 0.15s;
-	}
-
-	.btn-asset-save:hover:not(:disabled) {
-		background: var(--bg-page);
-		border-color: #94a3b8;
-		color: var(--text-heading);
+		color: var(--text-primary);
+		border-color: var(--border-strong);
 	}
 
 	.btn-asset-save.saved {
-		background: var(--success-soft);
-		color: var(--success-text);
-		border-color: var(--success-border);
+		color: var(--accent-hover, var(--accent));
+		border-color: var(--accent);
 	}
 
-	.btn-asset-save.saved:hover:not(:disabled) {
-		background: #dcfce7;
+	.btn-asset-activate {
+		background: var(--accent);
+		color: #ffffff;
+	}
+
+	.btn-asset-deactivate {
+		background: var(--bg-surface);
+		color: var(--text-secondary);
+		border-color: var(--border-strong);
+	}
+
+	.btn-asset-deleted {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+		font-style: italic;
+	}
+
+	button:disabled {
+		opacity: 0.65;
+		cursor: wait;
 	}
 </style>

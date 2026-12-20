@@ -36,6 +36,7 @@
 	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import PostTagsEditor from '$lib/components/post/editor/PostTagsEditor.svelte';
 	import VideoCropModal from '$lib/components/post/editor/VideoCropModal.svelte';
+	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '$lib/assets/types';
 	import type {
 		CarouselItem as DbCarouselItem,
 		EditorCarouselItem,
@@ -55,12 +56,10 @@
 				mediaUrls?: DbCarouselItem[];
 				visibility: PostVisibility;
 				tags?: string[];
-				iconSet?: IconSet | null;
-				emojiSet?: EmojiSet | null;
+				attachedPack?: AssetPackSummary | null;
 			};
 			trendingTags?: TrendingTagItem[];
-			userOwnedIconSets?: IconSet[];
-			userOwnedEmojiSets?: EmojiSet[];
+			userOwnedAssetPacks?: AssetPackSummary[];
 			instanceSettings?: InstanceSettingsData;
 		};
 		form?: { success?: boolean; message?: string };
@@ -68,8 +67,60 @@
 
 	let { data, form }: Props = $props();
 
-	let attachedIconSet = $state<IconSet | null>(untrack(() => data.post.iconSet || null));
-	let attachedEmojiSet = $state<EmojiSet | null>(untrack(() => data.post.emojiSet || null));
+	function packToIconSet(pack: AssetPackSummary): IconSet {
+		const payload = pack.payload as IconPackPayload | undefined;
+		return {
+			id: pack.id,
+			ownerId: pack.ownerId,
+			owner: pack.owner ?? undefined,
+			name: pack.name,
+			description: pack.description,
+			icons: payload?.icons || {},
+			fallback: payload?.fallback || 'lucide',
+			isPublished: pack.isPublished,
+			isDeletedByOwner: pack.isDeletedByOwner,
+			isInstanceDefault: pack.isInstanceDefault,
+			createdAt: new Date(pack.createdAt),
+			updatedAt: new Date(pack.updatedAt)
+		};
+	}
+
+	function packToEmojiSet(pack: AssetPackSummary): EmojiSet {
+		const payload = pack.payload as EmojiPackPayload | undefined;
+		return {
+			id: pack.id,
+			ownerId: pack.ownerId,
+			owner: pack.owner ?? undefined,
+			name: pack.name,
+			description: pack.description,
+			emojis: Array.isArray(payload?.emojis) ? payload.emojis : [],
+			favoriteEmojiIds: [],
+			isPublished: pack.isPublished,
+			isDeletedByOwner: pack.isDeletedByOwner,
+			isInstanceDefault: pack.isInstanceDefault,
+			createdAt: new Date(pack.createdAt),
+			updatedAt: new Date(pack.updatedAt)
+		};
+	}
+
+	const mergedOwnedIconSets = $derived.by<IconSet[]>(() =>
+		(data.userOwnedAssetPacks || []).filter((p) => p.kind === 'icon').map(packToIconSet)
+	);
+
+	const mergedOwnedEmojiSets = $derived.by<EmojiSet[]>(() =>
+		(data.userOwnedAssetPacks || []).filter((p) => p.kind === 'emoji').map(packToEmojiSet)
+	);
+
+	let attachedIconSet = $state<IconSet | null>(
+		untrack(() =>
+			data.post.attachedPack?.kind === 'icon' ? packToIconSet(data.post.attachedPack) : null
+		)
+	);
+	let attachedEmojiSet = $state<EmojiSet | null>(
+		untrack(() =>
+			data.post.attachedPack?.kind === 'emoji' ? packToEmojiSet(data.post.attachedPack) : null
+		)
+	);
 
 	let captionRichInputRef = $state<RichTextInput | null>(null);
 	let captionMentionRef: MentionSuggestions | undefined = $state();
@@ -227,8 +278,7 @@
 
 				targetFormData.set('layout', JSON.stringify(layout));
 				targetFormData.set('caption', caption);
-				targetFormData.set('iconSetId', attachedIconSet?.id || '');
-				targetFormData.set('emojiSetId', attachedEmojiSet?.id || '');
+				targetFormData.set('attachedPackId', attachedIconSet?.id || attachedEmojiSet?.id || '');
 				targetFormData.set('visibility', visibility);
 				targetFormData.set('tags', JSON.stringify(allActiveTags));
 				targetFormData.delete('media');
@@ -340,8 +390,8 @@
 			<AttachedAssetPicker
 				bind:attachedIconSet
 				bind:attachedEmojiSet
-				userOwnedIconSets={data.userOwnedIconSets || []}
-				userOwnedEmojiSets={data.userOwnedEmojiSets || []}
+				userOwnedIconSets={mergedOwnedIconSets}
+				userOwnedEmojiSets={mergedOwnedEmojiSets}
 			/>
 
 			<PostTagsEditor

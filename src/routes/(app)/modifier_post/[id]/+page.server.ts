@@ -2,8 +2,7 @@ import { fail, error, redirect } from '@sveltejs/kit';
 import { requireSession } from '$lib/server/auth';
 import { getTagsForPosts, getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getUserOwnedIconSets } from '$lib/server/icons';
-import { getUserOwnedEmojiSets } from '$lib/server/emojis';
+import { listUserOwnedAssetPacks } from '$lib/server/assetPacks';
 import type { PageServerLoad, Actions } from './$types';
 import type { CarouselItem } from '$lib/types';
 import { isValidUuid, parseTagsInput } from '$lib/utils/validation';
@@ -17,10 +16,9 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 	const { sessionUser } = await parent();
 	if (!sessionUser) throw redirect(302, '/login');
 
-	const [post, userOwnedIconSets, userOwnedEmojiSets] = await Promise.all([
+	const [post, userOwnedAssetPacks] = await Promise.all([
 		getPostForEditing(params.id),
-		getUserOwnedIconSets(sessionUser.id),
-		getUserOwnedEmojiSets(sessionUser.id)
+		listUserOwnedAssetPacks(sessionUser.id).catch(() => [])
 	]);
 
 	if (!post) throw error(404, 'Post introuvable');
@@ -42,15 +40,12 @@ export const load: PageServerLoad = async ({ params, parent }) => {
 			mediaUrls: (post.mediaUrls as CarouselItem[] | null) || [],
 			visibility: post.visibility,
 			groupId: post.groupId,
-			iconSetId: post.iconSetId,
-			emojiSetId: post.emojiSetId,
-			iconSet: post.iconSet,
-			emojiSet: post.emojiSet,
+			attachedPackId: post.attachedPackId ?? null,
+			attachedPack: post.attachedPack ?? null,
 			tags: tagsMap[post.id] || []
 		},
 		trendingTags,
-		userOwnedIconSets,
-		userOwnedEmojiSets,
+		userOwnedAssetPacks,
 		instanceSettings: settings
 	};
 };
@@ -67,8 +62,7 @@ export const actions: Actions = {
 
 		const caption = (formData.get('caption') as string)?.trim() || null;
 		const explicitTags = parseTagsInput(formData.get('tags'));
-		const rawIconSetId = (formData.get('iconSetId') as string)?.trim() || null;
-		const rawEmojiSetId = (formData.get('emojiSetId') as string)?.trim() || null;
+		const rawAttachedPackId = (formData.get('attachedPackId') as string)?.trim() || null;
 		const rawVisibility = formData.get('visibility') as string;
 		const rawGroupId = (formData.get('groupId') as string)?.trim() || null;
 
@@ -94,8 +88,7 @@ export const actions: Actions = {
 				groupId: rawGroupId,
 				layout,
 				files,
-				iconSetId: rawIconSetId,
-				emojiSetId: rawEmojiSetId
+				attachedPackId: rawAttachedPackId
 			});
 
 			return { success: true };

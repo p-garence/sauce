@@ -19,10 +19,8 @@ export interface DbPostRow {
 	isHidden: unknown;
 	isFollowingAuthor?: unknown;
 	isSystem?: boolean;
-	iconSetId?: string | null;
-	emojiSetId?: string | null;
-	iconSet?: unknown;
-	emojiSet?: unknown;
+	attachedPackId?: string | null;
+	attachedPack?: unknown;
 	sourceDomain?: string | null;
 	remotePostId?: string | null;
 	originalUrl?: string | null;

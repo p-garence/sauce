@@ -16,6 +16,8 @@ import {
 } from '$lib/server/db/schema';
 import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { getTagsForPosts, syncPostTags } from '$lib/server/tags';
+import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
+import { upsertRemoteAssetPack } from '$lib/server/assetPacks';
 import { isValidUuid } from '$lib/utils/validation';
 import type { CarouselItem, CommentVisibility, PostType, PostVisibility } from '$lib/types';
 import {
@@ -49,7 +51,14 @@ export function isFederatablePostVisibility(visibility: string): boolean {
 	return DELIVERABLE_VISIBILITIES.has(visibility);
 }
 
-const VALID_POST_TYPES = new Set<string>(['text', 'image', 'video', 'carousel']);
+const VALID_POST_TYPES = new Set<string>([
+	'text',
+	'image',
+	'video',
+	'carousel',
+	'icon_set',
+	'emoji_set'
+]);
 const VALID_COMMENT_VISIBILITIES = new Set<string>([
 	'inherit',
 	'public',
@@ -158,7 +167,8 @@ export async function getLocalPublicFederatedPostPayload(
 					isBanned: true,
 					profileVisibility: true
 				}
-			}
+			},
+			attachedPack: true
 		}
 	});
 
@@ -237,6 +247,18 @@ export async function getLocalPublicFederatedPostPayload(
 		});
 	}
 
+	const exportedAttachedPack =
+		post.attachedPack && !post.attachedPack.isDeletedByOwner
+			? {
+					remotePackId: post.attachedPack.remotePackId ?? post.attachedPack.id,
+					sourceDomain: post.attachedPack.sourceDomain ?? localDomain,
+					kind: post.attachedPack.kind,
+					name: post.attachedPack.name,
+					description: post.attachedPack.description ?? null,
+					payload: post.attachedPack.payload
+				}
+			: null;
+
 	return {
 		author: authorCard,
 		post: {
@@ -245,6 +267,7 @@ export async function getLocalPublicFederatedPostPayload(
 			postType: post.postType,
 			content: post.content,
 			mediaUrls: post.mediaUrls ?? null,
+			attachedPack: exportedAttachedPack,
 			visibility: 'public',
 			commentVisibility: post.commentVisibility,
 			likesCount: post.likesCount,
@@ -270,7 +293,8 @@ export async function deliverPostUpsertToRemoteFollowers(postId: string): Promis
 		with: {
 			author: {
 				columns: { id: true, username: true, isRemote: true, isBanned: true }
-			}
+			},
+			attachedPack: true
 		}
 	});
 
@@ -289,12 +313,25 @@ export async function deliverPostUpsertToRemoteFollowers(postId: string): Promis
 	const tagsMap = await getTagsForPosts([post.id]);
 	const tags = tagsMap[post.id] || [];
 
+	const exportedAttachedPack =
+		post.attachedPack && !post.attachedPack.isDeletedByOwner
+			? {
+					remotePackId: post.attachedPack.remotePackId ?? post.attachedPack.id,
+					sourceDomain: post.attachedPack.sourceDomain ?? localDomain,
+					kind: post.attachedPack.kind,
+					name: post.attachedPack.name,
+					description: post.attachedPack.description ?? null,
+					payload: post.attachedPack.payload
+				}
+			: null;
+
 	const basePostPayload = {
 		remotePostId: post.id,
 		sourceDomain: localDomain,
 		postType: post.postType,
 		content: post.content,
 		mediaUrls: post.mediaUrls ?? null,
+		attachedPack: exportedAttachedPack,
 		visibility: post.visibility,
 		commentVisibility: post.commentVisibility,
 		likesCount: post.likesCount,
@@ -606,6 +643,34 @@ async function upsertMaterializedRemotePost(params: {
 	}
 
 	const proxiedMedia = proxyMediaUrls(sourceDomain, rawPost.mediaUrls);
+	let materializedAttachedPackId: string | null = null;
+	if (rawPost.attachedPack && typeof rawPost.attachedPack === 'object') {
+		const rawPack = rawPost.attachedPack as Record<string, unknown>;
+		const rawRemotePackId =
+			typeof rawPack.remotePackId === 'string' ? rawPack.remotePackId.trim() : '';
+		const rawPackName = typeof rawPack.name === 'string' ? rawPack.name.trim() : '';
+		if (rawRemotePackId && isAssetPackKind(rawPack.kind)) {
+			const cfg = getAssetPackConfig(rawPack.kind);
+			const validated = cfg.validatePayload(rawPack.payload);
+			const proxiedPayload = cfg.rewriteMediaUrls(
+				validated as never,
+				(u) => buildFederationMediaProxyUrl(sourceDomain, u) ?? u
+			);
+			const savedPack = await upsertRemoteAssetPack({
+				sourceDomain,
+				remotePackId: rawRemotePackId,
+				ownerId: remoteAuthor.id,
+				kind: rawPack.kind,
+				name: rawPackName || 'Pack distant',
+				description: typeof rawPack.description === 'string' ? rawPack.description : null,
+				payload: proxiedPayload as never
+			}).catch(() => null);
+			if (savedPack) {
+				materializedAttachedPackId = savedPack.id;
+			}
+		}
+	}
+
 	const content = typeof rawPost.content === 'string' ? rawPost.content : null;
 	const originalUrl =
 		typeof rawPost.originalUrl === 'string'
@@ -626,6 +691,7 @@ async function upsertMaterializedRemotePost(params: {
 			postType,
 			content,
 			mediaUrls: proxiedMedia,
+			attachedPackId: materializedAttachedPackId,
 			visibility,
 			commentVisibility,
 			isFederated: true,
@@ -641,6 +707,7 @@ async function upsertMaterializedRemotePost(params: {
 				postType,
 				content,
 				mediaUrls: proxiedMedia,
+				attachedPackId: materializedAttachedPackId,
 				visibility,
 				commentVisibility,
 				originalUrl,

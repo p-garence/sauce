@@ -66,10 +66,6 @@ export const user = pgTable('user', {
 	doubleTap: boolean('double_tap').default(false).notNull(),
 	invitedById: text('invited_by_id'),
 	activeFeedId: uuid('active_feed_id'),
-	activeIconSetId: uuid('active_icon_set_id'),
-	activeEmojiSetId: uuid('active_emoji_set_id'),
-	activeEmojiSetIds: jsonb('active_emoji_set_ids').$type<string[]>().default([]).notNull(),
-	disabledEmojiSetIds: jsonb('disabled_emoji_set_ids').$type<string[]>().default([]).notNull(),
 	favoriteEmojiIds: jsonb('favorite_emoji_ids').$type<string[]>().default([]).notNull(),
 	consentLevel: consentLevelEnum('consent_level').default('none').notNull(),
 

@@ -4,6 +4,7 @@
  */
 
 import { browser } from '$app/environment';
+import type { EmojiPackPayload, AssetPackSummary } from '$lib/assets/types';
 import type { EmojiItem } from '$lib/types';
 
 class EmojiStoreState {
@@ -21,30 +22,43 @@ class EmojiStoreState {
 
 	async loadActiveEmojis() {
 		try {
-			const res = await fetch('/api/emoji-sets/active');
-			if (res.ok) {
-				const data = await res.json();
-				if (data.emojis && Array.isArray(data.emojis)) {
-					const next: Record<string, string> = {};
-					const nextNames: Record<string, string> = {};
-					for (const em of data.emojis as EmojiItem[]) {
-						if (!em.url) continue;
-						if (em.id) {
-							const idKey = em.id.toLowerCase();
-							next[idKey] = em.url;
-							if (em.name) nextNames[idKey] = em.name;
-						}
-						if (em.name) {
-							const nameKey = em.name.toLowerCase();
-							if (!next[nameKey]) {
-								next[nameKey] = em.url;
-							}
-							nextNames[nameKey] = em.name;
+			const emojisList: EmojiItem[] = [];
+
+			const unifiedRes = await fetch('/api/asset-packs/emoji/active');
+			if (unifiedRes.ok) {
+				const data = (await unifiedRes.json()) as {
+					packs?: AssetPackSummary<'emoji'>[];
+				};
+				if (Array.isArray(data.packs)) {
+					for (const pack of data.packs) {
+						const payload = pack.payload as EmojiPackPayload | undefined;
+						if (Array.isArray(payload?.emojis)) {
+							emojisList.push(...payload.emojis);
 						}
 					}
-					this.emojiMap = next;
-					this.emojiNameMap = nextNames;
 				}
+			}
+
+			if (emojisList.length > 0) {
+				const next: Record<string, string> = {};
+				const nextNames: Record<string, string> = {};
+				for (const em of emojisList) {
+					if (!em.url) continue;
+					if (em.id) {
+						const idKey = em.id.toLowerCase();
+						next[idKey] = em.url;
+						if (em.name) nextNames[idKey] = em.name;
+					}
+					if (em.name) {
+						const nameKey = em.name.toLowerCase();
+						if (!next[nameKey]) {
+							next[nameKey] = em.url;
+						}
+						nextNames[nameKey] = em.name;
+					}
+				}
+				this.emojiMap = next;
+				this.emojiNameMap = nextNames;
 			}
 		} catch (err) {
 			console.error('Erreur chargement emojis actifs:', err);

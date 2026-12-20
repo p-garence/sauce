@@ -12,12 +12,11 @@
 
 	$effect(() => {
 		const serverSet = data.activeIconSet;
-		const userActiveId = data.sessionUser?.activeIconSetId;
 		const defaultBuiltin = data.instanceSettings?.defaultIconPack || 'lucide';
 		untrack(() => {
 			if (serverSet) {
 				iconTheme.applyServerIconSet(serverSet);
-			} else if (data.sessionUser && !userActiveId) {
+			} else if (data.sessionUser) {
 				if (iconTheme.pack !== 'sauce') {
 					if (defaultBuiltin === 'original' || defaultBuiltin === 'lucide') {
 						iconTheme.setPack(defaultBuiltin);

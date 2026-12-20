@@ -137,9 +137,7 @@ export interface InstanceSettingsData {
 	allowedCustomIconSetIds: string[];
 	allowedCustomIconSets?: IconSet[];
 	defaultIconPack: string;
-	defaultIconSetId: string | null;
 	defaultIconSet?: IconSet | null;
-	defaultEmojiSetIds: string[];
 	defaultEmojiSets?: EmojiSet[];
 	performanceSettings: InstancePerformanceSettings;
 	privacySettings: InstancePrivacySettings;

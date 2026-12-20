@@ -3,6 +3,7 @@
  * @description Contrats TypeScript du protocole de fédération Sauce (manifeste, signatures HTTP, états d'amitié).
  */
 
+import type { AssetPackKind, AssetPackPayload } from '$lib/assets/types';
 import type {
 	TrustLevel,
 	InstanceManifest,
@@ -44,6 +45,15 @@ export interface FederatedPostMediaItem {
 	align?: 'left' | 'center' | 'right';
 }
 
+export interface FederatedAssetPackPayload {
+	remotePackId: string;
+	sourceDomain: string;
+	kind: AssetPackKind;
+	name: string;
+	description: string | null;
+	payload: AssetPackPayload;
+}
+
 export interface FederatedPostItem {
 	id: string;
 	sourceDomain: string;
@@ -56,6 +66,7 @@ export interface FederatedPostItem {
 	content: string | null;
 	postType: string;
 	mediaUrls: FederatedPostMediaItem[] | null;
+	attachedPack?: FederatedAssetPackPayload | null;
 	tags: string[];
 	likesCount: number;
 	commentsCount: number;

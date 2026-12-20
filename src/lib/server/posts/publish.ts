@@ -4,7 +4,7 @@
  */
 
 import { db } from '$lib/server/db';
-import { posts, postDrafts, userGroups, iconSets, emojiSets } from '$lib/server/db/schema';
+import { posts, postDrafts, userGroups, assetPacks } from '$lib/server/db/schema';
 import { and, eq } from 'drizzle-orm';
 import type {
 	CarouselItem,
@@ -41,8 +41,7 @@ export interface PublishPostInput {
 	groupId?: string | null;
 	layout: PublishLayoutItem[];
 	files: File[];
-	iconSetId?: string | null;
-	emojiSetId?: string | null;
+	attachedPackId?: string | null;
 	draftId?: string | null;
 }
 
@@ -67,8 +66,7 @@ export async function publishPost(input: PublishPostInput) {
 		groupId,
 		layout,
 		files,
-		iconSetId,
-		emojiSetId,
+		attachedPackId,
 		draftId
 	} = input;
 
@@ -97,26 +95,24 @@ export async function publishPost(input: PublishPostInput) {
 		}
 	}
 
-	if ((!layout || layout.length === 0) && !iconSetId && !emojiSetId) {
+	if ((!layout || layout.length === 0) && !attachedPackId) {
 		throw new Error('Le post ne peut pas être vide.');
 	}
 
-	if (iconSetId) {
-		const ownedIconSet = await db.query.iconSets.findFirst({
-			where: and(eq(iconSets.id, iconSetId), eq(iconSets.ownerId, authorId))
+	let ownedAttachedPack: { id: string; kind: string } | null = null;
+	if (attachedPackId) {
+		const foundPack = await db.query.assetPacks.findFirst({
+			where: and(
+				eq(assetPacks.id, attachedPackId),
+				eq(assetPacks.ownerId, authorId),
+				eq(assetPacks.isDeletedByOwner, false)
+			),
+			columns: { id: true, kind: true, sourceDomain: true }
 		});
-		if (!ownedIconSet) {
-			throw new Error("Pack d'icônes introuvable ou non autorisé.");
+		if (!foundPack || foundPack.sourceDomain !== null) {
+			throw new Error('Pack introuvable ou non autorisé.');
 		}
-	}
-
-	if (emojiSetId) {
-		const ownedEmojiSet = await db.query.emojiSets.findFirst({
-			where: and(eq(emojiSets.id, emojiSetId), eq(emojiSets.ownerId, authorId))
-		});
-		if (!ownedEmojiSet) {
-			throw new Error("Collection d'emojis introuvable ou non autorisée.");
-		}
+		ownedAttachedPack = foundPack;
 	}
 
 	// Chargement du brouillon source (si publication depuis un brouillon serveur)
@@ -191,8 +187,8 @@ export async function publishPost(input: PublishPostInput) {
 
 		let postType: PostType | undefined = undefined;
 		if (finalCarousel.length === 0) {
-			if (iconSetId) postType = 'icon_set';
-			else if (emojiSetId) postType = 'emoji_set';
+			if (ownedAttachedPack?.kind === 'icon') postType = 'icon_set';
+			else if (ownedAttachedPack?.kind === 'emoji') postType = 'emoji_set';
 		}
 
 		const post = await createPost({
@@ -200,24 +196,17 @@ export async function publishPost(input: PublishPostInput) {
 			content: caption,
 			mediaUrls: finalCarousel,
 			postType,
-			iconSetId: iconSetId || null,
-			emojiSetId: emojiSetId || null,
+			attachedPackId: ownedAttachedPack?.id || null,
 			visibility,
 			groupId: visibility === 'group' ? groupId : null,
 			tags: explicitTags
 		});
 
-		if (iconSetId) {
+		if (ownedAttachedPack) {
 			await db
-				.update(iconSets)
+				.update(assetPacks)
 				.set({ isPublished: true })
-				.where(and(eq(iconSets.id, iconSetId), eq(iconSets.ownerId, authorId)));
-		}
-		if (emojiSetId) {
-			await db
-				.update(emojiSets)
-				.set({ isPublished: true })
-				.where(and(eq(emojiSets.id, emojiSetId), eq(emojiSets.ownerId, authorId)));
+				.where(and(eq(assetPacks.id, ownedAttachedPack.id), eq(assetPacks.ownerId, authorId)));
 		}
 
 		// Si le post provenait d'un brouillon, supprimer le brouillon (en conservant les médias transférés au post)
@@ -264,8 +253,7 @@ export interface UpdatePublishedPostInput {
 		videoTrim?: VideoTrimRange | null;
 	}>;
 	files?: File[];
-	iconSetId?: string | null;
-	emojiSetId?: string | null;
+	attachedPackId?: string | null;
 }
 
 /**
@@ -286,8 +274,7 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 		groupId: rawGroupId,
 		layout = [],
 		files = [],
-		iconSetId: rawIconSetId,
-		emojiSetId: rawEmojiSetId
+		attachedPackId: rawAttachedPackId
 	} = input;
 
 	const existingPost = await db.query.posts.findFirst({
@@ -301,22 +288,20 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 		throw new Error('Modification non autorisée sur un post distant');
 	}
 
-	if (rawIconSetId) {
-		const ownedIconSet = await db.query.iconSets.findFirst({
-			where: and(eq(iconSets.id, rawIconSetId), eq(iconSets.ownerId, authorId))
+	let ownedAttachedPack: { id: string; kind: string } | null = null;
+	if (rawAttachedPackId) {
+		const foundPack = await db.query.assetPacks.findFirst({
+			where: and(
+				eq(assetPacks.id, rawAttachedPackId),
+				eq(assetPacks.ownerId, authorId),
+				eq(assetPacks.isDeletedByOwner, false)
+			),
+			columns: { id: true, kind: true, sourceDomain: true }
 		});
-		if (!ownedIconSet) {
-			throw new Error("Pack d'icônes non autorisé.");
+		if (!foundPack || foundPack.sourceDomain !== null) {
+			throw new Error('Pack introuvable ou non autorisé.');
 		}
-	}
-
-	if (rawEmojiSetId) {
-		const ownedEmojiSet = await db.query.emojiSets.findFirst({
-			where: and(eq(emojiSets.id, rawEmojiSetId), eq(emojiSets.ownerId, authorId))
-		});
-		if (!ownedEmojiSet) {
-			throw new Error("Collection d'emojis non autorisée.");
-		}
+		ownedAttachedPack = foundPack;
 	}
 
 	const settings = await getInstanceSettings();
@@ -374,7 +359,7 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 		for (const item of layout) {
 			if (item.type === 'text') {
 				const textVal = (item.content || item.text || '').trim();
-				if (textVal || (!rawIconSetId && !rawEmojiSetId)) {
+				if (textVal || !rawAttachedPackId) {
 					finalCarousel.push({
 						type: 'text',
 						content: item.content || item.text || '',
@@ -418,7 +403,7 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 		throw err;
 	}
 
-	if (finalCarousel.length === 0 && !rawIconSetId && !rawEmojiSetId) {
+	if (finalCarousel.length === 0 && !rawAttachedPackId) {
 		throw new Error('Le post ne peut pas être vide.');
 	}
 
@@ -429,8 +414,8 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 	else if (hasVideo) postType = 'video';
 	else if (hasImage) postType = 'image';
 	else if (finalCarousel.length === 1) postType = 'text';
-	else if (rawIconSetId) postType = 'icon_set';
-	else if (rawEmojiSetId) postType = 'emoji_set';
+	else if (ownedAttachedPack?.kind === 'icon') postType = 'icon_set';
+	else if (ownedAttachedPack?.kind === 'emoji') postType = 'emoji_set';
 
 	await db
 		.update(posts)
@@ -438,25 +423,18 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 			content: caption ? caption.trim() : null,
 			mediaUrls: finalCarousel,
 			postType,
-			iconSetId: rawIconSetId || null,
-			emojiSetId: rawEmojiSetId || null,
+			attachedPackId: ownedAttachedPack?.id || null,
 			visibility,
 			groupId: visibility === 'group' ? resolvedGroupId : null,
 			isFederated: visibility === 'public'
 		})
 		.where(and(eq(posts.id, postId), eq(posts.authorId, authorId)));
 
-	if (rawIconSetId) {
+	if (ownedAttachedPack) {
 		await db
-			.update(iconSets)
+			.update(assetPacks)
 			.set({ isPublished: true })
-			.where(and(eq(iconSets.id, rawIconSetId), eq(iconSets.ownerId, authorId)));
-	}
-	if (rawEmojiSetId) {
-		await db
-			.update(emojiSets)
-			.set({ isPublished: true })
-			.where(and(eq(emojiSets.id, rawEmojiSetId), eq(emojiSets.ownerId, authorId)));
+			.where(and(eq(assetPacks.id, ownedAttachedPack.id), eq(assetPacks.ownerId, authorId)));
 	}
 
 	const textSlides = finalCarousel

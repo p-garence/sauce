@@ -4,29 +4,25 @@
 	 * @domain Admin / Appearance
 	 * @description Panneau d'administration de l'apparence globale de l'instance
 	 * @responsibilities
-	 * - Orchestrer la gestion des packs d'icônes intégrés et personnalisés (AdminIconsManager)
-	 * - Orchestrer la gestion et sélection des packs d'émojis par défaut (AdminEmojisManager)
+	 * - Orchestrer la gestion des packs d'icônes intégrés (AdminIconsManager)
+	 * - Orchestrer la gestion unifiée des Asset Packs de l'instance (icônes personnalisées et émojis)
 	 */
-	import type { EmojiSet, IconSet } from '$lib/types';
 	import type { InstanceSettingsData } from '$lib/types';
 	import AdminIconsManager from './AdminIconsManager.svelte';
-	import AdminEmojisManager from './AdminEmojisManager.svelte';
+	import AdminAssetPacksManager from './AdminAssetPacksManager.svelte';
 
 	interface Props {
 		/** Configuration actuelle des paramètres de l'instance */
 		instanceSettings: InstanceSettingsData;
-		/** Liste des packs d'icônes publiés */
-		publishedIconSets?: IconSet[];
-		/** Liste des packs d'émojis publiés */
-		publishedEmojiSets?: EmojiSet[];
 	}
 
-	let { instanceSettings, publishedIconSets = [], publishedEmojiSets = [] }: Props = $props();
+	let { instanceSettings }: Props = $props();
 </script>
 
 <div class="appearance-container">
-	<AdminIconsManager {instanceSettings} {publishedIconSets} />
-	<AdminEmojisManager {publishedEmojiSets} />
+	<AdminIconsManager {instanceSettings} />
+	<AdminAssetPacksManager kind="icon" title="Packs d'icônes personnalisés" />
+	<AdminAssetPacksManager kind="emoji" title="Packs d'émojis" />
 </div>
 
 <style>

@@ -16,7 +16,17 @@
 	import { iconTheme } from '$lib/client/iconTheme.svelte';
 	import { page } from '$app/state';
 	import type { IconId } from '$lib/icons/types';
+	import type { AssetPackSummary, IconPackPayload } from '$lib/assets/types';
 	import type { IconSet } from '$lib/types';
+	import {
+		createPack,
+		deletePack,
+		fetchPackLibrary,
+		setPackActive,
+		toggleLikePack,
+		toggleSavePack,
+		updatePack
+	} from '$lib/client/assetPacksApi';
 	import AssetLibraryTabs from './assets/AssetLibraryTabs.svelte';
 	import AssetPackCard from './assets/AssetPackCard.svelte';
 	import IconItemEditModal from './icons/IconItemEditModal.svelte';
@@ -140,33 +150,54 @@
 		}
 	}
 
+	let likedPackIds = $state<string[]>([]);
+	let packLikesCount = $state<Record<string, number>>({});
+
+	function toIconSet(pack: AssetPackSummary<'icon'>): IconSet {
+		const payload = pack.payload as IconPackPayload | undefined;
+		return {
+			id: pack.id,
+			ownerId: pack.ownerId,
+			owner: pack.owner ?? undefined,
+			name: pack.name,
+			description: pack.description,
+			icons: payload?.icons || {},
+			fallback: payload?.fallback || 'lucide',
+			isPublished: pack.isPublished,
+			isDeletedByOwner: pack.isDeletedByOwner,
+			isInstanceDefault: pack.isInstanceDefault,
+			createdAt: new Date(pack.createdAt),
+			updatedAt: new Date(pack.updatedAt)
+		};
+	}
+
 	async function loadLibrary() {
 		isLoadingLibrary = true;
 		try {
-			const res = await fetch('/api/icon-sets');
-			if (res.ok) {
-				const data = await res.json();
-				ownedSets = data.owned || data.ownedSets || [];
-				savedSets = data.saved || data.savedSets || [];
-				if (data.allowedCustomIconSets) {
-					allowedCommunitySets = data.allowedCustomIconSets;
-				}
-				activeServerSetId = data.activeIconSetId ?? data.activeServerSetId ?? null;
+			const data = await fetchPackLibrary('icon');
+			ownedSets = data.owned.map(toIconSet);
+			savedSets = data.saved.map(toIconSet);
+			allowedCommunitySets = data.instanceDefaults.map(toIconSet);
+			activeServerSetId = data.activeIds[0] ?? null;
+			likedPackIds = data.likedIds;
 
-				if (activeServerSetId) {
-					const activeSet =
-						data.activeSet ||
-						[...ownedSets, ...savedSets, ...allowedCommunitySets].find(
-							(s) => s.id === activeServerSetId
-						);
-					if (activeSet) {
-						iconTheme.applyServerIconSet({
-							id: activeSet.id,
-							name: activeSet.name,
-							icons: activeSet.icons,
-							fallback: activeSet.fallback
-						});
-					}
+			const likesMap: Record<string, number> = {};
+			for (const p of [...data.owned, ...data.saved, ...data.instanceDefaults]) {
+				likesMap[p.id] = p.likesCount;
+			}
+			packLikesCount = likesMap;
+
+			if (activeServerSetId) {
+				const activeSet = [...ownedSets, ...savedSets, ...allowedCommunitySets].find(
+					(s) => s.id === activeServerSetId
+				);
+				if (activeSet) {
+					iconTheme.applyServerIconSet({
+						id: activeSet.id,
+						name: activeSet.name,
+						icons: activeSet.icons,
+						fallback: activeSet.fallback
+					});
 				}
 			}
 		} catch (err) {
@@ -183,40 +214,33 @@
 	async function handleActivateSet(set: IconSet) {
 		resetForm();
 		try {
-			const res = await fetch(`/api/icon-sets/${set.id}/activate`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ activate: true })
+			await setPackActive('icon', set.id, true);
+			activeServerSetId = set.id;
+			iconTheme.applyServerIconSet({
+				id: set.id,
+				name: set.name,
+				icons: set.icons,
+				fallback: set.fallback
 			});
-			if (res.ok) {
-				activeServerSetId = set.id;
-				iconTheme.applyServerIconSet({
-					id: set.id,
-					name: set.name,
-					icons: set.icons,
-					fallback: set.fallback
-				});
-				await loadLibrary();
-			}
+			await loadLibrary();
 		} catch (err) {
 			console.error('Erreur activation set', err);
 		}
 	}
 
 	async function handleDeactivateActiveSet() {
-		const targetId = activeServerSetId || iconTheme.activeIconSetId || ownedSets[0]?.id || 'none';
+		const targetId = activeServerSetId || iconTheme.activeIconSetId || ownedSets[0]?.id;
 		resetForm();
+		if (!targetId) {
+			activeServerSetId = null;
+			iconTheme.revertToDefault();
+			return;
+		}
 		try {
-			const res = await fetch(`/api/icon-sets/${targetId}/activate`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ activate: false })
-			});
-			if (res.ok) {
-				activeServerSetId = null;
-				iconTheme.revertToDefault();
-				await loadLibrary();
-			}
+			await setPackActive('icon', targetId, false);
+			activeServerSetId = null;
+			iconTheme.revertToDefault();
+			await loadLibrary();
 		} catch (err) {
 			console.error('Erreur désactivation set', err);
 		}
@@ -231,43 +255,24 @@
 		const body = {
 			name: payload.name,
 			description: payload.description,
-			icons: currentCustomMap,
-			fallback: iconTheme.fallback
+			payload: {
+				icons: currentCustomMap,
+				fallback: iconTheme.fallback
+			}
 		};
 
-		let res: Response;
-		if (editingSetId) {
-			res = await fetch(`/api/icon-sets/${editingSetId}`, {
-				method: 'PATCH',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(body)
-			});
-		} else {
-			res = await fetch('/api/icon-sets', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify(body)
-			});
-		}
-
-		const data = await res.json();
-		if (!res.ok) {
-			throw new Error(data.error || 'Erreur lors de la sauvegarde du pack.');
-		}
+		const savedPack = editingSetId
+			? await updatePack('icon', editingSetId, body)
+			: await createPack('icon', body);
 
 		// Basculer immédiatement sur l'onglet "Mes packs" pour voir le pack créé
 		libraryTab = 'owned';
 		resetForm();
 
 		// Activer immédiatement le pack sauvegardé pour l'utilisateur
-		if (data && data.id) {
-			activeServerSetId = data.id;
-			iconTheme.applyServerIconSet({
-				id: data.id,
-				name: data.name,
-				icons: data.icons || currentCustomMap,
-				fallback: data.fallback
-			});
+		if (savedPack && savedPack.id) {
+			activeServerSetId = savedPack.id;
+			iconTheme.applyAssetPack(savedPack);
 		}
 
 		await loadLibrary();
@@ -287,17 +292,15 @@
 		if (!confirm(`Supprimer définitivement le pack "${set.name}" ?`)) return;
 
 		try {
-			const res = await fetch(`/api/icon-sets/${set.id}`, { method: 'DELETE' });
-			if (res.ok) {
-				if (activeServerSetId === set.id) {
-					activeServerSetId = null;
-					iconTheme.revertToDefault();
-				}
-				if (editingSetId === set.id) {
-					resetForm();
-				}
-				await loadLibrary();
+			await deletePack('icon', set.id);
+			if (activeServerSetId === set.id) {
+				activeServerSetId = null;
+				iconTheme.revertToDefault();
 			}
+			if (editingSetId === set.id) {
+				resetForm();
+			}
+			await loadLibrary();
 		} catch (err) {
 			console.error('Erreur suppression set', err);
 		}
@@ -305,16 +308,26 @@
 
 	async function handleRemoveSaved(set: IconSet) {
 		try {
-			const res = await fetch(`/api/icon-sets/${set.id}/toggle-save`, { method: 'POST' });
-			if (res.ok) {
-				if (activeServerSetId === set.id) {
-					activeServerSetId = null;
-					iconTheme.revertToDefault();
-				}
-				await loadLibrary();
+			await toggleSavePack('icon', set.id);
+			if (activeServerSetId === set.id) {
+				activeServerSetId = null;
+				iconTheme.revertToDefault();
 			}
+			await loadLibrary();
 		} catch (err) {
 			console.error('Erreur retrait set sauvegardé', err);
+		}
+	}
+
+	async function handleToggleLikeSet(set: IconSet) {
+		try {
+			const res = await toggleLikePack('icon', set.id);
+			packLikesCount = { ...packLikesCount, [set.id]: res.likesCount };
+			likedPackIds = res.isLiked
+				? Array.from(new Set([...likedPackIds, set.id]))
+				: likedPackIds.filter((id) => id !== set.id);
+		} catch (err) {
+			console.error('Erreur like pack icônes', err);
 		}
 	}
 
@@ -503,10 +516,13 @@
 								isEditing={editingSetId === set.id}
 								isPublished={set.isPublished}
 								isOwned={true}
+								likesCount={packLikesCount[set.id] ?? 0}
+								isLiked={likedPackIds.includes(set.id)}
+								onLike={() => handleToggleLikeSet(set)}
 								onActivate={() => handleActivateSet(set)}
 								onDeactivate={handleDeactivateActiveSet}
 								onEdit={() => handleLoadIntoEditor(set)}
-								onPublish={() => goto(resolve(`/publier?iconSetId=${set.id}`))}
+								onPublish={() => goto(resolve(`/publier?packId=${set.id}`))}
 								onDelete={() => handleDeleteSet(set)}
 							/>
 						{/each}
@@ -529,6 +545,9 @@
 							previews={Object.values(set.icons || {})}
 							isActive={activeServerSetId === set.id}
 							isOwned={false}
+							likesCount={packLikesCount[set.id] ?? 0}
+							isLiked={likedPackIds.includes(set.id)}
+							onLike={() => handleToggleLikeSet(set)}
 							onActivate={() => handleActivateSet(set)}
 							onDeactivate={handleDeactivateActiveSet}
 							onRemoveSaved={() => handleRemoveSaved(set)}

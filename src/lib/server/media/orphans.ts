@@ -8,8 +8,9 @@ import path from 'node:path';
 import { db } from '$lib/server/db';
 import { user, posts, messages, comments, postDrafts } from '$lib/server/db/schema';
 import { isNotNull, ilike, or } from 'drizzle-orm';
-import type { CarouselItem, EmojiItem } from '$lib/types';
+import type { CarouselItem } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { listAllAssetPackMediaUrls } from '$lib/server/assetPacks';
 import { UPLOAD_DIR } from './config';
 
 export interface OrphanMediaItem {
@@ -151,31 +152,11 @@ export async function getOrphanMedia(gracePeriodMs?: number): Promise<OrphanMedi
 			}
 		}
 
-		// G. Packs d'icônes personnalisés (iconSets.icons JSON)
-		const allIconSets = await db.query.iconSets.findMany({
-			columns: { icons: true }
-		});
-		for (const set of allIconSets) {
-			const iconsMap = (set.icons as Record<string, string> | null) || {};
-			for (const url of Object.values(iconsMap)) {
-				for (const name of extractMediaFilenames(url)) {
-					referencedFiles.add(name);
-				}
-			}
-		}
-
-		// H. Collections d'émojis personnalisés (emojiSets.emojis JSON)
-		const allEmojiSets = await db.query.emojiSets.findMany({
-			columns: { emojis: true }
-		});
-		for (const set of allEmojiSets) {
-			const emojiList = (set.emojis as EmojiItem[] | null) || [];
-			for (const emoji of emojiList) {
-				if (emoji?.url) {
-					for (const name of extractMediaFilenames(emoji.url)) {
-						referencedFiles.add(name);
-					}
-				}
+		// G. Packs unifiés (asset_packs.payload JSON : icônes, émojis et futurs types)
+		const assetPackUrls = await listAllAssetPackMediaUrls().catch(() => []);
+		for (const url of assetPackUrls) {
+			for (const name of extractMediaFilenames(url)) {
+				referencedFiles.add(name);
 			}
 		}
 

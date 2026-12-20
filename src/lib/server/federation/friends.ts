@@ -5,7 +5,7 @@
 
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { instances } from '$lib/server/db/schema';
+import { assetPacks, instances } from '$lib/server/db/schema';
 import type { TrustLevel } from '$lib/server/db/schema/enums';
 import { assertLocalFederationEnabled } from './cacheConfig';
 import { verifyFederationSignature } from './crypto';
@@ -378,7 +378,11 @@ export async function blockFederatedInstance(params: {
 	await Promise.all([
 		purgeRemoteProfilesForDomain(existing.domain).catch(() => {}),
 		purgeRemoteFeedCache(existing.domain).catch(() => {}),
-		purgeFederationMediaCache(existing.domain).catch(() => {})
+		purgeFederationMediaCache(existing.domain).catch(() => {}),
+		db
+			.delete(assetPacks)
+			.where(eq(assetPacks.sourceDomain, existing.domain))
+			.catch(() => {})
 	]);
 
 	return updated as FederatedInstanceRecord;

@@ -24,8 +24,7 @@ export const POST: RequestHandler = async ({ request, params }) => {
 		const explicitTags = parseTagsInput(formData.get('tags'));
 		const rawVisibility = (formData.get('visibility') as string) || null;
 		const rawGroupId = (formData.get('groupId') as string)?.trim() || null;
-		const rawIconSetId = (formData.get('iconSetId') as string)?.trim() || null;
-		const rawEmojiSetId = (formData.get('emojiSetId') as string)?.trim() || null;
+		const rawAttachedPackId = (formData.get('attachedPackId') as string)?.trim() || null;
 
 		const layoutJson = (formData.get('layout') as string) || '[]';
 		const layout = JSON.parse(layoutJson);
@@ -40,8 +39,7 @@ export const POST: RequestHandler = async ({ request, params }) => {
 			groupId: rawGroupId,
 			layout,
 			files,
-			iconSetId: rawIconSetId,
-			emojiSetId: rawEmojiSetId
+			attachedPackId: rawAttachedPackId
 		});
 
 		return json({ success: true, jobId: job.id }, { status: 202 });

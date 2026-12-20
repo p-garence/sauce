@@ -45,6 +45,12 @@
 		onDelete?: () => void;
 		/** Callback pour retirer le pack sauvegardé de sa bibliothèque */
 		onRemoveSaved?: () => void;
+		/** Nombre de likes du pack */
+		likesCount?: number;
+		/** L'utilisateur courant a-t-il aimé ce pack ? */
+		isLiked?: boolean;
+		/** Callback pour aimer ou ne plus aimer le pack (bouton masqué si absent) */
+		onLike?: () => void;
 	}
 
 	let {
@@ -63,7 +69,10 @@
 		onEdit,
 		onPublish,
 		onDelete,
-		onRemoveSaved
+		onRemoveSaved,
+		likesCount = 0,
+		isLiked = false,
+		onLike
 	}: Props = $props();
 </script>
 
@@ -103,6 +112,19 @@
 	{/if}
 
 	<div class="pack-actions">
+		{#if onLike}
+			<button
+				type="button"
+				class="btn-pack-like"
+				class:liked={isLiked}
+				aria-pressed={isLiked}
+				onclick={onLike}
+			>
+				{isLiked ? '♥' : '♡'}
+				{likesCount}
+			</button>
+		{/if}
+
 		{#if isActive && onDeactivate}
 			<button type="button" class="btn-pack-secondary" onclick={onDeactivate}> Désactiver </button>
 		{:else if !isActive && onActivate}
@@ -251,6 +273,21 @@
 		cursor: pointer;
 		transition: all 0.15s ease;
 		border: 1px solid transparent;
+	}
+
+	.btn-pack-like {
+		padding: 5px 12px;
+		border-radius: 6px;
+		font-size: 0.8rem;
+		font-weight: 500;
+		cursor: pointer;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
+	}
+	.btn-pack-like.liked {
+		color: var(--danger-hover);
+		border-color: var(--danger-border);
 	}
 
 	.btn-pack-primary {

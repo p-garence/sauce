@@ -6,8 +6,7 @@ import type { PostVisibility, PublishLayoutItem } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 import { getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getOwnedIconSetById, getUserOwnedIconSets } from '$lib/server/icons';
-import { getOwnedEmojiSetById, getUserOwnedEmojiSets } from '$lib/server/emojis';
+import { getOwnedAssetPackById, listUserOwnedAssetPacks } from '$lib/server/assetPacks';
 import { parseTagsInput } from '$lib/utils/validation';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
@@ -20,25 +19,19 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 		sessionUser.id
 	);
 
-	const initialIconSetId = url.searchParams.get('iconSetId');
-	const initialEmojiSetId = url.searchParams.get('emojiSetId');
+	const initialPackId = url.searchParams.get('packId');
 
-	const [initialIconSet, initialEmojiSet, userOwnedIconSets, userOwnedEmojiSets, initialDrafts] =
-		await Promise.all([
-			initialIconSetId ? getOwnedIconSetById(initialIconSetId, sessionUser.id) : null,
-			initialEmojiSetId ? getOwnedEmojiSetById(initialEmojiSetId, sessionUser.id) : null,
-			getUserOwnedIconSets(sessionUser.id),
-			getUserOwnedEmojiSets(sessionUser.id),
-			listUserDrafts(sessionUser.id).catch(() => [])
-		]);
+	const [initialPack, userOwnedAssetPacks, initialDrafts] = await Promise.all([
+		initialPackId ? getOwnedAssetPackById(initialPackId, sessionUser.id).catch(() => null) : null,
+		listUserOwnedAssetPacks(sessionUser.id).catch(() => []),
+		listUserDrafts(sessionUser.id).catch(() => [])
+	]);
 
 	return {
 		sessionUser,
 		trendingTags,
-		initialIconSet,
-		initialEmojiSet,
-		userOwnedIconSets,
-		userOwnedEmojiSets,
+		initialPack,
+		userOwnedAssetPacks,
 		initialDrafts
 	};
 };
@@ -55,8 +48,7 @@ export const actions: Actions = {
 			const visibility = formData.get('visibility') as PostVisibility;
 			const groupId = (formData.get('groupId') as string)?.trim() || null;
 
-			const iconSetId = (formData.get('iconSetId') as string)?.trim() || null;
-			const emojiSetId = (formData.get('emojiSetId') as string)?.trim() || null;
+			const attachedPackId = (formData.get('attachedPackId') as string)?.trim() || null;
 			const draftId = (formData.get('draftId') as string)?.trim() || null;
 
 			const layoutJson = formData.get('layout') as string;
@@ -71,8 +63,7 @@ export const actions: Actions = {
 				groupId,
 				layout,
 				files,
-				iconSetId,
-				emojiSetId,
+				attachedPackId,
 				draftId
 			});
 		} catch (error) {

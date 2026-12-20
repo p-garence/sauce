@@ -28,8 +28,7 @@ import {
 	userGroupMembers,
 	tags,
 	postTags,
-	userSavedIconSets,
-	userSavedEmojiSets,
+	userAssetPacks,
 	user as userTable
 } from '$lib/server/db/schema';
 import type { PostData, FeedSortMode, PostType, UserFeed } from '$lib/types';
@@ -81,12 +80,7 @@ export async function queryPosts(options: {
 		},
 		with: {
 			author: { columns: { id: true, username: true, name: true, image: true } },
-			iconSet: {
-				with: {
-					owner: { columns: { id: true, username: true, name: true, image: true } }
-				}
-			},
-			emojiSet: {
+			attachedPack: {
 				with: {
 					owner: { columns: { id: true, username: true, name: true, image: true } }
 				}
@@ -97,55 +91,33 @@ export async function queryPosts(options: {
 	const postIds = dbPosts.map((p) => p.id);
 	const tagsMap = await getTagsForPosts(postIds);
 
-	const iconSetIds = dbPosts.map((p) => p.iconSetId).filter((id): id is string => Boolean(id));
-	const emojiSetIds = dbPosts.map((p) => p.emojiSetId).filter((id): id is string => Boolean(id));
-	let savedIconSetIds = new Set<string>();
-	let savedEmojiSetIds = new Set<string>();
+	const attachedPackIds = dbPosts
+		.map((p) => p.attachedPackId)
+		.filter((id): id is string => Boolean(id));
+	const packStatesMap = new Map<
+		string,
+		{ isSaved: boolean; isActive: boolean; isLiked: boolean }
+	>();
 
-	if (options.viewerId) {
-		if (iconSetIds.length > 0) {
-			const savedRows = await db.query.userSavedIconSets.findMany({
+	if (options.viewerId && attachedPackIds.length > 0) {
+		const packRows = await db.query.userAssetPacks
+			.findMany({
 				where: and(
-					eq(userSavedIconSets.userId, options.viewerId),
-					inArray(userSavedIconSets.iconSetId, iconSetIds)
-				),
-				columns: { iconSetId: true }
+					eq(userAssetPacks.userId, options.viewerId),
+					inArray(userAssetPacks.packId, attachedPackIds)
+				)
+			})
+			.catch(() => []);
+		for (const r of packRows) {
+			packStatesMap.set(r.packId, {
+				isSaved: r.isSaved,
+				isActive: r.isActive,
+				isLiked: r.isLiked
 			});
-			savedIconSetIds = new Set(savedRows.map((r) => r.iconSetId));
 		}
-
-		if (emojiSetIds.length > 0) {
-			const savedRows = await db.query.userSavedEmojiSets.findMany({
-				where: and(
-					eq(userSavedEmojiSets.userId, options.viewerId),
-					inArray(userSavedEmojiSets.emojiSetId, emojiSetIds)
-				),
-				columns: { emojiSetId: true }
-			});
-			savedEmojiSetIds = new Set(savedRows.map((r) => r.emojiSetId));
-		}
-
-		const currentUser = await db.query.user.findFirst({
-			where: eq(userTable.id, options.viewerId),
-			columns: { activeIconSetId: true, activeEmojiSetId: true, activeEmojiSetIds: true }
-		});
-		let activeIds = (currentUser?.activeEmojiSetIds as string[]) || [];
-		if (activeIds.length === 0 && currentUser?.activeEmojiSetId) {
-			activeIds = [currentUser.activeEmojiSetId];
-		}
-		const activeEmojiSetIdSet = new Set(activeIds);
-
-		return formatPosts(
-			dbPosts as DbPostRow[],
-			tagsMap,
-			savedIconSetIds,
-			savedEmojiSetIds,
-			activeEmojiSetIdSet,
-			currentUser?.activeIconSetId || null
-		);
 	}
 
-	return formatPosts(dbPosts as DbPostRow[], tagsMap, savedIconSetIds, savedEmojiSetIds);
+	return formatPosts(dbPosts as DbPostRow[], tagsMap, packStatesMap);
 }
 
 /**
@@ -480,12 +452,7 @@ export async function getPublicChronologicalPosts(
 		},
 		with: {
 			author: { columns: { id: true, username: true, name: true, image: true } },
-			iconSet: {
-				with: {
-					owner: { columns: { id: true, username: true, name: true, image: true } }
-				}
-			},
-			emojiSet: {
+			attachedPack: {
 				with: {
 					owner: { columns: { id: true, username: true, name: true, image: true } }
 				}

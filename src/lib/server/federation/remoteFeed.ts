@@ -6,6 +6,7 @@
 import { and, desc, eq, gt, inArray, lt, ne } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import {
+	assetPacks,
 	federatedFeedCache,
 	instances,
 	posts,
@@ -13,6 +14,7 @@ import {
 	tags,
 	user as userTable
 } from '$lib/server/db/schema';
+import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
 import { getCached, invalidateCachePrefix, setCached } from '$lib/server/cache';
 import { isPublicProfileSql } from '$lib/server/permissions';
 import type { CarouselItem, PostData, PostType } from '$lib/types';
@@ -95,31 +97,59 @@ export async function getLocalPublicFederationFeed(options?: {
 		}
 	}
 
-	const items: FederatedPostItem[] = pageRows.map(({ post, author }) => ({
-		id: post.id,
-		sourceDomain: domain,
-		author: {
-			remoteActorId: `${baseUrl}/actors/${author.id}`,
-			username: author.username || 'inconnu',
-			name: author.name,
-			avatarPath: author.image || null
-		},
-		content: post.content,
-		postType: post.postType,
-		mediaUrls: Array.isArray(post.mediaUrls)
-			? (post.mediaUrls as FederatedPostMediaItem[]).map((m) => ({
-					type: m.type,
-					content: m.content,
-					poster: m.poster,
-					align: m.align
-				}))
-			: null,
-		tags: tagsMap.get(post.id) ?? [],
-		likesCount: post.likesCount,
-		commentsCount: post.commentsCount,
-		createdAt: post.createdAt.toISOString(),
-		remoteUrl: `${baseUrl}/post/${post.id}`
-	}));
+	const attachedPackIds = pageRows
+		.map((r) => r.post.attachedPackId)
+		.filter((id): id is string => Boolean(id));
+	const packsMap = new Map<string, typeof assetPacks.$inferSelect>();
+	if (attachedPackIds.length > 0) {
+		const packRows = await db
+			.select()
+			.from(assetPacks)
+			.where(and(inArray(assetPacks.id, attachedPackIds), eq(assetPacks.isDeletedByOwner, false)))
+			.catch(() => []);
+		for (const p of packRows) {
+			packsMap.set(p.id, p);
+		}
+	}
+
+	const items: FederatedPostItem[] = pageRows.map(({ post, author }) => {
+		const pack = post.attachedPackId ? packsMap.get(post.attachedPackId) : null;
+		return {
+			id: post.id,
+			sourceDomain: domain,
+			author: {
+				remoteActorId: `${baseUrl}/actors/${author.id}`,
+				username: author.username || 'inconnu',
+				name: author.name,
+				avatarPath: author.image || null
+			},
+			content: post.content,
+			postType: post.postType,
+			mediaUrls: Array.isArray(post.mediaUrls)
+				? (post.mediaUrls as FederatedPostMediaItem[]).map((m) => ({
+						type: m.type,
+						content: m.content,
+						poster: m.poster,
+						align: m.align
+					}))
+				: null,
+			attachedPack: pack
+				? {
+						remotePackId: pack.remotePackId ?? pack.id,
+						sourceDomain: pack.sourceDomain ?? domain,
+						kind: pack.kind,
+						name: pack.name,
+						description: pack.description ?? null,
+						payload: pack.payload
+					}
+				: null,
+			tags: tagsMap.get(post.id) ?? [],
+			likesCount: post.likesCount,
+			commentsCount: post.commentsCount,
+			createdAt: post.createdAt.toISOString(),
+			remoteUrl: `${baseUrl}/post/${post.id}`
+		};
+	});
 
 	const nextCursor = hasMore && items.length > 0 ? items[items.length - 1].createdAt : null;
 
@@ -251,6 +281,41 @@ export function mapFederatedPostToPostData(item: FederatedPostItem): PostData {
 			}))
 		: null;
 
+	let attachedPack = null;
+	if (item.attachedPack && isAssetPackKind(item.attachedPack.kind)) {
+		const cfg = getAssetPackConfig(item.attachedPack.kind);
+		const validated = cfg.validatePayload(item.attachedPack.payload);
+		const proxiedPayload = cfg.rewriteMediaUrls(
+			validated as never,
+			(u) => buildFederationMediaProxyUrl(domain, u) ?? u
+		);
+		attachedPack = {
+			id: item.attachedPack.remotePackId,
+			kind: item.attachedPack.kind,
+			ownerId: item.author.remoteActorId,
+			owner: {
+				id: item.author.remoteActorId,
+				username: `${item.author.username}@${domain}`,
+				name: item.author.name,
+				image: buildFederationMediaProxyUrl(domain, item.author.avatarPath)
+			},
+			name: item.attachedPack.name,
+			description: item.attachedPack.description ?? null,
+			payload: proxiedPayload,
+			isPublished: true,
+			isDeletedByOwner: false,
+			isInstanceDefault: false,
+			likesCount: 0,
+			sourceDomain: domain,
+			remotePackId: item.attachedPack.remotePackId,
+			createdAt: item.createdAt,
+			updatedAt: item.createdAt,
+			isSaved: false,
+			isActive: false,
+			isLiked: false
+		};
+	}
+
 	return {
 		id: `fed:${domain}:${item.id}`,
 		author: {
@@ -264,6 +329,8 @@ export function mapFederatedPostToPostData(item: FederatedPostItem): PostData {
 		content: item.content,
 		postType: (item.postType as PostType) || 'text',
 		mediaUrls,
+		attachedPackId: attachedPack?.id ?? null,
+		attachedPack,
 		likesCount: item.likesCount ?? 0,
 		commentsCount: item.commentsCount ?? 0,
 		createdAt: new Date(item.createdAt),

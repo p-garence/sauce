@@ -94,6 +94,7 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 
 	const publicPostText = `Post Public Fédéré de Bob ${Date.now()}`;
 	const privatePostText = `Post Secret Privé de Bob ${Date.now()}`;
+	const federatedEmojiPackName = `Pack Fédéré Bob ${Date.now()}`;
 	let proxiedImageUrl: string | null = null;
 
 	test.beforeAll(async ({ browser }) => {
@@ -716,6 +717,85 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		});
 	});
 
+	test('7bis. Fédération des Asset Packs : partage, proxy média, sauvegarde/activation/like distant', async () => {
+		// 1. Bob Public crée un pack d'émojis sur Instance B et le publie dans un post public
+		await bobPublic.goto(`${INSTANCE_B}/parametres?tab=emojis`);
+		await expect(bobPublic.locator('h2:has-text("Créer une collection d\'emojis")')).toBeVisible({
+			timeout: 10000
+		});
+
+		await bobPublic.fill('#emoji_set_name', federatedEmojiPackName);
+		await bobPublic.fill('#emoji_set_desc', 'Pack partagé entre instances');
+		const samplePngPath = path.join(process.cwd(), 'tests/fixtures/sample.png');
+		await bobPublic
+			.locator('.emojis-management-section input[type="file"]')
+			.setInputFiles(samplePngPath);
+		await expect(bobPublic.locator('.emoji-card')).toBeVisible({ timeout: 10000 });
+		await bobPublic.locator('button.btn-save-collection').click();
+
+		const bobPackCard = bobPublic.locator(
+			`.pack-card:has(.pack-title:has-text("${federatedEmojiPackName}"))`
+		);
+		await expect(bobPackCard).toBeVisible({ timeout: 10000 });
+
+		await bobPackCard.locator('button.btn-pack-publish:has-text("Publier")').click();
+		await expect(bobPublic).toHaveURL(/\/publier\?packId=/);
+		await expect(bobPublic.locator('.attached-card')).toContainText(federatedEmojiPackName);
+		await bobPublic.locator('button.btn-publish').click();
+		await expect(bobPublic).toHaveURL(/\/flux/, { timeout: 15000 });
+
+		// 2. Admin A (abonné à Bob Public) reçoit le PostUpsert avec attachedPack et aperçu proxifié
+		await expect
+			.poll(
+				async () => {
+					await adminA.goto(`${INSTANCE_A}/flux`);
+					const card = adminA.locator(
+						`.asset-post-card:has(.asset-post-title:has-text("${federatedEmojiPackName}"))`
+					);
+					return (await card.count()) > 0;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(true);
+
+		const remotePackCard = adminA
+			.locator(`.asset-post-card:has(.asset-post-title:has-text("${federatedEmojiPackName}"))`)
+			.first();
+		const previewSrc = await remotePackCard
+			.locator('.asset-preview-img')
+			.first()
+			.getAttribute('src');
+		expect(previewSrc).toContain('/api/federation/media?');
+
+		// Vérifier que le proxy média sert bien l'image du pack publié (HTTP 200)
+		const proxyRes = await adminA.request.get(`${INSTANCE_A}${previewSrc}`);
+		expect(proxyRes.status()).toBe(200);
+
+		// 3. Admin A aime, sauvegarde et active le pack distant depuis la carte du flux
+		const likeBtn = remotePackCard.locator('button.btn-asset-like');
+		await likeBtn.click();
+		await expect(likeBtn).toContainText('1');
+
+		await remotePackCard.locator('button.btn-asset-save').click();
+		await expect(remotePackCard.locator('button.btn-asset-save')).toContainText(
+			'Dans la bibliothèque'
+		);
+
+		await remotePackCard.locator('button.btn-asset-activate').click();
+		await expect(remotePackCard.locator('button.btn-asset-deactivate')).toBeVisible();
+
+		// 4. Vérifier que le pack distant apparaît dans l'onglet "Sauvegardés" des paramètres d'Admin A
+		await adminA.goto(`${INSTANCE_A}/parametres?tab=emojis`);
+		const libRes = await adminA.request.get(`${INSTANCE_A}/api/asset-packs/emoji`);
+		expect(libRes.status()).toBe(200);
+		const libData = (await libRes.json()) as {
+			saved: Array<{ name: string; sourceDomain: string | null }>;
+		};
+		expect(
+			libData.saved.some((p) => p.name === federatedEmojiPackName && p.sourceDomain === DOMAIN_B)
+		).toBe(true);
+	});
+
 	test('8. « Voir sur mon instance » (post & profil), masquer/bloquer distant, résolution à la demande, compteurs/réponses, révocation puis blocage complet', async ({
 		browser
 	}) => {
@@ -854,5 +934,13 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 			const blockedProxy = await adminA.request.get(`${INSTANCE_A}${proxiedImageUrl}`);
 			expect(blockedProxy.status()).toBe(403);
 		}
+
+		// Le pack distant de l'instance bloquée doit également avoir été purgé
+		const libAfterBlockRes = await adminA.request.get(`${INSTANCE_A}/api/asset-packs/emoji`);
+		expect(libAfterBlockRes.status()).toBe(200);
+		const libAfterBlock = (await libAfterBlockRes.json()) as {
+			saved: Array<{ name: string; sourceDomain: string | null }>;
+		};
+		expect(libAfterBlock.saved.some((p) => p.sourceDomain === DOMAIN_B)).toBe(false);
 	});
 });

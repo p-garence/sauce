@@ -3,8 +3,7 @@
  * @description Table des paramètres globaux de l'instance et configurations de sauvegarde.
  */
 
-import { pgTable, varchar, jsonb, uuid, timestamp } from 'drizzle-orm/pg-core';
-import { iconSets } from './icons';
+import { pgTable, varchar, jsonb, timestamp } from 'drizzle-orm/pg-core';
 import type {
 	InstancePerformanceSettings,
 	InstancePrivacySettings,
@@ -25,10 +24,6 @@ export const instanceSettings = pgTable('instance_settings', {
 		.default([])
 		.notNull(),
 	defaultIconPack: varchar('default_icon_pack', { length: 50 }).default('lucide').notNull(),
-	defaultIconSetId: uuid('default_icon_set_id').references(() => iconSets.id, {
-		onDelete: 'set null'
-	}),
-	defaultEmojiSetIds: jsonb('default_emoji_set_ids').$type<string[]>().default([]).notNull(),
 	performanceSettings: jsonb('performance_settings').$type<InstancePerformanceSettings>().default({
 		postsPerScroll: 8,
 		postsPerGrid: 6,

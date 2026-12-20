@@ -6,7 +6,7 @@
 import { db } from '$lib/server/db';
 import { posts, hiddenPosts, postViews } from '$lib/server/db/schema';
 import { and, eq, not, exists, type SQL } from 'drizzle-orm';
-import type { CarouselItem, PostData, IconSet, EmojiSet } from '$lib/types';
+import type { CarouselItem, PostData, AttachedAssetPack } from '$lib/types';
 import { canSeePostSql } from '$lib/server/permissions';
 import type { DbPostRow } from './types';
 
@@ -51,34 +51,17 @@ export function notSeen(userId: string): SQL {
 export function formatPosts(
 	dbPosts: DbPostRow[],
 	tagsMap: Record<string, string[]> = {},
-	savedIconSetIds?: Set<string>,
-	savedEmojiSetIds?: Set<string>,
-	activeEmojiSetIds?: Set<string> | string | null,
-	activeIconSetId?: string | null
+	packStatesMap?: Map<string, { isSaved: boolean; isActive: boolean; isLiked: boolean }>
 ): PostData[] {
-	const activeEmojiSetIdSet =
-		activeEmojiSetIds instanceof Set
-			? activeEmojiSetIds
-			: typeof activeEmojiSetIds === 'string'
-				? new Set([activeEmojiSetIds])
-				: null;
-
 	return dbPosts.map((post) => {
-		let iconSet = (post.iconSet as unknown as IconSet) || null;
-		if (iconSet) {
-			iconSet = {
-				...iconSet,
-				isSaved: savedIconSetIds ? savedIconSetIds.has(iconSet.id) : false,
-				isActive: activeIconSetId ? activeIconSetId === iconSet.id : false
-			};
-		}
-
-		let emojiSet = (post.emojiSet as unknown as EmojiSet) || null;
-		if (emojiSet) {
-			emojiSet = {
-				...emojiSet,
-				isSaved: savedEmojiSetIds ? savedEmojiSetIds.has(emojiSet.id) : false,
-				isActive: activeEmojiSetIdSet ? activeEmojiSetIdSet.has(emojiSet.id) : false
+		let attachedPack = (post.attachedPack as unknown as AttachedAssetPack) || null;
+		if (attachedPack) {
+			const st = packStatesMap?.get(attachedPack.id);
+			attachedPack = {
+				...attachedPack,
+				isSaved: st ? st.isSaved : false,
+				isActive: st ? st.isActive : false,
+				isLiked: st ? st.isLiked : false
 			};
 		}
 
@@ -97,10 +80,8 @@ export function formatPosts(
 			postType: post.postType,
 			mediaUrls: (post.mediaUrls as CarouselItem[] | null) || [],
 			visibility: post.visibility,
-			iconSetId: post.iconSetId,
-			emojiSetId: post.emojiSetId,
-			iconSet,
-			emojiSet,
+			attachedPackId: post.attachedPackId ?? null,
+			attachedPack,
 			likesCount: post.likesCount,
 			commentsCount: post.commentsCount,
 			isLiked: Boolean(post.isLiked),

@@ -13,10 +13,8 @@ import {
 	follows,
 	userGroupMembers,
 	user as userTable,
-	iconSets,
-	userSavedIconSets,
-	emojiSets,
-	userSavedEmojiSets,
+	assetPacks,
+	userAssetPacks,
 	postDrafts
 } from '$lib/server/db/schema';
 import { sql, eq, and, or, inArray } from 'drizzle-orm';
@@ -269,36 +267,24 @@ export async function canAccessMediaFile(
 			}
 		}
 
-		// D. Si non rattaché à un post, chat ou story, vérifier les packs d'icônes et d'émojis
+		// D. Si non rattaché à un post, chat ou story, vérifier les packs unifiés (asset_packs)
 		if (!chatMsg && !parentPost && !parentStory) {
-			const emojiTargetJson = JSON.stringify([{ url: mediaUrl }]);
-			const [matchedIcons, matchedEmojis] = await Promise.all([
-				db
-					.select({
-						id: iconSets.id,
-						ownerId: iconSets.ownerId,
-						isPublished: iconSets.isPublished,
-						isInstanceDefault: iconSets.isInstanceDefault
-					})
-					.from(iconSets)
-					.where(sql`${iconSets.icons}::text LIKE ${'%' + filename + '%'}`),
-				db
-					.select({
-						id: emojiSets.id,
-						ownerId: emojiSets.ownerId,
-						isPublished: emojiSets.isPublished,
-						isInstanceDefault: emojiSets.isInstanceDefault
-					})
-					.from(emojiSets)
-					.where(sql`${emojiSets.emojis} @> ${emojiTargetJson}::jsonb`)
-			]);
+			const matchedUnifiedPacks = await db
+				.select({
+					id: assetPacks.id,
+					ownerId: assetPacks.ownerId,
+					isPublished: assetPacks.isPublished,
+					isInstanceDefault: assetPacks.isInstanceDefault
+				})
+				.from(assetPacks)
+				.where(sql`${assetPacks.payload}::text LIKE ${'%' + filename + '%'}`)
+				.catch(() => []);
 
-			const hasMatchedAsset = matchedIcons.length > 0 || matchedEmojis.length > 0;
-
-			if (hasMatchedAsset) {
-				const allMatched = [...matchedIcons, ...matchedEmojis];
-				const anyPublic = allMatched.some((s) => s.isPublished || s.isInstanceDefault);
-				const anyOwned = Boolean(viewerId && allMatched.some((s) => s.ownerId === viewerId));
+			if (matchedUnifiedPacks.length > 0) {
+				const anyPublic = matchedUnifiedPacks.some((s) => s.isPublished || s.isInstanceDefault);
+				const anyOwned = Boolean(
+					viewerId && matchedUnifiedPacks.some((s) => s.ownerId === viewerId)
+				);
 
 				if (anyPublic) {
 					isPublicAsset = true;
@@ -309,28 +295,17 @@ export async function canAccessMediaFile(
 							'Non autorisé. Vous devez être connecté pour accéder à cette ressource.'
 						);
 					}
-					const iconIds = matchedIcons.map((s) => s.id);
-					const emojiIds = matchedEmojis.map((s) => s.id);
-					const [savedIcon, savedEmoji] = await Promise.all([
-						iconIds.length > 0
-							? db.query.userSavedIconSets.findFirst({
-									where: and(
-										eq(userSavedIconSets.userId, viewerId),
-										inArray(userSavedIconSets.iconSetId, iconIds)
-									)
-								})
-							: Promise.resolve(null),
-						emojiIds.length > 0
-							? db.query.userSavedEmojiSets.findFirst({
-									where: and(
-										eq(userSavedEmojiSets.userId, viewerId),
-										inArray(userSavedEmojiSets.emojiSetId, emojiIds)
-									)
-								})
-							: Promise.resolve(null)
-					]);
+					const unifiedIds = matchedUnifiedPacks.map((s) => s.id);
+					const savedUnified = await db.query.userAssetPacks
+						.findFirst({
+							where: and(
+								eq(userAssetPacks.userId, viewerId),
+								inArray(userAssetPacks.packId, unifiedIds)
+							)
+						})
+						.catch(() => null);
 
-					if (!savedIcon && !savedEmoji) {
+					if (!savedUnified) {
 						throw error(403, "Vous n'avez pas accès à cette ressource.");
 					}
 				}

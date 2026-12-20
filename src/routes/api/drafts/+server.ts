@@ -20,8 +20,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const caption = (formData.get('caption') as string) ?? null;
 		const visibility = ((formData.get('visibility') as string) || 'public') as PostVisibility;
 		const groupId = (formData.get('groupId') as string)?.trim() || null;
-		const iconSetId = (formData.get('iconSetId') as string)?.trim() || null;
-		const emojiSetId = (formData.get('emojiSetId') as string)?.trim() || null;
+		const attachedPackId = (formData.get('attachedPackId') as string)?.trim() || null;
 
 		const layoutRaw = (formData.get('layout') as string) || '[]';
 		const customTagsRaw = (formData.get('customTags') as string) || '[]';
@@ -42,8 +41,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			groupId,
 			layout: Array.isArray(layout) ? layout : [],
 			files,
-			iconSetId,
-			emojiSetId
+			attachedPackId
 		});
 
 		const drafts = await listUserDrafts(session.user.id);

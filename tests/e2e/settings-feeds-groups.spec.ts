@@ -148,9 +148,14 @@ test.describe
 		await emojiPackCard.locator('button.btn-pack-primary:has-text("Activer")').click();
 		await expect(emojiPackCard.locator('.active-badge')).toBeVisible();
 
+		// Aimer puis retirer le like sur la collection
+		const emojiLikeBtn = emojiPackCard.locator('button.btn-pack-like');
+		await emojiLikeBtn.click();
+		await expect(emojiLikeBtn).toContainText('1');
+
 		// Publier la collection sur le flux
 		await emojiPackCard.locator('button.btn-pack-publish:has-text("Publier")').click();
-		await expect(page).toHaveURL(/\/publier\?emojiSetId=/);
+		await expect(page).toHaveURL(/\/publier\?packId=/);
 		await expect(page.locator('.attached-card')).toContainText(emojiPackName);
 		await page.locator('button.btn-publish').click();
 		await expect(page).toHaveURL(/\/flux/);
@@ -198,7 +203,7 @@ test.describe
 
 		// Publier le pack d'icônes sur le flux
 		await iconPackCard.locator('button.btn-pack-publish:has-text("Publier")').click();
-		await expect(page).toHaveURL(/\/publier\?iconSetId=/);
+		await expect(page).toHaveURL(/\/publier\?packId=/);
 		await expect(page.locator('.attached-card')).toContainText(iconPackName);
 		await page.locator('button.btn-publish').click();
 		await expect(page).toHaveURL(/\/flux/);

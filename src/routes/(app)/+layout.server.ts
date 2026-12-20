@@ -1,11 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import { getUserById } from '$lib/server/users';
 import { getUserGroupsWithCounts } from '$lib/server/groups';
-import { getIconSetById } from '$lib/server/icons';
-import { getUserActiveEmojiData } from '$lib/server/emojis';
+import { getActivePacksForUser } from '$lib/server/assetPacks';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import type { EmojiPackPayload, IconPackPayload } from '$lib/assets/types';
 import type { LayoutServerLoad } from './$types';
-import type { User, UserGroup } from '$lib/types';
+import type { EmojiItem, EmojiSet, IconSet, User, UserGroup } from '$lib/types';
 
 export const load: LayoutServerLoad = async ({ parent, url }) => {
 	// 1. On récupère la session de base fournie par le layout racine
@@ -44,31 +44,76 @@ export const load: LayoutServerLoad = async ({ parent, url }) => {
 		throw redirect(302, '/banned');
 	}
 
-	const [myGroups, instanceSettingsData, activeEmojiData] = await Promise.all([
+	const [myGroups, instanceSettingsData, unifiedIconPacks, unifiedEmojiPacks] = await Promise.all([
 		getUserGroupsWithCounts(session.user.id),
 		getInstanceSettings(),
-		getUserActiveEmojiData(dbUser.id)
+		getActivePacksForUser(dbUser.id, 'icon').catch(() => []),
+		getActivePacksForUser(dbUser.id, 'emoji').catch(() => [])
 	]);
 
-	let activeIconSet = null;
-	if (dbUser.activeIconSetId) {
-		activeIconSet = await getIconSetById(dbUser.activeIconSetId);
-	} else if (
-		instanceSettingsData.defaultIconPack === 'custom' &&
-		instanceSettingsData.defaultIconSetId
-	) {
-		activeIconSet = await getIconSetById(instanceSettingsData.defaultIconSetId);
+	let activeIconSet: IconSet | null = null;
+	if (unifiedIconPacks.length > 0) {
+		const p = unifiedIconPacks[0];
+		const payload = p.payload as IconPackPayload | undefined;
+		activeIconSet = {
+			id: p.id,
+			ownerId: p.ownerId,
+			owner: p.owner ?? undefined,
+			name: p.name,
+			description: p.description,
+			icons: payload?.icons || {},
+			fallback: payload?.fallback || 'lucide',
+			isPublished: p.isPublished,
+			isDeletedByOwner: p.isDeletedByOwner,
+			isInstanceDefault: p.isInstanceDefault,
+			createdAt: new Date(p.createdAt),
+			updatedAt: new Date(p.updatedAt)
+		};
 	}
 
-	// 4. On le renvoie proprement typé.
+	const activeEmojiSets: EmojiSet[] = unifiedEmojiPacks.map((p) => {
+		const payload = p.payload as EmojiPackPayload | undefined;
+		return {
+			id: p.id,
+			ownerId: p.ownerId,
+			owner: p.owner ?? undefined,
+			name: p.name,
+			description: p.description,
+			emojis: Array.isArray(payload?.emojis) ? payload.emojis : [],
+			favoriteEmojiIds: [],
+			isPublished: p.isPublished,
+			isDeletedByOwner: p.isDeletedByOwner,
+			isInstanceDefault: p.isInstanceDefault,
+			createdAt: new Date(p.createdAt),
+			updatedAt: new Date(p.updatedAt)
+		};
+	});
+
+	const emojisById = new Map<string, EmojiItem>();
+	for (const s of activeEmojiSets) {
+		for (const em of s.emojis) {
+			if (em.id && !emojisById.has(em.id)) {
+				emojisById.set(em.id, em);
+			}
+		}
+	}
+	const activeEmojis = Array.from(emojisById.values());
+
+	const favIds = Array.isArray(dbUser.favoriteEmojiIds)
+		? (dbUser.favoriteEmojiIds as string[])
+		: [];
+	const userFavoriteEmojis = favIds
+		.map((id) => emojisById.get(id))
+		.filter((em): em is EmojiItem => Boolean(em));
+
 	return {
 		sessionUser: dbUser as User,
 		userGroups: myGroups,
 		instanceSettings: instanceSettingsData,
 		activeIconSet,
-		activeEmojiSet: activeEmojiData.activeSets[0] || null,
-		activeEmojiSets: activeEmojiData.activeSets,
-		activeEmojis: activeEmojiData.emojis,
-		userFavoriteEmojis: activeEmojiData.favoriteEmojis
+		activeEmojiSet: activeEmojiSets[0] || null,
+		activeEmojiSets,
+		activeEmojis,
+		userFavoriteEmojis
 	};
 };

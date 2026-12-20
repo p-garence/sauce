@@ -5,22 +5,13 @@
 
 import { and, sql, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import {
-	posts,
-	postLikes,
-	hiddenPosts,
-	follows,
-	userSavedIconSets,
-	userSavedEmojiSets,
-	user as userTable
-} from '$lib/server/db/schema';
+import { posts, postLikes, hiddenPosts, follows, userAssetPacks } from '$lib/server/db/schema';
 import type {
 	CarouselItem,
 	PostData,
 	PostType,
 	PostVisibility,
-	IconSet,
-	EmojiSet
+	AttachedAssetPack
 } from '$lib/types';
 import { getTagsForPosts, attachTagsToPost, extractTags } from '$lib/server/tags';
 import { notifyMentions } from '$lib/server/mentions';
@@ -43,8 +34,7 @@ export async function createPost(params: {
 	tags?: string[];
 	isSystem?: boolean;
 	postType?: PostType;
-	iconSetId?: string | null;
-	emojiSetId?: string | null;
+	attachedPackId?: string | null;
 }) {
 	const {
 		authorId,
@@ -55,8 +45,7 @@ export async function createPost(params: {
 		createdAt,
 		tags: explicitTags,
 		isSystem,
-		iconSetId,
-		emojiSetId
+		attachedPackId
 	} = params;
 
 	// Détermination automatique du type si non spécifié
@@ -82,8 +71,7 @@ export async function createPost(params: {
 			content,
 			mediaUrls,
 			postType,
-			iconSetId: iconSetId ?? null,
-			emojiSetId: emojiSetId ?? null,
+			attachedPackId: attachedPackId ?? null,
 			visibility: visibility,
 			groupId: visibility === 'group' ? (groupId ?? null) : null,
 			isFederated: visibility === 'public',
@@ -148,12 +136,7 @@ export async function getPostById(
 		},
 		with: {
 			author: { columns: { id: true, username: true, name: true, image: true } },
-			iconSet: {
-				with: {
-					owner: { columns: { id: true, username: true, name: true, image: true } }
-				}
-			},
-			emojiSet: {
+			attachedPack: {
 				with: {
 					owner: { columns: { id: true, username: true, name: true, image: true } }
 				}
@@ -181,49 +164,22 @@ export async function getPostById(
 
 	const tagsMap = await getTagsForPosts([post.id]);
 
-	let iconSetData: IconSet | null = (post.iconSet as unknown as IconSet) || null;
-	if (iconSetData && currentUserId) {
-		const [saved, currentUser] = await Promise.all([
-			db.query.userSavedIconSets.findFirst({
+	let attachedPackData: AttachedAssetPack | null =
+		(post.attachedPack as unknown as AttachedAssetPack) || null;
+	if (attachedPackData && currentUserId) {
+		const packState = await db.query.userAssetPacks
+			.findFirst({
 				where: and(
-					eq(userSavedIconSets.userId, currentUserId),
-					eq(userSavedIconSets.iconSetId, iconSetData.id)
+					eq(userAssetPacks.userId, currentUserId),
+					eq(userAssetPacks.packId, attachedPackData.id)
 				)
-			}),
-			db.query.user.findFirst({
-				where: eq(userTable.id, currentUserId),
-				columns: { activeIconSetId: true }
 			})
-		]);
-		iconSetData = {
-			...iconSetData,
-			isSaved: Boolean(saved),
-			isActive: currentUser?.activeIconSetId === iconSetData.id
-		};
-	}
-
-	let emojiSetData: EmojiSet | null = (post.emojiSet as unknown as EmojiSet) || null;
-	if (emojiSetData && currentUserId) {
-		const [savedEmoji, currentUser] = await Promise.all([
-			db.query.userSavedEmojiSets.findFirst({
-				where: and(
-					eq(userSavedEmojiSets.userId, currentUserId),
-					eq(userSavedEmojiSets.emojiSetId, emojiSetData.id)
-				)
-			}),
-			db.query.user.findFirst({
-				where: eq(userTable.id, currentUserId),
-				columns: { activeEmojiSetId: true, activeEmojiSetIds: true }
-			})
-		]);
-		let activeIds = (currentUser?.activeEmojiSetIds as string[]) || [];
-		if (activeIds.length === 0 && currentUser?.activeEmojiSetId) {
-			activeIds = [currentUser.activeEmojiSetId];
-		}
-		emojiSetData = {
-			...emojiSetData,
-			isSaved: Boolean(savedEmoji),
-			isActive: activeIds.includes(emojiSetData.id)
+			.catch(() => null);
+		attachedPackData = {
+			...attachedPackData,
+			isSaved: Boolean(packState?.isSaved),
+			isActive: Boolean(packState?.isActive),
+			isLiked: Boolean(packState?.isLiked)
 		};
 	}
 
@@ -240,10 +196,8 @@ export async function getPostById(
 		content: post.content,
 		postType: post.postType,
 		mediaUrls: post.mediaUrls as CarouselItem[] | null,
-		iconSetId: post.iconSetId,
-		emojiSetId: post.emojiSetId,
-		iconSet: iconSetData,
-		emojiSet: emojiSetData,
+		attachedPackId: post.attachedPackId ?? null,
+		attachedPack: attachedPackData,
 		likesCount: post.likesCount || 0,
 		commentsCount: post.commentsCount || 0,
 		createdAt: post.createdAt,

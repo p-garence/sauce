@@ -234,8 +234,8 @@ export class PublishComposerState {
 		this.groupId = draft.groupId || null;
 		this.customTags = [...(draft.customTags || [])];
 		this.removedTags = [...(draft.removedTags || [])];
-		this.attachedIconSetId = draft.iconSetId || null;
-		this.attachedEmojiSetId = draft.emojiSetId || null;
+		this.attachedIconSetId = draft.attachedPackId || null;
+		this.attachedEmojiSetId = draft.attachedPackId || null;
 
 		this.schedulePersist(true);
 	}

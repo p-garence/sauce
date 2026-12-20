@@ -4,15 +4,9 @@
  */
 
 import { db } from '$lib/server/db';
-import {
-	instanceSettings,
-	iconSets,
-	emojiSets,
-	user as userTable,
-	notifications
-} from '$lib/server/db/schema';
-import { eq, and, desc, sql, inArray } from 'drizzle-orm';
-import type { EmojiSet, IconSet, InstanceSettingsData } from '$lib/types';
+import { instanceSettings, user as userTable, notifications } from '$lib/server/db/schema';
+import { eq } from 'drizzle-orm';
+import type { InstanceSettingsData } from '$lib/types';
 import { getOrSetCached, deleteCached } from '$lib/server/cache';
 
 export type { InstanceSettingsData };
@@ -23,9 +17,7 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 	allowedCustomIconSetIds: [],
 	allowedCustomIconSets: [],
 	defaultIconPack: 'lucide',
-	defaultIconSetId: null,
 	defaultIconSet: null,
-	defaultEmojiSetIds: [],
 	defaultEmojiSets: [],
 	performanceSettings: {
 		postsPerScroll: 8,
@@ -133,16 +125,7 @@ export async function getInstanceSettings(): Promise<InstanceSettingsData> {
 	return await getOrSetCached(CACHE_KEY, CACHE_TTL_SECONDS, async () => {
 		try {
 			const row = await db.query.instanceSettings.findFirst({
-				where: eq(instanceSettings.id, 'default'),
-				with: {
-					defaultIconSet: {
-						with: {
-							owner: {
-								columns: { id: true, username: true, name: true, image: true }
-							}
-						}
-					}
-				}
+				where: eq(instanceSettings.id, 'default')
 			});
 
 			if (!row) {
@@ -155,58 +138,16 @@ export async function getInstanceSettings(): Promise<InstanceSettingsData> {
 				};
 			}
 
-			const allowedCustomIds = (row.allowedCustomIconSetIds as string[]) || [];
-			let allowedCustomIconSets: IconSet[] = [];
-			if (allowedCustomIds.length > 0) {
-				try {
-					allowedCustomIconSets = (await db.query.iconSets.findMany({
-						where: and(
-							inArray(iconSets.id, allowedCustomIds),
-							eq(iconSets.isDeletedByOwner, false)
-						),
-						with: {
-							owner: {
-								columns: { id: true, username: true, name: true, image: true }
-							}
-						}
-					})) as unknown as IconSet[];
-				} catch (e) {
-					console.error('Erreur chargement allowedCustomIconSets:', e);
-				}
-			}
-
-			const defaultEmojiIds = (row.defaultEmojiSetIds as string[]) || [];
-			let defaultEmojiSets: EmojiSet[] = [];
-			if (defaultEmojiIds.length > 0) {
-				try {
-					defaultEmojiSets = (await db.query.emojiSets.findMany({
-						where: and(
-							inArray(emojiSets.id, defaultEmojiIds),
-							eq(emojiSets.isDeletedByOwner, false)
-						),
-						with: {
-							owner: {
-								columns: { id: true, username: true, name: true, image: true }
-							}
-						}
-					})) as unknown as EmojiSet[];
-				} catch (e) {
-					console.error('Erreur chargement defaultEmojiSets:', e);
-				}
-			}
-
 			return {
 				id: row.id,
 				allowedBuiltinIconPacks:
 					(row.allowedBuiltinIconPacks as string[]) ||
 					DEFAULT_INSTANCE_SETTINGS.allowedBuiltinIconPacks,
-				allowedCustomIconSetIds: allowedCustomIds,
-				allowedCustomIconSets,
+				allowedCustomIconSetIds: (row.allowedCustomIconSetIds as string[]) || [],
+				allowedCustomIconSets: [],
 				defaultIconPack: row.defaultIconPack || DEFAULT_INSTANCE_SETTINGS.defaultIconPack,
-				defaultIconSetId: row.defaultIconSetId || null,
-				defaultIconSet: (row.defaultIconSet as unknown as IconSet) || null,
-				defaultEmojiSetIds: defaultEmojiIds,
-				defaultEmojiSets,
+				defaultIconSet: null,
+				defaultEmojiSets: [],
 				performanceSettings: {
 					...DEFAULT_INSTANCE_SETTINGS.performanceSettings,
 					...(row.performanceSettings || {})
@@ -426,9 +367,7 @@ export async function broadcastInstanceStatusNotification(isPublic: boolean) {
  */
 export async function updateInstanceIconSettings(data: {
 	allowedBuiltinIconPacks: string[];
-	allowedCustomIconSetIds?: string[];
 	defaultIconPack: string;
-	defaultIconSetId?: string | null;
 }) {
 	const validBuiltin = data.allowedBuiltinIconPacks.filter(
 		(p): p is 'lucide' | 'original' => p === 'lucide' || p === 'original'
@@ -437,123 +376,26 @@ export async function updateInstanceIconSettings(data: {
 		throw new Error("Au moins un pack d'icônes intégré doit être activé.");
 	}
 
-	const allowedCustomIds = data.allowedCustomIconSetIds || [];
-	const defaultPack = data.defaultIconPack;
-	let defaultSetId = data.defaultIconSetId || null;
-
-	if (defaultPack !== 'lucide' && defaultPack !== 'original') {
-		defaultSetId = defaultPack;
-	}
-
-	if (defaultSetId) {
-		const customSet = await db.query.iconSets.findFirst({
-			where: and(eq(iconSets.id, defaultSetId), eq(iconSets.isDeletedByOwner, false))
-		});
-		if (!customSet) {
-			throw new Error("Le pack d'icônes sélectionné par défaut est introuvable.");
-		}
-		if (!allowedCustomIds.includes(defaultSetId)) {
-			allowedCustomIds.push(defaultSetId);
-		}
-	} else if (!validBuiltin.includes(defaultPack as 'lucide' | 'original')) {
-		throw new Error("Le pack d'icônes par défaut doit faire partie des packs autorisés.");
-	}
+	const defaultPack = validBuiltin.includes(data.defaultIconPack as 'lucide' | 'original')
+		? data.defaultIconPack
+		: validBuiltin[0];
 
 	await db
 		.insert(instanceSettings)
 		.values({
 			id: 'default',
 			allowedBuiltinIconPacks: validBuiltin,
-			allowedCustomIconSetIds: allowedCustomIds,
-			defaultIconPack: defaultSetId ? 'custom' : defaultPack,
-			defaultIconSetId: defaultSetId
+			defaultIconPack: defaultPack
 		})
 		.onConflictDoUpdate({
 			target: instanceSettings.id,
 			set: {
 				allowedBuiltinIconPacks: validBuiltin,
-				allowedCustomIconSetIds: allowedCustomIds,
-				defaultIconPack: defaultSetId ? 'custom' : defaultPack,
-				defaultIconSetId: defaultSetId,
+				defaultIconPack: defaultPack,
 				updatedAt: new Date()
 			}
 		});
 
-	try {
-		await db.update(iconSets).set({ isInstanceDefault: false });
-		if (defaultSetId) {
-			await db
-				.update(iconSets)
-				.set({ isInstanceDefault: true })
-				.where(eq(iconSets.id, defaultSetId));
-		}
-	} catch {
-		// Tolérance de panne
-	}
-
 	invalidateInstanceSettingsCache();
 	return await getInstanceSettings();
-}
-
-/**
- * Récupère les packs d'émojis par défaut de l'instance.
- */
-export async function getInstanceDefaultEmojiSets(): Promise<EmojiSet[]> {
-	try {
-		return await db.query.emojiSets.findMany({
-			where: and(
-				eq(emojiSets.isInstanceDefault, true),
-				eq(emojiSets.isPublished, true),
-				eq(emojiSets.isDeletedByOwner, false)
-			),
-			with: {
-				owner: {
-					columns: { id: true, username: true, name: true, image: true }
-				}
-			},
-			orderBy: [desc(emojiSets.createdAt)]
-		});
-	} catch {
-		return [];
-	}
-}
-
-/**
- * Bascule l'état par défaut d'une collection d'émojis.
- */
-export async function toggleInstanceDefaultEmojiSet(emojiSetId: string, isDefault?: boolean) {
-	const set = await db.query.emojiSets.findFirst({
-		where: eq(emojiSets.id, emojiSetId)
-	});
-
-	if (!set) {
-		throw new Error("Collection d'émojis introuvable.");
-	}
-
-	if (!set.isPublished || set.isDeletedByOwner) {
-		throw new Error(
-			"Seules les collections d'émojis publiées et actives peuvent être définies par défaut."
-		);
-	}
-
-	const newStatus = typeof isDefault === 'boolean' ? isDefault : !set.isInstanceDefault;
-
-	const [updated] = await db
-		.update(emojiSets)
-		.set({ isInstanceDefault: newStatus })
-		.where(eq(emojiSets.id, emojiSetId))
-		.returning();
-
-	if (newStatus) {
-		try {
-			await db.execute(
-				sql`UPDATE "user" SET "disabled_emoji_set_ids" = "disabled_emoji_set_ids" - ${emojiSetId} WHERE "disabled_emoji_set_ids" @> ${JSON.stringify([emojiSetId])}::jsonb`
-			);
-		} catch (e) {
-			console.error('Erreur nettoyage disabled_emoji_set_ids:', e);
-		}
-	}
-
-	invalidateInstanceSettingsCache();
-	return updated;
 }

@@ -5,7 +5,7 @@
  */
 
 import { db } from '$lib/server/db';
-import { postDrafts, userGroups, iconSets, emojiSets } from '$lib/server/db/schema';
+import { postDrafts, userGroups, assetPacks } from '$lib/server/db/schema';
 import { and, desc, eq } from 'drizzle-orm';
 import type {
 	CarouselItem,
@@ -35,8 +35,7 @@ export interface SavePostDraftInput {
 	groupId?: string | null;
 	layout: PublishLayoutItem[];
 	files: File[];
-	iconSetId?: string | null;
-	emojiSetId?: string | null;
+	attachedPackId?: string | null;
 }
 
 const VALID_VISIBILITIES: PostVisibility[] = ['public', 'followers', 'group', 'private', 'network'];
@@ -58,7 +57,7 @@ function toDraftSummary(row: typeof postDrafts.$inferSelect): PostDraftSummary {
 		slidesCount: items.length,
 		mediaCount: mediaItems.length,
 		visibility: row.visibility as PostVisibility,
-		hasAttachedPack: Boolean(row.iconSetId || row.emojiSetId),
+		hasAttachedPack: Boolean(row.attachedPackId),
 		createdAt: row.createdAt.toISOString(),
 		updatedAt: row.updatedAt.toISOString()
 	};
@@ -73,8 +72,7 @@ function toDraftDetail(row: typeof postDrafts.$inferSelect): PostDraftDetail {
 		removedTags: (row.removedTags as string[] | null) || [],
 		visibility: row.visibility as PostVisibility,
 		groupId: row.groupId || null,
-		iconSetId: row.iconSetId || null,
-		emojiSetId: row.emojiSetId || null,
+		attachedPackId: row.attachedPackId || null,
 		createdAt: row.createdAt.toISOString(),
 		updatedAt: row.updatedAt.toISOString()
 	};
@@ -127,8 +125,7 @@ export async function saveUserDraft(input: SavePostDraftInput): Promise<PostDraf
 		groupId: rawGroupId,
 		layout,
 		files,
-		iconSetId: rawIconSetId,
-		emojiSetId: rawEmojiSetId
+		attachedPackId: rawAttachedPackId
 	} = input;
 
 	const settings = await getInstanceSettings();
@@ -154,29 +151,21 @@ export async function saveUserDraft(input: SavePostDraftInput): Promise<PostDraf
 		}
 	}
 
-	// Validation de propriété des packs joints
-	let validatedIconSetId: string | null = null;
-	if (rawIconSetId && isValidUuid(rawIconSetId)) {
-		const ownedIconSet = await db.query.iconSets.findFirst({
-			where: and(eq(iconSets.id, rawIconSetId), eq(iconSets.ownerId, authorId)),
-			columns: { id: true }
+	// Validation de propriété du pack joint
+	let validatedAttachedPackId: string | null = null;
+	if (rawAttachedPackId && isValidUuid(rawAttachedPackId)) {
+		const ownedPack = await db.query.assetPacks.findFirst({
+			where: and(
+				eq(assetPacks.id, rawAttachedPackId),
+				eq(assetPacks.ownerId, authorId),
+				eq(assetPacks.isDeletedByOwner, false)
+			),
+			columns: { id: true, sourceDomain: true }
 		});
-		if (!ownedIconSet) {
-			throw new Error("Pack d'icônes introuvable ou non autorisé.");
+		if (!ownedPack || ownedPack.sourceDomain !== null) {
+			throw new Error('Pack introuvable ou non autorisé.');
 		}
-		validatedIconSetId = ownedIconSet.id;
-	}
-
-	let validatedEmojiSetId: string | null = null;
-	if (rawEmojiSetId && isValidUuid(rawEmojiSetId)) {
-		const ownedEmojiSet = await db.query.emojiSets.findFirst({
-			where: and(eq(emojiSets.id, rawEmojiSetId), eq(emojiSets.ownerId, authorId)),
-			columns: { id: true }
-		});
-		if (!ownedEmojiSet) {
-			throw new Error("Collection d'emojis introuvable ou non autorisée.");
-		}
-		validatedEmojiSetId = ownedEmojiSet.id;
+		validatedAttachedPackId = ownedPack.id;
 	}
 
 	// Chargement du brouillon existant (si mise à jour)
@@ -252,8 +241,7 @@ export async function saveUserDraft(input: SavePostDraftInput): Promise<PostDraf
 
 		const hasContent =
 			Boolean(caption?.trim()) ||
-			Boolean(validatedIconSetId) ||
-			Boolean(validatedEmojiSetId) ||
+			Boolean(validatedAttachedPackId) ||
 			finalCarousel.some((i) => i.type !== 'text' || i.content.trim().length > 0);
 
 		if (!hasContent) {
@@ -278,8 +266,7 @@ export async function saveUserDraft(input: SavePostDraftInput): Promise<PostDraf
 					removedTags: cleanRemovedTags,
 					visibility,
 					groupId: validatedGroupId,
-					iconSetId: validatedIconSetId,
-					emojiSetId: validatedEmojiSetId,
+					attachedPackId: validatedAttachedPackId,
 					updatedAt: new Date()
 				})
 				.where(and(eq(postDrafts.id, existingDraft.id), eq(postDrafts.authorId, authorId)))
@@ -303,8 +290,7 @@ export async function saveUserDraft(input: SavePostDraftInput): Promise<PostDraf
 					removedTags: cleanRemovedTags,
 					visibility,
 					groupId: validatedGroupId,
-					iconSetId: validatedIconSetId,
-					emojiSetId: validatedEmojiSetId
+					attachedPackId: validatedAttachedPackId
 				})
 				.returning();
 			savedRow = created;

@@ -10,9 +10,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const body = await request.json();
 		const updated = await updateInstanceIconSettings({
 			allowedBuiltinIconPacks: body.allowedBuiltinIconPacks || ['lucide', 'original'],
-			allowedCustomIconSetIds: body.allowedCustomIconSetIds || [],
-			defaultIconPack: body.defaultIconPack || 'lucide',
-			defaultIconSetId: body.defaultIconSetId || null
+			defaultIconPack: body.defaultIconPack || 'lucide'
 		});
 
 		return json({ success: true, settings: updated });

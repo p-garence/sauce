@@ -4,7 +4,7 @@ import {
 	toggleUserFavoriteEmoji,
 	removeUserFavoriteEmoji,
 	setUserFavoriteEmojis
-} from '$lib/server/emojis';
+} from '$lib/server/emojiPreferences';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) {

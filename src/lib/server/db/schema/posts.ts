@@ -18,8 +18,7 @@ import {
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
-import { iconSets } from './icons';
-import { emojiSets } from './emojis';
+import { assetPacks } from './assetPacks';
 import { postTypeEnum, postVisibilityEnum, commentVisibilityEnum } from './enums';
 
 export const posts = pgTable(
@@ -32,8 +31,9 @@ export const posts = pgTable(
 		postType: postTypeEnum('post_type').notNull(),
 		content: text('content'),
 		mediaUrls: jsonb('media_urls'),
-		iconSetId: uuid('icon_set_id').references(() => iconSets.id, { onDelete: 'set null' }),
-		emojiSetId: uuid('emoji_set_id').references(() => emojiSets.id, { onDelete: 'set null' }),
+		attachedPackId: uuid('attached_pack_id').references(() => assetPacks.id, {
+			onDelete: 'set null'
+		}),
 		visibility: postVisibilityEnum('visibility').default('public').notNull(),
 		commentVisibility: commentVisibilityEnum('comment_visibility').default('inherit').notNull(),
 		groupId: text('group_id'),

@@ -26,10 +26,6 @@
 	</header>
 
 	<div class="page-body">
-		<AdminAppearance
-			instanceSettings={data.instanceSettings}
-			publishedIconSets={data.publishedIconSets}
-			publishedEmojiSets={data.publishedEmojiSets}
-		/>
+		<AdminAppearance instanceSettings={data.instanceSettings} />
 	</div>
 </div>

@@ -64,6 +64,14 @@ export type RssItemData = {
 	publishedAt: Date;
 };
 
+import type { AssetPackSummary } from '$lib/assets/types';
+
+export type AttachedAssetPack = AssetPackSummary & {
+	isSaved?: boolean;
+	isActive?: boolean;
+	isLiked?: boolean;
+};
+
 export type PostData = {
 	id: string;
 	author: {
@@ -84,10 +92,8 @@ export type PostData = {
 	isHidden: boolean;
 	likedAt?: Date;
 	visibility: PostVisibility;
-	iconSetId?: string | null;
-	emojiSetId?: string | null;
-	iconSet?: IconSet | null;
-	emojiSet?: EmojiSet | null;
+	attachedPackId?: string | null;
+	attachedPack?: AttachedAssetPack | null;
 	tags?: string[];
 	isSystem?: boolean;
 	rssItem?: RssItemData | null;
@@ -196,8 +202,7 @@ export interface PostDraftDetail {
 	removedTags: string[];
 	visibility: PostVisibility;
 	groupId: string | null;
-	iconSetId: string | null;
-	emojiSetId: string | null;
+	attachedPackId?: string | null;
 	createdAt: string;
 	updatedAt: string;
 }

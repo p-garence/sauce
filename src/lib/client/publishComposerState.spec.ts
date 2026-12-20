@@ -117,8 +117,7 @@ describe('PublishComposerState (store + IndexedDB)', () => {
 			removedTags: [],
 			visibility: 'private',
 			groupId: null,
-			iconSetId: null,
-			emojiSetId: null,
+			attachedPackId: null,
 			createdAt: '2026-12-05T10:00:00Z',
 			updatedAt: '2026-12-05T10:00:00Z'
 		});

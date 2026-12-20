@@ -7,6 +7,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireApiSession } from '$lib/server/auth';
+import { getPostById } from '$lib/server/posts';
 import { materializeRemotePublicPost, parseEphemeralFederatedPostId } from '$lib/server/federation';
 
 export const POST: RequestHandler = async ({ request, url }) => {
@@ -46,7 +47,11 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				{ status: 404 }
 			);
 		}
-		return json({ localPostId });
+		const materialized = await getPostById(localPostId);
+		return json({
+			localPostId,
+			attachedPackId: materialized?.attachedPackId ?? null
+		});
 	} catch (err) {
 		const message =
 			err instanceof Error ? err.message : 'Erreur lors de la matérialisation du post distant.';

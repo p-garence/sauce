@@ -4,6 +4,7 @@
  */
 
 import { browser } from '$app/environment';
+import type { AssetPackSummary } from '$lib/assets/types';
 import type { IconId, IconPack } from '$lib/icons/types';
 
 class IconThemeState {
@@ -113,6 +114,33 @@ class IconThemeState {
 			}
 		} else {
 			this.revertToDefault();
+		}
+	}
+
+	applyAssetPack(pack: AssetPackSummary<'icon'> | null) {
+		if (!pack) {
+			this.revertToDefault();
+			return;
+		}
+		this.applyServerIconSet({
+			id: pack.id,
+			name: pack.name,
+			icons: pack.payload?.icons || {},
+			fallback: pack.payload?.fallback || 'lucide'
+		});
+	}
+
+	async loadActiveFromServer() {
+		if (!browser) return;
+		try {
+			const res = await fetch('/api/asset-packs/icon/active');
+			if (!res.ok) return;
+			const data = (await res.json()) as { packs?: AssetPackSummary<'icon'>[] };
+			if (Array.isArray(data.packs) && data.packs.length > 0) {
+				this.applyAssetPack(data.packs[0]);
+			}
+		} catch (err) {
+			console.error('Erreur chargement pack d’icônes actif:', err);
 		}
 	}
 

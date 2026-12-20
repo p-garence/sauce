@@ -1,14 +1,6 @@
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
-import {
-	user,
-	posts,
-	messages,
-	chats,
-	chatParticipants,
-	inviteKeys,
-	iconSets,
-	emojiSets
-} from '../server/db/schema';
+import type { EmojiPackItem } from '$lib/assets/types';
+import { user, posts, messages, chats, chatParticipants, inviteKeys } from '../server/db/schema';
 
 export type User = InferSelectModel<typeof user>;
 export type NewUser = InferInsertModel<typeof user>;
@@ -18,7 +10,20 @@ export type ConsentLevel = User['consentLevel'];
 export type Post = InferSelectModel<typeof posts>;
 export type NewPost = InferInsertModel<typeof posts>;
 
-export type IconSet = InferSelectModel<typeof iconSets> & {
+export type EmojiItem = EmojiPackItem;
+
+export type IconSet = {
+	id: string;
+	ownerId: string;
+	name: string;
+	description: string | null;
+	icons: Record<string, string>;
+	fallback: string;
+	isPublished: boolean;
+	isDeletedByOwner: boolean;
+	isInstanceDefault: boolean;
+	createdAt: Date;
+	updatedAt: Date;
 	isSaved?: boolean;
 	isActive?: boolean;
 	owner?: {
@@ -28,9 +33,19 @@ export type IconSet = InferSelectModel<typeof iconSets> & {
 		image?: string | null;
 	} | null;
 };
-export type NewIconSet = InferInsertModel<typeof iconSets>;
 
-export type EmojiSet = InferSelectModel<typeof emojiSets> & {
+export type EmojiSet = {
+	id: string;
+	ownerId: string;
+	name: string;
+	description: string | null;
+	emojis: EmojiItem[];
+	favoriteEmojiIds: string[];
+	isPublished: boolean;
+	isDeletedByOwner: boolean;
+	isInstanceDefault: boolean;
+	createdAt: Date;
+	updatedAt: Date;
 	isSaved?: boolean;
 	isActive?: boolean;
 	owner?: {
@@ -40,8 +55,6 @@ export type EmojiSet = InferSelectModel<typeof emojiSets> & {
 		image: string | null;
 	} | null;
 };
-export type NewEmojiSet = InferInsertModel<typeof emojiSets>;
-export type { EmojiItem } from '../server/db/schema/emojis';
 
 export type Chat = InferSelectModel<typeof chats>;
 export type NewChat = InferInsertModel<typeof chats>;

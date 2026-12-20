@@ -13,9 +13,7 @@ import { chats, chatParticipants, messages, messageReactions } from './chats';
 import { follows, userBlocks, notifications, userInstanceConsents } from './social';
 import { tags, postTags } from './tags';
 import { stories, storyViews, storyLikes } from './stories';
-import { iconSets, userSavedIconSets } from './icons';
-import { emojiSets, userSavedEmojiSets } from './emojis';
-import { instanceSettings } from './instanceSettings';
+import { assetPacks, userAssetPacks } from './assetPacks';
 import { postDrafts } from './drafts';
 
 export const userRelations = relations(user, ({ one, many }) => ({
@@ -28,12 +26,8 @@ export const userRelations = relations(user, ({ one, many }) => ({
 	}),
 	invitedUsers: many(user, { relationName: 'invitations' }),
 	activeAlgo: one(algorithms, { fields: [user.activeFeedId], references: [algorithms.id] }),
-	activeIconSet: one(iconSets, { fields: [user.activeIconSetId], references: [iconSets.id] }),
-	activeEmojiSet: one(emojiSets, { fields: [user.activeEmojiSetId], references: [emojiSets.id] }),
-	ownedIconSets: many(iconSets),
-	savedIconSets: many(userSavedIconSets),
-	ownedEmojiSets: many(emojiSets),
-	savedEmojiSets: many(userSavedEmojiSets),
+	ownedAssetPacks: many(assetPacks),
+	userAssetPacks: many(userAssetPacks),
 	posts: many(posts),
 	consents: many(userInstanceConsents),
 	inviteKeysCreated: many(inviteKeys, { relationName: 'createdKeys' }),
@@ -59,8 +53,7 @@ export const userRelations = relations(user, ({ one, many }) => ({
 
 export const postsRelations = relations(posts, ({ one, many }) => ({
 	author: one(user, { fields: [posts.authorId], references: [user.id] }),
-	iconSet: one(iconSets, { fields: [posts.iconSetId], references: [iconSets.id] }),
-	emojiSet: one(emojiSets, { fields: [posts.emojiSetId], references: [emojiSets.id] }),
+	attachedPack: one(assetPacks, { fields: [posts.attachedPackId], references: [assetPacks.id] }),
 	comments: many(comments),
 	likes: many(postLikes),
 	hiddenBy: many(hiddenPosts),
@@ -205,37 +198,22 @@ export const userBlocksRelations = relations(userBlocks, ({ one }) => ({
 	})
 }));
 
-export const iconSetsRelations = relations(iconSets, ({ one, many }) => ({
-	owner: one(user, { fields: [iconSets.ownerId], references: [user.id] }),
-	savedBy: many(userSavedIconSets),
-	posts: many(posts)
-}));
-
-export const userSavedIconSetsRelations = relations(userSavedIconSets, ({ one }) => ({
-	user: one(user, { fields: [userSavedIconSets.userId], references: [user.id] }),
-	iconSet: one(iconSets, { fields: [userSavedIconSets.iconSetId], references: [iconSets.id] })
-}));
-
-export const emojiSetsRelations = relations(emojiSets, ({ one, many }) => ({
-	owner: one(user, { fields: [emojiSets.ownerId], references: [user.id] }),
-	savedBy: many(userSavedEmojiSets),
-	posts: many(posts)
-}));
-
-export const userSavedEmojiSetsRelations = relations(userSavedEmojiSets, ({ one }) => ({
-	user: one(user, { fields: [userSavedEmojiSets.userId], references: [user.id] }),
-	emojiSet: one(emojiSets, { fields: [userSavedEmojiSets.emojiSetId], references: [emojiSets.id] })
-}));
-
-export const instanceSettingsRelations = relations(instanceSettings, ({ one }) => ({
-	defaultIconSet: one(iconSets, {
-		fields: [instanceSettings.defaultIconSetId],
-		references: [iconSets.id]
+export const postDraftsRelations = relations(postDrafts, ({ one }) => ({
+	author: one(user, { fields: [postDrafts.authorId], references: [user.id] }),
+	attachedPack: one(assetPacks, {
+		fields: [postDrafts.attachedPackId],
+		references: [assetPacks.id]
 	})
 }));
 
-export const postDraftsRelations = relations(postDrafts, ({ one }) => ({
-	author: one(user, { fields: [postDrafts.authorId], references: [user.id] }),
-	iconSet: one(iconSets, { fields: [postDrafts.iconSetId], references: [iconSets.id] }),
-	emojiSet: one(emojiSets, { fields: [postDrafts.emojiSetId], references: [emojiSets.id] })
+export const assetPacksRelations = relations(assetPacks, ({ one, many }) => ({
+	owner: one(user, { fields: [assetPacks.ownerId], references: [user.id] }),
+	userStates: many(userAssetPacks),
+	posts: many(posts),
+	drafts: many(postDrafts)
+}));
+
+export const userAssetPacksRelations = relations(userAssetPacks, ({ one }) => ({
+	user: one(user, { fields: [userAssetPacks.userId], references: [user.id] }),
+	pack: one(assetPacks, { fields: [userAssetPacks.packId], references: [assetPacks.id] })
 }));

@@ -15,8 +15,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const explicitTags = parseTagsInput(formData.get('tags'));
 		const visibility = formData.get('visibility') as PostVisibility;
 		const groupId = (formData.get('groupId') as string)?.trim() || null;
-		const iconSetId = (formData.get('iconSetId') as string)?.trim() || null;
-		const emojiSetId = (formData.get('emojiSetId') as string)?.trim() || null;
+		const attachedPackId = (formData.get('attachedPackId') as string)?.trim() || null;
 		const draftId = (formData.get('draftId') as string)?.trim() || null;
 
 		const layoutJson = (formData.get('layout') as string) || '[]';
@@ -31,8 +30,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			groupId,
 			layout,
 			files: rawFiles,
-			iconSetId,
-			emojiSetId,
+			attachedPackId,
 			draftId
 		});
 

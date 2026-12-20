@@ -74,13 +74,37 @@
 			return;
 		}
 
-		fetch('/api/emoji-sets/active')
+		fetch('/api/asset-packs/emoji/active')
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
-				if (data) {
-					activeEmojiSets = data.activeSets || [];
-					allEmojis = data.emojis || [];
-					userFavoriteEmojis = data.favoriteEmojis || [];
+				if (data && Array.isArray(data.packs)) {
+					activeEmojiSets = data.packs.map(
+						(p: {
+							id: string;
+							ownerId: string;
+							name: string;
+							description: string | null;
+							payload?: { emojis?: EmojiItem[] };
+							isPublished: boolean;
+							isDeletedByOwner: boolean;
+							isInstanceDefault: boolean;
+							createdAt: string;
+							updatedAt: string;
+						}) => ({
+							id: p.id,
+							ownerId: p.ownerId,
+							name: p.name,
+							description: p.description,
+							emojis: p.payload?.emojis || [],
+							favoriteEmojiIds: [],
+							isPublished: p.isPublished,
+							isDeletedByOwner: p.isDeletedByOwner,
+							isInstanceDefault: p.isInstanceDefault,
+							createdAt: new Date(p.createdAt),
+							updatedAt: new Date(p.updatedAt)
+						})
+					);
+					allEmojis = activeEmojiSets.flatMap((s) => s.emojis || []);
 					emojiStore.registerEmojis(allEmojis);
 				}
 			})

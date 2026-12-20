@@ -16,6 +16,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
+	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '$lib/assets/types';
 	import type {
 		EmojiItem,
 		EmojiSet,
@@ -56,10 +57,8 @@
 		form?: { message?: string };
 		data: {
 			trendingTags?: TrendingTagItem[];
-			initialIconSet?: IconSet | null;
-			initialEmojiSet?: EmojiSet | null;
-			userOwnedIconSets?: IconSet[];
-			userOwnedEmojiSets?: EmojiSet[];
+			initialPack?: AssetPackSummary | null;
+			userOwnedAssetPacks?: AssetPackSummary[];
 			initialDrafts?: PostDraftSummary[];
 			sessionUser: { id: string; username?: string };
 		};
@@ -109,33 +108,85 @@
 			: page.data.instanceSettings?.privacySettings?.defaultPostVisibility || 'public'
 	);
 
+	function packToIconSet(pack: AssetPackSummary): IconSet {
+		const payload = pack.payload as IconPackPayload | undefined;
+		return {
+			id: pack.id,
+			ownerId: pack.ownerId,
+			owner: pack.owner ?? undefined,
+			name: pack.name,
+			description: pack.description,
+			icons: payload?.icons || {},
+			fallback: payload?.fallback || 'lucide',
+			isPublished: pack.isPublished,
+			isDeletedByOwner: pack.isDeletedByOwner,
+			isInstanceDefault: pack.isInstanceDefault,
+			createdAt: new Date(pack.createdAt),
+			updatedAt: new Date(pack.updatedAt)
+		};
+	}
+
+	function packToEmojiSet(pack: AssetPackSummary): EmojiSet {
+		const payload = pack.payload as EmojiPackPayload | undefined;
+		return {
+			id: pack.id,
+			ownerId: pack.ownerId,
+			owner: pack.owner ?? undefined,
+			name: pack.name,
+			description: pack.description,
+			emojis: Array.isArray(payload?.emojis) ? payload.emojis : [],
+			favoriteEmojiIds: [],
+			isPublished: pack.isPublished,
+			isDeletedByOwner: pack.isDeletedByOwner,
+			isInstanceDefault: pack.isInstanceDefault,
+			createdAt: new Date(pack.createdAt),
+			updatedAt: new Date(pack.updatedAt)
+		};
+	}
+
+	const mergedOwnedIconSets = $derived.by<IconSet[]>(() =>
+		(data.userOwnedAssetPacks || []).filter((p) => p.kind === 'icon').map(packToIconSet)
+	);
+
+	const mergedOwnedEmojiSets = $derived.by<EmojiSet[]>(() =>
+		(data.userOwnedAssetPacks || []).filter((p) => p.kind === 'emoji').map(packToEmojiSet)
+	);
+
 	// Synchronisation du pack d'icônes/émojis sélectionné avec le store
-	let attachedIconSet = $state<IconSet | null>(untrack(() => data.initialIconSet || null));
-	let attachedEmojiSet = $state<EmojiSet | null>(untrack(() => data.initialEmojiSet || null));
+	let attachedIconSet = $state<IconSet | null>(
+		untrack(() => (data.initialPack?.kind === 'icon' ? packToIconSet(data.initialPack) : null))
+	);
+	let attachedEmojiSet = $state<EmojiSet | null>(
+		untrack(() => (data.initialPack?.kind === 'emoji' ? packToEmojiSet(data.initialPack) : null))
+	);
 
 	function syncPacksFromStore() {
 		const iconId = publishComposer.attachedIconSetId;
 		attachedIconSet = iconId
-			? (data.userOwnedIconSets || []).find((s) => s.id === iconId) ||
-				(data.initialIconSet?.id === iconId ? data.initialIconSet : null)
+			? mergedOwnedIconSets.find((s) => s.id === iconId) ||
+				(data.initialPack?.kind === 'icon' && data.initialPack.id === iconId
+					? packToIconSet(data.initialPack)
+					: null)
 			: null;
 
 		const emojiId = publishComposer.attachedEmojiSetId;
 		attachedEmojiSet = emojiId
-			? (data.userOwnedEmojiSets || []).find((s) => s.id === emojiId) ||
-				(data.initialEmojiSet?.id === emojiId ? data.initialEmojiSet : null)
+			? mergedOwnedEmojiSets.find((s) => s.id === emojiId) ||
+				(data.initialPack?.kind === 'emoji' && data.initialPack.id === emojiId
+					? packToEmojiSet(data.initialPack)
+					: null)
 			: null;
 	}
 
 	onMount(async () => {
 		await publishComposer.initForUser(data.sessionUser.id, defaultVisibility);
 
-		if (data.initialIconSet) {
-			publishComposer.attachedIconSetId = data.initialIconSet.id;
+		if (data.initialPack?.kind === 'icon') {
+			publishComposer.attachedIconSetId = data.initialPack.id;
 			publishComposer.attachedEmojiSetId = null;
 			publishComposer.schedulePersist(true);
-		} else if (data.initialEmojiSet) {
-			publishComposer.attachedEmojiSetId = data.initialEmojiSet.id;
+		} else if (data.initialPack?.kind === 'emoji') {
+			publishComposer.attachedEmojiSetId = data.initialPack.id;
 			publishComposer.attachedIconSetId = null;
 			publishComposer.schedulePersist(true);
 		}
@@ -269,8 +320,7 @@
 			if (publishComposer.visibility === 'group' && publishComposer.groupId) {
 				formData.set('groupId', publishComposer.groupId);
 			}
-			formData.set('iconSetId', attachedIconSet?.id || '');
-			formData.set('emojiSetId', attachedEmojiSet?.id || '');
+			formData.set('attachedPackId', attachedIconSet?.id || attachedEmojiSet?.id || '');
 			formData.set('customTags', JSON.stringify(publishComposer.customTags));
 			formData.set('removedTags', JSON.stringify(publishComposer.removedTags));
 			formData.set('layout', JSON.stringify(layout));
@@ -427,8 +477,7 @@
 				}
 
 				formData.set('caption', publishComposer.caption);
-				formData.set('iconSetId', attachedIconSet?.id || '');
-				formData.set('emojiSetId', attachedEmojiSet?.id || '');
+				formData.set('attachedPackId', attachedIconSet?.id || attachedEmojiSet?.id || '');
 				formData.set('draftId', publishComposer.activeDraftId || '');
 
 				formData.set('visibility', publishComposer.visibility);
@@ -551,8 +600,8 @@
 			<AttachedAssetPicker
 				bind:attachedIconSet
 				bind:attachedEmojiSet
-				userOwnedIconSets={data.userOwnedIconSets || []}
-				userOwnedEmojiSets={data.userOwnedEmojiSets || []}
+				userOwnedIconSets={mergedOwnedIconSets}
+				userOwnedEmojiSets={mergedOwnedEmojiSets}
 			/>
 
 			<PostTagsEditor

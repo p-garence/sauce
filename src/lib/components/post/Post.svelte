@@ -251,19 +251,10 @@
 			{/if}
 		{/if}
 
-		{#if post.iconSet}
+		{#if post.attachedPack}
 			<AssetPostCard
-				type="icon_set"
-				asset={post.iconSet}
-				authorUsername={post.author.username}
-				postAuthorId={post.author.id}
-			/>
-		{/if}
-
-		{#if post.emojiSet}
-			<AssetPostCard
-				type="emoji_set"
-				asset={post.emojiSet}
+				pack={post.attachedPack}
+				postId={post.id}
 				authorUsername={post.author.username}
 				postAuthorId={post.author.id}
 			/>

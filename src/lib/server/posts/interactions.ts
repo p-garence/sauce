@@ -344,12 +344,7 @@ export async function getPostForEditing(postId: string) {
 	return db.query.posts.findFirst({
 		where: eq(posts.id, postId),
 		with: {
-			iconSet: {
-				with: {
-					owner: { columns: { id: true, username: true, name: true, image: true } }
-				}
-			},
-			emojiSet: {
+			attachedPack: {
 				with: {
 					owner: { columns: { id: true, username: true, name: true, image: true } }
 				}

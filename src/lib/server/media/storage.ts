@@ -6,15 +6,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '$lib/server/db';
-import {
-	user,
-	posts,
-	stories,
-	messages,
-	iconSets,
-	emojiSets,
-	postDrafts
-} from '$lib/server/db/schema';
+import { user, posts, stories, messages, postDrafts } from '$lib/server/db/schema';
 import { eq, isNotNull, and } from 'drizzle-orm';
 import type {
 	CarouselItem,
@@ -27,6 +19,8 @@ import type {
 	UserMediaUsage
 } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { listUserAssetPacksForStorage } from '$lib/server/assetPacks';
+import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
 import { UPLOAD_DIR } from './config';
 import { getMediaFileSize } from './processing';
 
@@ -242,53 +236,39 @@ export async function getUserMediaUsage(userId: string): Promise<UserMediaUsage>
 		});
 	}
 
-	// Récupération des packs d'icônes personnalisés créés par l'utilisateur
-	const userIconSets = await db.query.iconSets.findMany({
-		where: eq(iconSets.ownerId, userId),
-		orderBy: (table, { desc }) => [desc(table.createdAt)]
-	});
-
+	// Récupération des packs unifiés (asset_packs : icônes, émojis et futurs types)
 	const mediaIconSets: UserMediaIconSetItem[] = [];
-	for (const set of userIconSets) {
-		const iconsMap = (set.icons as Record<string, string>) || {};
-		const iconUrls = Object.values(iconsMap);
-		let setSizeBytes = 0;
-		for (const url of iconUrls) {
-			setSizeBytes += await getMediaFileSize(url);
-		}
-		totalUserBytes += setSizeBytes;
-		mediaIconSets.push({
-			id: set.id,
-			name: set.name,
-			iconCount: iconUrls.length,
-			totalSizeBytes: setSizeBytes,
-			createdAt: set.createdAt
-		});
-	}
-
-	// Récupération des sets d'emojis créés par l'utilisateur
-	const userCustomEmojiSets = await db.query.emojiSets.findMany({
-		where: eq(emojiSets.ownerId, userId),
-		orderBy: (table, { desc }) => [desc(table.createdAt)]
-	});
-
 	const mediaEmojiSets: UserMediaEmojiSetItem[] = [];
-	for (const set of userCustomEmojiSets) {
-		const emojiList = (set.emojis as Array<{ url: string }>) || [];
-		let setSizeBytes = 0;
-		for (const em of emojiList) {
-			if (em.url) {
-				setSizeBytes += await getMediaFileSize(em.url);
-			}
+	const unifiedPacks = await listUserAssetPacksForStorage(userId).catch(() => []);
+
+	for (const pack of unifiedPacks) {
+		if (!isAssetPackKind(pack.kind)) continue;
+
+		const cfg = getAssetPackConfig(pack.kind);
+		const mediaUrls = cfg.extractMediaUrls(pack.payload as never);
+		let packSizeBytes = 0;
+		for (const url of mediaUrls) {
+			packSizeBytes += await getMediaFileSize(url);
 		}
-		totalUserBytes += setSizeBytes;
-		mediaEmojiSets.push({
-			id: set.id,
-			name: set.name,
-			emojiCount: emojiList.length,
-			totalSizeBytes: setSizeBytes,
-			createdAt: set.createdAt
-		});
+		totalUserBytes += packSizeBytes;
+
+		if (pack.kind === 'icon') {
+			mediaIconSets.push({
+				id: pack.id,
+				name: pack.name,
+				iconCount: cfg.countItems(pack.payload as never),
+				totalSizeBytes: packSizeBytes,
+				createdAt: pack.createdAt
+			});
+		} else if (pack.kind === 'emoji') {
+			mediaEmojiSets.push({
+				id: pack.id,
+				name: pack.name,
+				emojiCount: cfg.countItems(pack.payload as never),
+				totalSizeBytes: packSizeBytes,
+				createdAt: pack.createdAt
+			});
+		}
 	}
 
 	return {
