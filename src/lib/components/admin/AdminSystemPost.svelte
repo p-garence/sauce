@@ -118,7 +118,8 @@
 			url: URL.createObjectURL(croppedFile),
 			file: croppedFile,
 			videoCrop: null,
-			videoTrim: null
+			videoTrim: null,
+			videoMuted: false
 		};
 
 		if (items.length === 1 && items[0].type === 'text' && items[0].text.trim() === '') {
@@ -138,7 +139,8 @@
 		items[videoCropIndex] = {
 			...items[videoCropIndex],
 			videoCrop: result.crop,
-			videoTrim: result.trim
+			videoTrim: result.trim,
+			videoMuted: result.muted
 		};
 		videoCropIndex = null;
 	}
@@ -350,7 +352,8 @@
 					return {
 						type: 'media',
 						videoCrop: item.videoCrop ?? null,
-						videoTrim: item.videoTrim ?? null
+						videoTrim: item.videoTrim ?? null,
+						videoMuted: Boolean(item.videoMuted)
 					};
 				});
 
@@ -550,6 +553,7 @@
 	videoUrl={videoCropItem?.url || ''}
 	initialCrop={videoCropItem?.videoCrop ?? null}
 	initialTrim={videoCropItem?.videoTrim ?? null}
+	initialMuted={Boolean(videoCropItem?.videoMuted)}
 	onCancel={() => (videoCropIndex = null)}
 	onApply={handleApplyVideoEdit}
 />

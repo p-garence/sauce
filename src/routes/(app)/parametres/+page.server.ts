@@ -13,7 +13,7 @@ import { bulkUpdateVisibility, makePostsConnections, makePostsPrivate } from '$l
 import { getUserMediaUsage } from '$lib/server/media';
 import { getTrendingTags } from '$lib/server/tags';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { countRevokedExternalComments } from '$lib/server/federation';
+import { countRevokedExternalComments, getMemberInstanceOverview } from '$lib/server/federation';
 import {
 	generateUserInviteKey,
 	getUserInviteKeys,
@@ -28,7 +28,7 @@ import {
 import type { PostVisibility } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ parent }) => {
+export const load: PageServerLoad = async ({ parent, url }) => {
 	const { sessionUser, userGroups } = await parent();
 	if (!sessionUser) throw redirect(302, '/login');
 
@@ -47,6 +47,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 		sessionUser.id
 	);
 	const blockedUsers = await getBlockedUsersList(sessionUser.id);
+	const instanceOverview = await getMemberInstanceOverview(url.origin);
 
 	return {
 		user: sessionUser,
@@ -56,6 +57,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 		mediaUsage,
 		trendingTags,
 		blockedUsers,
+		instanceOverview,
 		revokedExternalCommentsCount: await countRevokedExternalComments(sessionUser.id)
 	};
 };

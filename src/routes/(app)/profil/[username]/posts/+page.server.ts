@@ -25,6 +25,7 @@ export const load: PageServerLoad = async ({ request, params, url }) => {
 	}
 
 	const sortMode = (url.searchParams.get('sort') as PostSortMode) || 'chrono';
+	const startFromPostId = url.searchParams.get('post');
 
 	const settings = await getInstanceSettings();
 	const result = await getProfilePosts(
@@ -33,7 +34,7 @@ export const load: PageServerLoad = async ({ request, params, url }) => {
 		settings.performanceSettings.postsPerScroll,
 		null,
 		sortMode,
-		{ fallbackOrigin: url.origin }
+		{ fallbackOrigin: url.origin, startFromPostId }
 	);
 
 	return {

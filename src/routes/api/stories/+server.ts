@@ -37,6 +37,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			? Number(formData.get('customHours'))
 			: undefined;
 		const isArchived = formData.get('isArchived') !== 'false';
+		const videoMuted = formData.get('videoMuted') === 'true';
 		const rawVideoCrop = formData.get('videoCrop');
 		const rawVideoTrim = formData.get('videoTrim');
 		let videoCrop = null;
@@ -66,7 +67,8 @@ export const POST: RequestHandler = async ({ request }) => {
 			customHours,
 			isArchived,
 			videoCrop,
-			videoTrim
+			videoTrim,
+			videoMuted
 		});
 
 		return json({ success: true, story });

@@ -677,6 +677,7 @@
 	videoUrl={postEditor.videoCropItem?.url || ''}
 	initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
 	initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
+	initialMuted={Boolean(postEditor.videoCropItem?.videoMuted)}
 	onCancel={postEditor.closeVideoCrop}
 	onApply={postEditor.handleApplyVideoEdit}
 />

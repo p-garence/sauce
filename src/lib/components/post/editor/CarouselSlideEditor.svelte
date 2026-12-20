@@ -64,7 +64,15 @@
 				`${formatShortTime(item.videoTrim.start)} – ${formatShortTime(item.videoTrim.end)}`
 			);
 		}
+		if (item.videoMuted) parts.push('Son coupé');
 		return parts.join(' · ');
+	});
+
+	$effect(() => {
+		if (item.type === 'video' && item.videoMuted) {
+			isPreviewMuted = true;
+			if (previewVideoEl) previewVideoEl.muted = true;
+		}
 	});
 
 	function handleEmojiSelect(emoji: EmojiItem) {
@@ -117,6 +125,9 @@
 	function togglePreviewMute(e: MouseEvent) {
 		e.stopPropagation();
 		isPreviewMuted = !isPreviewMuted;
+		if (item.type === 'video' && item.file) {
+			item.videoMuted = isPreviewMuted;
+		}
 		if (previewVideoEl) {
 			previewVideoEl.muted = isPreviewMuted;
 		}

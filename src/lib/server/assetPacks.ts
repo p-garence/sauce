@@ -539,7 +539,7 @@ export async function toggleLikeAssetPack(
 		throw new AssetPackError('Pack introuvable.', 404);
 	}
 
-	return await db.transaction(async (tx) => {
+	const result = await db.transaction(async (tx) => {
 		const existing = await tx.query.userAssetPacks.findFirst({
 			where: and(eq(userAssetPacks.userId, userId), eq(userAssetPacks.packId, packId))
 		});
@@ -572,6 +572,20 @@ export async function toggleLikeAssetPack(
 			likesCount: updated?.likesCount ?? 0
 		};
 	});
+
+	if (pack.sourceDomain && pack.remotePackId) {
+		const { sendFederatedAssetPackLikeEvent } =
+			await import('$lib/server/federation/storyDelivery');
+		void sendFederatedAssetPackLikeEvent({
+			packId: pack.id,
+			actorUserId: userId,
+			liked: result.isLiked
+		}).catch((err) => {
+			console.warn('[AssetPacks] Erreur propagation AssetPackLike fédéré :', err);
+		});
+	}
+
+	return result;
 }
 
 /**

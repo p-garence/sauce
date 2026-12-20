@@ -137,4 +137,52 @@ describe('videoCrop & videoTrim helpers', () => {
 			await fs.rm(tmpDir, { recursive: true, force: true });
 		}
 	}, 20000);
+
+	it('supprime réellement la piste audio avec FFmpeg lorsque videoMuted est activé', async () => {
+		const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sauce-video-mute-'));
+		const inputPath = path.join(tmpDir, 'input_with_audio.mp4');
+		const outputPath = path.join(tmpDir, 'output_muted.mp4');
+
+		try {
+			// Génère une vidéo 160x120 de 1.0s AVEC une piste audio sinusoïdale 440Hz
+			await execFileAsync('ffmpeg', [
+				'-f',
+				'lavfi',
+				'-i',
+				'color=c=red:s=160x120:d=1.0:r=15',
+				'-f',
+				'lavfi',
+				'-i',
+				'sine=frequency=440:duration=1.0',
+				'-c:v',
+				'libx264',
+				'-c:a',
+				'aac',
+				'-pix_fmt',
+				'yuv420p',
+				'-shortest',
+				'-y',
+				inputPath
+			]);
+
+			await compressVideo(inputPath, outputPath, { videoMuted: true });
+
+			const { stdout } = await execFileAsync('ffprobe', [
+				'-v',
+				'error',
+				'-select_streams',
+				'a',
+				'-show_entries',
+				'stream=codec_type',
+				'-of',
+				'json',
+				outputPath
+			]);
+
+			const probed = JSON.parse(stdout) as { streams: Array<{ codec_type: string }> };
+			expect(probed.streams).toHaveLength(0);
+		} finally {
+			await fs.rm(tmpDir, { recursive: true, force: true });
+		}
+	}, 20000);
 });

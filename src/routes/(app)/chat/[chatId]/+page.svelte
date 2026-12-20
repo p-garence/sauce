@@ -801,7 +801,6 @@
 			bind:this={inputBarRef}
 			chatId={data.chatId}
 			isEncrypted={data.isEncrypted}
-			disableAttachments={data.isRemoteDirect}
 			{encryptionKey}
 			bind:selectedFile
 			bind:selectedFilePreview

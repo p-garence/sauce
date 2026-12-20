@@ -43,6 +43,7 @@ export const posts = pgTable(
 		sourceDomain: varchar('source_domain', { length: 255 }),
 		remotePostId: varchar('remote_post_id', { length: 255 }),
 		originalUrl: varchar('original_url', { length: 512 }),
+		importedOriginKey: varchar('imported_origin_key', { length: 255 }),
 		likesCount: integer('likes_count').default(0).notNull(),
 		commentsCount: integer('comments_count').default(0).notNull(),
 		createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -57,6 +58,7 @@ export const posts = pgTable(
 		index('posts_visibility_idx').on(t.visibility),
 		index('posts_created_at_id_idx').on(t.createdAt.desc(), t.id.desc()),
 		index('posts_author_created_id_idx').on(t.authorId, t.createdAt.desc(), t.id.desc()),
+		uniqueIndex('posts_author_imported_origin_uidx').on(t.authorId, t.importedOriginKey),
 		index('posts_likes_id_idx').on(t.likesCount.desc(), t.id.desc()),
 		uniqueIndex('posts_source_remote_uidx').on(t.sourceDomain, t.remotePostId)
 	]

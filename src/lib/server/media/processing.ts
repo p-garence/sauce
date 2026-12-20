@@ -17,6 +17,7 @@ import { buildVideoFilterGraph, buildVideoTrimArgs } from './videoCrop';
 export interface CompressVideoOptions {
 	videoCrop?: VideoCropRect | null;
 	videoTrim?: VideoTrimRange | null;
+	videoMuted?: boolean;
 }
 
 /**
@@ -34,6 +35,8 @@ export function compressVideo(
 		const videoFilter = buildVideoFilterGraph(options?.videoCrop);
 		const trimArgs = buildVideoTrimArgs(options?.videoTrim);
 
+		const audioArgs = options?.videoMuted ? ['-an'] : ['-acodec', 'aac'];
+
 		// Arguments standards pour le web (compatibilité universelle, plafond 720p/1280px et encodage rapide)
 		const args = [
 			...trimArgs.preInput,
@@ -48,8 +51,7 @@ export function compressVideo(
 			'28', // Compression: 0-51 (28 est un bon compromis poids/qualité)
 			'-preset',
 			'veryfast',
-			'-acodec',
-			'aac',
+			...audioArgs,
 			'-pix_fmt',
 			'yuv420p', // Crucial pour la compatibilité Safari / iOS
 			'-movflags',
@@ -129,6 +131,7 @@ export function extractVideoPoster(inputPath: string, outputPath: string): Promi
 export interface SaveUploadedFileOptions {
 	videoCrop?: VideoCropRect | null;
 	videoTrim?: VideoTrimRange | null;
+	videoMuted?: boolean;
 }
 
 /**
@@ -169,7 +172,8 @@ export async function saveUploadedFile(
 			// 2. Compresser (et recadrer / couper si demandé) avec FFmpeg
 			await compressVideo(tempFilePath, finalFilePath, {
 				videoCrop: options?.videoCrop,
-				videoTrim: options?.videoTrim
+				videoTrim: options?.videoTrim,
+				videoMuted: options?.videoMuted
 			});
 			// 3. Extraire une vignette poster WebP
 			await extractVideoPoster(finalFilePath, posterFilePath).catch((err) => {

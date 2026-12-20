@@ -4,8 +4,23 @@
  */
 
 import { db } from '$lib/server/db';
-import { userGroups, userGroupMembers, posts, stories } from '$lib/server/db/schema';
-import { and, eq, sql } from 'drizzle-orm';
+import {
+	userGroups,
+	userGroupMembers,
+	posts,
+	stories,
+	user as userTable
+} from '$lib/server/db/schema';
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import {
+	deliverPostDeleteToRemoteFollowers,
+	deliverPostUpsertToRemoteFollowers,
+	getRemoteGroupRecipientsByDomain
+} from '$lib/server/federation/postDelivery';
+import {
+	deliverStoryDeleteToRemoteFollowers,
+	deliverStoryUpsertToRemoteFollowers
+} from '$lib/server/federation/storyDelivery';
 import type { UserGroup } from '$lib/types';
 
 export interface CreateGroupInput {
@@ -108,9 +123,105 @@ export async function updateUserGroup(input: UpdateGroupInput) {
 }
 
 /**
- * Supprime un groupe en basculant au préalable les publications et stories associées en visibilité privée.
+ * Synchronise la visibilité des posts et stories actives d'un groupe vers un domaine distant
+ * après l'ajout ou le retrait d'un membre distant.
+ */
+async function syncFederatedGroupAccessForDomain(
+	groupId: string,
+	ownerId: string,
+	targetDomain: string
+): Promise<void> {
+	const now = new Date();
+	const [recipientsByDomain, groupPosts, activeGroupStories] = await Promise.all([
+		getRemoteGroupRecipientsByDomain(groupId),
+		db
+			.select({ id: posts.id })
+			.from(posts)
+			.where(
+				and(
+					eq(posts.authorId, ownerId),
+					eq(posts.groupId, groupId),
+					eq(posts.visibility, 'group'),
+					isNull(posts.sourceDomain)
+				)
+			)
+			.orderBy(desc(posts.createdAt))
+			.limit(50),
+		db
+			.select({ id: stories.id })
+			.from(stories)
+			.where(
+				and(
+					eq(stories.authorId, ownerId),
+					eq(stories.groupId, groupId),
+					eq(stories.visibility, 'group'),
+					isNull(stories.sourceDomain),
+					gt(stories.expiresAt, now)
+				)
+			)
+	]);
+
+	const remainingRecipients = recipientsByDomain.get(targetDomain) ?? [];
+
+	if (remainingRecipients.length > 0) {
+		await Promise.all([
+			...groupPosts.map((p) => deliverPostUpsertToRemoteFollowers(p.id).catch(() => {})),
+			...activeGroupStories.map((s) => deliverStoryUpsertToRemoteFollowers(s.id).catch(() => {}))
+		]);
+	} else {
+		await Promise.all([
+			...groupPosts.map((p) =>
+				deliverPostDeleteToRemoteFollowers({
+					postId: p.id,
+					authorId: ownerId,
+					extraTargetDomains: [targetDomain]
+				}).catch(() => {})
+			),
+			...activeGroupStories.map((s) =>
+				deliverStoryDeleteToRemoteFollowers({
+					storyId: s.id,
+					authorId: ownerId,
+					extraTargetDomains: [targetDomain]
+				}).catch(() => {})
+			)
+		]);
+	}
+}
+
+/**
+ * Supprime un groupe en basculant au préalable les publications et stories associées en visibilité privée,
+ * et révoque les copies déjà livrées aux instances distantes.
  */
 export async function deleteUserGroup(groupId: string, ownerId: string) {
+	const now = new Date();
+	const [recipientsByDomain, groupPosts, activeGroupStories] = await Promise.all([
+		getRemoteGroupRecipientsByDomain(groupId),
+		db
+			.select({ id: posts.id })
+			.from(posts)
+			.where(
+				and(
+					eq(posts.authorId, ownerId),
+					eq(posts.groupId, groupId),
+					eq(posts.visibility, 'group'),
+					isNull(posts.sourceDomain)
+				)
+			),
+		db
+			.select({ id: stories.id })
+			.from(stories)
+			.where(
+				and(
+					eq(stories.authorId, ownerId),
+					eq(stories.groupId, groupId),
+					eq(stories.visibility, 'group'),
+					isNull(stories.sourceDomain),
+					gt(stories.expiresAt, now)
+				)
+			)
+	]);
+	const affectedDomains = Array.from(recipientsByDomain.keys());
+
 	// 1. Bascule sécurisée des posts et stories associés en privé
 	await db
 		.update(posts)
@@ -130,6 +241,25 @@ export async function deleteUserGroup(groupId: string, ownerId: string) {
 
 	if (!deleted) {
 		throw new Error('Groupe introuvable ou non autorisé');
+	}
+
+	if (affectedDomains.length > 0) {
+		void Promise.all([
+			...groupPosts.map((p) =>
+				deliverPostDeleteToRemoteFollowers({
+					postId: p.id,
+					authorId: ownerId,
+					extraTargetDomains: affectedDomains
+				}).catch(() => {})
+			),
+			...activeGroupStories.map((s) =>
+				deliverStoryDeleteToRemoteFollowers({
+					storyId: s.id,
+					authorId: ownerId,
+					extraTargetDomains: affectedDomains
+				}).catch(() => {})
+			)
+		]);
 	}
 
 	return deleted;
@@ -152,7 +282,7 @@ export async function getUserGroupMemberships(
 }
 
 /**
- * Ajoute un membre à un groupe.
+ * Ajoute un membre à un groupe et synchronise l'accès fédéré si l'utilisateur est distant.
  */
 export async function addGroupMember(groupId: string, ownerId: string, targetUserId: string) {
 	const group = await getUserGroupById(groupId, ownerId);
@@ -161,10 +291,22 @@ export async function addGroupMember(groupId: string, ownerId: string, targetUse
 	}
 
 	await db.insert(userGroupMembers).values({ groupId, userId: targetUserId }).onConflictDoNothing();
+
+	const [targetUser] = await db
+		.select({ isRemote: userTable.isRemote, homeDomain: userTable.homeDomain })
+		.from(userTable)
+		.where(eq(userTable.id, targetUserId))
+		.limit(1);
+
+	if (targetUser?.isRemote && targetUser.homeDomain) {
+		void syncFederatedGroupAccessForDomain(groupId, ownerId, targetUser.homeDomain).catch((err) => {
+			console.warn('[Groups] Erreur synchro fédérée (ajout membre) :', err);
+		});
+	}
 }
 
 /**
- * Retire un membre d'un groupe.
+ * Retire un membre d'un groupe et révoque ses accès fédérés si l'utilisateur est distant.
  */
 export async function removeGroupMember(groupId: string, ownerId: string, targetUserId: string) {
 	const group = await getUserGroupById(groupId, ownerId);
@@ -172,7 +314,19 @@ export async function removeGroupMember(groupId: string, ownerId: string, target
 		throw new Error('Groupe introuvable ou non autorisé');
 	}
 
+	const [targetUser] = await db
+		.select({ isRemote: userTable.isRemote, homeDomain: userTable.homeDomain })
+		.from(userTable)
+		.where(eq(userTable.id, targetUserId))
+		.limit(1);
+
 	await db
 		.delete(userGroupMembers)
 		.where(and(eq(userGroupMembers.groupId, groupId), eq(userGroupMembers.userId, targetUserId)));
+
+	if (targetUser?.isRemote && targetUser.homeDomain) {
+		void syncFederatedGroupAccessForDomain(groupId, ownerId, targetUser.homeDomain).catch((err) => {
+			console.warn('[Groups] Erreur révocation fédérée (retrait membre) :', err);
+		});
+	}
 }

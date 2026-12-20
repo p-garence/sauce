@@ -9,6 +9,7 @@ import { stories, storyViews, storyLikes, user as userTable, follows } from '$li
 import { eq, and, desc, sql } from 'drizzle-orm';
 import { assertCanSeeStory } from '$lib/server/permissions';
 import { sendNotification, removeUnreadNotification } from '$lib/server/notifications';
+import { sendFederatedStoryLikeEvent } from '$lib/server/federation/storyDelivery';
 import { getOrCreateDirectChat, sendChatMessage, assertCanSendChatMessage } from '$lib/server/chat';
 import { formatStoryReplyContent } from '$lib/stories';
 
@@ -92,14 +93,24 @@ export async function toggleStoryLike(
 				likesCount = updated.likesCount;
 			}
 
-			// Notification à l'auteur de la story (si ce n'est pas soi-même)
-			if (!isAuthor) {
+			// Notification à l'auteur local de la story (ou propagation fédérée si story distante)
+			if (!isAuthor && !targetStory.sourceDomain) {
 				await sendNotification({
 					recipientId: targetStory.authorId,
 					actorId: userId,
 					type: 'like',
 					entityId: storyId,
 					content: 'a aimé votre story'
+				});
+			}
+
+			if (targetStory.sourceDomain && targetStory.remoteStoryId) {
+				void sendFederatedStoryLikeEvent({
+					storyId,
+					actorUserId: userId,
+					liked: true
+				}).catch((err) => {
+					console.warn('[Stories] Erreur propagation StoryLike (like) :', err);
 				});
 			}
 		}
@@ -126,11 +137,23 @@ export async function toggleStoryLike(
 				likesCount = updated.likesCount;
 			}
 
-			await removeUnreadNotification({
-				actorId: userId,
-				entityId: storyId,
-				type: 'like'
-			});
+			if (!targetStory.sourceDomain) {
+				await removeUnreadNotification({
+					actorId: userId,
+					entityId: storyId,
+					type: 'like'
+				});
+			}
+
+			if (targetStory.sourceDomain && targetStory.remoteStoryId) {
+				void sendFederatedStoryLikeEvent({
+					storyId,
+					actorUserId: userId,
+					liked: false
+				}).catch((err) => {
+					console.warn('[Stories] Erreur propagation StoryLike (unlike) :', err);
+				});
+			}
 		}
 
 		return {

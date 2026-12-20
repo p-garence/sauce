@@ -5,7 +5,7 @@
 
 import { desc, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { assetPacks, instances } from '$lib/server/db/schema';
+import { assetPacks, chats, instances, stories } from '$lib/server/db/schema';
 import type { TrustLevel } from '$lib/server/db/schema/enums';
 import { assertLocalFederationEnabled } from './cacheConfig';
 import { verifyFederationSignature } from './crypto';
@@ -382,6 +382,14 @@ export async function blockFederatedInstance(params: {
 		db
 			.delete(assetPacks)
 			.where(eq(assetPacks.sourceDomain, existing.domain))
+			.catch(() => {}),
+		db
+			.delete(stories)
+			.where(eq(stories.sourceDomain, existing.domain))
+			.catch(() => {}),
+		db
+			.delete(chats)
+			.where(eq(chats.hostDomain, existing.domain))
 			.catch(() => {})
 	]);
 

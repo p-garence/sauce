@@ -17,14 +17,17 @@ export const load: PageServerLoad = async ({ params, parent, url }) => {
 		throw error(403, 'Accès refusé : les publications aimées sont privées.');
 	}
 
+	const sortMode = (url.searchParams.get('sort') as PostSortMode) || 'chrono';
+	const startFromPostId = url.searchParams.get('post');
+
 	const settings = await getInstanceSettings();
 	const result = await getLikedPosts(
 		sessionUser.id,
 		targetUser.id,
-		settings.performanceSettings.postsPerScroll
+		settings.performanceSettings.postsPerScroll,
+		null,
+		{ startFromPostId }
 	);
-
-	const sortMode = (url.searchParams.get('sort') as PostSortMode) || 'chrono';
 
 	return {
 		profile: {

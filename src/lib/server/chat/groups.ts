@@ -8,6 +8,13 @@ import { chats, chatParticipants, user as userTable } from '$lib/server/db/schem
 import { eq, and, inArray } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import { isBlockedBidirectional } from '$lib/server/permissions';
+import {
+	broadcastGroupChatSync,
+	buildUserFederationHandle,
+	isRemotelyHostedGroupChat,
+	sendFederatedGroupAdminAction,
+	sendFederatedGroupLeave
+} from '$lib/server/federation/groupChat';
 import { getMessagePermission } from './conversations';
 
 async function assertGroupAdmin(chatId: string, callerId: string): Promise<void> {
@@ -48,7 +55,7 @@ export async function createGroupChat(
 
 	if (participantStatuses.length === 0) throw error(400, 'Aucun utilisateur valide trouvé');
 
-	return await db.transaction(async (tx) => {
+	const chatId = await db.transaction(async (tx) => {
 		const [newChat] = await tx
 			.insert(chats)
 			.values({ type: 'group', name: name.trim(), isEncrypted })
@@ -70,6 +77,12 @@ export async function createGroupChat(
 
 		return newChat.id;
 	});
+
+	void broadcastGroupChatSync(chatId).catch((err) =>
+		console.warn('[Federation] Erreur broadcastGroupChatSync (create):', err)
+	);
+
+	return chatId;
 }
 
 /**
@@ -84,10 +97,24 @@ export async function updateGroupInfo(
 ): Promise<void> {
 	await assertGroupAdmin(chatId, userId);
 
+	const chat = await db.query.chats.findFirst({ where: eq(chats.id, chatId) });
+
 	await db
 		.update(chats)
 		.set({ name, description, adminOnlyMessaging: adminOnly })
 		.where(eq(chats.id, chatId));
+
+	if (chat && isRemotelyHostedGroupChat(chat)) {
+		void sendFederatedGroupAdminAction({
+			chatId,
+			actorUserId: userId,
+			action: { type: 'updateInfo', name, description, adminOnlyMessaging: adminOnly }
+		}).catch((err) => console.warn('[Federation] Erreur updateInfo admin distant:', err));
+	} else {
+		void broadcastGroupChatSync(chatId).catch((err) =>
+			console.warn('[Federation] Erreur broadcastGroupChatSync (updateInfo):', err)
+		);
+	}
 }
 
 /**
@@ -106,6 +133,8 @@ export async function addGroupMember(
 	});
 	if (!userToAdd) throw error(404, 'Utilisateur introuvable');
 
+	const chat = await db.query.chats.findFirst({ where: eq(chats.id, chatId) });
+
 	try {
 		await db.insert(chatParticipants).values({
 			chatId,
@@ -115,6 +144,21 @@ export async function addGroupMember(
 		});
 	} catch {
 		throw error(400, 'Cet utilisateur est déjà dans le groupe');
+	}
+
+	if (chat && isRemotelyHostedGroupChat(chat)) {
+		const targetHandle = buildUserFederationHandle(userToAdd);
+		if (targetHandle) {
+			void sendFederatedGroupAdminAction({
+				chatId,
+				actorUserId: callerId,
+				action: { type: 'addMember', targetHandle, makeAdmin }
+			}).catch((err) => console.warn('[Federation] Erreur addMember admin distant:', err));
+		}
+	} else {
+		void broadcastGroupChatSync(chatId).catch((err) =>
+			console.warn('[Federation] Erreur broadcastGroupChatSync (addMember):', err)
+		);
 	}
 }
 
@@ -136,10 +180,33 @@ export async function toggleGroupAdmin(
 		if (admins.length <= 1) throw error(400, 'Vous êtes le dernier administrateur');
 	}
 
+	const [chat, targetUser] = await Promise.all([
+		db.query.chats.findFirst({ where: eq(chats.id, chatId) }),
+		db.query.user.findFirst({
+			where: eq(userTable.id, targetUserId),
+			columns: { username: true, isRemote: true, homeDomain: true }
+		})
+	]);
+
 	await db
 		.update(chatParticipants)
 		.set({ isAdmin: promote })
 		.where(and(eq(chatParticipants.chatId, chatId), eq(chatParticipants.userId, targetUserId)));
+
+	if (chat && isRemotelyHostedGroupChat(chat)) {
+		const targetHandle = targetUser ? buildUserFederationHandle(targetUser) : null;
+		if (targetHandle) {
+			void sendFederatedGroupAdminAction({
+				chatId,
+				actorUserId: callerId,
+				action: { type: 'toggleAdmin', targetHandle, promote }
+			}).catch((err) => console.warn('[Federation] Erreur toggleAdmin admin distant:', err));
+		}
+	} else {
+		void broadcastGroupChatSync(chatId).catch((err) =>
+			console.warn('[Federation] Erreur broadcastGroupChatSync (toggleAdmin):', err)
+		);
+	}
 }
 
 /**
@@ -153,9 +220,34 @@ export async function removeGroupMember(
 	await assertGroupAdmin(chatId, callerId);
 	if (callerId === targetUserId) throw error(400, 'Vous ne pouvez pas vous exclure vous-même');
 
+	const [chat, targetUser] = await Promise.all([
+		db.query.chats.findFirst({ where: eq(chats.id, chatId) }),
+		db.query.user.findFirst({
+			where: eq(userTable.id, targetUserId),
+			columns: { username: true, isRemote: true, homeDomain: true }
+		})
+	]);
+
 	await db
 		.delete(chatParticipants)
 		.where(and(eq(chatParticipants.chatId, chatId), eq(chatParticipants.userId, targetUserId)));
+
+	if (chat && isRemotelyHostedGroupChat(chat)) {
+		const targetHandle = targetUser ? buildUserFederationHandle(targetUser) : null;
+		if (targetHandle) {
+			void sendFederatedGroupAdminAction({
+				chatId,
+				actorUserId: callerId,
+				action: { type: 'removeMember', targetHandle }
+			}).catch((err) => console.warn('[Federation] Erreur removeMember admin distant:', err));
+		}
+	} else {
+		const extraDomains =
+			targetUser?.isRemote && targetUser.homeDomain ? [targetUser.homeDomain] : [];
+		void broadcastGroupChatSync(chatId, extraDomains).catch((err) =>
+			console.warn('[Federation] Erreur broadcastGroupChatSync (removeMember):', err)
+		);
+	}
 }
 
 /**
@@ -177,7 +269,21 @@ export async function leaveGroupChat(chatId: string, userId: string): Promise<vo
 		}
 	}
 
+	const chat = await db.query.chats.findFirst({ where: eq(chats.id, chatId) });
+
+	if (chat && isRemotelyHostedGroupChat(chat)) {
+		await sendFederatedGroupLeave({ chatId, userId }).catch((err) =>
+			console.warn('[Federation] Erreur sendFederatedGroupLeave:', err)
+		);
+	}
+
 	await db
 		.delete(chatParticipants)
 		.where(and(eq(chatParticipants.chatId, chatId), eq(chatParticipants.userId, userId)));
+
+	if (chat && !isRemotelyHostedGroupChat(chat)) {
+		void broadcastGroupChatSync(chatId).catch((err) =>
+			console.warn('[Federation] Erreur broadcastGroupChatSync (leave):', err)
+		);
+	}
 }

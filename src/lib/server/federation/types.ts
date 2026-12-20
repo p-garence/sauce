@@ -95,7 +95,18 @@ export type FederationEventType =
 	| 'DeleteComment'
 	| 'DirectMessage'
 	| 'DirectMessageUpdate'
-	| 'DirectMessageDelete';
+	| 'DirectMessageDelete'
+	| 'GroupChatSync'
+	| 'GroupChatMessage'
+	| 'GroupChatMessageUpdate'
+	| 'GroupChatMessageDelete'
+	| 'GroupChatLeave'
+	| 'GroupChatAdminAction'
+	| 'AccountMoved'
+	| 'AssetPackLike'
+	| 'StoryUpsert'
+	| 'StoryDelete'
+	| 'StoryLike';
 
 export interface FederationInboxEnvelope {
 	eventId: string;
@@ -112,4 +123,6 @@ export interface RemoteActorCard {
 	avatarPath: string | null;
 	isPublicProfile: boolean;
 	requireFollowRequest: boolean;
+	alsoKnownAs?: string[];
+	movedToHandle?: string | null;
 }

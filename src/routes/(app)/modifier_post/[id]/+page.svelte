@@ -258,7 +258,8 @@
 						return {
 							type: 'media',
 							videoCrop: item.videoCrop ?? null,
-							videoTrim: item.videoTrim ?? null
+							videoTrim: item.videoTrim ?? null,
+							videoMuted: Boolean(item.videoMuted)
 						};
 					}
 					return { type: item.type, content: item.url };
@@ -409,6 +410,7 @@
 	videoUrl={postEditor.videoCropItem?.url || ''}
 	initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
 	initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
+	initialMuted={Boolean(postEditor.videoCropItem?.videoMuted)}
 	onCancel={postEditor.closeVideoCrop}
 	onApply={postEditor.handleApplyVideoEdit}
 />

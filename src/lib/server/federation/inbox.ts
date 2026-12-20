@@ -117,7 +117,18 @@ const VALID_EVENT_TYPES = new Set<FederationEventType>([
 	'DeleteComment',
 	'DirectMessage',
 	'DirectMessageUpdate',
-	'DirectMessageDelete'
+	'DirectMessageDelete',
+	'GroupChatSync',
+	'GroupChatMessage',
+	'GroupChatMessageUpdate',
+	'GroupChatMessageDelete',
+	'GroupChatLeave',
+	'GroupChatAdminAction',
+	'AccountMoved',
+	'AssetPackLike',
+	'StoryUpsert',
+	'StoryDelete',
+	'StoryLike'
 ]);
 
 const INBOX_LOG_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours

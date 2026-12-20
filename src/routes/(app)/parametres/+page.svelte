@@ -8,6 +8,7 @@
 	import SettingsMedia from '$lib/components/settings/SettingsMedia.svelte';
 	import SettingsIcons from '$lib/components/settings/SettingsIcons.svelte';
 	import SettingsEmojis from '$lib/components/settings/SettingsEmojis.svelte';
+	import SettingsInstance from '$lib/components/settings/SettingsInstance.svelte';
 	import TopNav from '$lib/components/navigation/TopNav.svelte';
 	import SettingsGroups from '$lib/components/settings/SettingsGroups.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -83,7 +84,8 @@
 		{ id: 'notifications', label: 'Notifications', iconId: 'nav.notifications' },
 		{ id: 'media', label: 'Médias', iconId: 'media.image' },
 		{ id: 'icons', label: 'Icônes', iconId: 'status.palette' },
-		{ id: 'emojis', label: 'Emojis', iconId: 'status.tag' }
+		{ id: 'emojis', label: 'Emojis', iconId: 'status.tag' },
+		{ id: 'instance', label: 'Instance', iconId: 'status.server' }
 	];
 </script>
 
@@ -151,6 +153,13 @@
 				<SettingsIcons />
 			{:else if activeTab === 'emojis'}
 				<SettingsEmojis />
+			{:else if activeTab === 'instance'}
+				<SettingsInstance
+					instanceSettings={data.instanceSettings}
+					instanceOverview={data.instanceOverview}
+					movedToHandle={data.user.movedToHandle}
+					authorizedMoveFromHandle={data.user.authorizedMoveFromHandle}
+				/>
 			{/if}
 		</main>
 	{/key}

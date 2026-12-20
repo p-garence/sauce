@@ -9,6 +9,9 @@ import { registerFederationPostDeliveryHandlers } from './postDelivery';
 import { registerFederationLikeHandlers } from './likes';
 import { registerFederationCommentHandlers } from './comments';
 import { registerFederationDmHandlers } from './dm';
+import { registerFederationAccountMoveHandlers } from './accountMove';
+import { registerFederationStoryAndPackHandlers } from './storyDelivery';
+import { registerFederationGroupChatHandlers } from './groupChat';
 
 let initialized = false;
 
@@ -23,4 +26,7 @@ export function ensureFederationInboxHandlersRegistered(): void {
 	registerFederationLikeHandlers();
 	registerFederationCommentHandlers();
 	registerFederationDmHandlers();
+	registerFederationAccountMoveHandlers();
+	registerFederationStoryAndPackHandlers();
+	registerFederationGroupChatHandlers();
 }

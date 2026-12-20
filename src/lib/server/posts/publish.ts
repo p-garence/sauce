@@ -162,7 +162,8 @@ export async function publishPost(input: PublishPostInput) {
 
 				const saved = await saveUploadedFile(file, {
 					videoCrop: item.videoCrop,
-					videoTrim: item.videoTrim
+					videoTrim: item.videoTrim,
+					videoMuted: Boolean(item.videoMuted)
 				});
 				finalCarousel.push(saved);
 				newlyUploadedMedia.push(saved);
@@ -251,6 +252,7 @@ export interface UpdatePublishedPostInput {
 		align?: 'left' | 'center' | 'right';
 		videoCrop?: VideoCropRect | null;
 		videoTrim?: VideoTrimRange | null;
+		videoMuted?: boolean;
 	}>;
 	files?: File[];
 	attachedPackId?: string | null;
@@ -381,7 +383,8 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 				if (file && file.size > 0) {
 					const saved = await saveUploadedFile(file, {
 						videoCrop: item.videoCrop ?? null,
-						videoTrim: item.videoTrim ?? null
+						videoTrim: item.videoTrim ?? null,
+						videoMuted: Boolean(item.videoMuted)
 					});
 					newlySavedMedia.push(saved);
 					finalCarousel.push(saved);

@@ -16,6 +16,11 @@ import {
 	sendFederatedDirectMessageDelete,
 	sendFederatedDirectMessageUpdate
 } from '$lib/server/federation/dm';
+import {
+	sendFederatedGroupMessage,
+	sendFederatedGroupMessageDelete,
+	sendFederatedGroupMessageUpdate
+} from '$lib/server/federation/groupChat';
 import { assertCanSendChatMessage } from './conversations';
 
 /**
@@ -47,12 +52,6 @@ export async function sendChatMessage(
 
 	const remoteRecipient =
 		chatInfo.type === 'direct' ? await getRemoteDirectChatRecipient(chatId, senderId) : null;
-	if (remoteRecipient && media) {
-		throw error(
-			400,
-			'Les pièces jointes ne sont pas encore prises en charge dans les messages inter-instances.'
-		);
-	}
 
 	// 1. On insère le message
 	const [newMessage] = await db
@@ -68,15 +67,26 @@ export async function sendChatMessage(
 		})
 		.returning();
 
-	if (remoteRecipient && newMessage.content.trim()) {
+	if (remoteRecipient && (newMessage.content.trim() || newMessage.mediaUrl)) {
 		void sendFederatedDirectMessage({
 			chatId,
 			messageId: newMessage.id,
 			senderId,
 			content: newMessage.content,
+			media: media ?? null,
 			isEncrypted: Boolean(chatInfo.isEncrypted),
 			createdAt: newMessage.createdAt
 		}).catch((err) => console.error('[Federation] Erreur envoi DM:', err));
+	} else if (chatInfo.type === 'group' && (newMessage.content.trim() || newMessage.mediaUrl)) {
+		void sendFederatedGroupMessage({
+			chatId,
+			messageId: newMessage.id,
+			senderId,
+			content: newMessage.content,
+			media: media ?? null,
+			isEncrypted: Boolean(chatInfo.isEncrypted),
+			createdAt: newMessage.createdAt
+		}).catch((err) => console.error('[Federation] Erreur envoi message groupe:', err));
 	}
 
 	// 2. On "réveille" la conversation pour tout le monde
@@ -196,7 +206,7 @@ export async function updateChatMessage(messageId: string, userId: string, conte
 
 	const chatInfo = await db.query.chats.findFirst({
 		where: eq(chats.id, msg.chatId),
-		columns: { isEncrypted: true }
+		columns: { type: true, isEncrypted: true }
 	});
 
 	const [updated] = await db
@@ -209,12 +219,21 @@ export async function updateChatMessage(messageId: string, userId: string, conte
 		.returning();
 
 	if (trimmed) {
-		void sendFederatedDirectMessageUpdate({
-			chatId: msg.chatId,
-			messageId: msg.id,
-			senderId: userId,
-			content: trimmed
-		}).catch((err) => console.error('[Federation] Erreur modification DM:', err));
+		if (chatInfo?.type === 'group') {
+			void sendFederatedGroupMessageUpdate({
+				chatId: msg.chatId,
+				messageId: msg.id,
+				senderId: userId,
+				content: trimmed
+			}).catch((err) => console.error('[Federation] Erreur modification message groupe:', err));
+		} else {
+			void sendFederatedDirectMessageUpdate({
+				chatId: msg.chatId,
+				messageId: msg.id,
+				senderId: userId,
+				content: trimmed
+			}).catch((err) => console.error('[Federation] Erreur modification DM:', err));
+		}
 	}
 
 	const senderInfo = await db.query.user.findFirst({
@@ -267,9 +286,14 @@ export async function deleteChatMessage(messageId: string, userId: string) {
 	if (msg.senderId !== userId) throw error(403, 'Non autorisé à supprimer ce message');
 	if (msg.content === '[deleted]') throw error(400, 'Ce message est déjà supprimé');
 
-	if (msg.mediaUrl) {
+	if (msg.mediaUrl && !msg.mediaUrl.startsWith('/api/federation/media')) {
 		await deleteMediaFiles([{ type: msg.mediaType || 'file', content: msg.mediaUrl }]);
 	}
+
+	const chatInfo = await db.query.chats.findFirst({
+		where: eq(chats.id, msg.chatId),
+		columns: { type: true }
+	});
 
 	const [updated] = await db
 		.update(messages)
@@ -284,11 +308,19 @@ export async function deleteChatMessage(messageId: string, userId: string) {
 		.where(eq(messages.id, messageId))
 		.returning();
 
-	void sendFederatedDirectMessageDelete({
-		chatId: msg.chatId,
-		messageId: msg.id,
-		senderId: userId
-	}).catch((err) => console.error('[Federation] Erreur suppression DM:', err));
+	if (chatInfo?.type === 'group') {
+		void sendFederatedGroupMessageDelete({
+			chatId: msg.chatId,
+			messageId: msg.id,
+			senderId: userId
+		}).catch((err) => console.error('[Federation] Erreur suppression message groupe:', err));
+	} else {
+		void sendFederatedDirectMessageDelete({
+			chatId: msg.chatId,
+			messageId: msg.id,
+			senderId: userId
+		}).catch((err) => console.error('[Federation] Erreur suppression DM:', err));
+	}
 
 	const senderInfo = await db.query.user.findFirst({
 		where: eq(userTable.id, userId),

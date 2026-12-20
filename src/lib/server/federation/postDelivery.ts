@@ -91,7 +91,9 @@ export async function getDistinctRemoteFollowerDomains(authorId: string): Promis
  * Retourne les membres distants d'un groupe personnel, regroupés par domaine d'instance
  * avec leur pseudo local sur leur instance d'origine (ex: `bob` pour `bob@instance-b.tld`).
  */
-async function getRemoteGroupRecipientsByDomain(groupId: string): Promise<Map<string, string[]>> {
+export async function getRemoteGroupRecipientsByDomain(
+	groupId: string
+): Promise<Map<string, string[]>> {
 	const rows = await db
 		.select({
 			username: userTable.username,
@@ -128,7 +130,9 @@ async function getRemoteGroupRecipientsByDomain(groupId: string): Promise<Map<st
 	return result;
 }
 
-async function getDistinctRemoteGroupMemberDomainsForOwner(ownerId: string): Promise<string[]> {
+export async function getDistinctRemoteGroupMemberDomainsForOwner(
+	ownerId: string
+): Promise<string[]> {
 	const rows = await db
 		.selectDistinct({ homeDomain: userTable.homeDomain })
 		.from(userGroups)
@@ -394,6 +398,7 @@ export async function deliverPostUpsertToRemoteFollowers(postId: string): Promis
 export async function deliverPostDeleteToRemoteFollowers(params: {
 	postId: string;
 	authorId: string;
+	extraTargetDomains?: string[];
 }): Promise<number> {
 	const config = await getFederationCacheConfig();
 	if (!config.enabled) return 0;
@@ -402,7 +407,9 @@ export async function deliverPostDeleteToRemoteFollowers(params: {
 		getDistinctRemoteFollowerDomains(params.authorId),
 		getDistinctRemoteGroupMemberDomainsForOwner(params.authorId)
 	]);
-	const targetDomains = Array.from(new Set([...followerDomains, ...groupDomains]));
+	const targetDomains = Array.from(
+		new Set([...followerDomains, ...groupDomains, ...(params.extraTargetDomains ?? [])])
+	);
 	if (targetDomains.length === 0) return 0;
 
 	const localDomain = getLocalInstanceDomain();

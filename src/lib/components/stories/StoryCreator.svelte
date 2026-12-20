@@ -56,6 +56,7 @@
 		type: 'image' | 'video';
 		videoCrop?: VideoCropRect | null;
 		videoTrim?: VideoTrimRange | null;
+		videoMuted?: boolean;
 	} | null>(null);
 	let videoCropModalOpen = $state(false);
 	let pendingVideoDraft = $state<{
@@ -63,6 +64,7 @@
 		url: string;
 		crop: VideoCropRect | null;
 		trim: VideoTrimRange | null;
+		muted: boolean;
 	} | null>(null);
 	let storyCaption = $state('');
 	let storyVisibility = $state<PostVisibility>(untrack(() => defaultStoryVisibility));
@@ -161,7 +163,7 @@
 
 			if (file.type.startsWith('video/')) {
 				const url = URL.createObjectURL(file);
-				pendingVideoDraft = { file, url, crop: null, trim: null };
+				pendingVideoDraft = { file, url, crop: null, trim: null, muted: false };
 				videoCropModalOpen = true;
 			} else {
 				mediaEditor.open([file], '4:5', onStoryEditorSave);
@@ -181,7 +183,8 @@
 			url: draft.url,
 			type: 'video',
 			videoCrop: result.crop,
-			videoTrim: result.trim
+			videoTrim: result.trim,
+			videoMuted: result.muted
 		};
 		pendingVideoDraft = null;
 		videoCropModalOpen = false;
@@ -226,6 +229,9 @@
 		}
 		if (storyMedia.type === 'video' && storyMedia.videoTrim) {
 			formData.append('videoTrim', JSON.stringify(storyMedia.videoTrim));
+		}
+		if (storyMedia.type === 'video' && storyMedia.videoMuted) {
+			formData.append('videoMuted', 'true');
 		}
 
 		// Publication unifiée en arrière-plan avec progression % dans le toast global
@@ -285,7 +291,8 @@
 								file: storyMedia.file,
 								url: storyMedia.url,
 								crop: storyMedia.videoCrop ?? null,
-								trim: storyMedia.videoTrim ?? null
+								trim: storyMedia.videoTrim ?? null,
+								muted: Boolean(storyMedia.videoMuted)
 							};
 							videoCropModalOpen = true;
 						} else {
@@ -484,6 +491,7 @@
 		videoUrl={pendingVideoDraft.url}
 		initialCrop={pendingVideoDraft.crop}
 		initialTrim={pendingVideoDraft.trim}
+		initialMuted={pendingVideoDraft.muted}
 		onCancel={handleVideoCropCancel}
 		onApply={handleVideoCropApply}
 	/>

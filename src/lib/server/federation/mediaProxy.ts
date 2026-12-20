@@ -9,8 +9,8 @@ import path from 'node:path';
 import { and, eq, or, sql } from 'drizzle-orm';
 import { env } from '$env/dynamic/private';
 import { db } from '$lib/server/db';
-import { instances, posts } from '$lib/server/db/schema';
-import { canSeePostSql } from '$lib/server/permissions';
+import { chatParticipants, instances, messages, posts, stories } from '$lib/server/db/schema';
+import { canSeePostSql, canSeeStorySql } from '$lib/server/permissions';
 import { getFederationCacheConfig } from './cacheConfig';
 import { signFederationRequest } from './crypto';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
@@ -23,6 +23,35 @@ import {
 import type { FederationMediaCacheStats } from './types';
 
 const MAX_SINGLE_CACHED_FILE_BYTES = 20 * 1024 * 1024; // 20 Mo max par fichier mis en cache disque
+
+const EXTRA_ALLOWED_PROXY_MIMES = new Set([
+	'application/pdf',
+	'text/plain',
+	'application/octet-stream',
+	'application/zip',
+	'font/woff2',
+	'font/ttf',
+	'font/otf'
+]);
+
+function isAllowedFederatedProxyContentType(rawContentType: string): boolean {
+	const mime = rawContentType.split(';')[0]?.trim().toLowerCase() || '';
+	if (!mime || mime === 'image/svg+xml' || mime === 'text/html') return false;
+	if (mime.startsWith('image/') || mime.startsWith('video/') || mime.startsWith('audio/')) {
+		return true;
+	}
+	return EXTRA_ALLOWED_PROXY_MIMES.has(mime);
+}
+
+function shouldForceAttachmentHeader(rawContentType: string): boolean {
+	const mime = rawContentType.split(';')[0]?.trim().toLowerCase() || '';
+	return (
+		!mime.startsWith('image/') &&
+		!mime.startsWith('video/') &&
+		!mime.startsWith('audio/') &&
+		!mime.startsWith('font/')
+	);
+}
 
 /**
  * Retourne le répertoire disque par défaut utilisé pour le cache des médias fédérés.
@@ -217,11 +246,65 @@ export async function proxyFederatedMedia(params: {
 		return new Response('Instance non autorisée.', { status: 403 });
 	}
 
-	// Contrôle d'accès local : si ce média appartient à un post matérialisé restreint (ex: followers ou auteur privé),
-	// exiger que le spectateur local ait le droit de voir ce post et forcer un Cache-Control privé.
+	// Contrôle d'accès local : si ce média appartient à un message de chat, une story restreinte
+	// ou un post matérialisé restreint, exiger les droits du spectateur local et forcer un Cache-Control privé.
 	let cacheControl = 'public, max-age=3600';
 	const proxiedUrl = buildFederationMediaProxyUrl(domain, mediaPath);
 	if (proxiedUrl) {
+		const [chatMsg] = await db
+			.select({ chatId: messages.chatId })
+			.from(messages)
+			.where(eq(messages.mediaUrl, proxiedUrl))
+			.limit(1);
+
+		if (chatMsg) {
+			cacheControl = 'private, max-age=300';
+			if (!params.viewerId) {
+				return new Response('Authentification requise pour voir cette pièce jointe.', {
+					status: 401
+				});
+			}
+			const participant = await db.query.chatParticipants.findFirst({
+				where: and(
+					eq(chatParticipants.chatId, chatMsg.chatId),
+					eq(chatParticipants.userId, params.viewerId)
+				),
+				columns: { userId: true }
+			});
+			if (!participant) {
+				return new Response("Vous n'avez pas accès à cette pièce jointe.", { status: 403 });
+			}
+		}
+
+		const [parentStory] = await db
+			.select({ id: stories.id })
+			.from(stories)
+			.where(and(eq(stories.sourceDomain, domain), eq(stories.mediaUrl, proxiedUrl)))
+			.limit(1);
+
+		if (parentStory) {
+			const [publicStory] = await db
+				.select({ id: stories.id })
+				.from(stories)
+				.where(and(eq(stories.id, parentStory.id), canSeeStorySql(null)))
+				.limit(1);
+
+			if (!publicStory) {
+				cacheControl = 'private, max-age=300';
+				if (!params.viewerId) {
+					return new Response('Authentification requise pour voir cette story.', { status: 401 });
+				}
+				const [viewerAllowedStory] = await db
+					.select({ id: stories.id })
+					.from(stories)
+					.where(and(eq(stories.id, parentStory.id), canSeeStorySql(params.viewerId)))
+					.limit(1);
+				if (!viewerAllowedStory) {
+					return new Response("Vous n'avez pas accès à cette story.", { status: 403 });
+				}
+			}
+		}
+
 		const targetJson = JSON.stringify([{ content: proxiedUrl }]);
 		const targetPosterJson = JSON.stringify([{ poster: proxiedUrl }]);
 		const [parentPost] = await db
@@ -280,13 +363,20 @@ export async function proxyFederatedMedia(params: {
 				const now = new Date();
 				fs.utimes(binPath, now, stat.mtime).catch(() => {});
 
+				const hitContentType = meta.contentType || 'application/octet-stream';
+				const hitHeaders = new Headers({
+					'Content-Type': hitContentType,
+					'Cache-Control': cacheControl,
+					'X-Content-Type-Options': 'nosniff',
+					'X-Federation-Cache': 'HIT'
+				});
+				if (shouldForceAttachmentHeader(hitContentType)) {
+					hitHeaders.set('Content-Disposition', 'attachment');
+				}
+
 				return new Response(buffer, {
 					status: 200,
-					headers: {
-						'Content-Type': meta.contentType || 'application/octet-stream',
-						'Cache-Control': cacheControl,
-						'X-Federation-Cache': 'HIT'
-					}
+					headers: hitHeaders
 				});
 			}
 		} catch {
@@ -325,7 +415,7 @@ export async function proxyFederatedMedia(params: {
 	}
 
 	const contentType = upstream.headers.get('content-type') || '';
-	if (!contentType.startsWith('image/') && !contentType.startsWith('video/')) {
+	if (!isAllowedFederatedProxyContentType(contentType)) {
 		return new Response('Type de média distant non autorisé.', { status: 415 });
 	}
 
@@ -343,8 +433,12 @@ export async function proxyFederatedMedia(params: {
 		const resHeaders = new Headers({
 			'Content-Type': contentType,
 			'Cache-Control': cacheControl,
+			'X-Content-Type-Options': 'nosniff',
 			'X-Federation-Cache': 'BYPASS'
 		});
+		if (shouldForceAttachmentHeader(contentType)) {
+			resHeaders.set('Content-Disposition', 'attachment');
+		}
 		const contentRange = upstream.headers.get('content-range');
 		const contentLength = upstream.headers.get('content-length');
 		const acceptRanges = upstream.headers.get('accept-ranges');
@@ -377,12 +471,18 @@ export async function proxyFederatedMedia(params: {
 		}
 	}
 
+	const missHeaders = new Headers({
+		'Content-Type': contentType,
+		'Cache-Control': cacheControl,
+		'X-Content-Type-Options': 'nosniff',
+		'X-Federation-Cache': 'MISS'
+	});
+	if (shouldForceAttachmentHeader(contentType)) {
+		missHeaders.set('Content-Disposition', 'attachment');
+	}
+
 	return new Response(buffer, {
 		status: 200,
-		headers: {
-			'Content-Type': contentType,
-			'Cache-Control': cacheControl,
-			'X-Federation-Cache': 'MISS'
-		}
+		headers: missHeaders
 	});
 }

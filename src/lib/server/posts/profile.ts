@@ -3,7 +3,7 @@
  * @description Requêtes paginées des publications d'un profil et des publications aimées.
  */
 
-import { and, sql, eq, lt, gt, or, desc, asc, type SQL } from 'drizzle-orm';
+import { and, sql, eq, lt, lte, gt, gte, or, desc, asc, type SQL } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { posts, postLikes, hiddenPosts, user, instances } from '$lib/server/db/schema';
 import type { PostData, PostSortMode } from '$lib/types';
@@ -11,6 +11,7 @@ import type { CursorData } from '../cursor';
 import { getTagsForPosts } from '$lib/server/tags';
 import { fetchRemoteInstanceFeed, mapFederatedPostToPostData } from '$lib/server/federation';
 import { isEphemeralFederatedPostId } from '$lib/server/federation/helpers';
+import { isValidUuid } from '$lib/utils/validation';
 import { canSeePost, notHidden, formatPosts } from './helpers';
 import { queryPosts } from './feed';
 import type { DbPostRow } from './types';
@@ -32,15 +33,47 @@ export async function getProfilePosts(
 	limitCount: number,
 	cursor?: CursorData | null,
 	sortMode: PostSortMode = 'chrono',
-	options?: { fallbackOrigin?: string }
+	options?: { fallbackOrigin?: string; startFromPostId?: string | null }
 ): Promise<{ posts: PostData[]; nextCursor: CursorData | null }> {
 	const isTargetSystem = targetUserId === 'server-system-user';
-	const conditions: (SQL | undefined)[] = [
-		isTargetSystem
-			? eq(posts.isSystem, true)
-			: and(eq(posts.authorId, targetUserId), eq(posts.isSystem, false)),
-		canSeePost(currentUserId)
-	];
+	const authorCondition = isTargetSystem
+		? eq(posts.isSystem, true)
+		: and(eq(posts.authorId, targetUserId), eq(posts.isSystem, false));
+	const conditions: (SQL | undefined)[] = [authorCondition, canSeePost(currentUserId)];
+
+	const startFromPostId = !cursor ? options?.startFromPostId?.trim() || null : null;
+	if (startFromPostId && isValidUuid(startFromPostId)) {
+		const [anchor] = await db
+			.select({ id: posts.id, createdAt: posts.createdAt, likesCount: posts.likesCount })
+			.from(posts)
+			.where(and(eq(posts.id, startFromPostId), authorCondition, canSeePost(currentUserId)))
+			.limit(1);
+
+		if (anchor) {
+			if (sortMode === 'popular') {
+				conditions.push(
+					or(
+						lt(posts.likesCount, anchor.likesCount),
+						and(eq(posts.likesCount, anchor.likesCount), lte(posts.id, anchor.id))
+					)
+				);
+			} else if (sortMode === 'oldest') {
+				conditions.push(
+					or(
+						gt(posts.createdAt, anchor.createdAt),
+						and(eq(posts.createdAt, anchor.createdAt), gte(posts.id, anchor.id))
+					)
+				);
+			} else {
+				conditions.push(
+					or(
+						lt(posts.createdAt, anchor.createdAt),
+						and(eq(posts.createdAt, anchor.createdAt), lte(posts.id, anchor.id))
+					)
+				);
+			}
+		}
+	}
 
 	if (cursor && cursor.lastValue !== undefined) {
 		if (sortMode === 'popular') {
@@ -136,7 +169,15 @@ export async function getProfilePosts(
 								(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
 							);
 						}
-						fetchedPosts = combined.slice(0, limitCount);
+						if (startFromPostId) {
+							const anchorIdx = combined.findIndex((p) => p.id === startFromPostId);
+							fetchedPosts =
+								anchorIdx >= 0
+									? combined.slice(anchorIdx, anchorIdx + limitCount)
+									: combined.slice(0, limitCount);
+						} else {
+							fetchedPosts = combined.slice(0, limitCount);
+						}
 					}
 				}
 			}
@@ -175,13 +216,27 @@ export async function getLikedPosts(
 	viewerId: string,
 	targetUserId: string,
 	limitCount: number,
-	cursor?: CursorData | null
+	cursor?: CursorData | null,
+	options?: { startFromPostId?: string | null }
 ): Promise<{ posts: PostData[]; nextCursor: CursorData | null }> {
 	const conditions: (SQL | undefined)[] = [
 		eq(postLikes.userId, targetUserId),
 		canSeePost(viewerId),
 		notHidden(viewerId)
 	];
+
+	const startFromPostId = !cursor ? options?.startFromPostId?.trim() || null : null;
+	if (startFromPostId && isValidUuid(startFromPostId)) {
+		const [anchorLike] = await db
+			.select({ createdAt: postLikes.createdAt })
+			.from(postLikes)
+			.where(and(eq(postLikes.userId, targetUserId), eq(postLikes.postId, startFromPostId)))
+			.limit(1);
+
+		if (anchorLike) {
+			conditions.push(lte(postLikes.createdAt, anchorLike.createdAt));
+		}
+	}
 
 	if (cursor && cursor.type === 'likes') {
 		const cursorDate = new Date(cursor.lastValue as string);

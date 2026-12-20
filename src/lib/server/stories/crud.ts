@@ -16,6 +16,10 @@ import {
 } from '$lib/server/media';
 import { assertGroupOwner } from '$lib/server/permissions';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import {
+	deliverStoryDeleteToRemoteFollowers,
+	deliverStoryUpsertToRemoteFollowers
+} from '$lib/server/federation/storyDelivery';
 import type { StoryItem, PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
 
 /**
@@ -35,6 +39,7 @@ export async function createStory(params: {
 	isArchived?: boolean;
 	videoCrop?: VideoCropRect | null;
 	videoTrim?: VideoTrimRange | null;
+	videoMuted?: boolean;
 }): Promise<StoryItem> {
 	const settings = await getInstanceSettings();
 	const {
@@ -47,7 +52,8 @@ export async function createStory(params: {
 		customHours = 72,
 		isArchived = true,
 		videoCrop = null,
-		videoTrim = null
+		videoTrim = null,
+		videoMuted = false
 	} = params;
 
 	const visibility: PostVisibility =
@@ -68,7 +74,7 @@ export async function createStory(params: {
 
 	let saved;
 	try {
-		saved = await saveUploadedFile(file, { videoCrop, videoTrim });
+		saved = await saveUploadedFile(file, { videoCrop, videoTrim, videoMuted });
 	} catch (err) {
 		throw error(
 			413,
@@ -115,6 +121,12 @@ export async function createStory(params: {
 		})
 		.returning();
 
+	if (visibility === 'public' || visibility === 'followers' || visibility === 'group') {
+		void deliverStoryUpsertToRemoteFollowers(created.id).catch((err) => {
+			console.warn('[Stories] Erreur diffusion fédérée StoryUpsert :', err);
+		});
+	}
+
 	return {
 		id: created.id,
 		authorId: created.authorId,
@@ -149,6 +161,12 @@ export async function deleteStory(storyId: string, userId: string): Promise<bool
 
 	await db.delete(stories).where(eq(stories.id, storyId));
 
+	if (!existing.sourceDomain) {
+		void deliverStoryDeleteToRemoteFollowers({ storyId, authorId: userId }).catch((err) => {
+			console.warn('[Stories] Erreur diffusion fédérée StoryDelete :', err);
+		});
+	}
+
 	if (existing.mediaUrl) {
 		await deleteMediaFiles([
 			{
@@ -176,13 +194,14 @@ export async function cleanupExpiredStories(): Promise<number> {
 			.returning({
 				id: stories.id,
 				mediaUrl: stories.mediaUrl,
-				mediaType: stories.mediaType
+				mediaType: stories.mediaType,
+				sourceDomain: stories.sourceDomain
 			});
 
 		if (deleted.length > 0) {
 			await deleteMediaFiles(
 				deleted
-					.filter((s) => Boolean(s.mediaUrl))
+					.filter((s) => !s.sourceDomain && Boolean(s.mediaUrl))
 					.map((s) => ({
 						type: s.mediaType === 'video' ? ('video' as const) : ('image' as const),
 						content: s.mediaUrl
@@ -277,6 +296,23 @@ export async function updateStory(
 			.set(setPayload)
 			.where(eq(stories.id, storyId))
 			.returning();
+
+		if (updated && !existing.sourceDomain) {
+			const canFederate =
+				(updated.visibility === 'public' ||
+					updated.visibility === 'followers' ||
+					updated.visibility === 'group') &&
+				updated.expiresAt > new Date();
+			if (canFederate) {
+				void deliverStoryUpsertToRemoteFollowers(updated.id).catch((err) => {
+					console.warn('[Stories] Erreur diffusion fédérée StoryUpsert (update) :', err);
+				});
+			} else {
+				void deliverStoryDeleteToRemoteFollowers({ storyId: updated.id, authorId }).catch((err) => {
+					console.warn('[Stories] Erreur diffusion fédérée StoryDelete (update) :', err);
+				});
+			}
+		}
 
 		return { success: true, story: updated };
 	} catch (e) {

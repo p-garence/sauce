@@ -138,6 +138,16 @@ export function parseAndValidateRemoteActorCard(
 		return null;
 	}
 
+	const alsoKnownAs = Array.isArray(obj.alsoKnownAs)
+		? obj.alsoKnownAs
+				.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
+				.map((x) => x.trim().toLowerCase())
+		: undefined;
+	const movedToHandle =
+		typeof obj.movedToHandle === 'string' && obj.movedToHandle.trim()
+			? obj.movedToHandle.trim().toLowerCase()
+			: null;
+
 	return {
 		remoteActorId: obj.remoteActorId.trim(),
 		username: localPart,
@@ -146,7 +156,9 @@ export function parseAndValidateRemoteActorCard(
 		bio: typeof obj.bio === 'string' ? obj.bio : null,
 		avatarPath: typeof obj.avatarPath === 'string' ? obj.avatarPath : null,
 		isPublicProfile: obj.isPublicProfile !== false,
-		requireFollowRequest: Boolean(obj.requireFollowRequest) || obj.isPublicProfile === false
+		requireFollowRequest: Boolean(obj.requireFollowRequest) || obj.isPublicProfile === false,
+		...(alsoKnownAs ? { alsoKnownAs } : {}),
+		movedToHandle
 	};
 }
 
@@ -330,7 +342,9 @@ export async function getLocalActorCard(
 			name: true,
 			bio: true,
 			image: true,
-			profileVisibility: true
+			profileVisibility: true,
+			authorizedMoveFromHandle: true,
+			movedToHandle: true
 		}
 	});
 
@@ -349,7 +363,11 @@ export async function getLocalActorCard(
 		bio: isPublicProfile && localUser.profileVisibility?.bio !== false ? localUser.bio : null,
 		avatarPath: isPublicProfile ? localUser.image : null,
 		isPublicProfile,
-		requireFollowRequest
+		requireFollowRequest,
+		...(localUser.authorizedMoveFromHandle
+			? { alsoKnownAs: [localUser.authorizedMoveFromHandle.toLowerCase()] }
+			: {}),
+		movedToHandle: localUser.movedToHandle ?? null
 	};
 }
 

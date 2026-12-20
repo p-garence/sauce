@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import fs from 'fs';
 import path from 'path';
 
 const INSTANCE_A = 'http://localhost:4174';
@@ -82,7 +83,7 @@ async function createUserViaInvite(
 	}
 }
 
-test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)', () => {
+test.describe('Fédération inter-instances (Instance A <-> Instance B)', () => {
 	let ctxAdminA: BrowserContext;
 	let ctxAdminB: BrowserContext;
 	let ctxBobPublic: BrowserContext;
@@ -573,13 +574,13 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		await adminA.waitForURL(/\/chat\//, { timeout: 15000 });
 		const classicChatUrlA = adminA.url();
 
-		// Les boutons de pièce jointe et de vocal sont masqués sur un DM distant
+		// Les boutons de pièce jointe et de vocal sont désormais disponibles sur un DM distant non chiffré
 		await expect(
 			adminA.locator('.chat-toolbar button[aria-label="Joindre un fichier"]')
-		).toHaveCount(0);
+		).toBeVisible();
 		await expect(
 			adminA.locator('.chat-toolbar button[aria-label="Enregistrer un message vocal"]')
-		).toHaveCount(0);
+		).toBeVisible();
 
 		const msgInput = adminA.locator('form.message-form .rich-chat-input');
 		await msgInput.fill(dmText);
@@ -776,6 +777,21 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		await likeBtn.click();
 		await expect(likeBtn).toContainText('1');
 
+		// 3bis. Vérifier la propagation fédérée AssetPackLike sur Instance B
+		await expect
+			.poll(
+				async () => {
+					const res = await bobPublic.request.get(`${INSTANCE_B}/api/asset-packs/emoji`);
+					if (res.status() !== 200) return 0;
+					const data = (await res.json()) as {
+						owned: Array<{ name: string; likesCount: number }>;
+					};
+					return data.owned.find((p) => p.name === federatedEmojiPackName)?.likesCount ?? 0;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBeGreaterThanOrEqual(1);
+
 		await remotePackCard.locator('button.btn-asset-save').click();
 		await expect(remotePackCard.locator('button.btn-asset-save')).toContainText(
 			'Dans la bibliothèque'
@@ -794,6 +810,400 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		expect(
 			libData.saved.some((p) => p.name === federatedEmojiPackName && p.sourceDomain === DOMAIN_B)
 		).toBe(true);
+	});
+
+	test('7bis-stories. Stories fédérées : livraison StoryUpsert, proxy média, StoryLike et StoryDelete', async () => {
+		const samplePngPath = path.join(process.cwd(), 'tests/fixtures/sample.png');
+		const sampleBuffer = fs.readFileSync(samplePngPath);
+		const storyCaption = 'Story fédérée de Bob';
+
+		// 1. Bob publie une story `followers` sur Instance B
+		const createRes = await bobPublic.request.post(`${INSTANCE_B}/api/stories`, {
+			headers: { Origin: INSTANCE_B },
+			multipart: {
+				file: {
+					name: 'sample.png',
+					mimeType: 'image/png',
+					buffer: sampleBuffer
+				},
+				caption: storyCaption,
+				visibility: 'followers',
+				duration: '24h'
+			}
+		});
+		expect(createRes.status()).toBe(200);
+		const createdJson = (await createRes.json()) as {
+			success: boolean;
+			story: { id: string };
+		};
+		expect(createdJson.success).toBe(true);
+		const bobStoryId = createdJson.story.id;
+
+		// 2. Admin A (abonné à Bob) reçoit la story fédérée avec un média proxifié
+		type StoryFeedResponse = {
+			success: boolean;
+			bundles: Array<{
+				stories: Array<{
+					id: string;
+					caption: string | null;
+					mediaUrl: string;
+					likesCount: number;
+				}>;
+			}>;
+		};
+		let remoteStory: { id: string; mediaUrl: string } | null = null;
+		await expect
+			.poll(
+				async () => {
+					const res = await adminA.request.get(`${INSTANCE_A}/api/stories`);
+					if (res.status() !== 200) return false;
+					const data = (await res.json()) as StoryFeedResponse;
+					for (const bundle of data.bundles) {
+						const found = bundle.stories.find((s) => s.caption === storyCaption);
+						if (found) {
+							remoteStory = { id: found.id, mediaUrl: found.mediaUrl };
+							return true;
+						}
+					}
+					return false;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(true);
+
+		expect(remoteStory).not.toBeNull();
+		expect(remoteStory!.mediaUrl).toContain('/api/federation/media?');
+
+		// 3. Le proxy média sert bien le média de la story `followers` (HTTP 200)
+		const proxyRes = await adminA.request.get(`${INSTANCE_A}${remoteStory!.mediaUrl}`);
+		expect(proxyRes.status()).toBe(200);
+
+		// 4. Admin A aime la story distante -> propagation StoryLike vers Instance B
+		const likeRes = await adminA.request.post(`${INSTANCE_A}/api/stories/${remoteStory!.id}/like`, {
+			data: { action: 'like' }
+		});
+		expect(likeRes.status()).toBe(200);
+
+		await expect
+			.poll(
+				async () => {
+					const res = await bobPublic.request.get(`${INSTANCE_B}/api/stories`);
+					if (res.status() !== 200) return 0;
+					const data = (await res.json()) as StoryFeedResponse;
+					for (const bundle of data.bundles) {
+						const found = bundle.stories.find((s) => s.id === bobStoryId);
+						if (found) return found.likesCount;
+					}
+					return 0;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBeGreaterThanOrEqual(1);
+
+		// 5. Bob supprime la story -> propagation StoryDelete vers Instance A
+		const deleteRes = await bobPublic.request.delete(`${INSTANCE_B}/api/stories/${bobStoryId}`);
+		expect(deleteRes.status()).toBe(200);
+
+		await expect
+			.poll(
+				async () => {
+					const res = await adminA.request.get(`${INSTANCE_A}/api/stories`);
+					if (res.status() !== 200) return true;
+					const data = (await res.json()) as StoryFeedResponse;
+					return data.bundles.some((b) => b.stories.some((s) => s.caption === storyCaption));
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(false);
+
+		// 6. Story de groupe (`visibility: 'group'`) + révocation dynamique au retrait du membre distant
+		const searchResB = await bobPublic.request.get(
+			`${INSTANCE_B}/api/search-users?q=${encodeURIComponent(`admin_a@${DOMAIN_A}`)}`
+		);
+		expect(searchResB.status()).toBe(200);
+		const searchJsonB = (await searchResB.json()) as {
+			users: Array<{ id: string; username: string }>;
+		};
+		const adminAOnB = searchJsonB.users.find(
+			(u) => u.username.toLowerCase() === `admin_a@${DOMAIN_A}`.toLowerCase()
+		);
+		expect(adminAOnB?.id).toBeTruthy();
+
+		const membershipsRes = await bobPublic.request.get(
+			`${INSTANCE_B}/api/groups/members?targetId=${encodeURIComponent(adminAOnB!.id)}`
+		);
+		expect(membershipsRes.status()).toBe(200);
+		const groupIds = (await membershipsRes.json()) as string[];
+		expect(groupIds.length).toBeGreaterThan(0);
+		const groupId = groupIds[0];
+
+		const groupStoryCaption = 'Story Amis Proches Fédérée de Bob';
+		const createGroupStoryRes = await bobPublic.request.post(`${INSTANCE_B}/api/stories`, {
+			headers: { Origin: INSTANCE_B },
+			multipart: {
+				file: {
+					name: 'sample.png',
+					mimeType: 'image/png',
+					buffer: sampleBuffer
+				},
+				caption: groupStoryCaption,
+				visibility: 'group',
+				groupId,
+				duration: '24h'
+			}
+		});
+		expect(createGroupStoryRes.status()).toBe(200);
+
+		let remoteGroupStoryUrl: string | null = null;
+		await expect
+			.poll(
+				async () => {
+					const res = await adminA.request.get(`${INSTANCE_A}/api/stories`);
+					if (res.status() !== 200) return false;
+					const data = (await res.json()) as StoryFeedResponse;
+					for (const bundle of data.bundles) {
+						const found = bundle.stories.find((s) => s.caption === groupStoryCaption);
+						if (found) {
+							remoteGroupStoryUrl = found.mediaUrl;
+							return true;
+						}
+					}
+					return false;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(true);
+
+		expect(remoteGroupStoryUrl).toContain('/api/federation/media?');
+		const groupStoryProxyRes = await adminA.request.get(`${INSTANCE_A}${remoteGroupStoryUrl}`);
+		expect(groupStoryProxyRes.status()).toBe(200);
+
+		// Retirer admin_a@DOMAIN_A du groupe -> la story de groupe est immédiatement révoquée sur Instance A
+		const removeMemberRes = await bobPublic.request.delete(`${INSTANCE_B}/api/groups/members`, {
+			data: { targetId: adminAOnB!.id, groupId }
+		});
+		expect(removeMemberRes.status()).toBe(200);
+
+		await expect
+			.poll(
+				async () => {
+					const res = await adminA.request.get(`${INSTANCE_A}/api/stories`);
+					if (res.status() !== 200) return true;
+					const data = (await res.json()) as StoryFeedResponse;
+					return data.bundles.some((b) => b.stories.some((s) => s.caption === groupStoryCaption));
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(false);
+	});
+
+	test('7bis-group-chat. Chat de groupe inter-instances : médias proxifiés, message et admin distant', async () => {
+		const samplePngPath = path.join(process.cwd(), 'tests/fixtures/sample.png');
+		const initialGroupName = 'Groupe Fédéré Test';
+		const renamedGroupName = 'Groupe Renommé par Admin Distant';
+		const groupMsgWithMedia = `Salut le groupe fédéré ${Date.now()}`;
+		const bobReplyText = `Réponse de Bob admin distant ${Date.now()}`;
+
+		// 1. Admin A crée un groupe avec bob_public@DOMAIN_B
+		const createGroupRes = await adminA.request.post(`${INSTANCE_A}/api/chat/group/create`, {
+			data: {
+				name: initialGroupName,
+				usernames: [`bob_public@${DOMAIN_B}`],
+				isEncrypted: false
+			}
+		});
+		expect(createGroupRes.status()).toBe(200);
+		const createGroupJson = (await createGroupRes.json()) as { chatId: string };
+		const chatIdOnA = createGroupJson.chatId;
+		expect(chatIdOnA).toBeTruthy();
+
+		// 2. Admin A envoie un message avec image attachée dans ce groupe
+		await adminA.goto(`${INSTANCE_A}/chat/${chatIdOnA}`);
+		await adminA
+			.locator('form.message-form input[type="file"]')
+			.first()
+			.setInputFiles(samplePngPath);
+		await adminA.locator('form.message-form .rich-chat-input').fill(groupMsgWithMedia);
+		await adminA.locator('form.message-form button[type="submit"]').click();
+		await expect(adminA.locator(`.message:has-text("${groupMsgWithMedia}")`)).toBeVisible({
+			timeout: 10000
+		});
+
+		// 3. Bob Public reçoit le salon + le message + l'image proxifiée (HTTP 200) sur Instance B
+		await expect
+			.poll(
+				async () => {
+					await bobPublic.goto(`${INSTANCE_B}/chat`);
+					return (await bobPublic.locator(`a:has-text("${initialGroupName}")`).count()) > 0;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(true);
+
+		await bobPublic.locator(`a:has-text("${initialGroupName}")`).first().click();
+		await expect(bobPublic).toHaveURL(/\/chat\/[0-9a-f-]+/, { timeout: 10000 });
+		const chatIdOnB = new URL(bobPublic.url()).pathname.split('/').pop()!;
+
+		await expect(bobPublic.locator(`.message:has-text("${groupMsgWithMedia}")`)).toBeVisible({
+			timeout: 15000
+		});
+		const proxiedImgSrc = await bobPublic
+			.locator(`.message:has-text("${groupMsgWithMedia}") img[src*="/api/federation/media"]`)
+			.first()
+			.getAttribute('src');
+		expect(proxiedImgSrc).toContain('/api/federation/media?');
+		const mediaProxyRes = await bobPublic.request.get(`${INSTANCE_B}${proxiedImgSrc}`);
+		expect(mediaProxyRes.status()).toBe(200);
+
+		// 4. Admin A promeut bob_public@DOMAIN_B en administrateur du groupe
+		await adminA.goto(`${INSTANCE_A}/chat/${chatIdOnA}/infos`);
+		const bobRow = adminA.locator('.member-item', { hasText: 'Bob' }).first();
+		adminA.once('dialog', (dialog) => dialog.accept());
+		await bobRow.locator('button:has-text("Nommer Admin")').click();
+		await expect(bobRow.locator('.badge.admin')).toBeVisible({ timeout: 10000 });
+
+		// 5. Bob Public (admin distant sur Instance B) renomme le groupe et envoie un message
+		await expect
+			.poll(
+				async () => {
+					await bobPublic.goto(`${INSTANCE_B}/chat/${chatIdOnB}/infos`);
+					return (await bobPublic.locator('button.btn-edit').count()) > 0;
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(true);
+
+		await bobPublic.locator('button.btn-edit').click();
+		await bobPublic.locator('form.edit-group-form input[name="name"]').fill(renamedGroupName);
+		await bobPublic.locator('form.edit-group-form button[type="submit"]').click();
+		await expect(bobPublic.locator('.chat-name')).toContainText(renamedGroupName, {
+			timeout: 10000
+		});
+
+		await bobPublic.goto(`${INSTANCE_B}/chat/${chatIdOnB}`);
+		await bobPublic.locator('form.message-form .rich-chat-input').fill(bobReplyText);
+		await bobPublic.locator('form.message-form button[type="submit"]').click();
+		await expect(bobPublic.locator(`.message:has-text("${bobReplyText}")`)).toBeVisible({
+			timeout: 10000
+		});
+
+		// 6. Admin A voit le nouveau nom du groupe et la réponse de Bob sur Instance A
+		await expect
+			.poll(
+				async () => {
+					await adminA.goto(`${INSTANCE_A}/chat/${chatIdOnA}`);
+					const bodyText = await adminA.locator('body').innerText();
+					return bodyText.includes(renamedGroupName) && bodyText.includes(bobReplyText);
+				},
+				{ timeout: 15000, intervals: [500, 1000] }
+			)
+			.toBe(true);
+	});
+
+	test('7ter. Phase 4 : Onglet Instance, Archive portable (.tar.gz) et Migration fédérée AccountMoved', async ({
+		browser
+	}) => {
+		// 1. Vérifier l'onglet Paramètres > Instance (statut + instances amies)
+		await bobPublic.goto(`${INSTANCE_B}/parametres?tab=instance`);
+		await expect(bobPublic.locator('body')).toContainText('Informations sur cette instance', {
+			timeout: 10000
+		});
+		await expect(bobPublic.locator('body')).toContainText(DOMAIN_A);
+
+		// 2. Bob exporte son archive portable (.tar.gz) depuis Instance B
+		const exportRes = await bobPublic.request.get(`${INSTANCE_B}/api/account/export`);
+		expect(exportRes.status()).toBe(200);
+		const archiveBuffer = await exportRes.body();
+		expect(archiveBuffer.byteLength).toBeGreaterThan(100);
+
+		// 3. Création d'un nouveau compte `bob_migre` sur Instance A et import de l'archive (idempotent)
+		const ctxBobA = await browser.newContext();
+		const bobMigratedA = await ctxBobA.newPage();
+		await createUserViaInvite(adminA, bobMigratedA, INSTANCE_A, 'bob_migre', 'Bob Migré');
+
+		const importRes1 = await bobMigratedA.request.post(`${INSTANCE_A}/api/account/import`, {
+			headers: { Origin: INSTANCE_A },
+			multipart: {
+				archive: {
+					name: 'bob-export.tar.gz',
+					mimeType: 'application/gzip',
+					buffer: archiveBuffer
+				},
+				importProfile: 'true',
+				importPosts: 'true',
+				importStories: 'true',
+				importPacks: 'true',
+				importFollowing: 'false'
+			}
+		});
+		expect(importRes1.status()).toBe(200);
+		const importJson1 = (await importRes1.json()) as {
+			success: boolean;
+			report: { importedPosts: number; skippedDuplicatePosts: number; importedPacks: number };
+		};
+		expect(importJson1.success).toBe(true);
+		expect(importJson1.report.importedPosts).toBeGreaterThan(0);
+
+		// 2e import identique -> zéro doublon créé grâce à importedOriginKey
+		const importRes2 = await bobMigratedA.request.post(`${INSTANCE_A}/api/account/import`, {
+			headers: { Origin: INSTANCE_A },
+			multipart: {
+				archive: {
+					name: 'bob-export.tar.gz',
+					mimeType: 'application/gzip',
+					buffer: archiveBuffer
+				},
+				importProfile: 'false',
+				importPosts: 'true',
+				importStories: 'true',
+				importPacks: 'false',
+				importFollowing: 'false'
+			}
+		});
+		expect(importRes2.status()).toBe(200);
+		const importJson2 = (await importRes2.json()) as {
+			report: { importedPosts: number; skippedDuplicatePosts: number };
+		};
+		expect(importJson2.report.importedPosts).toBe(0);
+		expect(importJson2.report.skippedDuplicatePosts).toBeGreaterThan(0);
+
+		// 4. `bob_migre` sur Instance A génère un MoveTargetToken pour `bob_public@DOMAIN_B`
+		const tokenRes = await bobMigratedA.request.post(`${INSTANCE_A}/api/account/move/token`, {
+			data: { fromHandle: `bob_public@${DOMAIN_B}` }
+		});
+		expect(tokenRes.status()).toBe(200);
+		const tokenJson = (await tokenRes.json()) as { token: string };
+		expect(tokenJson.token).toContain('.');
+
+		// 5. `bob_public` sur Instance B pré-vérifie puis exécute la migration vers `bob_migre@DOMAIN_A`
+		const previewRes = await bobPublic.request.post(`${INSTANCE_B}/api/account/move/preview`, {
+			data: { targetHandle: `bob_migre@${DOMAIN_A}` }
+		});
+		expect(previewRes.status()).toBe(200);
+		const previewJson = (await previewRes.json()) as {
+			preview: { canMoveFederated: boolean };
+		};
+		expect(previewJson.preview.canMoveFederated).toBe(true);
+
+		const execRes = await bobPublic.request.post(`${INSTANCE_B}/api/account/move/execute`, {
+			data: {
+				targetHandle: `bob_migre@${DOMAIN_A}`,
+				moveToken: tokenJson.token,
+				password: 'Password123!'
+			}
+		});
+		expect(execRes.status()).toBe(200);
+
+		// 6. Vérifier la bannière de migration sur le profil de Bob sur Instance B
+		await bobPublic.goto(`${INSTANCE_B}/profil/bob_public`);
+		await expect(bobPublic.locator('.migrated-account-banner')).toContainText(
+			`bob_migre@${DOMAIN_A}`
+		);
+
+		// 7. Annuler la redirection pour laisser l'état propre pour le test 8
+		const cancelRes = await bobPublic.request.post(`${INSTANCE_B}/api/account/move/cancel`);
+		expect(cancelRes.status()).toBe(200);
+		await ctxBobA.close();
 	});
 
 	test('8. « Voir sur mon instance » (post & profil), masquer/bloquer distant, résolution à la demande, compteurs/réponses, révocation puis blocage complet', async ({
@@ -830,7 +1240,9 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 
 		await adminA.goto(`${INSTANCE_A}/flux`);
 		await selectFeedByName(adminA, 'Flux Amis Test');
-		await expect(adminA.locator('article.post', { hasText: publicPostText })).toHaveCount(0);
+		await expect(
+			adminA.locator('article.post', { hasText: publicPostText }).filter({ hasText: 'bob_public' })
+		).toHaveCount(0);
 
 		await adminA.request.post(`${INSTANCE_A}/api/posts/hide`, {
 			data: { postId: hideJson.materializedPostId, action: 'unhide' }
@@ -842,7 +1254,9 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 		expect(blockRes.status()).toBe(200);
 		await adminA.goto(`${INSTANCE_A}/flux`);
 		await selectFeedByName(adminA, 'Flux Amis Test');
-		await expect(adminA.locator('article.post', { hasText: publicPostText })).toHaveCount(0);
+		await expect(
+			adminA.locator('article.post', { hasText: publicPostText }).filter({ hasText: 'bob_public' })
+		).toHaveCount(0);
 
 		await adminA.request.post(`${INSTANCE_A}/api/users/block`, {
 			data: { targetUsername: `bob_public@${DOMAIN_B}`, action: 'unblock' }
@@ -942,5 +1356,20 @@ test.describe.serial('Fédération inter-instances (Instance A <-> Instance B)',
 			saved: Array<{ name: string; sourceDomain: string | null }>;
 		};
 		expect(libAfterBlock.saved.some((p) => p.sourceDomain === DOMAIN_B)).toBe(false);
+
+		// Vérifier que l'onglet Paramètres > Instance affiche désormais DOMAIN_B comme bannie
+		// et que le pré-check de migration vers une instance bannie renvoie canMoveFederated=false
+		await adminA.goto(`${INSTANCE_A}/parametres?tab=instance`);
+		await expect(adminA.locator('.banned-list')).toContainText(DOMAIN_B);
+
+		const bannedPreviewRes = await adminA.request.post(`${INSTANCE_A}/api/account/move/preview`, {
+			data: { targetHandle: `bob_public@${DOMAIN_B}` }
+		});
+		expect(bannedPreviewRes.status()).toBe(200);
+		const bannedPreview = (await bannedPreviewRes.json()) as {
+			preview: { canMoveFederated: boolean; reason: string };
+		};
+		expect(bannedPreview.preview.canMoveFederated).toBe(false);
+		expect(bannedPreview.preview.reason).toBe('target_banned');
 	});
 });

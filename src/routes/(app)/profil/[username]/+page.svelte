@@ -157,6 +157,17 @@
 			<a href={resolve('/login')} class="btn-login-gate">Se connecter</a>
 		</section>
 	{:else}
+		{#if data.profile.movedToHandle}
+			<div class="migrated-account-banner" role="status">
+				<span>
+					Ce compte a déménagé vers
+					<a href={resolve(`/profil/${encodeURIComponent(data.profile.movedToHandle)}`)}>
+						@{data.profile.movedToHandle}
+					</a>.
+				</span>
+			</div>
+		{/if}
+
 		<ProfileHeader
 			profile={data.profile}
 			isOwnProfile={data.isOwnProfile}
@@ -273,6 +284,22 @@
 		flex: 1;
 		padding-bottom: calc(var(--nav-height, 60px) + env(safe-area-inset-bottom) + 20px);
 	}
+	.migrated-account-banner {
+		margin: 0 16px 12px;
+		padding: 12px 16px;
+		border-radius: 10px;
+		background: var(--bg-surface);
+		border: 1px solid var(--accent);
+		font-size: 0.9rem;
+		color: var(--text-primary);
+	}
+
+	.migrated-account-banner a {
+		color: var(--accent-hover, var(--accent));
+		font-weight: 700;
+		text-decoration: underline;
+	}
+
 	.private-profile-gate {
 		display: flex;
 		flex-direction: column;

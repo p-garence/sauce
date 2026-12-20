@@ -196,7 +196,8 @@ export function createPostEditorController(adapter: PostEditorAdapter) {
 			next[videoCropIndex] = {
 				...item,
 				videoCrop: result.crop,
-				videoTrim: result.trim
+				videoTrim: result.trim,
+				videoMuted: result.muted
 			};
 			adapter.setItems(next);
 			adapter.onMutate?.();

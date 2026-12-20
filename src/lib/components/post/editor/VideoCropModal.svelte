@@ -16,6 +16,7 @@
 	export interface VideoEditResult {
 		crop: VideoCropRect | null;
 		trim: VideoTrimRange | null;
+		muted: boolean;
 	}
 
 	interface Props {
@@ -23,6 +24,7 @@
 		videoUrl: string;
 		initialCrop?: VideoCropRect | null;
 		initialTrim?: VideoTrimRange | null;
+		initialMuted?: boolean;
 		onCancel: () => void;
 		onApply: (result: VideoEditResult) => void;
 	}
@@ -43,6 +45,7 @@
 		videoUrl,
 		initialCrop = null,
 		initialTrim = null,
+		initialMuted = false,
 		onCancel,
 		onApply
 	}: Props = $props();
@@ -58,7 +61,7 @@
 	let hasInitializedCrop = $state(false);
 
 	let isPlaying = $state(false);
-	let isMuted = $state(true);
+	let isMuted = $state(false);
 	let currentTime = $state(0);
 	let duration = $state(0);
 	let trimStart = $state(0);
@@ -162,6 +165,7 @@
 			cropDragState = null;
 			trimDragState = null;
 			isPlaying = false;
+			isMuted = Boolean(initialMuted);
 			naturalW = 0;
 			naturalH = 0;
 			duration = 0;
@@ -253,6 +257,8 @@
 
 	function resetAll() {
 		crop = computeCentered45Crop(videoAspect);
+		isMuted = false;
+		if (videoEl) videoEl.muted = false;
 		if (duration > 0) {
 			trimStart = 0;
 			trimEnd = duration;
@@ -447,7 +453,7 @@
 					end: Number(trimEnd.toFixed(3))
 				};
 
-		onApply({ crop: finalCrop, trim: finalTrim });
+		onApply({ crop: finalCrop, trim: finalTrim, muted: isMuted });
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
@@ -625,11 +631,13 @@
 					<button
 						type="button"
 						class="btn-playback"
+						class:muted-active={isMuted}
 						onclick={toggleMute}
+						title={isMuted ? 'Son coupé à la publication' : 'Couper le son à la publication'}
 						aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
 					>
 						<Icon name="status.mute" size={16} />
-						<span class="mute-state">{isMuted ? 'Off' : 'On'}</span>
+						<span class="mute-state">{isMuted ? 'Muet' : 'Son'}</span>
 					</button>
 				</div>
 

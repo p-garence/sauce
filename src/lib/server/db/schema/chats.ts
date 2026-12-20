@@ -18,19 +18,25 @@ import {
 import { user } from './auth';
 import { chatTypeEnum, chatParticipantStatusEnum } from './enums';
 
-export const chats = pgTable('chats', {
-	id: uuid('id').defaultRandom().primaryKey(),
-	type: chatTypeEnum('type').notNull(),
-	name: varchar('name', { length: 255 }),
-	description: text('description'),
-	adminOnlyMessaging: boolean('admin_only_messaging').default(false).notNull(),
-	isEncrypted: boolean('is_encrypted').default(false).notNull(),
-	createdAt: timestamp('created_at').defaultNow().notNull(),
-	updatedAt: timestamp('updated_at')
-		.defaultNow()
-		.$onUpdate(() => new Date())
-		.notNull()
-});
+export const chats = pgTable(
+	'chats',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		type: chatTypeEnum('type').notNull(),
+		name: varchar('name', { length: 255 }),
+		description: text('description'),
+		adminOnlyMessaging: boolean('admin_only_messaging').default(false).notNull(),
+		isEncrypted: boolean('is_encrypted').default(false).notNull(),
+		hostDomain: varchar('host_domain', { length: 255 }),
+		remoteChatId: varchar('remote_chat_id', { length: 255 }),
+		createdAt: timestamp('created_at').defaultNow().notNull(),
+		updatedAt: timestamp('updated_at')
+			.defaultNow()
+			.$onUpdate(() => new Date())
+			.notNull()
+	},
+	(t) => [uniqueIndex('chats_host_remote_uidx').on(t.hostDomain, t.remoteChatId)]
+);
 
 export const chatParticipants = pgTable(
 	'chat_participants',

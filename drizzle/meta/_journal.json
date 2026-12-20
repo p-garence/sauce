@@ -204,6 +204,27 @@
       "when": 1797778759343,
       "tag": "0028_futuristic_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797780630447,
+      "tag": "0029_first_master_chief",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797787050930,
+      "tag": "0030_polite_white_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797791263157,
+      "tag": "0031_ancient_morlocks",
+      "breakpoints": true
     }
   ]
 }

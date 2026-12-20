@@ -28,8 +28,7 @@ import {
 	userGroupMembers,
 	tags,
 	postTags,
-	userAssetPacks,
-	user as userTable
+	userAssetPacks
 } from '$lib/server/db/schema';
 import type { PostData, FeedSortMode, PostType, UserFeed } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';

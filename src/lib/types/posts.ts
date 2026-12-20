@@ -1,5 +1,5 @@
 import { postVisibilityEnum, postTypeEnum } from '../server/db/schema';
-import type { EmojiSet, IconSet, Post } from './db';
+import type { Post } from './db';
 
 export type CarouselItem = {
 	type: 'text' | 'image' | 'video';
@@ -42,6 +42,7 @@ export type EditorCarouselItem = {
 	align?: 'left' | 'center' | 'right';
 	videoCrop?: VideoCropRect | null;
 	videoTrim?: VideoTrimRange | null;
+	videoMuted?: boolean;
 };
 
 export type PostVisibility = (typeof postVisibilityEnum.enumValues)[number];
@@ -172,7 +173,12 @@ export type UserFeed = {
 
 export type PublishLayoutItem =
 	| { type: 'text'; text: string; align?: 'left' | 'center' | 'right' }
-	| { type: 'media'; videoCrop?: VideoCropRect | null; videoTrim?: VideoTrimRange | null }
+	| {
+			type: 'media';
+			videoCrop?: VideoCropRect | null;
+			videoTrim?: VideoTrimRange | null;
+			videoMuted?: boolean;
+	  }
 	| {
 			type: 'existing_media';
 			url: string;

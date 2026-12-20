@@ -55,3 +55,23 @@ export interface FederationOutboxStats {
 		createdAt: Date;
 	}>;
 }
+
+export interface AccountMovePreview {
+	federationEnabled: boolean;
+	canMoveFederated: boolean;
+	reason:
+		| 'ok'
+		| 'federation_disabled'
+		| 'invalid_handle'
+		| 'same_instance'
+		| 'target_banned'
+		| 'target_unreachable';
+	reasonMessage: string | null;
+	targetHandle: string | null;
+	targetDomain: string | null;
+	localFollowersCount: number;
+	remoteTransferableFollowersCount: number;
+	excludedBannedFollowersCount: number;
+	excludedBannedDomains: string[];
+	totalTransferableFollowersCount: number;
+}

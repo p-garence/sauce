@@ -33,15 +33,18 @@
 
 	// Construction propre et native de l'URL
 	function getPostUrl(postId: string) {
-		let basePath = username ? `/profil/${username}/${feedUrlBase}` : `/post/${postId}`;
-		// @ts-expect-error no way to implement this with good types
-		basePath = resolve(basePath);
-
-		if (sortMode && username) {
-			basePath += `?sort=${sortMode}`;
+		if (!username) {
+			return resolve(`/post/${postId}`);
 		}
 
-		return `${basePath}#post-${postId}`;
+		const basePath = resolve(`/profil/${username}/${feedUrlBase}`);
+		const params = new URLSearchParams();
+		if (sortMode) {
+			params.set('sort', sortMode);
+		}
+		params.set('post', postId);
+
+		return `${basePath}?${params.toString()}#post-${postId}`;
 	}
 </script>
 

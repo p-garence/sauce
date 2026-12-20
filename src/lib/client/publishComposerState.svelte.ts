@@ -120,7 +120,8 @@ export class PublishComposerState {
 						file: restoredFile,
 						align: item.align,
 						videoCrop: item.videoCrop ?? null,
-						videoTrim: item.videoTrim ?? null
+						videoTrim: item.videoTrim ?? null,
+						videoMuted: Boolean(item.videoMuted)
 					};
 				})
 			);
@@ -184,7 +185,8 @@ export class PublishComposerState {
 							start: item.videoTrim.start,
 							end: item.videoTrim.end
 						}
-					: null
+					: null,
+				videoMuted: Boolean(item.videoMuted)
 			}));
 
 			void saveComposerSnapshot({
@@ -297,7 +299,8 @@ export class PublishComposerState {
 									end: item.videoTrim.end
 								}
 							}
-						: {})
+						: {}),
+					...(item.type === 'video' && item.videoMuted ? { videoMuted: true } : {})
 				});
 				files.push(item.file);
 			} else if (item.url && item.url.startsWith('/media/')) {

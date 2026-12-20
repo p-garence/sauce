@@ -118,7 +118,8 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 					bio: null,
 					contactEmail: null,
 					site: null,
-					profileVisibility: null
+					profileVisibility: null,
+					movedToHandle: null as string | null
 				}
 			: {
 					...sanitizedProfile,
@@ -132,7 +133,8 @@ export const load: PageServerLoad = async ({ params, url, parent }) => {
 					contactEmail: sanitizedProfile.contactEmail ?? null,
 					site: sanitizedProfile.site ?? null,
 					isRemote: Boolean(profileUser.isRemote),
-					homeDomain: profileUser.homeDomain ?? null
+					homeDomain: profileUser.homeDomain ?? null,
+					movedToHandle: profileUser.movedToHandle ?? null
 				};
 
 	return {

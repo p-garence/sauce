@@ -18,6 +18,7 @@ import {
 } from './actorResolver';
 import { getFederationCacheConfig } from './cacheConfig';
 import { registerInboxHandler, type InboxHandlerContext } from './inbox';
+import { buildFederationMediaProxyUrl } from './network';
 import { enqueueFederationEvent } from './outbox';
 
 /**
@@ -93,13 +94,19 @@ async function enqueueDirectMessageEvent(params: {
 }
 
 /**
- * Envoie un message direct texte (ou chiffré E2EE) vers l'instance distante du destinataire.
+ * Envoie un message direct texte, média ou chiffré E2EE vers l'instance distante du destinataire.
  */
 export async function sendFederatedDirectMessage(params: {
 	chatId: string;
 	messageId: string;
 	senderId: string;
 	content: string;
+	media?: {
+		url: string;
+		type: string;
+		name?: string | null;
+		size?: number | null;
+	} | null;
 	isEncrypted?: boolean;
 	createdAt: Date;
 }): Promise<boolean> {
@@ -110,6 +117,14 @@ export async function sendFederatedDirectMessage(params: {
 		extraPayload: {
 			remoteMessageId: params.messageId,
 			content: params.content,
+			media: params.media
+				? {
+						url: params.media.url,
+						type: params.media.type,
+						name: params.media.name ?? null,
+						size: params.media.size ?? null
+					}
+				: null,
 			isEncrypted: Boolean(params.isEncrypted),
 			createdAt: params.createdAt.toISOString()
 		}
@@ -181,7 +196,31 @@ async function handleIncomingDirectMessage(
 	const content = typeof payload.content === 'string' ? payload.content.trim() : '';
 	const isEncrypted = Boolean(payload.isEncrypted);
 
-	if (!actor || !recipientUsername || !remoteMessageId || !content) {
+	const rawMedia =
+		payload.media && typeof payload.media === 'object'
+			? (payload.media as Record<string, unknown>)
+			: null;
+	const rawMediaUrl = typeof rawMedia?.url === 'string' ? rawMedia.url.trim() : '';
+	const proxiedMediaUrl =
+		!isEncrypted && rawMediaUrl
+			? (buildFederationMediaProxyUrl(ctx.sourceDomain, rawMediaUrl) ?? null)
+			: null;
+	const mediaType =
+		proxiedMediaUrl &&
+		typeof rawMedia?.type === 'string' &&
+		['image', 'video', 'file', 'audio'].includes(rawMedia.type)
+			? rawMedia.type
+			: proxiedMediaUrl
+				? 'file'
+				: null;
+	const mediaName =
+		proxiedMediaUrl && typeof rawMedia?.name === 'string' ? rawMedia.name.slice(0, 255) : null;
+	const mediaSize =
+		proxiedMediaUrl && typeof rawMedia?.size === 'number' && Number.isFinite(rawMedia.size)
+			? Math.max(0, Math.round(rawMedia.size))
+			: null;
+
+	if (!actor || !recipientUsername || !remoteMessageId || (!content && !proxiedMediaUrl)) {
 		throw new Error('Payload DirectMessage invalide.');
 	}
 
@@ -237,6 +276,10 @@ async function handleIncomingDirectMessage(
 			chatId,
 			senderId: remoteSender.id,
 			content: content.slice(0, 4000),
+			mediaUrl: proxiedMediaUrl,
+			mediaType,
+			mediaName,
+			mediaSize,
 			remoteMessageId
 		})
 		.onConflictDoNothing()
@@ -270,11 +313,22 @@ async function handleIncomingDirectMessage(
 		const notifSettings = localRecipient.notificationSettings;
 		if (notifSettings?.all !== false && notifSettings?.message !== false) {
 			const senderDisplayName = remoteSender.name || `@${remoteSender.username}`;
+			const basePreview =
+				content ||
+				(mediaType === 'image'
+					? 'Photo'
+					: mediaType === 'video'
+						? 'Vidéo'
+						: mediaType === 'audio'
+							? 'Message vocal'
+							: mediaName
+								? `Fichier : ${mediaName}`
+								: 'Pièce jointe');
 			const preview = isEncrypted
 				? 'Nouveau message chiffré'
-				: content.length > 100
-					? `${content.slice(0, 97)}...`
-					: content;
+				: basePreview.length > 100
+					? `${basePreview.slice(0, 97)}...`
+					: basePreview;
 			void sendPushNotification(localRecipient.id, {
 				title: senderDisplayName,
 				body: preview,

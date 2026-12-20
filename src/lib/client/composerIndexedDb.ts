@@ -22,6 +22,7 @@ export interface PersistedComposerItem {
 	align?: 'left' | 'center' | 'right';
 	videoCrop?: VideoCropRect | null;
 	videoTrim?: VideoTrimRange | null;
+	videoMuted?: boolean;
 }
 
 export interface PersistedComposerSnapshot {

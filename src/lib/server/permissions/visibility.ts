@@ -11,6 +11,7 @@ import {
 	userGroups,
 	userGroupMembers,
 	federatedPostRecipients,
+	federatedStoryRecipients,
 	user as userTable
 } from '$lib/server/db/schema';
 import { and, eq, gt, isNull, isNotNull, exists, or, sql, type SQL } from 'drizzle-orm';
@@ -20,6 +21,10 @@ import { notBlockedSql } from './blocks';
 const publicCheckUser = alias(userTable, 'pub_check_user');
 const followerCheckTable = alias(follows, 'follower_check');
 const federatedRecipientCheckTable = alias(federatedPostRecipients, 'fed_recipient_check');
+const federatedStoryRecipientCheckTable = alias(
+	federatedStoryRecipients,
+	'fed_story_recipient_check'
+);
 
 /**
  * Détermine si un profil utilisateur est public (par défaut `true` si non renseigné).
@@ -164,7 +169,11 @@ export function canSeeStorySql(
 	const authorIsPublic = isPublicProfileSql(stories.authorId);
 
 	if (!viewerId) {
-		const isPublic = and(eq(stories.visibility, 'public'), authorIsPublic)!;
+		const isPublic = and(
+			eq(stories.visibility, 'public'),
+			authorIsPublic,
+			isNull(stories.sourceDomain)
+		)!;
 		return notExpired ? and(notExpired, isPublic)! : isPublic;
 	}
 
@@ -176,32 +185,58 @@ export function canSeeStorySql(
 	const isNetwork = and(eq(stories.visibility, 'network'), canViewAuthorGeneralStories)!;
 	const isConnection = and(eq(stories.visibility, 'followers'), isFollower)!;
 
+	const isFederatedStoryGroupRecipient = exists(
+		db
+			.select({ storyId: federatedStoryRecipientCheckTable.storyId })
+			.from(federatedStoryRecipientCheckTable)
+			.where(
+				and(
+					eq(federatedStoryRecipientCheckTable.userId, viewerId),
+					eq(federatedStoryRecipientCheckTable.storyId, stories.id)
+				)
+			)
+	);
+
 	const isGroupAllowed = and(
 		eq(stories.visibility, 'group'),
-		isNotNull(stories.groupId),
 		or(
-			exists(
-				db
-					.select({ groupId: userGroupMembers.groupId })
-					.from(userGroupMembers)
-					.where(
-						and(
-							eq(userGroupMembers.userId, viewerId),
-							eq(userGroupMembers.groupId, stories.groupId)
-						)
+			and(
+				isNotNull(stories.groupId),
+				or(
+					exists(
+						db
+							.select({ groupId: userGroupMembers.groupId })
+							.from(userGroupMembers)
+							.where(
+								and(
+									eq(userGroupMembers.userId, viewerId),
+									eq(userGroupMembers.groupId, stories.groupId)
+								)
+							)
+					),
+					exists(
+						db
+							.select({ id: userGroups.id })
+							.from(userGroups)
+							.where(and(eq(userGroups.id, stories.groupId), eq(userGroups.ownerId, viewerId)))
 					)
+				)
 			),
-			exists(
-				db
-					.select({ id: userGroups.id })
-					.from(userGroups)
-					.where(and(eq(userGroups.id, stories.groupId), eq(userGroups.ownerId, viewerId)))
-			)
+			isFederatedStoryGroupRecipient
 		)
 	);
 
 	const visibilityMatch = or(isAuthor, isPublic, isNetwork, isConnection, isGroupAllowed)!;
-	const conditions: SQL[] = [notBlockedSql(viewerId, stories.authorId), visibilityMatch];
+	const remoteRequiresFollowOrGroup = or(
+		isNull(stories.sourceDomain),
+		isFollower,
+		isFederatedStoryGroupRecipient
+	)!;
+	const conditions: SQL[] = [
+		notBlockedSql(viewerId, stories.authorId),
+		visibilityMatch,
+		remoteRequiresFollowOrGroup
+	];
 	if (notExpired) {
 		conditions.push(notExpired);
 	}

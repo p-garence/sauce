@@ -218,4 +218,28 @@ test.describe
 		await iconPackCard.locator('button.btn-pack-delete:has-text("Supprimer")').click();
 		await expect(iconPackCard).toBeHidden();
 	});
+
+	test('6. Onglet Instance : informations serveur et export/import portable (.tar.gz)', async () => {
+		await page.goto('/parametres?tab=instance');
+		await expect(page.locator('h2:has-text("Informations sur cette instance")')).toBeVisible();
+		await expect(page.locator('h2:has-text("Portabilité des données")')).toBeVisible();
+		await expect(page.locator('h2:has-text("Transfert automatique des abonnés")')).toBeVisible();
+
+		// Export de l'archive portable via l'API (vérifie le format gzip non vide)
+		const exportRes = await page.request.get('/api/account/export');
+		expect(exportRes.status()).toBe(200);
+		expect(exportRes.headers()['content-type']).toContain('gzip');
+		const archiveBuffer = await exportRes.body();
+		expect(archiveBuffer.byteLength).toBeGreaterThan(100);
+
+		// Ré-import dans le même compte via l'UI -> le rapport s'affiche (et ne duplique pas les posts)
+		await page.locator('input[type="file"][accept*=".tar.gz"]').setInputFiles({
+			name: 'account-e2e.tar.gz',
+			mimeType: 'application/gzip',
+			buffer: archiveBuffer
+		});
+		await page.locator('button:has-text("Importer l\'archive sélectionnée")').click();
+		await expect(page.locator('.report-box')).toBeVisible({ timeout: 15000 });
+		await expect(page.locator('.report-box')).toContainText('Import terminé depuis');
+	});
 });

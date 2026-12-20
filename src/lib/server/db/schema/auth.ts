@@ -84,7 +84,13 @@ export const user = pgTable('user', {
 	isRemote: boolean('is_remote').default(false).notNull(),
 	homeDomain: varchar('home_domain', { length: 255 }),
 	remoteActorId: varchar('remote_actor_id', { length: 512 }).unique(),
-	syncedAt: timestamp('synced_at')
+	syncedAt: timestamp('synced_at'),
+
+	// Migration de compte (Phase 4)
+	movedToHandle: varchar('moved_to_handle', { length: 255 }),
+	movedToActorId: varchar('moved_to_actor_id', { length: 512 }),
+	movedAt: timestamp('moved_at'),
+	authorizedMoveFromHandle: varchar('authorized_move_from_handle', { length: 255 })
 });
 
 export const session = pgTable(

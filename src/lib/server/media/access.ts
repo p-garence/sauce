@@ -68,6 +68,25 @@ async function groupHasRemoteMemberOnDomain(
 	return Boolean(rel);
 }
 
+async function chatHasRemoteParticipantOnDomain(
+	chatId: string,
+	remoteDomain: string
+): Promise<boolean> {
+	const [rel] = await db
+		.select({ userId: chatParticipants.userId })
+		.from(chatParticipants)
+		.innerJoin(userTable, eq(chatParticipants.userId, userTable.id))
+		.where(
+			and(
+				eq(chatParticipants.chatId, chatId),
+				eq(userTable.isRemote, true),
+				eq(userTable.homeDomain, remoteDomain)
+			)
+		)
+		.limit(1);
+	return Boolean(rel);
+}
+
 /**
  * Vérifie si un utilisateur (ou visiteur anonyme / instance fédérée signée) est autorisé à accéder à un fichier média.
  * Lève une exception HttpError (401 si non authentifié alors que requis, 403 si interdit).
@@ -120,17 +139,25 @@ export async function canAccessMediaFile(
 
 		if (chatMsg) {
 			isChatAttachment = true;
-			if (!viewerId) {
-				throw error(401, 'Non autorisé. Vous devez être connecté pour accéder à ce fichier.');
-			}
-			const isParticipant = await db.query.chatParticipants.findFirst({
-				where: and(
-					eq(chatParticipants.chatId, chatMsg.chatId),
-					eq(chatParticipants.userId, viewerId)
-				)
-			});
-			if (!isParticipant) {
-				throw error(403, 'Accès interdit. Vous ne participez pas à cette discussion.');
+			const allowedViaFederation =
+				Boolean(federatedDomain) &&
+				(await chatHasRemoteParticipantOnDomain(chatMsg.chatId, federatedDomain!));
+
+			if (allowedViaFederation) {
+				isRestrictedFederatedAccess = true;
+			} else {
+				if (!viewerId) {
+					throw error(401, 'Non autorisé. Vous devez être connecté pour accéder à ce fichier.');
+				}
+				const isParticipant = await db.query.chatParticipants.findFirst({
+					where: and(
+						eq(chatParticipants.chatId, chatMsg.chatId),
+						eq(chatParticipants.userId, viewerId)
+					)
+				});
+				if (!isParticipant) {
+					throw error(403, 'Accès interdit. Vous ne participez pas à cette discussion.');
+				}
 			}
 		}
 
@@ -201,6 +228,7 @@ export async function canAccessMediaFile(
 				id: stories.id,
 				authorId: stories.authorId,
 				visibility: stories.visibility,
+				groupId: stories.groupId,
 				expiresAt: stories.expiresAt
 			})
 			.from(stories)
@@ -233,34 +261,50 @@ export async function canAccessMediaFile(
 						throw error(403, "Cette story est archivée et n'est plus accessible.");
 					}
 				} else {
-					if (!isPublicStory && !viewerId) {
-						throw error(401, 'Non autorisé. Vous devez être connecté pour voir cette story.');
-					}
+					const allowedViaFederation =
+						Boolean(federatedDomain) &&
+						(parentStory.visibility === 'public' ||
+							(parentStory.visibility === 'followers' &&
+								(await authorHasAcceptedRemoteFollowerOnDomain(
+									parentStory.authorId,
+									federatedDomain!
+								))) ||
+							(parentStory.visibility === 'group' &&
+								Boolean(parentStory.groupId) &&
+								(await groupHasRemoteMemberOnDomain(parentStory.groupId!, federatedDomain!))));
 
-					const [visibleStory] = await db
-						.select({ id: stories.id })
-						.from(stories)
-						.where(and(eq(stories.id, parentStory.id), canSeeStorySql(viewerId)))
-						.limit(1);
-
-					if (!visibleStory) {
-						let allowedViaChatReply = false;
-						if (viewerId) {
-							const replyRows = await db
-								.select({ id: messages.id })
-								.from(messages)
-								.innerJoin(chatParticipants, eq(messages.chatId, chatParticipants.chatId))
-								.where(
-									and(
-										eq(chatParticipants.userId, viewerId),
-										sql`${messages.content} LIKE ${'%' + mediaUrl + '%'}`
-									)
-								)
-								.limit(1);
-							allowedViaChatReply = replyRows.length > 0;
+					if (allowedViaFederation) {
+						isRestrictedFederatedAccess = !isPublicStory;
+					} else {
+						if (!isPublicStory && !viewerId) {
+							throw error(401, 'Non autorisé. Vous devez être connecté pour voir cette story.');
 						}
-						if (!allowedViaChatReply) {
-							throw error(403, "Vous n'avez pas accès à cette story.");
+
+						const [visibleStory] = await db
+							.select({ id: stories.id })
+							.from(stories)
+							.where(and(eq(stories.id, parentStory.id), canSeeStorySql(viewerId)))
+							.limit(1);
+
+						if (!visibleStory) {
+							let allowedViaChatReply = false;
+							if (viewerId) {
+								const replyRows = await db
+									.select({ id: messages.id })
+									.from(messages)
+									.innerJoin(chatParticipants, eq(messages.chatId, chatParticipants.chatId))
+									.where(
+										and(
+											eq(chatParticipants.userId, viewerId),
+											sql`${messages.content} LIKE ${'%' + mediaUrl + '%'}`
+										)
+									)
+									.limit(1);
+								allowedViaChatReply = replyRows.length > 0;
+							}
+							if (!allowedViaChatReply) {
+								throw error(403, "Vous n'avez pas accès à cette story.");
+							}
 						}
 					}
 				}
