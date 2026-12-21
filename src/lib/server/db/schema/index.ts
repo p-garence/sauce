@@ -6,6 +6,7 @@
 export * from './enums';
 export * from './auth';
 export * from './groups';
+export * from './reco';
 export * from './feeds';
 export * from './posts';
 export * from './drafts';

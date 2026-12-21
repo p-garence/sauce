@@ -39,6 +39,7 @@ import { isAcceptedFollowerSql, isFederatedPostRecipientSql } from '$lib/server/
 import type { DbPostRow } from './types';
 import { getRssFeedPosts } from '$lib/server/rss';
 import { getFriendsNetworkFeedPosts, type FeedConfigRow } from './federatedFeed';
+import { getRecommendedFeedPosts } from './recoFeed';
 import { getBlendedFeedPosts } from './blend';
 import { buildSortStrategy, buildNextCursor } from './sorting';
 
@@ -177,6 +178,17 @@ export async function getFilteredPosts(
 
 		if (feedConfig.source === 'rss') {
 			return getRssFeedPosts(userId, feedConfig as UserFeed, effectiveLimit, cursor, forceRefresh);
+		}
+
+		if (feedConfig.source === 'recommended') {
+			return getRecommendedFeedPosts({
+				userId,
+				feedConfig,
+				effectiveLimit,
+				cursor,
+				forceHideSeen,
+				queryPostsFn: (options) => queryPosts(options)
+			});
 		}
 
 		if (feedConfig.source === 'friends_network') {

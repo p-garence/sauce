@@ -39,7 +39,8 @@ export const feedSourceEnum = pgEnum('feed_source', [
 	'groups',
 	'blend',
 	'rss',
-	'friends_network'
+	'friends_network',
+	'recommended'
 ]);
 export const chatTypeEnum = pgEnum('chat_type', ['direct', 'group']);
 export const chatParticipantStatusEnum = pgEnum('chat_participant_status', [

@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/users/[id]/+server
+ * @auth Administrateur (requireApiSession + assertAdmin)
+ * @description Modifie un utilisateur (rôle, bannissement, quota) ou supprime son compte.
+ */
+
 import { json } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
 import {

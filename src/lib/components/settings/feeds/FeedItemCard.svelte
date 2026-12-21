@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { UserFeed, UserGroup } from '$lib/types';
+	import type { StoreAlgorithmEntry, UserFeed, UserGroup } from '$lib/types';
 	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
 
 	/**
@@ -23,13 +23,15 @@
 		feeds: UserFeed[];
 		/** Groupes de l'utilisateur pour afficher les noms de groupes ciblés ou exclus */
 		groups?: UserGroup[];
+		/** Catalogue d'algorithmes actifs pour résoudre le libellé d'un flux recommandé */
+		storeAlgorithms?: StoreAlgorithmEntry[];
 		/** Autorise la suppression (désactivé s'il ne reste qu'un seul flux) */
 		canDelete: boolean;
 		/** Callback pour basculer en mode édition */
 		onEdit: () => void;
 	}
 
-	let { feed, feeds, groups = [], canDelete, onEdit }: Props = $props();
+	let { feed, feeds, groups = [], storeAlgorithms = [], canDelete, onEdit }: Props = $props();
 
 	const AVAILABLE_CONTENT_TYPES = [
 		{ id: 'text', label: 'Texte' },
@@ -62,6 +64,14 @@
 				return '7 derniers jours';
 		}
 	}
+	function getAlgoLabel(currentFeed: UserFeed): string {
+		const match = storeAlgorithms.find(
+			(e) =>
+				e.manifest.id === currentFeed.recoAlgoId &&
+				(!currentFeed.recoServerId || e.serverId === currentFeed.recoServerId)
+		);
+		return match?.manifest.name || currentFeed.recoAlgoId || 'Algorithme';
+	}
 </script>
 
 <div class="feed-card">
@@ -91,16 +101,20 @@
 				</span>
 			{:else if feed.source === 'friends_network'}
 				<span class="badge badge-federation">Fédération</span>
+			{:else if feed.source === 'recommended'}
+				<span class="badge badge-algo">
+					Algorithme : {getAlgoLabel(feed)}
+				</span>
 			{/if}
 
-			{#if feed.source !== 'blend' && feed.source !== 'rss' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
+			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'recommended' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
 				<span class="badge badge-tag" class:badge-excluded={feed.tagFilterMode === 'exclude'}>
 					{feed.tagFilterMode === 'exclude' ? 'Sans tags :' : 'Tags :'}
 					{feed.includeTags.map((t) => `#${t}`).join(' ')}
 				</span>
 			{/if}
 
-			{#if feed.source !== 'blend' && feed.source !== 'rss'}
+			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'recommended'}
 				{#if feed.sortMode === 'trending'}
 					<span class="badge badge-trending">Tendance</span>
 				{:else if feed.sortMode === 'oldest'}
@@ -293,6 +307,12 @@
 	.badge-federation {
 		background: #eff6ff;
 		color: #1d4ed8;
+		font-weight: 600;
+	}
+
+	.badge-algo {
+		background: #ecfeff;
+		color: #0e7490;
 		font-weight: 600;
 	}
 

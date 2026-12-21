@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/federation/friend-request/+server
+ * @auth Signature HTTP Ed25519 (verifyIncomingFederationRequest)
+ * @description Reçoit une demande d'amitié entrante depuis une autre instance Sauce Social.
+ */
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {

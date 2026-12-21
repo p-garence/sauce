@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/media/orphans/+server
+ * @auth Administrateur (requireApiSession + assertAdmin)
+ * @description Analyse et purge les fichiers médias orphelins présents sur le disque.
+ */
+
 import { json } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
 import { assertAdmin } from '$lib/server/admin';

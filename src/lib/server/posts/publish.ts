@@ -30,6 +30,7 @@ import {
 	deliverPostUpsertToRemoteFollowers,
 	isFederatablePostVisibility
 } from '$lib/server/federation';
+import { notifyRecoPostUpsert } from '$lib/server/reco';
 import { isValidUuid } from '$lib/utils/validation';
 import { createPost } from './crud';
 
@@ -226,6 +227,9 @@ export async function publishPost(input: PublishPostInput) {
 		// Livraison asynchrone vers les instances ayant des abonnés distants acceptés
 		void deliverPostUpsertToRemoteFollowers(post.id).catch((err) =>
 			console.error('[Federation] Erreur PostUpsert (création):', err)
+		);
+		void notifyRecoPostUpsert(post.id).catch((err) =>
+			console.warn('[Reco] Erreur synchro création post:', err)
 		);
 
 		return post;
@@ -473,6 +477,9 @@ export async function updatePublishedPost(input: UpdatePublishedPostInput) {
 			console.error('[Federation] Erreur PostDelete (changement visibilité):', err)
 		);
 	}
+	void notifyRecoPostUpsert(postId).catch((err) =>
+		console.warn('[Reco] Erreur synchro édition post:', err)
+	);
 
 	return { success: true, id: postId };
 }

@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/appearance/icons/+server
+ * @auth Administrateur (assertAdmin)
+ * @description Met à jour les packs d'icônes intégrés autorisés et le pack par défaut de l'instance.
+ */
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { assertAdmin } from '$lib/server/admin';

@@ -141,7 +141,8 @@ export type CommentData = {
 	repliesPage?: number;
 };
 
-export type FeedSource = 'public' | 'following' | 'groups' | 'blend' | 'rss' | 'friends_network';
+export type FeedSource =
+	'public' | 'following' | 'groups' | 'blend' | 'rss' | 'friends_network' | 'recommended';
 export type FeedSortMode = 'chrono' | 'trending' | 'oldest' | 'discussed' | 'random';
 export type FeedTimeWindow = '24h' | '7d' | '30d' | 'all';
 
@@ -167,6 +168,9 @@ export type UserFeed = {
 	blendFeedBId?: string | null;
 	blendRatio?: number;
 	algoId?: string | null;
+	recoServerId?: string | null;
+	recoAlgoId?: string | null;
+	recoParams?: Record<string, string | number | boolean> | null;
 	createdAt: Date | string;
 	updatedAt: Date | string;
 };

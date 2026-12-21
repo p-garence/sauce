@@ -3,6 +3,7 @@
 	import SettingsGeneral from '$lib/components/settings/SettingsGeneral.svelte';
 	import SettingsReferral from '$lib/components/settings/SettingsReferral.svelte';
 	import SettingsFeeds from '$lib/components/settings/SettingsFeeds.svelte';
+	import SettingsAlgorithms from '$lib/components/settings/SettingsAlgorithms.svelte';
 	import SettingsPrivacy from '$lib/components/settings/SettingsPrivacy.svelte';
 	import SettingsNotifications from '$lib/components/settings/SettingsNotifications.svelte';
 	import SettingsMedia from '$lib/components/settings/SettingsMedia.svelte';
@@ -75,18 +76,23 @@
 		}
 	};
 
-	const tabs: { id: string; label: string; iconId: IconId }[] = [
+	const hasStoreAlgorithms = $derived((data.storeAlgorithms?.length ?? 0) > 0);
+
+	const tabs = $derived.by((): { id: string; label: string; iconId: IconId }[] => [
 		{ id: 'general', label: 'Général', iconId: 'nav.settings' },
 		{ id: 'privacy', label: 'Vie Privée', iconId: 'status.lock' },
 		{ id: 'groups', label: 'Groupes', iconId: 'status.users' },
 		{ id: 'feeds', label: 'Flux', iconId: 'nav.feed' },
+		...(hasStoreAlgorithms
+			? [{ id: 'algorithms' as const, label: 'Algorithmes', iconId: 'nav.explore' as IconId }]
+			: []),
 		{ id: 'referral', label: 'Parrainage', iconId: 'status.users' },
 		{ id: 'notifications', label: 'Notifications', iconId: 'nav.notifications' },
 		{ id: 'media', label: 'Médias', iconId: 'media.image' },
 		{ id: 'icons', label: 'Icônes', iconId: 'status.palette' },
 		{ id: 'emojis', label: 'Emojis', iconId: 'status.tag' },
 		{ id: 'instance', label: 'Instance', iconId: 'status.server' }
-	];
+	]);
 </script>
 
 <div class="settings-container">
@@ -135,6 +141,14 @@
 					feeds={data.feeds as UserFeed[]}
 					groups={data.userGroups}
 					trendingTags={data.trendingTags}
+					storeAlgorithms={data.storeAlgorithms}
+					{form}
+				/>
+			{:else if activeTab === 'algorithms' && hasStoreAlgorithms}
+				<SettingsAlgorithms
+					consentLevel={data.user.consentLevel}
+					storeAlgorithms={data.storeAlgorithms}
+					feeds={data.feeds as UserFeed[]}
 					{form}
 				/>
 			{:else if activeTab === 'referral'}

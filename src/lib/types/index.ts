@@ -10,3 +10,4 @@ export * from './chat';
 export * from './settings';
 export * from './media';
 export * from './federation';
+export * from './reco';

@@ -12,6 +12,7 @@ import {
 	deliverPostUpsertToRemoteFollowers,
 	isFederatablePostVisibility
 } from '$lib/server/federation/postDelivery';
+import { notifyRecoPostDelete, syncUserPublicPostsToReco } from '$lib/server/reco';
 import type { PostVisibility } from '$lib/types';
 
 export interface BulkVisibilityInput {
@@ -77,11 +78,15 @@ export async function bulkUpdateVisibility(userId: string, input: BulkVisibility
 			.returning({ id: posts.id });
 
 		if (updated.length > 0) {
-			void propagateBulkPostVisibilityToFederation(
-				userId,
-				updated.map((r) => r.id),
-				visibility
-			).catch((err) => console.error('[Federation] Erreur propagation bulkUpdateVisibility:', err));
+			const updatedIds = updated.map((r) => r.id);
+			void propagateBulkPostVisibilityToFederation(userId, updatedIds, visibility).catch((err) =>
+				console.error('[Federation] Erreur propagation bulkUpdateVisibility:', err)
+			);
+			if (visibility === 'public') {
+				void syncUserPublicPostsToReco(userId).catch(() => {});
+			} else {
+				void notifyRecoPostDelete(updatedIds).catch(() => {});
+			}
 		}
 	}
 
@@ -109,11 +114,11 @@ export async function makePostsConnections(userId: string) {
 		.returning({ id: posts.id });
 
 	if (updated.length > 0) {
-		void propagateBulkPostVisibilityToFederation(
-			userId,
-			updated.map((r) => r.id),
-			'followers'
-		).catch((err) => console.error('[Federation] Erreur propagation makePostsConnections:', err));
+		const updatedIds = updated.map((r) => r.id);
+		void propagateBulkPostVisibilityToFederation(userId, updatedIds, 'followers').catch((err) =>
+			console.error('[Federation] Erreur propagation makePostsConnections:', err)
+		);
+		void notifyRecoPostDelete(updatedIds).catch(() => {});
 	}
 }
 
@@ -134,10 +139,10 @@ export async function makePostsPrivate(userId: string) {
 		.returning({ id: posts.id });
 
 	if (updated.length > 0) {
-		void propagateBulkPostVisibilityToFederation(
-			userId,
-			updated.map((r) => r.id),
-			'private'
-		).catch((err) => console.error('[Federation] Erreur propagation makePostsPrivate:', err));
+		const updatedIds = updated.map((r) => r.id);
+		void propagateBulkPostVisibilityToFederation(userId, updatedIds, 'private').catch((err) =>
+			console.error('[Federation] Erreur propagation makePostsPrivate:', err)
+		);
+		void notifyRecoPostDelete(updatedIds).catch(() => {});
 	}
 }

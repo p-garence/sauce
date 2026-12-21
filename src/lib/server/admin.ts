@@ -12,6 +12,11 @@ import { canSeePost } from '$lib/server/posts';
 import { canSeeStory } from '$lib/server/stories';
 import { auth } from '$lib/server/auth';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import {
+	notifyRecoAuthorUnlisted,
+	purgeUserFromAllRecoServers,
+	syncUserPublicPostsToReco
+} from '$lib/server/reco';
 import type { CursorData } from '$lib/server/cursor';
 import type { CarouselItem } from '$lib/types';
 
@@ -102,7 +107,7 @@ export async function toggleUserBan(adminUserId: string, targetUserId: string, i
 
 	await db.update(user).set({ isBanned: newBanStatus }).where(eq(user.id, targetUserId));
 
-	// Si l'utilisateur est banni, on le notifie immédiatement en temps réel via son canal SSE
+	// Si l'utilisateur est banni, on le notifie immédiatement en temps réel via son canal SSE et on le retire des moteurs de reco
 	if (newBanStatus) {
 		const channelName = `events_user_${targetUserId.replace(/-/g, '_')}`;
 		const banPayload = JSON.stringify({
@@ -110,6 +115,12 @@ export async function toggleUserBan(adminUserId: string, targetUserId: string, i
 			data: { userId: targetUserId }
 		});
 		await client.notify(channelName, banPayload).catch(() => {});
+		if (targetUser.username) {
+			void notifyRecoAuthorUnlisted(targetUser.username).catch(() => {});
+		}
+		void purgeUserFromAllRecoServers(targetUserId).catch(() => {});
+	} else {
+		void syncUserPublicPostsToReco(targetUserId).catch(() => {});
 	}
 
 	return { success: true, userId: targetUserId, isBanned: newBanStatus };
@@ -172,7 +183,7 @@ export async function deleteUserByAdmin(adminUserId: string, targetUserId: strin
 	// 4. Collecte de l'avatar si stocké localement
 	const targetUser = await db.query.user.findFirst({
 		where: eq(user.id, targetUserId),
-		columns: { image: true }
+		columns: { image: true, username: true, isRemote: true }
 	});
 	if (targetUser?.image && targetUser.image.startsWith('/media/')) {
 		mediaToDelete.push({ type: 'image', content: targetUser.image });
@@ -188,6 +199,12 @@ export async function deleteUserByAdmin(adminUserId: string, targetUserId: strin
 	if (mediaToDelete.length > 0) {
 		await deleteMediaFiles(mediaToDelete);
 	}
+
+	// 7. Purge asynchrone sur les moteurs de recommandation
+	if (!targetUser?.isRemote && targetUser?.username) {
+		void notifyRecoAuthorUnlisted(targetUser.username).catch(() => {});
+	}
+	void purgeUserFromAllRecoServers(targetUserId).catch(() => {});
 
 	return { success: true, deletedUserId: targetUserId };
 }
@@ -405,16 +422,15 @@ export async function getAdminStories(options?: {
  * Delete a post by admin and clean up associated media on disk.
  */
 export async function deletePostByAdmin(adminUserId: string, postId: string) {
-	const targetPost = await db.query.posts.findFirst({
-		where: eq(posts.id, postId)
+	const { deletePostById } = await import('$lib/server/posts/interactions');
+	const res = await deletePostById({
+		postId,
+		actorId: adminUserId,
+		isAdmin: true
 	});
-
-	if (!targetPost) {
-		throw new Error('Publication introuvable.');
+	if (!res.ok) {
+		throw new Error(res.status === 404 ? 'Publication introuvable.' : res.error);
 	}
-
-	await db.delete(posts).where(eq(posts.id, postId));
-	await deleteMediaFiles(targetPost.mediaUrls as CarouselItem[] | null);
 
 	return { success: true, deletedPostId: postId };
 }

@@ -14,7 +14,7 @@ const globalForDb = globalThis as unknown as {
 	__saucePgClient?: ReturnType<typeof postgres>;
 };
 
-export const client = globalForDb.__saucePgClient ?? postgres(env.DATABASE_URL);
+export const client = globalForDb.__saucePgClient ?? postgres(env.DATABASE_URL, { max: 20 });
 globalForDb.__saucePgClient = client;
 
 export const db = drizzle(client, { schema });

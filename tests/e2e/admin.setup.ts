@@ -107,7 +107,7 @@ setup("Test de l'Admin-setup, Onboarding et génération des clés", async ({ pa
 		const sql = postgres(testDbUrl);
 		const [adminUser] = await sql`SELECT id FROM "user" WHERE role = 'admin' LIMIT 1`;
 		if (adminUser) {
-			for (let j = 1; j <= 10; j++) {
+			for (let j = 1; j <= 15; j++) {
 				const extraKey = `INV-EXT${j}-${Date.now().toString(36).toUpperCase()}`;
 				await sql`INSERT INTO invite_keys ("key", created_by) VALUES (${extraKey}, ${adminUser.id})`;
 				keyElements.push(extraKey);

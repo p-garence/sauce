@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/stats/+server
+ * @auth Administrateur (requireApiSession + assertAdmin)
+ * @description Retourne les métriques agrégées du tableau de bord d'administration.
+ */
+
 import { json } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
 import { assertAdmin, getAdminStats } from '$lib/server/admin';

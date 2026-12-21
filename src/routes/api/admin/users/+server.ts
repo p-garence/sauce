@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/users/+server
+ * @auth Administrateur (requireApiSession + assertAdmin)
+ * @description Liste des comptes utilisateurs de l'instance pour la gestion administrative.
+ */
+
 import { json } from '@sveltejs/kit';
 import { requireApiSession } from '$lib/server/auth';
 import { assertAdmin, getAdminUsers } from '$lib/server/admin';

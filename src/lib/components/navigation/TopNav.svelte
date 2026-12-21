@@ -54,6 +54,8 @@
 				return 'Fusion';
 			case 'rss':
 				return 'RSS';
+			case 'recommended':
+				return 'Algorithme';
 			case 'public':
 			default:
 				return 'Mon instance';

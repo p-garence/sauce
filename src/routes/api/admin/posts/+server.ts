@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/posts/+server
+ * @auth Administrateur (requireApiAdmin)
+ * @description Liste paginée des publications de l'instance pour la console de modération.
+ */
+
 import { json } from '@sveltejs/kit';
 import { requireApiAdmin } from '$lib/server/auth';
 import { getAdminPosts } from '$lib/server/admin';

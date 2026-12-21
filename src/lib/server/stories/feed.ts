@@ -16,6 +16,65 @@ import {
 import { and, eq, gt, desc, inArray, type SQL } from 'drizzle-orm';
 import type { StoryBundle, StoryItem } from '$lib/types';
 import { canSeeStorySql } from '$lib/server/permissions';
+import { getAuthorAffinityScores } from '$lib/server/reco';
+
+/**
+ * Trie de manière pure une liste de `StoryBundle` selon les règles produit :
+ * 1. Bulle de l'utilisateur courant toujours en tête.
+ * 2. Bulles non-vues toujours avant les bulles déjà vues.
+ * 3. Entre deux bulles non-vues en mode `partial` ou `total` (`useAffinitySort = true`) :
+ *    combinaison tier (groupe spécial > abonnement > public) + affinité locale plafonnée + fraîcheur (< 4h).
+ * 4. Sinon (mode `none` ou bulles déjà vues) : tri chronologique pur (`latestCreatedAt` décroissant).
+ */
+export function sortStoryBundles(params: {
+	bundles: StoryBundle[];
+	viewerId: string;
+	useAffinitySort: boolean;
+	affinityScores: Map<string, number>;
+	now?: Date;
+}): StoryBundle[] {
+	const { bundles, viewerId, useAffinitySort, affinityScores, now = new Date() } = params;
+
+	function getBundleTier(b: StoryBundle): number {
+		if (b.author.id === viewerId) return 0;
+		if (b.hasSpecialGroupStory) return 1;
+		if (b.isFollowing) return 2;
+		return 3;
+	}
+
+	function getUnviewedAffinityPriority(b: StoryBundle): number {
+		const tierBonus = b.hasSpecialGroupStory ? 18 : b.isFollowing ? 5 : 0;
+		const affinityBonus = Math.min(8, affinityScores.get(b.author.id) ?? 0);
+		const ageHours = Math.max(
+			0,
+			(now.getTime() - new Date(b.latestCreatedAt).getTime()) / 3_600_000
+		);
+		const freshnessBonus = Math.max(0, 3 * (1 - ageHours / 4));
+		return tierBonus + affinityBonus + freshnessBonus;
+	}
+
+	const copy = [...bundles];
+	copy.sort((a, b) => {
+		const isMeA = a.author.id === viewerId;
+		const isMeB = b.author.id === viewerId;
+		if (isMeA && !isMeB) return -1;
+		if (!isMeA && isMeB) return 1;
+
+		if (a.hasUnviewed && !b.hasUnviewed) return -1;
+		if (!a.hasUnviewed && b.hasUnviewed) return 1;
+
+		if (useAffinitySort && a.hasUnviewed && b.hasUnviewed) {
+			const diff = getUnviewedAffinityPriority(b) - getUnviewedAffinityPriority(a);
+			if (Math.abs(diff) > 0.01) return diff;
+		}
+
+		const timeDiff = new Date(b.latestCreatedAt).getTime() - new Date(a.latestCreatedAt).getTime();
+		if (timeDiff !== 0) return timeDiff;
+
+		return getBundleTier(a) - getBundleTier(b);
+	});
+	return copy;
+}
 
 /**
  * Règle de visibilité SQL des stories pour un spectateur donné.
@@ -82,13 +141,21 @@ export async function getStoriesFeed(viewerId: string): Promise<StoryBundle[]> {
 
 	const viewerMemberGroupIds = new Set<string>(viewerGroupMemberships.map((m) => m.groupId));
 
-	// Utilisateurs auxquels le spectateur est abonné
-	const followedRows = await db
-		.select({ followingId: follows.followingId })
-		.from(follows)
-		.where(and(eq(follows.followerId, viewerId), eq(follows.status, 'accepted')));
+	// Utilisateurs auxquels le spectateur est abonné + niveau de consentement algorithmique du spectateur
+	const [followedRows, viewerRows] = await Promise.all([
+		db
+			.select({ followingId: follows.followingId })
+			.from(follows)
+			.where(and(eq(follows.followerId, viewerId), eq(follows.status, 'accepted'))),
+		db.select({ consentLevel: user.consentLevel }).from(user).where(eq(user.id, viewerId)).limit(1)
+	]);
 
 	const followedUserIds = new Set<string>(followedRows.map((f) => f.followingId));
+	const viewerConsent = viewerRows[0]?.consentLevel ?? 'none';
+	const useAffinitySort = viewerConsent === 'partial' || viewerConsent === 'total';
+	const affinityScores = useAffinitySort
+		? await getAuthorAffinityScores(viewerId)
+		: new Map<string, number>();
 
 	// Récupère les likes de ce spectateur
 	let likedSet = new Set<string>();
@@ -169,43 +236,13 @@ export async function getStoriesFeed(viewerId: string): Promise<StoryBundle[]> {
 		}
 	}
 
-	function getBundleTier(b: StoryBundle): number {
-		// Tier 0 : Mes propres stories
-		if (b.author.id === viewerId) return 0;
-		// Tier 1 : "Groupes spéciaux" à qui on est abonnés
-		if (b.hasSpecialGroupStory) return 1;
-		// Tier 2 : Personnes à qui on est abonné
-		if (b.isFollowing) return 2;
-		// Tier 3 : Réseau et public
-		return 3;
-	}
-
-	// Tri des bulles :
-	// 1. La bulle de l'utilisateur courant TOUJOURS en tête (Tier 0)
-	// 2. Les stories NON-VUES passent TOUJOURS avant les stories DÉJÀ VUES (même celles d'abonnés)
-	// 3. À statut égal (toutes deux non-vues ou toutes deux vues) : les plus récentes d'abord !
-	const bundles = Array.from(bundlesMap.values());
-	bundles.sort((a, b) => {
-		const isMeA = a.author.id === viewerId;
-		const isMeB = b.author.id === viewerId;
-		if (isMeA && !isMeB) return -1;
-		if (!isMeA && isMeB) return 1;
-
-		// Règle : Les stories non-vues priment absolument sur les stories déjà vues
-		if (a.hasUnviewed && !b.hasUnviewed) return -1;
-		if (!a.hasUnviewed && b.hasUnviewed) return 1;
-
-		// Plus récentes en premier
-		const timeDiff = new Date(b.latestCreatedAt).getTime() - new Date(a.latestCreatedAt).getTime();
-		if (timeDiff !== 0) return timeDiff;
-
-		// En cas d'égalité exacte : priorité par tier (Groupes spéciaux > Abonnements > Réseau/Public)
-		const tierA = getBundleTier(a);
-		const tierB = getBundleTier(b);
-		return tierA - tierB;
+	return sortStoryBundles({
+		bundles: Array.from(bundlesMap.values()),
+		viewerId,
+		useAffinitySort,
+		affinityScores,
+		now
 	});
-
-	return bundles;
 }
 
 /**

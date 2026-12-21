@@ -30,6 +30,11 @@ import {
 	isFederatablePostVisibility
 } from '$lib/server/federation';
 import { deleteMediaFiles } from '$lib/server/media';
+import {
+	notifyRecoPostDelete,
+	notifyRecoPostUpsert,
+	notifyRecoUserInteraction
+} from '$lib/server/reco';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { isValidUuid } from '$lib/utils/validation';
 import type { CarouselItem, PostVisibility } from '$lib/types';
@@ -107,6 +112,13 @@ export async function togglePostLike(params: {
 	void sendFederatedLikeEvent({ userId, postId, action }).catch((err) =>
 		console.error('[Federation] Erreur Like/Unlike:', err)
 	);
+	void notifyRecoPostUpsert(postId).catch(() => {});
+	void notifyRecoUserInteraction({
+		userId,
+		action: action === 'like' ? 'add' : 'remove',
+		kind: 'like',
+		postId
+	}).catch(() => {});
 
 	return {
 		ok: true,
@@ -188,6 +200,13 @@ export async function togglePostHide(params: {
 			.where(and(eq(hiddenPosts.userId, userId), eq(hiddenPosts.postId, postId)));
 	}
 
+	void notifyRecoUserInteraction({
+		userId,
+		action: action === 'hide' ? 'add' : 'remove',
+		kind: 'hide',
+		postId
+	}).catch(() => {});
+
 	return {
 		ok: true,
 		...(materializedPostId ? { materializedPostId } : {})
@@ -249,6 +268,7 @@ export async function deletePostById(params: {
 			authorId: targetPost.authorId,
 			postId: targetPost.id
 		}).catch((err) => console.error('[Federation] Erreur PostDelete (suppression):', err));
+		void notifyRecoPostDelete([targetPost.id]).catch(() => {});
 	}
 
 	return { ok: true };
@@ -333,6 +353,7 @@ export async function updateSinglePostVisibility(params: {
 			console.error('[Federation] Erreur PostDelete (changement visibilité):', err)
 		);
 	}
+	void notifyRecoPostUpsert(postId).catch(() => {});
 
 	return { ok: true, visibility: nextVisibility, groupId: nextGroupId };
 }

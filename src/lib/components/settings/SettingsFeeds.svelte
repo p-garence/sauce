@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import type { UserGroup, UserFeed } from '$lib/types';
+	import type { StoreAlgorithmEntry, UserGroup, UserFeed } from '$lib/types';
 	import FeedConfigForm from './feeds/FeedConfigForm.svelte';
 	import FeedItemCard from './feeds/FeedItemCard.svelte';
 
@@ -23,11 +23,13 @@
 		groups?: UserGroup[];
 		/** Liste des tags tendances suggérés */
 		trendingTags?: { name: string; count?: number }[];
+		/** Algorithmes actifs dans le Store de l'instance */
+		storeAlgorithms?: StoreAlgorithmEntry[];
 		/** Données de retour d'action de formulaire SvelteKit */
 		form?: { success?: boolean; message?: string } | null;
 	}
 
-	let { feeds, groups = [], trendingTags = [], form }: Props = $props();
+	let { feeds, groups = [], trendingTags = [], storeAlgorithms = [], form }: Props = $props();
 
 	let editingFeedId = $state<string | null>(null);
 </script>
@@ -49,6 +51,7 @@
 						{feeds}
 						{groups}
 						{trendingTags}
+						{storeAlgorithms}
 						onCancel={() => (editingFeedId = null)}
 						onSuccess={() => (editingFeedId = null)}
 					/>
@@ -58,6 +61,7 @@
 					{feed}
 					{feeds}
 					{groups}
+					{storeAlgorithms}
 					canDelete={feeds.length > 1}
 					onEdit={() => (editingFeedId = feed.id)}
 				/>
@@ -78,6 +82,7 @@
 				{feeds}
 				{groups}
 				{trendingTags}
+				{storeAlgorithms}
 				onCancel={() => (editingFeedId = null)}
 				onSuccess={() => (editingFeedId = null)}
 			/>

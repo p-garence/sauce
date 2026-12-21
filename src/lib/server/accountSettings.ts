@@ -15,6 +15,12 @@ import {
 	revokeExternalCommentsForPrivateProfile,
 	sendFederatedActorUpdate
 } from '$lib/server/federation';
+import {
+	notifyRecoAuthorUnlisted,
+	purgeUserFromAllRecoServers,
+	syncUserPublicPostsToReco
+} from '$lib/server/reco';
+import type { ConsentLevel } from '$lib/types';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -72,7 +78,14 @@ export async function updateUserUsername(
 		return { ok: false, status: 400, message: "Ce nom d'utilisateur est déjà pris." };
 	}
 
+	const oldUsername = currentUser.username;
 	await db.update(user).set({ username, updatedAt: new Date() }).where(eq(user.id, userId));
+
+	if (oldUsername && oldUsername.toLowerCase() !== username.toLowerCase()) {
+		void notifyRecoAuthorUnlisted(oldUsername)
+			.then(() => syncUserPublicPostsToReco(userId))
+			.catch(() => {});
+	}
 
 	return { ok: true, message: "Nom d'utilisateur mis à jour avec succès." };
 }
@@ -163,7 +176,14 @@ export async function updateUserAccountInfo(
 		};
 	}
 
+	const oldUsername = currentUser.username;
 	await db.update(user).set({ username, email, updatedAt: new Date() }).where(eq(user.id, userId));
+
+	if (oldUsername && oldUsername.toLowerCase() !== username.toLowerCase()) {
+		void notifyRecoAuthorUnlisted(oldUsername)
+			.then(() => syncUserPublicPostsToReco(userId))
+			.catch(() => {});
+	}
 
 	return { ok: true, message: 'Vos identifiants ont été mis à jour avec succès.' };
 }
@@ -228,7 +248,7 @@ export async function updateUserPrivacyToggles(
 	}
 ): Promise<ServiceResult> {
 	const [currentUser] = await db
-		.select({ profileVisibility: user.profileVisibility })
+		.select({ profileVisibility: user.profileVisibility, username: user.username })
 		.from(user)
 		.where(eq(user.id, userId));
 
@@ -263,6 +283,41 @@ export async function updateUserPrivacyToggles(
 		void revokeExternalCommentsForPrivateProfile(userId).catch((err) =>
 			console.error('[Federation] Erreur révocation commentaires externes:', err)
 		);
+		if (currentUser.username) {
+			void notifyRecoAuthorUnlisted(currentUser.username).catch(() => {});
+		}
+	} else if (!wasPublicProfile && input.isPublicProfile) {
+		void syncUserPublicPostsToReco(userId).catch(() => {});
+	}
+
+	return { ok: true };
+}
+
+/**
+ * Met à jour le niveau de consentement algorithmique (`none` | `partial` | `total`).
+ * Si l'utilisateur quitte le mode `total`, ses données pseudonymisées sont immédiatement purgées de tous les moteurs `social_reco`.
+ */
+export async function updateUserConsentLevel(
+	userId: string,
+	nextLevel: ConsentLevel
+): Promise<ServiceResult> {
+	if (nextLevel !== 'none' && nextLevel !== 'partial' && nextLevel !== 'total') {
+		return { ok: false, status: 400, message: 'Niveau de consentement invalide.' };
+	}
+
+	const [currentUser] = await db
+		.select({ consentLevel: user.consentLevel })
+		.from(user)
+		.where(eq(user.id, userId));
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	await db.update(user).set({ consentLevel: nextLevel }).where(eq(user.id, userId));
+
+	if (currentUser.consentLevel === 'total' && nextLevel !== 'total') {
+		await purgeUserFromAllRecoServers(userId);
 	}
 
 	return { ok: true };
@@ -275,7 +330,7 @@ export async function restoreUserExternalComments(
 	userId: string
 ): Promise<ServiceResult<{ count: number }>> {
 	const [currentUser] = await db
-		.select({ profileVisibility: user.profileVisibility })
+		.select({ profileVisibility: user.profileVisibility, username: user.username })
 		.from(user)
 		.where(eq(user.id, userId));
 

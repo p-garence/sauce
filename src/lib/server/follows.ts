@@ -13,6 +13,7 @@ import {
 	sendFederatedFollowEvent,
 	sortRequestsByOriginPriority
 } from '$lib/server/federation';
+import { notifyRecoUserInteraction } from '$lib/server/reco';
 import type { NotificationPayload } from '$lib/types';
 
 export interface FollowRelationshipStatus {
@@ -63,10 +64,8 @@ export async function toggleFollow(
 		throw new Error('Impossible de suivre cet utilisateur');
 	}
 
-	let resultingStatus: 'accepted' | 'pending' | 'none' = 'none';
-	let targetIsRemote = false;
-
-	await db.transaction(async (tx) => {
+	const { resultingStatus, targetIsRemote } = await db.transaction(async (tx) => {
+		let txStatus: 'accepted' | 'pending' | 'none' = 'none';
 		const [targetMeta] = await tx
 			.select({
 				isRemote: userTable.isRemote,
@@ -75,13 +74,13 @@ export async function toggleFollow(
 			.from(userTable)
 			.where(eq(userTable.id, targetId));
 
-		targetIsRemote = Boolean(targetMeta?.isRemote);
+		const txTargetIsRemote = Boolean(targetMeta?.isRemote);
 
 		if (action === 'follow') {
 			// A. Vérification de la configuration de confidentialité de la cible
 			// Pour un compte distant, on démarre en 'pending' jusqu'à confirmation FollowAccept
 			const requiresRequest =
-				targetIsRemote ||
+				txTargetIsRemote ||
 				Boolean(targetMeta?.profileVisibility?.requireFollowRequest) ||
 				targetMeta?.profileVisibility?.isPublicProfile === false;
 			const newStatus = requiresRequest ? 'pending' : 'accepted';
@@ -98,7 +97,7 @@ export async function toggleFollow(
 				.returning();
 
 			if (inserted.length > 0) {
-				resultingStatus = newStatus;
+				txStatus = newStatus;
 
 				// C. Incrémenter les compteurs UNIQUEMENT si c'est accepté
 				if (newStatus === 'accepted') {
@@ -114,7 +113,7 @@ export async function toggleFollow(
 				}
 
 				// D. Notification locale uniquement pour les cibles locales
-				if (!targetIsRemote) {
+				if (!txTargetIsRemote) {
 					const notif: NotificationPayload = {
 						recipientId: targetId,
 						type: 'follow',
@@ -130,7 +129,7 @@ export async function toggleFollow(
 					.select()
 					.from(follows)
 					.where(and(eq(follows.followerId, currentUserId), eq(follows.followingId, targetId)));
-				if (existing) resultingStatus = existing.status as 'accepted' | 'pending';
+				if (existing) txStatus = existing.status as 'accepted' | 'pending';
 			}
 		} else if (action === 'unfollow' || action === 'cancel') {
 			// Supprimer la relation et décrémenter
@@ -155,8 +154,13 @@ export async function toggleFollow(
 				}
 			}
 
-			resultingStatus = 'none';
+			txStatus = 'none';
 		}
+
+		return {
+			resultingStatus: txStatus as 'accepted' | 'pending' | 'none',
+			targetIsRemote: txTargetIsRemote
+		};
 	});
 
 	if (targetIsRemote) {
@@ -165,6 +169,15 @@ export async function toggleFollow(
 			targetId,
 			action
 		}).catch((err) => console.error('[Federation] Erreur envoi follow:', err));
+	}
+
+	if (resultingStatus === 'accepted' || resultingStatus === 'none') {
+		void notifyRecoUserInteraction({
+			userId: currentUserId,
+			action: resultingStatus === 'accepted' ? 'add' : 'remove',
+			kind: 'follow',
+			targetAuthorId: targetId
+		}).catch(() => {});
 	}
 
 	return { success: true, status: resultingStatus };
@@ -179,6 +192,7 @@ export async function manageFollowRequest(
 	action: 'accept' | 'refuse'
 ): Promise<{ success: boolean }> {
 	let followerIsRemote = false;
+	let wasAccepted = false;
 
 	await db.transaction(async (tx) => {
 		const [followerMeta] = await tx
@@ -213,6 +227,7 @@ export async function manageFollowRequest(
 				.returning();
 
 			if (updated.length > 0) {
+				wasAccepted = true;
 				await tx
 					.update(userTable)
 					.set({ followingCount: sql`${userTable.followingCount} + 1` })
@@ -251,6 +266,13 @@ export async function manageFollowRequest(
 			remoteFollowerId: followerId,
 			action
 		}).catch((err) => console.error('[Federation] Erreur envoi décision follow:', err));
+	} else if (wasAccepted) {
+		void notifyRecoUserInteraction({
+			userId: followerId,
+			action: 'add',
+			kind: 'follow',
+			targetAuthorId: currentUserId
+		}).catch(() => {});
 	}
 
 	return { success: true };

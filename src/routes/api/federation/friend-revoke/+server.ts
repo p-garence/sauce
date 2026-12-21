@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/federation/friend-revoke/+server
+ * @auth Signature HTTP Ed25519 (verifyIncomingFederationRequest)
+ * @description Traite la révocation d'une relation d'amitié initiée par une instance distante.
+ */
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {

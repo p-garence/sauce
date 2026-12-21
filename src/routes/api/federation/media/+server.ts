@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/federation/media/+server
+ * @auth Session utilisateur locale (contrôle d'accès SSRF-safe + cache disque)
+ * @description Proxy média inter-instances signant les requêtes vers les domaines fédérés autorisés.
+ */
+
 import type { RequestHandler } from './$types';
 import { proxyFederatedMedia } from '$lib/server/federation';
 

@@ -23,6 +23,7 @@ import {
 	sendFederatedCommentDelete,
 	sendFederatedCommentUpdate
 } from '$lib/server/federation/comments';
+import { notifyRecoPostUpsert, notifyRecoUserInteraction } from '$lib/server/reco';
 import type { NotificationPayload } from '$lib/types';
 
 export interface CommentFetchOptions {
@@ -314,6 +315,14 @@ export async function createComment(params: {
 		createdAt: insertedData.comment.createdAt
 	}).catch((err) => console.error('[Federation] Erreur CreateComment:', err));
 
+	void notifyRecoPostUpsert(postId).catch(() => {});
+	void notifyRecoUserInteraction({
+		userId: authorId,
+		action: 'add',
+		kind: 'comment',
+		postId
+	}).catch(() => {});
+
 	return {
 		...insertedData.comment,
 		author,
@@ -556,6 +565,8 @@ export async function deleteComment(params: {
 		postId: existing.postId,
 		authorId: existing.authorId
 	}).catch((err) => console.error('[Federation] Erreur DeleteComment:', err));
+
+	void notifyRecoPostUpsert(existing.postId).catch(() => {});
 
 	return {
 		success: true,

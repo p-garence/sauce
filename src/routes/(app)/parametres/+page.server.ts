@@ -6,8 +6,11 @@ import {
 	createUserFeed,
 	updateUserFeed,
 	deleteUserFeed,
-	parseFeedFormData
+	parseFeedFormData,
+	sanitizeRecoParams,
+	setActiveUserFeed
 } from '$lib/server/flux';
+import { listActiveStoreAlgorithms } from '$lib/server/reco';
 import { createUserGroup, updateUserGroup, deleteUserGroup } from '$lib/server/groups';
 import { bulkUpdateVisibility, makePostsConnections, makePostsPrivate } from '$lib/server/posts';
 import { getUserMediaUsage } from '$lib/server/media';
@@ -20,12 +23,13 @@ import {
 	restoreUserExternalComments,
 	updateUserAccountInfo,
 	updateUserBehaviorToggles,
+	updateUserConsentLevel,
 	updateUserEmail,
 	updateUserNotificationToggles,
 	updateUserPrivacyToggles,
 	updateUserUsername
 } from '$lib/server/accountSettings';
-import type { PostVisibility } from '$lib/types';
+import type { ConsentLevel, PostVisibility } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
@@ -46,8 +50,13 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 		7,
 		sessionUser.id
 	);
-	const blockedUsers = await getBlockedUsersList(sessionUser.id);
-	const instanceOverview = await getMemberInstanceOverview(url.origin);
+	const [blockedUsers, instanceOverview, storeAlgorithms, revokedExternalCommentsCount] =
+		await Promise.all([
+			getBlockedUsersList(sessionUser.id),
+			getMemberInstanceOverview(url.origin),
+			listActiveStoreAlgorithms(),
+			countRevokedExternalComments(sessionUser.id)
+		]);
 
 	return {
 		user: sessionUser,
@@ -58,7 +67,8 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 		trendingTags,
 		blockedUsers,
 		instanceOverview,
-		revokedExternalCommentsCount: await countRevokedExternalComments(sessionUser.id)
+		storeAlgorithms,
+		revokedExternalCommentsCount
 	};
 };
 
@@ -153,6 +163,61 @@ export const actions: Actions = {
 			return { success: true };
 		} catch (err) {
 			return fail(400, { message: (err as Error).message });
+		}
+	},
+
+	updateConsentLevel: async ({ request }) => {
+		const session = await requireSession(request);
+		const data = await request.formData();
+		const rawLevel = String(data.get('consentLevel') ?? '').trim() as ConsentLevel;
+		const res = await updateUserConsentLevel(session.user.id, rawLevel);
+		if (!res.ok) {
+			return fail(res.status, { consentSuccess: false, consentMessage: res.message });
+		}
+		const label =
+			rawLevel === 'total'
+				? 'Contribution collaborative anonymisée activée.'
+				: rawLevel === 'partial'
+					? 'Affinité locale & éphémère activée (aucune donnée stockée sur le moteur).'
+					: 'Personnalisation désactivée (stories chronologiques et signaux externes purgés).';
+		return { consentSuccess: true, consentMessage: label };
+	},
+
+	installAlgoFeed: async ({ request }) => {
+		const session = await requireSession(request);
+		const data = await request.formData();
+		const name = String(data.get('name') ?? '').trim();
+		const recoServerId = String(data.get('recoServerId') ?? '').trim() || null;
+		const recoAlgoId = String(data.get('recoAlgoId') ?? '').trim();
+		const recoParams = sanitizeRecoParams(data.get('recoParams'));
+		const activateNow = data.get('activateNow') === 'true' || data.get('activateNow') === 'on';
+
+		try {
+			const created = await createUserFeed(session.user.id, {
+				name: name || 'Pour Toi',
+				source: 'recommended',
+				recoServerId,
+				recoAlgoId,
+				recoParams,
+				hideSeen: true,
+				showStories: true
+			});
+
+			if (activateNow && created?.id) {
+				await setActiveUserFeed(session.user.id, created.id);
+			}
+
+			return {
+				algoSuccess: true,
+				algoMessage: activateNow
+					? `Le flux "${created.name}" a été ajouté et défini comme flux actif.`
+					: `Le flux "${created.name}" a été ajouté à vos flux.`
+			};
+		} catch (err) {
+			return fail(400, {
+				algoSuccess: false,
+				algoMessage: (err as Error).message || "Impossible d'ajouter ce flux."
+			});
 		}
 	},
 

@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/federation/feed/+server
+ * @auth Signature HTTP Ed25519 (GET signé via verifyIncomingSignedGetRequest)
+ * @description Expose le flux paginé des publications publiques locales pour les instances amies.
+ */
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {

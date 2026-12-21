@@ -11,11 +11,13 @@ import {
 	boolean,
 	timestamp,
 	json,
+	jsonb,
 	primaryKey,
 	integer
 } from 'drizzle-orm/pg-core';
 import { user } from './auth';
 import { feedSourceEnum } from './enums';
+import { recoServers } from './reco';
 
 export const algorithms = pgTable('algorithms', {
 	id: uuid('id').defaultRandom().primaryKey(),
@@ -82,6 +84,12 @@ export const userFeeds = pgTable('user_feeds', {
 	blendFeedBId: uuid('blend_feed_b_id'),
 	blendRatio: integer('blend_ratio').default(50).notNull(),
 	algoId: uuid('algo_id').references(() => algorithms.id, { onDelete: 'set null' }),
+	recoServerId: uuid('reco_server_id').references(() => recoServers.id, { onDelete: 'set null' }),
+	recoAlgoId: varchar('reco_algo_id', { length: 80 }),
+	recoParams: jsonb('reco_params')
+		.$type<Record<string, string | number | boolean>>()
+		.default({})
+		.notNull(),
 	createdAt: timestamp('created_at').defaultNow().notNull(),
 	updatedAt: timestamp('updated_at')
 		.defaultNow()

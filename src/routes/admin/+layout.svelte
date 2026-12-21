@@ -41,6 +41,7 @@
 		| '/admin'
 		| '/admin/settings'
 		| '/admin/federation'
+		| '/admin/algorithms'
 		| '/admin/users'
 		| '/admin/permissions'
 		| '/admin/posts'
@@ -115,6 +116,10 @@
 				{
 					href: '/admin/federation',
 					label: 'Fédération'
+				},
+				{
+					href: '/admin/algorithms',
+					label: 'Algorithmes'
 				},
 				{
 					href: '/admin/appearance',

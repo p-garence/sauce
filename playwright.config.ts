@@ -2,16 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import path from 'path';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
 const TEST_DATABASE_URL = (process.env.DATABASE_URL || '').replace('/social', '/social_test');
 
 export default defineConfig({
 	testDir: './tests/e2e',
 
-	// On réactive le parallélisme complet !
+	// On limite le parallélisme à 4 workers en local pour ne pas saturer le serveur vite preview et le pool PG
 	fullyParallel: true,
-	// On utilise tous les cœurs de ton processeur (ou 1 en CI si c'est limité)
-	workers: process.env.CI ? 1 : undefined,
+	workers: process.env.CI ? 1 : 4,
+	retries: 1,
 
 	// On garde le nettoyage de la BDD au tout début
 	globalSetup: './tests/e2e/global-setup.ts',

@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/admin/stories/+server
+ * @auth Administrateur (requireApiAdmin)
+ * @description Liste paginée des stories actives pour la modération (hors archives privées).
+ */
+
 import { json } from '@sveltejs/kit';
 import { requireApiAdmin } from '$lib/server/auth';
 import { getAdminStories } from '$lib/server/admin';

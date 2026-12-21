@@ -11,6 +11,7 @@ import {
 	updateInstanceSettingsSection,
 	setInstancePublicStatus
 } from '$lib/server/instanceSettings';
+import { notifyRecoInstanceDomainPurge } from '$lib/server/reco';
 import type {
 	InstancePrivacySettings,
 	InstancePerformanceSettings,
@@ -60,11 +61,13 @@ export const actions: Actions = {
 		}
 	},
 
-	savePrivacy: async ({ request, locals }) => {
+	savePrivacy: async ({ request, locals, url }) => {
 		assertAdmin(locals.user);
 		const form = await request.formData();
 
 		try {
+			const prevSettings = await getInstanceSettings();
+			const wasPublicInstance = prevSettings.privacySettings.isPublicInstance !== false;
 			const current = (await getInstanceSettings()).privacySettings;
 			const defaultPostVis = form.get('defaultPostVisibility') as string;
 			const defaultStoryVis = form.get('defaultStoryVisibility') as string;
@@ -93,6 +96,9 @@ export const actions: Actions = {
 			};
 
 			await updateInstanceSettingsSection('privacySettings', newPrivacy);
+			if (wasPublicInstance && !newPrivacy.isPublicInstance) {
+				void notifyRecoInstanceDomainPurge(url.origin).catch(() => {});
+			}
 			return { success: true, message: 'Paramètres de confidentialité enregistrés.' };
 		} catch (err) {
 			console.error('Erreur savePrivacy:', err);

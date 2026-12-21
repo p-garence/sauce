@@ -8,7 +8,13 @@ import { userFeeds, user as userTable } from '$lib/server/db/schema';
 import { eq, count, and } from 'drizzle-orm';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { VALID_FEED_SORT_MODES, VALID_FEED_TIME_WINDOWS } from '$lib/constants';
-import type { FeedSource, FeedSortMode, FeedTimeWindow, DefaultFeedConfig } from '$lib/types';
+import type {
+	FeedSource,
+	FeedSortMode,
+	FeedTimeWindow,
+	DefaultFeedConfig,
+	RecoParamsRecord
+} from '$lib/types';
 import { parseTagsInput } from '$lib/utils/validation';
 
 export interface FeedConfigInput {
@@ -30,6 +36,39 @@ export interface FeedConfigInput {
 	blendFeedAId?: string | null;
 	blendFeedBId?: string | null;
 	blendRatio?: number;
+	recoServerId?: string | null;
+	recoAlgoId?: string | null;
+	recoParams?: RecoParamsRecord;
+}
+
+/**
+ * Nettoie et borne un dictionnaire de paramètres d'algorithme issu d'un formulaire ou JSON.
+ */
+export function sanitizeRecoParams(raw: unknown): RecoParamsRecord {
+	let obj: unknown = raw;
+	if (typeof raw === 'string') {
+		const trimmed = raw.trim();
+		if (!trimmed) return {};
+		try {
+			obj = JSON.parse(trimmed);
+		} catch {
+			return {};
+		}
+	}
+	if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+
+	const clean: RecoParamsRecord = {};
+	for (const [key, val] of Object.entries(obj as Record<string, unknown>)) {
+		if (!/^[a-zA-Z0-9_-]{1,64}$/.test(key)) continue;
+		if (typeof val === 'boolean') {
+			clean[key] = val;
+		} else if (typeof val === 'number' && Number.isFinite(val)) {
+			clean[key] = val;
+		} else if (typeof val === 'string') {
+			clean[key] = val.slice(0, 80);
+		}
+	}
+	return clean;
 }
 
 /**
@@ -93,6 +132,10 @@ export function parseFeedFormData(data: FormData): FeedConfigInput {
 		.map((u) => String(u).trim())
 		.filter(Boolean);
 
+	const recoServerId = ((data.get('recoServerId') as string) || '').trim() || null;
+	const recoAlgoId = ((data.get('recoAlgoId') as string) || '').trim() || null;
+	const recoParams = sanitizeRecoParams(data.get('recoParams'));
+
 	return {
 		name,
 		source,
@@ -111,7 +154,10 @@ export function parseFeedFormData(data: FormData): FeedConfigInput {
 		showStories,
 		blendFeedAId,
 		blendFeedBId,
-		blendRatio
+		blendRatio,
+		recoServerId,
+		recoAlgoId,
+		recoParams
 	};
 }
 
@@ -206,10 +252,15 @@ export async function createUserFeed(userId: string, input: FeedConfigInput) {
 		}
 	}
 
+	if (input.source === 'recommended' && !input.recoAlgoId?.trim()) {
+		throw new Error('Veuillez sélectionner un algorithme de recommandation.');
+	}
+
 	const rawRatio = input.blendRatio ?? 50;
 	const blendRatio = Math.max(5, Math.min(95, rawRatio));
 	const rssUrls =
 		input.source === 'rss' ? (input.rssUrls || []).map((u) => u.trim()).filter(Boolean) : [];
+	const isSpecialSource = input.source === 'rss' || input.source === 'recommended';
 
 	const [created] = await db
 		.insert(userFeeds)
@@ -217,23 +268,27 @@ export async function createUserFeed(userId: string, input: FeedConfigInput) {
 			userId,
 			name: trimmedName.substring(0, 50),
 			source: input.source,
-			groupIds: input.source === 'rss' ? [] : input.groupIds || [],
-			excludedGroupIds: input.source === 'rss' ? [] : input.excludedGroupIds || [],
-			contentTypeFilterMode: input.source === 'rss' ? 'all' : input.contentTypeFilterMode || 'all',
-			contentTypes: input.source === 'rss' ? [] : input.contentTypes || [],
-			carouselContentTypeFilterMode:
-				input.source === 'rss' ? 'all' : input.carouselContentTypeFilterMode || 'all',
-			carouselContentTypes: input.source === 'rss' ? [] : input.carouselContentTypes || [],
-			tagFilterMode: input.source === 'rss' ? 'all' : input.tagFilterMode || 'all',
-			includeTags: input.source === 'rss' ? [] : input.includeTags || [],
+			groupIds: isSpecialSource ? [] : input.groupIds || [],
+			excludedGroupIds: isSpecialSource ? [] : input.excludedGroupIds || [],
+			contentTypeFilterMode: isSpecialSource ? 'all' : input.contentTypeFilterMode || 'all',
+			contentTypes: isSpecialSource ? [] : input.contentTypes || [],
+			carouselContentTypeFilterMode: isSpecialSource
+				? 'all'
+				: input.carouselContentTypeFilterMode || 'all',
+			carouselContentTypes: isSpecialSource ? [] : input.carouselContentTypes || [],
+			tagFilterMode: isSpecialSource ? 'all' : input.tagFilterMode || 'all',
+			includeTags: isSpecialSource ? [] : input.includeTags || [],
 			rssUrls,
 			sortMode: input.sortMode || 'chrono',
 			timeWindow: input.timeWindow || '7d',
 			hideSeen: input.source === 'rss' ? false : Boolean(input.hideSeen),
-			showStories: input.source === 'rss' ? false : Boolean(input.showStories),
+			showStories: input.source === 'rss' ? false : Boolean(input.showStories ?? true),
 			blendFeedAId: input.source === 'blend' ? input.blendFeedAId : null,
 			blendFeedBId: input.source === 'blend' ? input.blendFeedBId : null,
-			blendRatio: input.source === 'blend' ? blendRatio : 50
+			blendRatio: input.source === 'blend' ? blendRatio : 50,
+			recoServerId: input.source === 'recommended' ? input.recoServerId || null : null,
+			recoAlgoId: input.source === 'recommended' ? input.recoAlgoId?.trim() || null : null,
+			recoParams: input.source === 'recommended' ? sanitizeRecoParams(input.recoParams) : {}
 		})
 		.returning();
 
@@ -272,33 +327,42 @@ export async function updateUserFeed(userId: string, feedId: string, input: Feed
 		}
 	}
 
+	if (input.source === 'recommended' && !input.recoAlgoId?.trim()) {
+		throw new Error('Veuillez sélectionner un algorithme de recommandation.');
+	}
+
 	const rawRatio = input.blendRatio ?? 50;
 	const blendRatio = Math.max(5, Math.min(95, rawRatio));
 	const rssUrls =
 		input.source === 'rss' ? (input.rssUrls || []).map((u) => u.trim()).filter(Boolean) : [];
+	const isSpecialSource = input.source === 'rss' || input.source === 'recommended';
 
 	const [updated] = await db
 		.update(userFeeds)
 		.set({
 			name: trimmedName.substring(0, 50),
 			source: input.source,
-			groupIds: input.source === 'rss' ? [] : input.groupIds || [],
-			excludedGroupIds: input.source === 'rss' ? [] : input.excludedGroupIds || [],
-			contentTypeFilterMode: input.source === 'rss' ? 'all' : input.contentTypeFilterMode || 'all',
-			contentTypes: input.source === 'rss' ? [] : input.contentTypes || [],
-			carouselContentTypeFilterMode:
-				input.source === 'rss' ? 'all' : input.carouselContentTypeFilterMode || 'all',
-			carouselContentTypes: input.source === 'rss' ? [] : input.carouselContentTypes || [],
-			tagFilterMode: input.source === 'rss' ? 'all' : input.tagFilterMode || 'all',
-			includeTags: input.source === 'rss' ? [] : input.includeTags || [],
+			groupIds: isSpecialSource ? [] : input.groupIds || [],
+			excludedGroupIds: isSpecialSource ? [] : input.excludedGroupIds || [],
+			contentTypeFilterMode: isSpecialSource ? 'all' : input.contentTypeFilterMode || 'all',
+			contentTypes: isSpecialSource ? [] : input.contentTypes || [],
+			carouselContentTypeFilterMode: isSpecialSource
+				? 'all'
+				: input.carouselContentTypeFilterMode || 'all',
+			carouselContentTypes: isSpecialSource ? [] : input.carouselContentTypes || [],
+			tagFilterMode: isSpecialSource ? 'all' : input.tagFilterMode || 'all',
+			includeTags: isSpecialSource ? [] : input.includeTags || [],
 			rssUrls,
 			sortMode: input.sortMode || 'chrono',
 			timeWindow: input.timeWindow || '7d',
 			hideSeen: input.source === 'rss' ? false : Boolean(input.hideSeen),
-			showStories: input.source === 'rss' ? false : Boolean(input.showStories),
+			showStories: input.source === 'rss' ? false : Boolean(input.showStories ?? true),
 			blendFeedAId: input.source === 'blend' ? input.blendFeedAId : null,
 			blendFeedBId: input.source === 'blend' ? input.blendFeedBId : null,
-			blendRatio: input.source === 'blend' ? blendRatio : 50
+			blendRatio: input.source === 'blend' ? blendRatio : 50,
+			recoServerId: input.source === 'recommended' ? input.recoServerId || null : null,
+			recoAlgoId: input.source === 'recommended' ? input.recoAlgoId?.trim() || null : null,
+			recoParams: input.source === 'recommended' ? sanitizeRecoParams(input.recoParams) : {}
 		})
 		.where(and(eq(userFeeds.id, feedId), eq(userFeeds.userId, userId)))
 		.returning();

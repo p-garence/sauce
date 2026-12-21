@@ -1,0 +1,215 @@
+<!--
+  @component FeedRssSection
+  @domain settings/feeds
+  @description Sous-formulaire de saisie et validation des URLs de flux RSS / Atom externes.
+  @responsibilities
+    - Valider syntaxiquement les URLs http(s) ajoutées par l'utilisateur
+    - Afficher la liste des URLs configurées avec suppression et champs cachés `rssUrls`
+-->
+<script lang="ts">
+	import Icon from '$lib/components/ui/Icon.svelte';
+
+	interface Props {
+		idPrefix: string;
+		rssUrls: string[];
+		onChange: (next: string[]) => void;
+	}
+
+	let { idPrefix, rssUrls, onChange }: Props = $props();
+
+	let rssUrlInput = $state('');
+	let rssInputError = $state('');
+
+	function addRssUrl() {
+		rssInputError = '';
+		const trimmed = rssUrlInput.trim();
+		if (!trimmed) return;
+		try {
+			const parsed = new URL(trimmed);
+			if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+				rssInputError = "L'URL doit commencer par http:// ou https://";
+				return;
+			}
+		} catch {
+			rssInputError = 'URL de flux RSS invalide';
+			return;
+		}
+
+		if (!rssUrls.includes(trimmed)) {
+			onChange([...rssUrls, trimmed]);
+		}
+		rssUrlInput = '';
+	}
+
+	function removeRssUrl(urlToRemove: string) {
+		onChange(rssUrls.filter((u) => u !== urlToRemove));
+	}
+</script>
+
+<div class="rss-config-section">
+	<label for={`${idPrefix}_rss_url_input`}>URLs des flux RSS ou Atom externes</label>
+	<span class="input-hint">
+		Ajoutez une ou plusieurs adresses de flux RSS (ex: https://lemonde.fr/rss/une.xml).
+	</span>
+
+	<div class="tag-input-row">
+		<input
+			id={`${idPrefix}_rss_url_input`}
+			type="url"
+			class="tag-input"
+			placeholder="https://exemple.com/feed.xml"
+			bind:value={rssUrlInput}
+			onkeydown={(e) => {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					addRssUrl();
+				}
+			}}
+		/>
+		<button type="button" class="btn-add-tag" onclick={addRssUrl} disabled={!rssUrlInput.trim()}>
+			Ajouter
+		</button>
+	</div>
+
+	{#if rssInputError}
+		<span class="rss-error-msg">{rssInputError}</span>
+	{/if}
+
+	{#if rssUrls.length > 0}
+		<div class="rss-urls-list">
+			{#each rssUrls as url (url)}
+				<div class="rss-url-item">
+					<span class="rss-url-icon"><Icon name="source.rss" size={14} /></span>
+					<span class="rss-url-text" title={url}>{url}</span>
+					<button
+						type="button"
+						class="btn-remove-rss"
+						onclick={() => removeRssUrl(url)}
+						aria-label="Supprimer ce flux RSS"
+					>
+						<Icon name="action.close" size={12} />
+					</button>
+				</div>
+			{/each}
+		</div>
+	{/if}
+
+	{#each rssUrls as url (url)}
+		<input type="hidden" name="rssUrls" value={url} />
+	{/each}
+</div>
+
+<style>
+	.rss-config-section {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		background: #fff7ed;
+		border: 1px solid #ffedd5;
+		border-radius: 8px;
+		padding: 12px;
+	}
+	.rss-config-section label {
+		font-weight: bold;
+		font-size: 0.9rem;
+		color: #9a3412;
+		margin-bottom: 2px;
+	}
+	.input-hint {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		display: block;
+	}
+	.tag-input-row {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+	.tag-input {
+		flex: 1;
+		padding: 9px 14px;
+		border: 1px solid var(--border-strong);
+		border-radius: 20px;
+		font-size: 0.9rem;
+		background: var(--bg-surface);
+		outline: none;
+		transition: border-color 0.15s;
+	}
+	.tag-input:focus {
+		border-color: var(--primary, #0ea5e9);
+	}
+	.btn-add-tag {
+		padding: 9px 16px;
+		background: var(--primary, #0ea5e9);
+		color: #ffffff;
+		border: none;
+		border-radius: 20px;
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background 0.15s;
+		white-space: nowrap;
+	}
+	.btn-add-tag:disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+	.btn-add-tag:not(:disabled):hover {
+		background: var(--accent-hover);
+	}
+	.rss-error-msg {
+		color: var(--danger-hover);
+		font-size: 0.8rem;
+		font-weight: 500;
+	}
+	.rss-urls-list {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		margin-top: 4px;
+	}
+	.rss-url-item {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		background: var(--bg-surface);
+		border: 1px solid #fed7aa;
+		border-radius: 6px;
+		padding: 6px 10px;
+		font-size: 0.85rem;
+	}
+	.rss-url-icon {
+		color: #ea580c;
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+	.rss-url-text {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--text-heading);
+		font-family: monospace;
+		font-size: 0.8rem;
+	}
+	.btn-remove-rss {
+		background: none;
+		border: none;
+		color: var(--text-faint);
+		cursor: pointer;
+		padding: 2px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 4px;
+		transition:
+			color 0.15s,
+			background 0.15s;
+	}
+	.btn-remove-rss:hover {
+		color: var(--danger);
+		background: #fee2e2;
+	}
+</style>

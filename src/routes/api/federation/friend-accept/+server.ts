@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/federation/friend-accept/+server
+ * @auth Signature HTTP Ed25519 (verifyIncomingFederationRequest)
+ * @description Reçoit la confirmation d'acceptation d'une demande d'amitié par une instance distante.
+ */
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import {

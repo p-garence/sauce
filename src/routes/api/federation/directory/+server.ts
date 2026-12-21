@@ -1,3 +1,9 @@
+/**
+ * @module routes/api/federation/directory/+server
+ * @auth Signature HTTP Ed25519 (instance distante vérifiée)
+ * @description Expose l'annuaire des profils publics locaux pour la synchronisation inter-instances.
+ */
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getLocalPublicDirectory, verifyIncomingFederationRequest } from '$lib/server/federation';

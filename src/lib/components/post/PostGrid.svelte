@@ -38,13 +38,11 @@
 		}
 
 		const basePath = resolve(`/profil/${username}/${feedUrlBase}`);
-		const params = new URLSearchParams();
-		if (sortMode) {
-			params.set('sort', sortMode);
-		}
-		params.set('post', postId);
+		const query = sortMode
+			? `sort=${encodeURIComponent(sortMode)}&post=${encodeURIComponent(postId)}`
+			: `post=${encodeURIComponent(postId)}`;
 
-		return `${basePath}?${params.toString()}#post-${postId}`;
+		return `${basePath}?${query}#post-${postId}`;
 	}
 </script>
 

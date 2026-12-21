@@ -22,7 +22,8 @@ export type CursorData = {
 		| 'trending'
 		| 'oldest'
 		| 'discussed'
-		| 'random';
+		| 'random'
+		| 'reco_session';
 	lastValue: string | number; // Date ISO (chrono), Nombre (score d'algo), ou JSON string (blend / random)
 	lastId: string; // Pour départager deux posts qui auraient la même date/score
 };
