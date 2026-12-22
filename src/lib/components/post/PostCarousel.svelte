@@ -40,7 +40,11 @@
 		{#each mediaUrls as media, index (index)}
 			<div class="carousel-item">
 				{#if media.type === 'video'}
-					<CarouselVideoPlayer src={media.content} poster={media.poster} />
+					<CarouselVideoPlayer
+						src={media.content}
+						poster={media.poster}
+						hasAudio={media.hasAudio}
+					/>
 				{:else if media.type === 'image'}
 					<img src={media.content} alt="Média {index}" loading="lazy" decoding="async" />
 				{:else if media.type === 'text'}

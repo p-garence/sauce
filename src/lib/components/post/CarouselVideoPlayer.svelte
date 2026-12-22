@@ -8,24 +8,41 @@
   - Rester compatible avec DoubleTapDetector (ne bloque pas le double-tap sur la zone vidéo).
 -->
 <script lang="ts">
-	import { videoSoundState } from '$lib/client/videoSoundState.svelte';
+	import { detectVideoHasAudio, videoSoundState } from '$lib/client/videoSoundState.svelte';
 
 	interface Props {
 		src: string;
 		poster?: string;
+		hasAudio?: boolean;
 	}
 
-	let { src, poster = undefined }: Props = $props();
+	let { src, poster = undefined, hasAudio = undefined }: Props = $props();
 
 	let videoEl = $state<HTMLVideoElement | null>(null);
 	let isPaused = $state(true);
 	let isMuted = $derived(videoSoundState.muted);
+	let detectedHasAudio = $state<boolean | null>(null);
 	let userPausedManually = $state(false);
 	let currentTime = $state(0);
 	let duration = $state(0);
 	let isHoveringBar = $state(false);
 
+	let showMuteButton = $derived(hasAudio !== false && detectedHasAudio !== false);
 	let progressPercent = $derived(duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0);
+
+	$effect(() => {
+		// Réinitialise la détection audio lorsque la source vidéo change
+		void src;
+		detectedHasAudio = null;
+	});
+
+	function probeAudioTrack() {
+		if (hasAudio === false || detectedHasAudio === true) return;
+		const detected = detectVideoHasAudio(videoEl);
+		if (detected !== null) {
+			detectedHasAudio = detected;
+		}
+	}
 
 	$effect(() => {
 		if (videoEl) {
@@ -133,6 +150,10 @@
 		onpause={() => (isPaused = true)}
 		ontimeupdate={() => {
 			if (videoEl) currentTime = videoEl.currentTime;
+			probeAudioTrack();
+		}}
+		onloadeddata={() => {
+			probeAudioTrack();
 		}}
 		onloadedmetadata={() => {
 			if (videoEl) duration = videoEl.duration || 0;
@@ -178,45 +199,47 @@
 					</svg>
 				</button>
 
-				<button
-					type="button"
-					class="mute-btn"
-					onclick={toggleMute}
-					aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
-					title={isMuted ? 'Activer le son' : 'Couper le son'}
-				>
-					{#if isMuted}
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-							<line x1="22" y1="9" x2="16" y2="15" />
-							<line x1="16" y1="9" x2="22" y2="15" />
-						</svg>
-					{:else}
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-							<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-							<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-						</svg>
-					{/if}
-				</button>
+				{#if showMuteButton}
+					<button
+						type="button"
+						class="mute-btn"
+						onclick={toggleMute}
+						aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
+						title={isMuted ? 'Activer le son' : 'Couper le son'}
+					>
+						{#if isMuted}
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+								<line x1="22" y1="9" x2="16" y2="15" />
+								<line x1="16" y1="9" x2="22" y2="15" />
+							</svg>
+						{:else}
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+								<path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+								<path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+							</svg>
+						{/if}
+					</button>
+				{/if}
 			</div>
 		</div>
 

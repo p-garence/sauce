@@ -207,7 +207,8 @@ export async function saveUploadedFile(
 		return {
 			type: 'video',
 			content: `/media/${finalFilename}`,
-			poster: `/media/${posterFilename}`
+			poster: `/media/${posterFilename}`,
+			...(options?.videoMuted ? { hasAudio: false } : {})
 		};
 	} else {
 		const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');

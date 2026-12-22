@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
 	import type { StoryItem } from '$lib/types';
-	import { videoSoundState } from '$lib/client/videoSoundState.svelte';
+	import { detectVideoHasAudio, videoSoundState } from '$lib/client/videoSoundState.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import DoubleTapDetector from '$lib/components/ui/DoubleTapDetector.svelte';
 
@@ -40,6 +40,21 @@
 
 	let containerElement = $state<HTMLDivElement | null>(null);
 	let isMuted = $derived(videoSoundState.muted);
+	let detectedHasAudio = $state<boolean | null>(null);
+	let showMuteButton = $derived(detectedHasAudio !== false);
+
+	$effect(() => {
+		void currentStory.id;
+		detectedHasAudio = null;
+	});
+
+	function probeStoryAudioTrack() {
+		if (detectedHasAudio === true) return;
+		const detected = detectVideoHasAudio(videoElement);
+		if (detected !== null) {
+			detectedHasAudio = detected;
+		}
+	}
 
 	$effect(() => {
 		if (videoElement) {
@@ -87,13 +102,15 @@
 		>
 			<div class="story-media-wrapper">
 				{#key currentStory.id}
-					{#if currentStory.mediaType === 'video'}
+					{#if currentStory.mediaType === 'video' && showMuteButton}
 						<video
 							bind:this={videoElement}
 							src={currentStory.mediaUrl}
 							autoplay
 							playsinline
 							muted={isMuted}
+							onloadeddata={probeStoryAudioTrack}
+							ontimeupdate={probeStoryAudioTrack}
 							onended={onNext}
 						></video>
 					{:else}
@@ -105,13 +122,15 @@
 	{:else}
 		<div class="story-media-wrapper">
 			{#key currentStory.id}
-				{#if currentStory.mediaType === 'video'}
+				{#if currentStory.mediaType === 'video' && showMuteButton}
 					<video
 						bind:this={videoElement}
 						src={currentStory.mediaUrl}
 						autoplay
 						playsinline
 						muted={isMuted}
+						onloadeddata={probeStoryAudioTrack}
+						ontimeupdate={probeStoryAudioTrack}
 						onended={onNext}
 					></video>
 				{:else}
@@ -128,7 +147,7 @@
 		></button>
 	{/if}
 
-	{#if currentStory.mediaType === 'video'}
+	{#if currentStory.mediaType === 'video' && showMuteButton}
 		<button
 			type="button"
 			class="story-mute-btn"

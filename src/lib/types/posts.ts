@@ -6,6 +6,8 @@ export type CarouselItem = {
 	content: string;
 	poster?: string;
 	align?: 'left' | 'center' | 'right';
+	/** Indique explicitement si une vidéo possède une piste audio (false lorsque le son a été retiré à la publication). */
+	hasAudio?: boolean;
 };
 
 /**

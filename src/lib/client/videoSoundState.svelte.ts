@@ -47,3 +47,31 @@ function createVideoSoundState() {
 }
 
 export const videoSoundState = createVideoSoundState();
+
+interface ExtendedHTMLVideoElement extends HTMLVideoElement {
+	mozHasAudio?: boolean;
+	webkitAudioDecodedByteCount?: number;
+	audioTracks?: { length: number };
+}
+
+/**
+ * Détecte si un élément `<video>` possède une piste audio.
+ * Retourne `true` (audio présent), `false` (muet / sans piste audio), ou `null` si encore indéterminé.
+ */
+export function detectVideoHasAudio(video: HTMLVideoElement | null): boolean | null {
+	if (!video) return null;
+	const ext = video as ExtendedHTMLVideoElement;
+
+	if (typeof ext.mozHasAudio === 'boolean') {
+		return ext.mozHasAudio;
+	}
+	if (ext.audioTracks && typeof ext.audioTracks.length === 'number') {
+		return ext.audioTracks.length > 0;
+	}
+	if (typeof ext.webkitAudioDecodedByteCount === 'number') {
+		if (ext.webkitAudioDecodedByteCount > 0) return true;
+		if (video.currentTime > 0.25) return false;
+		return null;
+	}
+	return null;
+}
