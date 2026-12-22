@@ -4,6 +4,7 @@
  */
 
 export * from './config';
+export * from './instanceQuota';
 export * from './processing';
 export * from './storage';
 export * from './orphans';

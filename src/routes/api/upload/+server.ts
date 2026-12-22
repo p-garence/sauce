@@ -5,7 +5,8 @@ import {
 	getUserMediaUsage,
 	getMediaFileSize,
 	formatBytes,
-	deleteMediaFiles
+	deleteMediaFiles,
+	InstanceStorageQuotaError
 } from '$lib/server/media';
 import type { RequestHandler } from './$types';
 import type { CarouselItem } from '$lib/types';
@@ -85,14 +86,15 @@ export const POST: RequestHandler = async ({ request }) => {
 		// 4. On renvoie les URLs générées
 		return json({ success: true, media: uploadedMedia });
 	} catch (err) {
-		// En cas d'erreur de traitement (dont dépassement de maxMediaSizeMb après compression), on nettoie les fichiers créés
+		// En cas d'erreur de traitement (dont dépassement de maxMediaSizeMb ou du quota d'instance), on nettoie les fichiers créés
 		await deleteMediaFiles(savedItems);
+		const status = err instanceof InstanceStorageQuotaError ? err.status : 413;
 		return json(
 			{
 				success: false,
 				message: err instanceof Error ? err.message : 'Erreur lors du traitement du fichier.'
 			},
-			{ status: 413 }
+			{ status }
 		);
 	}
 };

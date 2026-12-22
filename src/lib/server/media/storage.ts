@@ -3,7 +3,6 @@
  * @description Lecture, écriture, suppression et calcul d'espace disque des fichiers médias.
  */
 
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '$lib/server/db';
 import { user, posts, stories, messages, postDrafts } from '$lib/server/db/schema';
@@ -21,7 +20,7 @@ import type {
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { listUserAssetPacksForStorage } from '$lib/server/assetPacks';
 import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
-import { UPLOAD_DIR } from './config';
+import { computeServerAppStorageStats } from './instanceQuota';
 import { getMediaFileSize } from './processing';
 
 export type {
@@ -38,50 +37,7 @@ export type {
  * Calcule les statistiques d'espace disque et de stockage de l'application sur le serveur
  */
 export async function getServerAppStorageStats(): Promise<ServerAppStorageStats> {
-	try {
-		await fs.mkdir(UPLOAD_DIR, { recursive: true });
-		const files = await fs.readdir(UPLOAD_DIR);
-		let totalAppBytes = 0;
-		let uploadsCount = 0;
-
-		for (const file of files) {
-			if (file.startsWith('.') || file.startsWith('temp_')) continue;
-			try {
-				const s = await fs.stat(path.join(UPLOAD_DIR, file));
-				if (s.isFile()) {
-					totalAppBytes += s.size;
-					uploadsCount++;
-				}
-			} catch {
-				// ignore
-			}
-		}
-
-		let freeDiskBytes = 0;
-		let totalDiskBytes = 0;
-		try {
-			const statFs = await fs.statfs(UPLOAD_DIR);
-			freeDiskBytes = statFs.bavail * statFs.bsize;
-			totalDiskBytes = statFs.blocks * statFs.bsize;
-		} catch {
-			// ignore
-		}
-
-		return {
-			totalAppBytes,
-			freeDiskBytes,
-			totalDiskBytes,
-			uploadsCount
-		};
-	} catch (err) {
-		console.error('Erreur getServerAppStorageStats:', err);
-		return {
-			totalAppBytes: 0,
-			freeDiskBytes: 0,
-			totalDiskBytes: 0,
-			uploadsCount: 0
-		};
-	}
+	return computeServerAppStorageStats();
 }
 
 /**

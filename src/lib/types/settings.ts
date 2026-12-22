@@ -87,6 +87,8 @@ export interface InstanceMediaSettings {
 	defaultStorageQuotaBytes: number;
 	orphanGracePeriodHours: number;
 	storyDurationHours: number;
+	/** Plafond manuel d'espace disque de l'instance en mode self-hosted (null = illimité). */
+	instanceStorageQuotaBytes?: number | null;
 }
 
 export interface DefaultGroupConfig {

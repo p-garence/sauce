@@ -190,7 +190,8 @@ export const actions: Actions = {
 				maxMediaSizeMb,
 				defaultStorageQuotaBytes,
 				orphanGracePeriodHours,
-				storyDurationHours
+				storyDurationHours,
+				instanceStorageQuotaBytes: current.instanceStorageQuotaBytes ?? null
 			};
 
 			await updateInstanceSettingsSection('mediaSettings', newMedia);

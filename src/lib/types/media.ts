@@ -55,10 +55,25 @@ export interface UserMediaEmojiSetItem {
 	createdAt: Date;
 }
 
+export type InstanceStorageQuotaSource =
+	'managed' | 'managed_unconfigured' | 'env' | 'settings' | 'unlimited';
+
 export interface ServerAppStorageStats {
 	totalAppBytes: number;
+	backupsBytes: number;
+	federationCacheBytes: number;
+	federationCacheReservedBytes: number;
+	totalDataBytes: number;
+	allocatedBytes: number;
+	quotaBytes: number | null;
+	quotaSource: InstanceStorageQuotaSource;
+	canEditQuota: boolean;
+	isManagedHosting: boolean;
+	vitrineUrl: string | null;
 	freeDiskBytes: number;
 	totalDiskBytes: number;
+	hostFreeDiskBytes: number;
+	hostTotalDiskBytes: number;
 	uploadsCount: number;
 }
 

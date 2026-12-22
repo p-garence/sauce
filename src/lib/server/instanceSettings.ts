@@ -46,7 +46,8 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 		maxMediaSizeMb: 1000,
 		defaultStorageQuotaBytes: 2 * 1024 * 1024 * 1024, // 2 Go
 		orphanGracePeriodHours: 2,
-		storyDurationHours: 24
+		storyDurationHours: 24,
+		instanceStorageQuotaBytes: null
 	},
 	contentDefaults: {
 		defaultGroups: [{ name: 'Amis proches', color: '#10b981' }],

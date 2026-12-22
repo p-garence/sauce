@@ -3,6 +3,12 @@ import type { Actions, PageServerLoad } from './$types';
 import { requireAdmin } from '$lib/server/auth';
 import { getInstanceSettings, updateInstanceSettingsSection } from '$lib/server/instanceSettings';
 import {
+	getInstanceStorageQuotaConfig,
+	getCachedDataDiskUsage,
+	invalidateStorageUsageCache,
+	formatBytes
+} from '$lib/server/media';
+import {
 	acceptIncomingFriendRequest,
 	blockFederatedInstance,
 	deleteInstance,
@@ -228,6 +234,22 @@ export const actions: Actions = {
 			mediaCacheTtlHours: Number(data.get('mediaCacheTtlHours'))
 		});
 
+		// Vérification vis-à-vis du quota d'espace global de l'instance (le cache fédération est réservé dedans)
+		const quotaConfig = await getInstanceStorageQuotaConfig();
+		if (quotaConfig.quotaBytes !== null && normalized.mediaCacheMaxBytes > 0) {
+			const diskUsage = await getCachedDataDiskUsage(true);
+			const maxAllowedForCache = Math.max(
+				0,
+				quotaConfig.quotaBytes - (diskUsage.uploadsBytes + diskUsage.backupsBytes)
+			);
+			if (normalized.mediaCacheMaxBytes > maxAllowedForCache) {
+				return fail(400, {
+					success: false,
+					message: `Impossible de réserver ${formatBytes(normalized.mediaCacheMaxBytes)} pour le cache fédération : espace disponible dans le quota de l'instance = ${formatBytes(maxAllowedForCache)} (quota total : ${formatBytes(quotaConfig.quotaBytes)}).`
+				});
+			}
+		}
+
 		await updateInstanceSettingsSection('federationSettings', normalized);
 
 		if (normalized.mediaCacheMaxBytes === 0) {
@@ -238,6 +260,7 @@ export const actions: Actions = {
 				ttlMs: normalized.mediaCacheTtlHours * 3600 * 1000
 			}).catch(() => {});
 		}
+		invalidateStorageUsageCache();
 
 		return {
 			success: true,

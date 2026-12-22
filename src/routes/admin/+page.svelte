@@ -60,11 +60,25 @@
 		<div class="metric-card">
 			<span class="metric-label">Espace multimédia</span>
 			<div class="metric-value-row">
-				<span class="metric-value">{formatBytes(data.serverStorage.totalAppBytes ?? 0)}</span>
+				<span class="metric-value">
+					{formatBytes(
+						data.serverStorage.quotaBytes !== null
+							? data.serverStorage.allocatedBytes
+							: (data.serverStorage.totalAppBytes ?? 0)
+					)}
+				</span>
 			</div>
 			<span class="metric-subtext">
-				{formatBytes(data.serverStorage.freeDiskBytes ?? 0)} restants sur le disque ({data
-					.serverStorage.uploadsCount ?? 0} fichiers)
+				{#if data.serverStorage.quotaSource === 'managed_unconfigured'}
+					Quota hébergeur non configuré ({data.serverStorage.uploadsCount ?? 0} fichiers)
+				{:else if data.serverStorage.quotaBytes !== null}
+					sur {formatBytes(data.serverStorage.quotaBytes)} alloués ({formatBytes(
+						data.serverStorage.freeDiskBytes
+					)} libres)
+				{:else}
+					{formatBytes(data.serverStorage.freeDiskBytes ?? 0)} restants sur le disque ({data
+						.serverStorage.uploadsCount ?? 0} fichiers)
+				{/if}
 			</span>
 			<a href={resolve('/admin/storage')} class="metric-link">Détails du stockage →</a>
 		</div>

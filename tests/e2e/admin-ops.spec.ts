@@ -114,4 +114,39 @@ test.describe
 		});
 		expect(badRestoreRes.status()).toBe(400);
 	});
+
+	test('4. Quota disque d’instance (/admin/storage) : mode illimité, plafond manuel en Go, persistance et réinitialisation', async () => {
+		// Un utilisateur standard est bloqué sur /admin/storage
+		await userPage.goto('/admin/storage');
+		await expect(userPage).toHaveURL(/.*\/flux/);
+
+		// L'admin ouvre /admin/storage (en self-hosted par défaut : illimité)
+		await adminPage.goto('/admin/storage');
+		await expect(adminPage).toHaveURL(/.*\/admin\/storage/);
+		await expect(adminPage.locator('.badge-source')).toContainText('Illimité');
+
+		// Définit un plafond manuel de 25 Go
+		const quotaInput = adminPage.locator('input[name="quotaGb"]');
+		await quotaInput.fill('25');
+		await adminPage.click('button[type="submit"][value="custom"]');
+		await expect(adminPage.locator('.badge-source')).toContainText('Plafond manuel actif');
+		await expect(adminPage.locator('.server-storage-card')).toContainText('25 Go');
+
+		// Vérifie la persistance après un rechargement de page
+		await adminPage.reload();
+		await expect(adminPage.locator('.badge-source')).toContainText('Plafond manuel actif');
+		await expect(adminPage.locator('.server-storage-card')).toContainText('25 Go');
+
+		// Vérifie que la sauvegarde des paramètres multimédias dans /admin/settings n'écrase pas le plafond d'instance
+		await adminPage.goto('/admin/settings');
+		await adminPage.click('button[role="tab"]:has-text("Médias et stockage")');
+		await adminPage.click('form[action*="saveMedia"] button[type="submit"]');
+		await adminPage.waitForLoadState('networkidle');
+		await adminPage.goto('/admin/storage');
+		await expect(adminPage.locator('.badge-source')).toContainText('Plafond manuel actif');
+
+		// Repasse en mode illimité pour laisser l'instance de test propre
+		await adminPage.click('button[type="submit"][value="unlimited"]');
+		await expect(adminPage.locator('.badge-source')).toContainText('Illimité');
+	});
 });

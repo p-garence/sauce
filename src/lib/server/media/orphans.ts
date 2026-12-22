@@ -12,6 +12,7 @@ import type { CarouselItem } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { listAllAssetPackMediaUrls } from '$lib/server/assetPacks';
 import { UPLOAD_DIR } from './config';
+import { invalidateStorageUsageCache } from './instanceQuota';
 
 export interface OrphanMediaItem {
 	filename: string;
@@ -265,6 +266,10 @@ export async function deleteOrphanMedia(
 				console.error('Erreur suppression orphelin:', name, err);
 			}
 		}
+	}
+
+	if (deletedCount > 0) {
+		invalidateStorageUsageCache();
 	}
 
 	return { deletedCount, freedBytes };

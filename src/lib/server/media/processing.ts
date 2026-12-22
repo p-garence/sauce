@@ -12,6 +12,7 @@ import type { CarouselItem, VideoCropRect, VideoTrimRange } from '$lib/types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { formatBytes } from '$lib/utils/format';
 import { UPLOAD_DIR } from './config';
+import { assertInstanceStorageAvailable, invalidateStorageUsageCache } from './instanceQuota';
 import { buildVideoFilterGraph, buildVideoTrimArgs } from './videoCrop';
 
 export interface CompressVideoOptions {
@@ -149,6 +150,7 @@ export async function saveUploadedFile(
 	if (file.size > rawSafetyBytes) {
 		throw new Error('Fichier brut trop volumineux');
 	}
+	await assertInstanceStorageAvailable(0);
 	await fs.mkdir(UPLOAD_DIR, { recursive: true });
 
 	const buffer = Buffer.from(await file.arrayBuffer());
@@ -192,6 +194,15 @@ export async function saveUploadedFile(
 				`Le fichier compressé (${formatBytes(s.size)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 			);
 		}
+		invalidateStorageUsageCache();
+		try {
+			await assertInstanceStorageAvailable(0);
+		} catch (err) {
+			await fs.unlink(finalFilePath).catch(() => {});
+			await fs.unlink(posterFilePath).catch(() => {});
+			invalidateStorageUsageCache();
+			throw err;
+		}
 
 		return {
 			type: 'video',
@@ -206,9 +217,11 @@ export async function saveUploadedFile(
 					`Le fichier (${formatBytes(buffer.length)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 				);
 			}
+			await assertInstanceStorageAvailable(buffer.length);
 			const filename = `${id}.svg`;
 			const filePath = path.join(UPLOAD_DIR, filename);
 			await fs.writeFile(filePath, buffer);
+			invalidateStorageUsageCache();
 			return { type: 'image', content: `/media/${filename}` };
 		}
 
@@ -231,6 +244,14 @@ export async function saveUploadedFile(
 			throw new Error(
 				`Le fichier compressé (${formatBytes(s.size)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 			);
+		}
+		invalidateStorageUsageCache();
+		try {
+			await assertInstanceStorageAvailable(0);
+		} catch (err) {
+			await fs.unlink(filePath).catch(() => {});
+			invalidateStorageUsageCache();
+			throw err;
 		}
 
 		return { type: 'image', content: `/media/${filename}` };
@@ -257,6 +278,7 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 	if (file.size > rawSafetyBytes) {
 		throw new Error('Fichier brut trop volumineux');
 	}
+	await assertInstanceStorageAvailable(0);
 	await fs.mkdir(UPLOAD_DIR, { recursive: true });
 
 	const buffer = Buffer.from(await file.arrayBuffer());
@@ -285,6 +307,14 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 				`Le fichier compressé (${formatBytes(s.size)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 			);
 		}
+		invalidateStorageUsageCache();
+		try {
+			await assertInstanceStorageAvailable(0);
+		} catch (err) {
+			await fs.unlink(finalFilePath).catch(() => {});
+			invalidateStorageUsageCache();
+			throw err;
+		}
 		return {
 			type: 'video',
 			content: `/media/${finalFilename}`,
@@ -299,9 +329,11 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 					`Le fichier (${formatBytes(buffer.length)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 				);
 			}
+			await assertInstanceStorageAvailable(buffer.length);
 			const finalFilename = `${id}.svg`;
 			const filePath = path.join(UPLOAD_DIR, finalFilename);
 			await fs.writeFile(filePath, buffer);
+			invalidateStorageUsageCache();
 			const s = await fs.stat(filePath);
 			return {
 				type: 'image',
@@ -329,6 +361,14 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 				`Le fichier compressé (${formatBytes(s.size)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 			);
 		}
+		invalidateStorageUsageCache();
+		try {
+			await assertInstanceStorageAvailable(0);
+		} catch (err) {
+			await fs.unlink(filePath).catch(() => {});
+			invalidateStorageUsageCache();
+			throw err;
+		}
 		return {
 			type: 'image',
 			content: `/media/${finalFilename}`,
@@ -341,6 +381,7 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 				`Le fichier (${formatBytes(buffer.length)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 			);
 		}
+		await assertInstanceStorageAvailable(buffer.length);
 		// Enregistrement / message vocal ou fichier audio
 		const rawExt = path.extname(file.name) || '.webm';
 		const safeExt = rawExt.toLowerCase().slice(0, 10);
@@ -348,6 +389,7 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 		const filePath = path.join(UPLOAD_DIR, finalFilename);
 
 		await fs.writeFile(filePath, buffer);
+		invalidateStorageUsageCache();
 		const s = await fs.stat(filePath);
 		return {
 			type: 'audio',
@@ -361,6 +403,7 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 				`Le fichier (${formatBytes(buffer.length)}) dépasse la limite de ${maxMediaSizeMb} Mo.`
 			);
 		}
+		await assertInstanceStorageAvailable(buffer.length);
 		// Fichier brut (PDF, zip, doc, txt, etc.)
 		const rawExt = path.extname(file.name) || '';
 		const safeExt = rawExt.toLowerCase().slice(0, 10);
@@ -368,6 +411,7 @@ export async function saveChatFile(file: File): Promise<SavedMediaFile> {
 		const filePath = path.join(UPLOAD_DIR, finalFilename);
 
 		await fs.writeFile(filePath, buffer);
+		invalidateStorageUsageCache();
 		return {
 			type: 'file',
 			content: `/media/${finalFilename}`,
@@ -414,6 +458,7 @@ export async function deleteMediaFiles(
 				}
 			})
 	);
+	invalidateStorageUsageCache();
 }
 
 /**

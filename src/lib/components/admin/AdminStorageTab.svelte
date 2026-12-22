@@ -2,22 +2,17 @@
 	/**
 	 * @component AdminStorageTab
 	 * @domain Admin / Storage
-	 * @description Onglet de supervision du stockage serveur et nettoyage des médias orphelins
+	 * @description Onglet de supervision du stockage serveur, plafond d'instance et nettoyage des médias orphelins.
 	 * @responsibilities
-	 * - Afficher la consommation totale des médias uploadés et l'espace disque serveur libre
-	 * - Présenter la jauge visuelle d'occupation du disque
+	 * - Afficher la consommation de /app/data (uploads, sauvegardes, cache fédération réservé)
+	 * - Présenter la jauge visuelle par rapport au quota d'instance ou au disque hôte
+	 * - Permettre le réglage du plafond en mode self-hosted (lecture seule en mode hébergé)
 	 * - Détecter les fichiers orphelins et permettre leur purge sécurisée
 	 */
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import type { ServerAppStorageStats } from '$lib/types';
 	import { formatBytes } from '$lib/utils/format';
-
-	export interface ServerStorageData {
-		totalDiskBytes: number;
-		freeDiskBytes: number;
-		totalAppBytes?: number;
-		uploadsCount?: number;
-	}
 
 	export interface OrphanItem {
 		filename: string;
@@ -30,28 +25,70 @@
 		orphans: OrphanItem[];
 	}
 
-	interface Props {
-		/** Métriques de stockage du serveur physique */
-		serverStorage: ServerStorageData | null;
-		/** Données et liste des fichiers médias orphelins */
-		orphans: OrphanMediaData | null;
+	interface StorageFormState {
+		quotaSuccess?: boolean;
+		quotaMessage?: string;
+		quotaError?: string;
+		message?: string;
 	}
 
-	let { serverStorage, orphans }: Props = $props();
+	interface Props {
+		/** Métriques de stockage et quota d'instance */
+		serverStorage: ServerAppStorageStats | null;
+		/** Données et liste des fichiers médias orphelins */
+		orphans: OrphanMediaData | null;
+		/** Retour d'action formulaire (sauvegarde du quota ou purge) */
+		form?: StorageFormState | null;
+	}
+
+	let { serverStorage, orphans, form = null }: Props = $props();
+
+	const GB = 1024 * 1024 * 1024;
 
 	let isCleaning = $state(false);
+	let isSavingQuota = $state(false);
 
-	let usedDiskBytes = $derived(
-		serverStorage && serverStorage.totalDiskBytes > 0
-			? Math.max(0, serverStorage.totalDiskBytes - serverStorage.freeDiskBytes)
-			: 0
+	let quotaGbInput = $derived(
+		serverStorage?.quotaBytes != null
+			? String(Math.round((serverStorage.quotaBytes / GB) * 10) / 10)
+			: ''
 	);
+
+	let hasQuota = $derived(serverStorage !== null && serverStorage.quotaBytes !== null);
+
+	let usedForProgressBytes = $derived.by(() => {
+		if (!serverStorage) return 0;
+		if (serverStorage.quotaBytes !== null) {
+			return serverStorage.allocatedBytes;
+		}
+		if (serverStorage.totalDiskBytes > 0) {
+			return Math.max(0, serverStorage.totalDiskBytes - serverStorage.freeDiskBytes);
+		}
+		return 0;
+	});
+
+	let totalForProgressBytes = $derived(serverStorage?.totalDiskBytes ?? 0);
 
 	let diskPercent = $derived(
-		serverStorage && serverStorage.totalDiskBytes > 0
-			? Math.min(100, Math.max(0, (usedDiskBytes / serverStorage.totalDiskBytes) * 100))
+		totalForProgressBytes > 0
+			? Math.min(100, Math.max(0, (usedForProgressBytes / totalForProgressBytes) * 100))
 			: 0
 	);
+
+	let quotaSourceLabel = $derived.by(() => {
+		switch (serverStorage?.quotaSource) {
+			case 'managed':
+				return 'Quota géré par votre hébergeur';
+			case 'managed_unconfigured':
+				return 'Quota hébergeur non configuré';
+			case 'env':
+				return 'Verrouillé par variable serveur';
+			case 'settings':
+				return 'Plafond manuel actif';
+			default:
+				return 'Illimité (tout le disque serveur)';
+		}
+	});
 </script>
 
 <section class="tab-section">
@@ -59,34 +96,95 @@
 	<div class="server-storage-card">
 		<div class="storage-card-header">
 			<div>
-				<h2>Données de l'application (Serveur)</h2>
+				<h2>Stockage de l'instance (/app/data)</h2>
 				<p class="action-desc">
-					Consommation totale des fichiers médias hébergés et espace disque restant sur la machine
-					serveur.
+					Consommation des fichiers hébergés par cette instance (médias, sauvegardes locales et
+					réserve de cache fédération).
 				</p>
 			</div>
-			{#if serverStorage?.uploadsCount}
-				<span class="badge-count">{serverStorage.uploadsCount} fichier(s) média</span>
-			{/if}
+			<div class="header-badges">
+				<span
+					class="badge-source"
+					class:badge-danger={serverStorage?.quotaSource === 'managed_unconfigured'}
+				>
+					{quotaSourceLabel}
+				</span>
+				{#if serverStorage?.uploadsCount}
+					<span class="badge-count">{serverStorage.uploadsCount} fichier(s) média</span>
+				{/if}
+			</div>
 		</div>
+
+		{#if serverStorage?.quotaSource === 'managed_unconfigured'}
+			<div class="orphan-alert alert-danger">
+				<strong>Configuration du quota manquante :</strong> cette instance fonctionne en mode
+				hébergé (<code>MANAGED_HOSTING=true</code>), mais la variable
+				<code>MANAGED_STORAGE_QUOTA_BYTES</code> n'est pas définie. Re-synchronisez le stockage depuis
+				la console d'administration de la vitrine.
+			</div>
+		{/if}
 
 		<div class="storage-metrics-grid">
 			<div class="metric-bubble">
-				<span class="metric-label">Données de l'application</span>
+				<span class="metric-label">Médias hébergés (uploads)</span>
 				<strong class="metric-value primary">
 					{formatBytes(serverStorage?.totalAppBytes ?? 0)}
 				</strong>
-				<span class="metric-sub">Photos, vidéos et médias hébergés</span>
+				<span class="metric-sub">Photos, vidéos, stories, chats et packs</span>
 			</div>
 
+			{#if (serverStorage?.backupsBytes ?? 0) > 0}
+				<div class="metric-bubble">
+					<span class="metric-label">Sauvegardes locales</span>
+					<strong class="metric-value">
+						{formatBytes(serverStorage?.backupsBytes ?? 0)}
+					</strong>
+					<span class="metric-sub">Archives présentes dans backups/</span>
+				</div>
+			{/if}
+
+			{#if (serverStorage?.federationCacheReservedBytes ?? 0) > 0 || (serverStorage?.federationCacheBytes ?? 0) > 0}
+				<div class="metric-bubble">
+					<span class="metric-label">Cache fédération</span>
+					<strong class="metric-value">
+						{formatBytes(
+							Math.max(
+								serverStorage?.federationCacheBytes ?? 0,
+								serverStorage?.federationCacheReservedBytes ?? 0
+							)
+						)}
+					</strong>
+					<span class="metric-sub">
+						{formatBytes(serverStorage?.federationCacheBytes ?? 0)} utilisés
+						{#if (serverStorage?.federationCacheReservedBytes ?? 0) > 0}
+							({formatBytes(serverStorage?.federationCacheReservedBytes ?? 0)} réservés —
+							<a href={resolve('/admin/federation')} class="inline-link">ajuster</a>)
+						{/if}
+					</span>
+				</div>
+			{/if}
+
 			<div class="metric-bubble">
-				<span class="metric-label">Espace restant sur le serveur</span>
+				<span class="metric-label">
+					{#if hasQuota}
+						Espace disponible sur le quota
+					{:else}
+						Espace restant sur le serveur
+					{/if}
+				</span>
 				<strong class="metric-value success">
-					{formatBytes(serverStorage?.freeDiskBytes ?? 0)}
+					{#if serverStorage?.quotaSource === 'managed_unconfigured'}
+						Indisponible
+					{:else}
+						{formatBytes(serverStorage?.freeDiskBytes ?? 0)}
+					{/if}
 				</strong>
 				<span class="metric-sub">
-					{#if serverStorage && serverStorage.totalDiskBytes > 0}
-						sur {formatBytes(serverStorage.totalDiskBytes)} au total
+					{#if serverStorage?.quotaSource === 'managed_unconfigured'}
+						Quota non transmis par le provisioner
+					{:else if serverStorage && serverStorage.totalDiskBytes > 0}
+						sur {formatBytes(serverStorage.totalDiskBytes)}
+						{hasQuota ? 'alloués à l’instance' : 'au total'}
 					{:else}
 						Espace disque libre
 					{/if}
@@ -94,27 +192,129 @@
 			</div>
 		</div>
 
-		{#if serverStorage && serverStorage.totalDiskBytes > 0}
+		{#if serverStorage && totalForProgressBytes > 0}
 			<div class="disk-progress-wrapper">
 				<div class="disk-progress-labels">
-					<span>Occupation du disque serveur</span>
 					<span>
-						<strong>{formatBytes(usedDiskBytes)}</strong> / {formatBytes(
-							serverStorage.totalDiskBytes
+						{hasQuota ? "Occupation du quota de l'instance" : 'Occupation du disque serveur'}
+					</span>
+					<span>
+						<strong>{formatBytes(usedForProgressBytes)}</strong> / {formatBytes(
+							totalForProgressBytes
 						)} ({diskPercent.toFixed(1)}%)
 					</span>
 				</div>
 				<div class="progress-bar-bg">
 					<div
 						class="progress-bar-fill"
-						style="width: {diskPercent}%; background-color: {diskPercent > 90
+						style="width: {diskPercent}%; background-color: {diskPercent >= 95
 							? '#ef4444'
-							: diskPercent > 75
+							: diskPercent >= 80
 								? '#f59e0b'
 								: '#3b82f6'};"
 					></div>
 				</div>
+				{#if hasQuota && diskPercent >= 95}
+					<p class="quota-warning-text danger">
+						Espace presque saturé : les nouveaux uploads seront bloqués dès 100 %.
+					</p>
+				{:else if hasQuota && diskPercent >= 80}
+					<p class="quota-warning-text warning">
+						Plus de 80 % de l'espace alloué est engagé. Pensez à nettoyer les orphelins ou à
+						augmenter le quota.
+					</p>
+				{/if}
 			</div>
+		{/if}
+
+		<!-- GESTION DU QUOTA D'INSTANCE -->
+		{#if serverStorage?.isManagedHosting}
+			<div class="quota-panel">
+				<div class="quota-panel-info">
+					<strong>Plafond d'espace hébergé</strong>
+					<p class="action-desc compact">
+						En mode hébergé, la capacité disque est définie depuis votre espace client. Les
+						administrateurs de l'instance ne peuvent pas modifier ce plafond localement.
+					</p>
+				</div>
+				{#if serverStorage.vitrineUrl}
+					<!-- eslint-disable svelte/no-navigation-without-resolve -->
+					<a
+						href="{serverStorage.vitrineUrl}/dashboard"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-primary"
+					>
+						Gérer mon espace
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				{/if}
+			</div>
+		{:else if serverStorage?.canEditQuota}
+			<div class="quota-panel">
+				<div class="quota-panel-info">
+					<strong>Plafond d'espace disque (auto-hébergement)</strong>
+					<p class="action-desc compact">
+						Par défaut, l'instance utilise tout l'espace disque disponible sur votre serveur. Vous
+						pouvez fixer une limite manuelle en Go (le cache média fédéré est réservé dans cette
+						enveloppe).
+					</p>
+				</div>
+
+				<form
+					method="POST"
+					action="{resolve('/admin/storage')}?/updateInstanceQuota"
+					class="quota-form"
+					use:enhance={() => {
+						isSavingQuota = true;
+						return async ({ update }) => {
+							await update();
+							isSavingQuota = false;
+						};
+					}}
+				>
+					<div class="quota-input-group">
+						<input
+							type="number"
+							name="quotaGb"
+							min="1"
+							max="100000"
+							step="1"
+							placeholder="Illimité"
+							bind:value={quotaGbInput}
+							class="quota-input"
+							aria-label="Plafond de stockage en Go"
+						/>
+						<span class="quota-unit">Go</span>
+					</div>
+					<button
+						type="submit"
+						name="mode"
+						value="custom"
+						class="btn btn-primary"
+						disabled={isSavingQuota}
+					>
+						{isSavingQuota ? 'Enregistrement...' : 'Appliquer'}
+					</button>
+					{#if serverStorage.quotaSource === 'settings'}
+						<button
+							type="submit"
+							name="mode"
+							value="unlimited"
+							class="btn btn-secondary"
+							disabled={isSavingQuota}
+						>
+							Passer en illimité
+						</button>
+					{/if}
+				</form>
+			</div>
+
+			{#if form?.quotaError}
+				<div class="orphan-alert alert-danger">{form.quotaError}</div>
+			{:else if form?.quotaSuccess && form?.quotaMessage}
+				<div class="orphan-alert alert-success">{form.quotaMessage}</div>
+			{/if}
 		{/if}
 	</div>
 
@@ -171,7 +371,7 @@
 		</div>
 	{:else}
 		<div class="orphan-alert alert-success">
-			Aucun fichier orphelin détecté. Le stockage est parfaitement propre !
+			Aucun fichier orphelin détecté. Le stockage est parfaitement propre.
 		</div>
 	{/if}
 </section>
@@ -202,6 +402,13 @@
 		color: var(--text-primary);
 	}
 
+	.header-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		align-items: center;
+	}
+
 	.action-desc {
 		margin: 0 0 16px 0;
 		font-size: 0.88rem;
@@ -209,10 +416,14 @@
 		line-height: 1.4;
 	}
 
+	.action-desc.compact {
+		margin: 4px 0 0 0;
+	}
+
 	.storage-metrics-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-		gap: 16px;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		gap: 14px;
 	}
 
 	.metric-bubble {
@@ -250,13 +461,24 @@
 		color: var(--text-faint);
 	}
 
-	.badge-count {
+	.inline-link {
+		color: var(--accent-text);
+		text-decoration: underline;
+	}
+
+	.badge-count,
+	.badge-source {
 		background: var(--accent-soft);
 		color: var(--accent-text);
 		font-size: 0.8rem;
 		font-weight: 600;
 		padding: 4px 10px;
 		border-radius: 12px;
+	}
+
+	.badge-source.badge-danger {
+		background: #fee2e2;
+		color: #991b1b;
 	}
 
 	.disk-progress-wrapper {
@@ -294,6 +516,68 @@
 			background-color 0.3s ease;
 	}
 
+	.quota-warning-text {
+		margin: 4px 0 0 0;
+		font-size: 0.82rem;
+		font-weight: 500;
+	}
+
+	.quota-warning-text.warning {
+		color: #b45309;
+	}
+
+	.quota-warning-text.danger {
+		color: #b91c1c;
+	}
+
+	.quota-panel {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 14px;
+		padding: 14px 16px;
+		border-radius: 8px;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
+	}
+
+	.quota-panel-info {
+		flex: 1 1 280px;
+	}
+
+	.quota-form {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.quota-input-group {
+		display: inline-flex;
+		align-items: center;
+		border: 1px solid var(--border-default);
+		border-radius: 6px;
+		background: var(--bg-surface);
+		overflow: hidden;
+	}
+
+	.quota-input {
+		width: 100px;
+		padding: 7px 10px;
+		border: none;
+		background: transparent;
+		color: var(--text-primary);
+		font-size: 0.9rem;
+	}
+
+	.quota-unit {
+		padding: 0 10px 0 4px;
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		font-weight: 600;
+	}
+
 	.orphan-header-card {
 		display: flex;
 		justify-content: space-between;
@@ -320,6 +604,12 @@
 		background: #fef3c7;
 		color: #92400e;
 		border: 1px solid var(--warning-border);
+	}
+
+	.alert-danger {
+		background: #fee2e2;
+		color: #991b1b;
+		border: 1px solid #fecaca;
 	}
 
 	.alert-success {
@@ -371,6 +661,7 @@
 		font-weight: 600;
 		cursor: pointer;
 		color: white;
+		text-decoration: none;
 		display: inline-flex;
 		align-items: center;
 		transition: opacity 0.15s ease;
@@ -378,6 +669,16 @@
 
 	.btn:hover {
 		opacity: 0.9;
+	}
+
+	.btn-primary {
+		background: #2563eb;
+	}
+
+	.btn-secondary {
+		background: var(--bg-hover);
+		color: var(--text-primary);
+		border: 1px solid var(--border-default);
 	}
 
 	.btn-red {

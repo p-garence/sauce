@@ -30,6 +30,10 @@ import type { AssetPackKind, AssetPackPayload } from '$lib/assets/types';
 import { getLocalInstanceDomain, normalizeInstanceDomain } from '$lib/server/federation';
 import { getUserMediaUsage } from '$lib/server/media';
 import { UPLOAD_DIR } from '$lib/server/media/config';
+import {
+	assertInstanceStorageAvailable,
+	invalidateStorageUsageCache
+} from '$lib/server/media/instanceQuota';
 import { getTagsForPosts, syncPostTags } from '$lib/server/tags';
 import type { CarouselItem, PostType, PostVisibility } from '$lib/types';
 
@@ -568,6 +572,7 @@ export async function importUserAccountArchive(
 				'Quota de stockage insuffisant sur cette instance pour importer tous les médias de cette archive.'
 			);
 		}
+		await assertInstanceStorageAvailable(incomingMediaBytes);
 
 		await fs.mkdir(UPLOAD_DIR, { recursive: true });
 		const mediaUrlMap = new Map<string, string>();
@@ -577,6 +582,9 @@ export async function importUserAccountArchive(
 			await fs.copyFile(file.srcPath, destPath);
 			copiedTargetPaths.push(destPath);
 			mediaUrlMap.set(`/media/${file.name}`, `/media/${newName}`);
+		}
+		if (copiedTargetPaths.length > 0) {
+			invalidateStorageUsageCache();
 		}
 
 		const rewriteUrl = (url: string | null | undefined): string => {
