@@ -6,7 +6,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
 const TEST_DATABASE_URL = (process.env.DATABASE_URL || '').replace('/social', '/social_test');
 
 export default defineConfig({
-	testDir: './tests/e2e',
+	testDir: '../e2e',
 
 	// On limite le parallélisme à 4 workers en local pour ne pas saturer le serveur vite preview et le pool PG
 	fullyParallel: true,
@@ -14,7 +14,7 @@ export default defineConfig({
 	retries: 1,
 
 	// On garde le nettoyage de la BDD au tout début
-	globalSetup: './tests/e2e/global-setup.ts',
+	globalSetup: '../e2e/global-setup.ts',
 
 	use: {
 		baseURL: 'http://localhost:4173',

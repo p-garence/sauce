@@ -36,11 +36,11 @@ RUN npm ci --omit=dev
 
 COPY --chown=node:node --from=builder /app/build ./build
 COPY --chown=node:node drizzle ./drizzle
-COPY --chown=node:node migrate.js ./migrate.js
+COPY --chown=node:node scripts/migrate.js ./scripts/migrate.js
 
 USER node
 
 EXPOSE 3000
 
-# On chaîne les deux commandes : si migrate.js réussit, exec remplace sh par Node (PID 1) pour recevoir SIGTERM immédiatement.
-CMD ["sh", "-c", "node migrate.js && exec node build/index.js"]
+# On chaîne les deux commandes : si scripts/migrate.js réussit, exec remplace sh par Node (PID 1) pour recevoir SIGTERM immédiatement.
+CMD ["sh", "-c", "node scripts/migrate.js && exec node build/index.js"]

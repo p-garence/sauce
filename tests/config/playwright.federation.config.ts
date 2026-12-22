@@ -2,19 +2,19 @@ import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import path from 'path';
 
-dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
 
 const BASE_DB_URL = process.env.DATABASE_URL || '';
 const TEST_DB_A = BASE_DB_URL.replace(/\/[^/?]+(\?.*)?$/, '/social_test_fed_a$1');
 const TEST_DB_B = BASE_DB_URL.replace(/\/[^/?]+(\?.*)?$/, '/social_test_fed_b$1');
 
 export default defineConfig({
-	testDir: './tests/e2e-federation',
+	testDir: '../e2e-federation',
 	fullyParallel: false,
 	workers: 1,
 	timeout: 60 * 1000,
 
-	globalSetup: './tests/e2e-federation/global-setup.ts',
+	globalSetup: '../e2e-federation/global-setup.ts',
 
 	use: {
 		baseURL: 'http://localhost:4174',

@@ -14,8 +14,8 @@
 		"format": "prettier --write src tests *.ts *.json",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run && npm run test:e2e && npm run test:e2e:federation",
-		"test:e2e": "playwright test",
-		"test:e2e:federation": "vite build --logLevel error && playwright test --config=playwright.federation.config.ts",
+		"test:e2e": "playwright test --config=tests/config/playwright.config.ts",
+		"test:e2e:federation": "vite build --logLevel error && playwright test --config=tests/config/playwright.federation.config.ts",
 		"db:start": "docker compose up",
 		"db:push": "drizzle-kit push",
 		"db:generate": "drizzle-kit generate",
@@ -23,7 +23,7 @@
 		"db:studio": "drizzle-kit studio",
 		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes",
 		"audit:bundle": "ANALYZE=true vite build",
-		"audit:lighthouse": "playwright test --config=playwright.audit.config.ts"
+		"audit:lighthouse": "playwright test --config=tests/config/playwright.audit.config.ts"
 	},
 	"dependencies": {
 		"@lucide/svelte": "^1.55.0",
