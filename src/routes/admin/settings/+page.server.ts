@@ -11,6 +11,7 @@ import {
 	updateInstanceSettingsSection,
 	setInstancePublicStatus
 } from '$lib/server/instanceSettings';
+import { removeInstanceIcon, saveInstanceIcon } from '$lib/server/instanceIcon';
 import { notifyRecoInstanceDomainPurge } from '$lib/server/reco';
 import type {
 	InstancePrivacySettings,
@@ -41,6 +42,9 @@ export const actions: Actions = {
 			const current = (await getInstanceSettings()).generalSettings;
 			const instanceName = ((form.get('instanceName') as string) || '').trim();
 			const instanceDescription = ((form.get('instanceDescription') as string) || '').trim();
+			const instanceRules = ((form.get('instanceRules') as string) || '').trim();
+			const shouldRemoveIcon = form.get('removeInstanceIcon') === 'true';
+			const iconFile = form.get('instanceIcon');
 
 			if (instanceName.length < 2 || instanceName.length > 80) {
 				return fail(400, {
@@ -48,16 +52,28 @@ export const actions: Actions = {
 				});
 			}
 
+			let instanceIconUrl = current.instanceIconUrl ?? null;
+			if (shouldRemoveIcon) {
+				await removeInstanceIcon();
+				instanceIconUrl = null;
+			} else if (iconFile instanceof File && iconFile.size > 0) {
+				instanceIconUrl = await saveInstanceIcon(iconFile);
+			}
+
 			await updateInstanceSettingsSection('generalSettings', {
 				...current,
 				instanceName,
-				instanceDescription: instanceDescription.slice(0, 300)
+				instanceDescription: instanceDescription.slice(0, 300),
+				instanceRules: instanceRules.slice(0, 8000),
+				instanceIconUrl
 			});
 
 			return { success: true, message: "Identité de l'instance enregistrée." };
 		} catch (err) {
 			console.error('Erreur saveGeneral:', err);
-			return fail(400, { message: "Impossible d'enregistrer l'identité de l'instance." });
+			const message =
+				err instanceof Error ? err.message : "Impossible d'enregistrer l'identité de l'instance.";
+			return fail(400, { message });
 		}
 	},
 

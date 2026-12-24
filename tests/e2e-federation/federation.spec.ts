@@ -29,6 +29,10 @@ async function bootstrapAdmin(page: Page, baseUrl: string, username: string, dis
 	await page.fill('input[name="username"]', username);
 	await page.fill('input[name="identifier"]', `${username}@test.local`);
 	await page.fill('input[name="secretKey"]', 'password123');
+	await page.click('button:has-text("Suivant")');
+	await page.click('button:has-text("Suivant")');
+	await page.click('button:has-text("Suivant")');
+	await page.click('button:has-text("Suivant")');
 	await page.click('button[type="submit"]');
 
 	await page.waitForURL(/(\/setup|\/flux)/, { timeout: 15000 });

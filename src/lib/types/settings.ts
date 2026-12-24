@@ -116,6 +116,8 @@ export interface InstanceContentDefaults {
 export interface InstanceGeneralSettings {
 	instanceName: string;
 	instanceDescription: string;
+	instanceIconUrl?: string | null;
+	instanceRules?: string;
 	maintenanceMode: boolean;
 }
 

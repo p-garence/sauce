@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { UPLOAD_DIR, canAccessMediaFile } from '$lib/server/media';
+import { isInstanceIconFilename } from '$lib/server/instanceIcon';
 import { verifyIncomingSignedGetRequest } from '$lib/server/federation';
 
 // Fonction utilitaire pour le type MIME
@@ -94,9 +95,11 @@ export const GET: RequestHandler = async ({ params, request, locals, url }) => {
 	}
 
 	// 2. VÉRIFICATION DE LA VISIBILITÉ ET DROITS D'ACCÈS
-	const { isPublicImmutable } = await canAccessMediaFile(safeFilename, userId, stat.mtimeMs, {
-		federatedRequesterDomain
-	});
+	const { isPublicImmutable } = isInstanceIconFilename(safeFilename)
+		? { isPublicImmutable: true }
+		: await canAccessMediaFile(safeFilename, userId, stat.mtimeMs, {
+				federatedRequesterDomain
+			});
 
 	// ==========================================
 	// 3. PRÉPARATION DU FICHIER ET TYPES MIME

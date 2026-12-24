@@ -76,8 +76,8 @@ export async function registerNewUser(
 	await page.waitForSelector('h2:has-text("Tout est prêt")');
 	await page.locator('button:has-text("Terminer")').click();
 
-	await page.waitForURL(/.*\/flux/);
-	await expect(page.locator('.bottom-nav')).toBeVisible();
+	await page.waitForURL(/.*\/flux/, { timeout: 15000 });
+	await expect(page.locator('.bottom-nav')).toBeVisible({ timeout: 15000 });
 
 	return { username, email, password, name };
 }

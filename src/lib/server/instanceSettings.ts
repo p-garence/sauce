@@ -91,6 +91,8 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 	generalSettings: {
 		instanceName: 'Sauce et Ail',
 		instanceDescription: 'Réseau social auto-hébergé respectueux de la vie privée',
+		instanceIconUrl: null,
+		instanceRules: '',
 		maintenanceMode: false
 	},
 	federationSettings: {

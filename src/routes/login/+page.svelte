@@ -14,6 +14,12 @@
 	let instanceDescription = $derived(
 		page.data.instanceSettings?.generalSettings?.instanceDescription?.trim() || ''
 	);
+	let instanceIconUrl = $derived(
+		page.data.instanceSettings?.generalSettings?.instanceIconUrl?.trim() || null
+	);
+	let hasInstanceRules = $derived(
+		Boolean(page.data.instanceSettings?.generalSettings?.instanceRules?.trim())
+	);
 	let isPublicInstance = $derived(
 		page.data.instanceSettings?.privacySettings?.isPublicInstance !== false
 	);
@@ -109,13 +115,19 @@
 </script>
 
 <main class="auth-container">
-	{#if instanceName || instanceDescription}
+	{#if instanceName || instanceDescription || instanceIconUrl || hasInstanceRules}
 		<header class="instance-intro">
+			{#if instanceIconUrl}
+				<img src={instanceIconUrl} alt={instanceName || 'Logo'} class="instance-login-logo" />
+			{/if}
 			{#if instanceName}
 				<h1>{instanceName}</h1>
 			{/if}
 			{#if instanceDescription}
 				<p>{instanceDescription}</p>
+			{/if}
+			{#if hasInstanceRules}
+				<a href={resolve('/regles')} class="rules-btn">Règles de l'instance</a>
 			{/if}
 		</header>
 	{/if}
@@ -432,5 +444,28 @@
 		display: flex;
 		justify-content: center;
 		margin-top: 8px;
+	}
+	.instance-login-logo {
+		width: 64px;
+		height: 64px;
+		border-radius: 16px;
+		object-fit: cover;
+		border: 1px solid var(--border-subtle);
+		margin: 0 auto 10px;
+		display: block;
+	}
+	.rules-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin-top: 10px;
+		padding: 6px 14px;
+		border-radius: 999px;
+		border: 1px solid var(--border-strong, #ccc);
+		background: var(--bg-surface, #fff);
+		color: var(--text-primary);
+		font-size: 0.82rem;
+		font-weight: 600;
+		text-decoration: none;
 	}
 </style>

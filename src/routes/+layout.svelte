@@ -3,10 +3,14 @@
 	import { onMount } from 'svelte';
 	import '../app.css';
 	import MediaEditorModal from '$lib/components/media-editor/MediaEditorModal.svelte';
+	import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
 	let { data, children } = $props();
 
 	let instanceName = $derived(
 		data.instanceSettings?.generalSettings?.instanceName?.trim() || 'Sauce et Ail'
+	);
+	let iconUrls = $derived(
+		getInstanceIconUrls(data.instanceSettings?.generalSettings?.instanceIconUrl)
 	);
 
 	onMount(() => {
@@ -28,6 +32,8 @@
 <svelte:head>
 	<title>{instanceName}</title>
 	<meta name="apple-mobile-web-app-title" content={instanceName} />
+	<link rel="icon" type={iconUrls.faviconType} href={iconUrls.faviconHref} />
+	<link rel="apple-touch-icon" href={iconUrls.appleTouchIconHref} />
 </svelte:head>
 
 <MediaEditorModal />

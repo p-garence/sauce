@@ -4,12 +4,14 @@
  */
 import type { RequestHandler } from './$types';
 import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
 
 export const GET: RequestHandler = async () => {
 	const settings = await getInstanceSettings();
 	const name = settings.generalSettings.instanceName?.trim() || 'Sauce et Ail';
 	const description =
 		settings.generalSettings.instanceDescription?.trim() || `Réseau social ${name}`;
+	const { icon192, icon512 } = getInstanceIconUrls(settings.generalSettings.instanceIconUrl);
 
 	const manifest = {
 		id: '/',
@@ -27,17 +29,17 @@ export const GET: RequestHandler = async () => {
 		theme_color: '#121212',
 		icons: [
 			{
-				src: '/icon-192.png',
+				src: icon192,
 				sizes: '192x192',
 				type: 'image/png'
 			},
 			{
-				src: '/icon-512.png',
+				src: icon512,
 				sizes: '512x512',
 				type: 'image/png'
 			},
 			{
-				src: '/icon-512.png',
+				src: icon512,
 				sizes: '512x512',
 				type: 'image/png',
 				purpose: 'maskable'

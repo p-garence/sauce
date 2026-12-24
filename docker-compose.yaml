@@ -82,3 +82,24 @@ services:
       - WATCHTOWER_SCOPE=social
     labels:
       - "com.centurylinklabs.watchtower.enable=false"
+
+  # Optionnel : HTTPS automatique (Let's Encrypt) sans installer Nginx ni Certbot sur le serveur.
+  # Lancer avec : docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    container_name: social_caddy
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file:
+      - .env
+    command: caddy reverse-proxy --from ${ORIGIN} --to app:3000
+    volumes:
+      - ${HOST_DATA_PATH}/caddy_data:/data
+      - ${HOST_DATA_PATH}/caddy_config:/config

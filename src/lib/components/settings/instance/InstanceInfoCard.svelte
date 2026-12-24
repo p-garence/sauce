@@ -7,6 +7,7 @@
     - Lister de manière transparente les instances amies et les instances bannies par l'administration
 -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
 	import type { InstanceSettingsData } from '$lib/types';
 
@@ -33,13 +34,20 @@
 	let federationEnabled = $derived(Boolean(instanceSettings.federationSettings?.enabled));
 	let instanceName = $derived(instanceSettings.generalSettings?.instanceName || domain);
 	let instanceDescription = $derived(instanceSettings.generalSettings?.instanceDescription || '');
+	let instanceIconUrl = $derived(instanceSettings.generalSettings?.instanceIconUrl || null);
+	let hasInstanceRules = $derived(Boolean(instanceSettings.generalSettings?.instanceRules?.trim()));
 </script>
 
 <SettingsCard title="Informations sur cette instance">
 	<div class="instance-header">
-		<div>
-			<h3 class="instance-name">{instanceName}</h3>
-			<span class="instance-domain">{domain}</span>
+		<div class="instance-brand">
+			{#if instanceIconUrl}
+				<img src={instanceIconUrl} alt={instanceName} class="instance-logo" />
+			{/if}
+			<div>
+				<h3 class="instance-name">{instanceName}</h3>
+				<span class="instance-domain">{domain}</span>
+			</div>
 		</div>
 		<div class="status-pills">
 			<span
@@ -61,6 +69,12 @@
 
 	{#if instanceDescription}
 		<p class="instance-desc">{instanceDescription}</p>
+	{/if}
+
+	{#if hasInstanceRules}
+		<div class="rules-action">
+			<a href={resolve('/regles')} class="btn-rules">Règles de l'instance</a>
+		</div>
 	{/if}
 
 	<div class="network-grid">
@@ -110,6 +124,38 @@
 		align-items: flex-start;
 		gap: 12px;
 		flex-wrap: wrap;
+	}
+
+	.instance-brand {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.instance-logo {
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		object-fit: cover;
+		border: 1px solid var(--border-default);
+		flex-shrink: 0;
+	}
+
+	.rules-action {
+		margin-top: 12px;
+	}
+
+	.btn-rules {
+		display: inline-flex;
+		align-items: center;
+		padding: 7px 14px;
+		border-radius: 8px;
+		border: 1px solid var(--border-strong);
+		background: var(--bg-page);
+		color: var(--text-primary);
+		font-size: 0.84rem;
+		font-weight: 600;
+		text-decoration: none;
 	}
 
 	.instance-name {

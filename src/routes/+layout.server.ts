@@ -51,12 +51,23 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 			url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
 		if (isPrivateInstance) {
-			const allowedPrivateRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe'];
+			const allowedPrivateRoutes = [
+				'/login',
+				'/admin-setup',
+				'/reinitialiser-mot-de-passe',
+				'/regles'
+			];
 			if (!allowedPrivateRoutes.includes(normalizedPath)) {
 				throw redirect(302, '/login');
 			}
 		} else {
-			const publicRoutes = ['/login', '/admin-setup', '/reinitialiser-mot-de-passe', '/public'];
+			const publicRoutes = [
+				'/login',
+				'/admin-setup',
+				'/reinitialiser-mot-de-passe',
+				'/public',
+				'/regles'
+			];
 			const isPublicPostRoute = normalizedPath.startsWith('/post/');
 			const isPublicProfileRoute = /^\/profil\/[^/]+$/.test(normalizedPath);
 			const isPublicTagRoute = /^\/tag\/[^/]+$/.test(normalizedPath);

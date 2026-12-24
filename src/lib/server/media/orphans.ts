@@ -13,6 +13,7 @@ import { getInstanceSettings } from '$lib/server/instanceSettings';
 import { listAllAssetPackMediaUrls } from '$lib/server/assetPacks';
 import { UPLOAD_DIR } from './config';
 import { invalidateStorageUsageCache } from './instanceQuota';
+import { INSTANCE_ICON_FILES } from '$lib/server/instanceIcon';
 
 export interface OrphanMediaItem {
 	filename: string;
@@ -74,7 +75,7 @@ export async function getOrphanMedia(gracePeriodMs?: number): Promise<OrphanMedi
 		const diskFiles = await fs.readdir(UPLOAD_DIR);
 
 		// 1. Collecter tous les médias référencés en base
-		const referencedFiles = new Set<string>();
+		const referencedFiles = new Set<string>(INSTANCE_ICON_FILES);
 
 		// A. Publications (mediaUrls JSON)
 		const allPosts = await db.query.posts.findMany({

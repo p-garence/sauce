@@ -20,15 +20,33 @@ setup("Test de l'Admin-setup, Onboarding et génération des clés", async ({ pa
 
 	// Test : mot de passe trop court (< 8 caractères)
 	await page.fill('input[name="secretKey"]', '12345');
-	await page.click('button[type="submit"]');
+	await page.click('button:has-text("Suivant")');
 
-	// On vérifie qu'on est bloqué sur la page (le navigateur bloque la soumission via minlength="8")
+	// On vérifie qu'on est bloqué sur l'étape 1 avec un message d'erreur
 	await expect(page).toHaveURL(/.*\/admin-setup/);
+	await expect(page.locator('.error-box')).toBeVisible();
 
 	// ==============================================================
-	// ÉTAPE 3 : CRÉATION VALIDE ET REDIRECTION VERS LE SETUP
+	// ÉTAPE 3 : PARCOURS DES 5 ÉTAPES ET REDIRECTION VERS LE SETUP
 	// ==============================================================
+	await expect(page.locator('.info-banner')).toContainText('super-utilisateur');
 	await page.fill('input[name="secretKey"]', 'password123'); // Bon mot de passe
+	await page.click('button:has-text("Suivant")'); // -> Étape 2 : Identité
+	await page.fill(
+		'textarea[name="instanceRules"]',
+		'Respect mutuel et bienveillance sur ce serveur.'
+	);
+	await page.click('button:has-text("Suivant")'); // -> Étape 3 : Réseau
+	await page.click('button:has-text("Suivant")'); // -> Étape 4 : Services & Sauvegardes
+	// Vérifie l'ouverture puis la fermeture du tiroir WebDAV
+	const backupToggle = page.locator(
+		'label.toggle-row:has-text("sauvegardes automatiques") input[type="checkbox"]'
+	);
+	await backupToggle.check();
+	await expect(page.locator('input[name="webdavUrl"]')).toBeVisible();
+	await backupToggle.uncheck();
+	await expect(page.locator('input[name="webdavUrl"]')).toBeHidden();
+	await page.click('button:has-text("Suivant")'); // -> Étape 5 : Algorithmes
 	await page.click('button[type="submit"]');
 
 	// On attend la redirection vers le flux ou le setup de complétion de profil
@@ -71,6 +89,13 @@ setup("Test de l'Admin-setup, Onboarding et génération des clés", async ({ pa
 
 	// On s'assure qu'on a bien atterri sur le flux
 	await expect(page).toHaveURL(/.*\/flux/);
+
+	// Vérifie que la page dédiée /regles affiche bien les règles configurées dans /admin-setup
+	await page.goto('/regles');
+	await expect(page.locator('.rules-body')).toContainText(
+		'Respect mutuel et bienveillance sur ce serveur.'
+	);
+	await page.goto('/flux');
 
 	// ==============================================================
 	// ÉTAPE 5 : GÉNÉRATION DES CLÉS POUR LES TESTS PARALLÈLES

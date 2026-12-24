@@ -9,6 +9,8 @@ import { env as publicEnv } from '$env/dynamic/public';
 import { db } from '$lib/server/db';
 import { pushSubscriptions } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
 
 const publicKey =
 	publicEnv.PUBLIC_VAPID_KEY || env.PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '';
@@ -51,11 +53,14 @@ export async function sendPushNotification(
 			return;
 		}
 
+		const settings = await getInstanceSettings();
+		const { icon192 } = getInstanceIconUrls(settings.generalSettings.instanceIconUrl);
+
 		const jsonPayload = JSON.stringify({
 			title: payload.title,
 			body: payload.body,
-			icon: payload.icon || '/icon-192.png',
-			badge: '/icon-192.png',
+			icon: payload.icon || icon192,
+			badge: icon192,
 			url: payload.url || '/',
 			tag: payload.tag,
 			data: payload.data
