@@ -137,22 +137,22 @@ test.describe('Fédération inter-instances (Instance A <-> Instance B)', () => 
 		expect(manifestB.software).toBe('sauce-social');
 		expect(manifestA.domain).toBe(DOMAIN_A);
 		expect(manifestB.domain).toBe(DOMAIN_B);
-		expect(manifestA.federationEnabled).toBe(false);
-		expect(manifestB.federationEnabled).toBe(false);
+		expect(manifestA.federationEnabled).toBe(true);
+		expect(manifestB.federationEnabled).toBe(true);
 		expect(manifestA.publicKey).toContain('BEGIN PUBLIC KEY');
 		expect(manifestB.publicKey).toContain('BEGIN PUBLIC KEY');
 		expect(manifestA.fingerprint).not.toBe(manifestB.fingerprint);
 
-		// Sans fédération activée, une requête friend-request doit être rejetée (403)
+		// Une requête friend-request non signée doit être rejetée (401/403)
 		// (Requête anonyme via `request` isolé pour ne pas envoyer le cookie localhost d'Instance A vers Instance B)
 		const denied = await request.post(`${INSTANCE_B}/api/federation/friend-request`, {
 			data: { fromDomain: DOMAIN_A }
 		});
-		expect(denied.status()).toBe(403);
+		expect([401, 403]).toContain(denied.status());
 	});
 
-	test('2. Activation fédération & Handshake mutuel Instance Amie via /admin/federation', async () => {
-		// Activer sur Instance A
+	test('2. Fédération active par défaut (instance publique) & Handshake mutuel Instance Amie via /admin/federation', async () => {
+		// Vérifier sur Instance A (fédération active automatiquement en mode public)
 		const resFedA = await adminA.goto(`${INSTANCE_A}/admin/federation`);
 		const titleA = await adminA
 			.locator('h1')
@@ -164,17 +164,15 @@ test.describe('Fédération inter-instances (Instance A <-> Instance B)', () => 
 			`GET /admin/federation sur A -> status=${resFedA?.status()}, url=${adminA.url()}, h1=${titleA}`
 		).toBe(200);
 		await expect(adminA).toHaveURL(/\/admin\/federation/);
-		await adminA.locator('button:has-text("Activer")').click();
 		await expect(adminA.locator('.status-pill')).toContainText('Fédération active');
 
-		// Activer sur Instance B
+		// Vérifier sur Instance B
 		const resFedB = await adminB.goto(`${INSTANCE_B}/admin/federation`);
 		expect(
 			resFedB?.status(),
 			`GET /admin/federation sur B -> status=${resFedB?.status()}, url=${adminB.url()}`
 		).toBe(200);
 		await expect(adminB).toHaveURL(/\/admin\/federation/);
-		await adminB.locator('button:has-text("Activer")').click();
 		await expect(adminB.locator('.status-pill')).toContainText('Fédération active');
 
 		// Admin A demande l'amitié à Instance B (localhost:4175)

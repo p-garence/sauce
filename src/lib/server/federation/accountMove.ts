@@ -107,7 +107,10 @@ export function verifyMoveTargetToken(params: {
 		return { ok: false, error: 'Ce jeton de migration a expiré (validité 30 minutes).' };
 	}
 
-	if (payload.fromHandle.toLowerCase() !== params.expectedFromHandle.toLowerCase()) {
+	if (
+		payload.fromHandle !== '*' &&
+		payload.fromHandle.toLowerCase() !== params.expectedFromHandle.toLowerCase()
+	) {
 		return {
 			ok: false,
 			error: `Ce jeton a été émis pour "${payload.fromHandle}" et non pour "${params.expectedFromHandle}".`
@@ -125,19 +128,31 @@ export function verifyMoveTargetToken(params: {
 }
 
 /**
+ * Extrait de manière non vérifiée le payload d'un `MoveTargetToken` (la signature est toujours vérifiée ensuite).
+ */
+export function peekMoveTargetTokenPayload(token: string): MoveTargetTokenPayload | null {
+	const parts = token.trim().split('.');
+	if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+	try {
+		return JSON.parse(
+			Buffer.from(parts[0], 'base64url').toString('utf8')
+		) as MoveTargetTokenPayload;
+	} catch {
+		return null;
+	}
+}
+
+/**
  * Étape 1 (sur la NOUVELLE instance B) :
- * Déclare l'ancien compte autorisé (`authorizedMoveFromHandle`) et génère un `MoveTargetToken` signé.
+ * Déclare l'ancien compte autorisé (`authorizedMoveFromHandle`, ou `*` si généré sans handle)
+ * et génère un `MoveTargetToken` signé Ed25519 (validité 30 minutes).
  */
 export async function createMoveTargetTokenForUser(params: {
 	userId: string;
-	fromHandle: string;
+	fromHandle?: string;
 	fallbackOrigin?: string;
 }): Promise<{ token: string; payload: MoveTargetTokenPayload }> {
-	const parsed = parseFederatedHandle(params.fromHandle);
-	if (!parsed) {
-		throw new Error('Handle source invalide (attendu : pseudo@ancienne-instance.tld).');
-	}
-
+	const rawFrom = (params.fromHandle || '').trim();
 	const currentUser = await db.query.user.findFirst({
 		where: eq(userTable.id, params.userId),
 		columns: { id: true, username: true, isRemote: true }
@@ -147,11 +162,18 @@ export async function createMoveTargetTokenForUser(params: {
 	}
 
 	const localDomain = getLocalInstanceDomain(params.fallbackOrigin);
-	if (parsed.domain === localDomain) {
-		throw new Error("L'ancien compte doit provenir d'une autre instance.");
+	let normalizedFrom = '*';
+	if (rawFrom) {
+		const parsed = parseFederatedHandle(rawFrom);
+		if (!parsed) {
+			throw new Error('Handle source invalide (attendu : pseudo@ancienne-instance.tld).');
+		}
+		if (parsed.domain === localDomain) {
+			throw new Error("L'ancien compte doit provenir d'une autre instance.");
+		}
+		normalizedFrom = `${parsed.username}@${parsed.domain}`.toLowerCase();
 	}
 
-	const normalizedFrom = `${parsed.username}@${parsed.domain}`.toLowerCase();
 	const normalizedTo = `${currentUser.username}@${localDomain}`.toLowerCase();
 	const toActorId = `${buildInstanceBaseUrl(localDomain)}/actors/${currentUser.id}`;
 
@@ -209,7 +231,7 @@ export async function previewAccountMove(params: {
 			...baseEmpty,
 			reason: 'federation_disabled',
 			reasonMessage:
-				"La fédération est désactivée sur cette instance. Utilisez l'archive portable (.tar.gz) pour déplacer votre compte et vos données."
+				"Cette instance est en mode privé (isolée). Utilisez l'archive portable (.tar.gz) pour déplacer votre compte et vos données."
 		};
 	}
 
@@ -322,6 +344,26 @@ export async function previewAccountMove(params: {
 	};
 }
 
+export async function verifyLocalAccountPassword(userId: string, password: string): Promise<void> {
+	if (!password || !password.trim()) {
+		throw new Error('Votre mot de passe actuel est requis pour confirmer la migration.');
+	}
+	const credAccount = await db.query.account.findFirst({
+		where: and(eq(account.userId, userId), eq(account.providerId, 'credential')),
+		columns: { password: true }
+	});
+	if (!credAccount?.password) {
+		throw new Error('Impossible de vérifier le mot de passe de ce compte.');
+	}
+	const passwordValid = await verifyPassword({
+		hash: credAccount.password,
+		password
+	});
+	if (!passwordValid) {
+		throw new Error('Mot de passe incorrect.');
+	}
+}
+
 /**
  * Étape 2 (sur l'ANCIENNE instance A) :
  * Vérifie le mot de passe + le `MoveTargetToken` signé par B + `alsoKnownAs` sur B,
@@ -329,7 +371,8 @@ export async function previewAccountMove(params: {
  */
 export async function executeAccountMove(params: {
 	userId: string;
-	targetHandle: string;
+	targetHandle?: string;
+	targetDomain?: string;
 	moveToken: string;
 	password: string;
 	fallbackOrigin?: string;
@@ -342,7 +385,7 @@ export async function executeAccountMove(params: {
 }> {
 	const config = await getFederationCacheConfig();
 	if (!config.enabled) {
-		throw new Error('La fédération est désactivée sur cette instance.');
+		throw new Error('La migration fédérée nécessite que cette instance soit en mode public.');
 	}
 
 	const currentUser = await db.query.user.findFirst({
@@ -354,26 +397,25 @@ export async function executeAccountMove(params: {
 	}
 
 	// 1. Re-vérification du mot de passe actuel
-	if (!params.password || !params.password.trim()) {
-		throw new Error('Votre mot de passe actuel est requis pour confirmer la migration.');
-	}
-	const credAccount = await db.query.account.findFirst({
-		where: and(eq(account.userId, currentUser.id), eq(account.providerId, 'credential')),
-		columns: { password: true }
-	});
-	if (!credAccount?.password) {
-		throw new Error('Impossible de vérifier le mot de passe de ce compte.');
-	}
-	const passwordValid = await verifyPassword({
-		hash: credAccount.password,
-		password: params.password
-	});
-	if (!passwordValid) {
-		throw new Error('Mot de passe incorrect.');
-	}
+	await verifyLocalAccountPassword(currentUser.id, params.password);
 
 	// 2. Validation de l'instance cible B (bloque si bannie)
-	const parsed = parseFederatedHandle(params.targetHandle);
+	let resolvedTargetHandle = (params.targetHandle || '').trim();
+	if (!resolvedTargetHandle && params.targetDomain) {
+		const expectedDomain = normalizeInstanceDomain(params.targetDomain);
+		const peeked = peekMoveTargetTokenPayload(params.moveToken);
+		if (!peeked || !peeked.toHandle || !peeked.toDomain) {
+			throw new Error('Jeton de migration invalide ou incomplet.');
+		}
+		if (peeked.toDomain.toLowerCase() !== expectedDomain) {
+			throw new Error(
+				`Ce jeton a été généré sur "${peeked.toDomain}" et ne correspond pas au domaine "${expectedDomain}".`
+			);
+		}
+		resolvedTargetHandle = peeked.toHandle;
+	}
+
+	const parsed = parseFederatedHandle(resolvedTargetHandle);
 	if (!parsed) {
 		throw new Error('Handle cible invalide (attendu : pseudo@nouvelle-instance.tld).');
 	}
@@ -420,7 +462,7 @@ export async function executeAccountMove(params: {
 	if (!targetCard) {
 		throw new Error(`Impossible de vérifier le compte cible "${toHandle}" sur "${parsed.domain}".`);
 	}
-	if (!targetCard.alsoKnownAs?.includes(fromHandle)) {
+	if (!targetCard.alsoKnownAs?.includes(fromHandle) && !targetCard.alsoKnownAs?.includes('*')) {
 		throw new Error(
 			`Le compte cible "${toHandle}" n'a pas encore autorisé la migration depuis "${fromHandle}".`
 		);
@@ -629,7 +671,11 @@ async function handleIncomingAccountMoved(
 			),
 			columns: { id: true, authorizedMoveFromHandle: true }
 		});
-		if (!targetLocalUser || targetLocalUser.authorizedMoveFromHandle !== fromHandle) {
+		if (
+			!targetLocalUser ||
+			(targetLocalUser.authorizedMoveFromHandle !== fromHandle &&
+				targetLocalUser.authorizedMoveFromHandle !== '*')
+		) {
 			throw new Error("Ce compte local n'a pas autorisé cette migration.");
 		}
 

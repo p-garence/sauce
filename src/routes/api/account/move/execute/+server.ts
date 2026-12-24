@@ -14,12 +14,14 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	try {
 		const body = (await request.json()) as {
 			targetHandle?: string;
+			targetDomain?: string;
 			moveToken?: string;
 			password?: string;
 		};
 		const result = await executeAccountMove({
 			userId: session.user.id,
 			targetHandle: body?.targetHandle || '',
+			targetDomain: body?.targetDomain || '',
 			moveToken: body?.moveToken || '',
 			password: body?.password || '',
 			fallbackOrigin: url.origin

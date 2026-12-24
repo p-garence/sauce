@@ -24,6 +24,7 @@ export default defineConfig({
 	webServer: [
 		{
 			command: 'npx vite preview --port 4174 --strictPort',
+			cwd: process.cwd(),
 			port: 4174,
 			timeout: 120 * 1000,
 			reuseExistingServer: false,
@@ -38,6 +39,7 @@ export default defineConfig({
 		},
 		{
 			command: 'npx vite preview --port 4175 --strictPort',
+			cwd: process.cwd(),
 			port: 4175,
 			timeout: 120 * 1000,
 			reuseExistingServer: false,

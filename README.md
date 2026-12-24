@@ -4,9 +4,9 @@
 
 **Sauce et Ail** est un réseau social auto-hébergeable, fédéré, sans publicité et respectueux de la vie privée.
 
-- **Auto-hébergeable** : tout le monde peut déployer et administrer sa propre instance en quelques minutes avec Docker.
-- **Fédéré** : les instances peuvent communiquer entre elles de manière signée (Ed25519), selon les réglages de l'instance et de chaque membre.
-- **Transparent** : aucun algorithme opaque imposé ; les flux sont personnalisables et les moteurs de recommandation (`social_reco`) sont optionnels et paramétrables.
+- **Auto-hébergeable** : tout le monde peut déployer et administrer sa propre instance en quelques minutes.
+- **Fédéré** : les instances peuvent communiquer entre elles, selon les réglages de l'instance et de chaque membre.
+- **Transparent** : aucun algorithme opaque imposé ; les flux sont personnalisables et les moteurs de recommandation sont optionnels et paramétrables.
 
 Plus d'informations sur **[sauce-et-ail.org](https://sauce-et-ail.org/)** et dans la **[documentation complète (Wiki)](https://sauce-et-ail.org/wiki/)**.
 

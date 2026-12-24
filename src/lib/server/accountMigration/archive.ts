@@ -27,7 +27,12 @@ import {
 } from '$lib/server/db/schema';
 import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
 import type { AssetPackKind, AssetPackPayload } from '$lib/assets/types';
-import { getLocalInstanceDomain, normalizeInstanceDomain } from '$lib/server/federation';
+import {
+	getLocalInstanceDomain,
+	normalizeInstanceDomain,
+	resolveRemoteActorByHandle,
+	sendFederatedFollowEvent
+} from '$lib/server/federation';
 import { getUserMediaUsage } from '$lib/server/media';
 import { UPLOAD_DIR } from '$lib/server/media/config';
 import {
@@ -810,8 +815,6 @@ export async function importUserAccountArchive(
 
 				// Abonnement distant (non bloquant en cas d'instance temporairement hors-ligne)
 				try {
-					const { resolveRemoteActorByHandle, sendFederatedFollowEvent } =
-						await import('$lib/server/federation');
 					const resolved = await resolveRemoteActorByHandle(`${rawTargetUser}@${targetDomain}`, {
 						fallbackOrigin
 					});

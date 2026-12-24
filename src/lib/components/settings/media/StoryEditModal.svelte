@@ -189,9 +189,9 @@
 					}}
 				>
 					{#if isPublicInstance}
-						<option value="public">Public (Tout le monde)</option>
+						<option value="public">Publique (Tout le monde)</option>
 					{:else if story.visibility === 'public'}
-						<option value="public" disabled>Public (restreint par l'instance)</option>
+						<option value="public" disabled>Publique (restreinte par l'instance)</option>
 					{/if}
 					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s uniquement</option>

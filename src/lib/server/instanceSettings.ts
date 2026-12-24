@@ -94,7 +94,7 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 		maintenanceMode: false
 	},
 	federationSettings: {
-		enabled: false,
+		enabled: true,
 		feedCacheStrategy: 'memory',
 		feedCacheTtlSeconds: 120,
 		directorySyncIntervalMinutes: 15,
@@ -236,7 +236,11 @@ export async function getInstanceSettings(): Promise<InstanceSettingsData> {
 				})(),
 				federationSettings: {
 					...DEFAULT_INSTANCE_SETTINGS.federationSettings,
-					...(row.federationSettings || {})
+					...(row.federationSettings || {}),
+					// La fédération est automatiquement active dès que l'instance est publique, et coupée en mode privé.
+					enabled:
+						(row.privacySettings?.isPublicInstance ??
+							DEFAULT_INSTANCE_SETTINGS.privacySettings.isPublicInstance) !== false
 				}
 			};
 		} catch (e) {
@@ -275,14 +279,12 @@ export async function updateInstanceSettingsSection<K extends keyof InstanceSett
 		updatedAt: new Date()
 	};
 
-	// Détection de la bascule Public / Privé
+	// Détection de la bascule Public / Privé (synchronise automatiquement federationSettings.enabled)
 	if (section === 'privacySettings') {
 		const oldPublic = current.privacySettings.isPublicInstance;
 		const newPublic = (data as Partial<InstanceSettingsData['privacySettings']>).isPublicInstance;
 		if (typeof newPublic === 'boolean' && oldPublic !== newPublic) {
-			if (!newPublic && current.federationSettings.enabled) {
-				updatePayload.federationSettings = { ...current.federationSettings, enabled: false };
-			}
+			updatePayload.federationSettings = { ...current.federationSettings, enabled: newPublic };
 			// Diffuser la notification système à tous les membres
 			broadcastInstanceStatusNotification(newPublic).catch((err) =>
 				console.error('Erreur diffusion notification statut instance:', err)
@@ -346,7 +348,7 @@ export async function broadcastInstanceStatusNotification(isPublic: boolean) {
 			? "L'instance est de nouveau publique"
 			: "L'instance est désormais configurée en mode privé";
 		const content = isPublic
-			? "Les publications avec visibilité 'Public' sont de nouveau accessibles aux visiteurs du web."
+			? "Les publications avec visibilité 'Publique' sont de nouveau accessibles aux visiteurs du web."
 			: 'Les publications ne sont plus consultables publiquement hors connexion. Seuls les membres enregistrés y ont accès.';
 
 		const notifEntries = users.map((u) => ({

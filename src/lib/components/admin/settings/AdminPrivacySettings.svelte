@@ -120,7 +120,7 @@
 					bind:value={defaultPostVisibility}
 				>
 					{#if isPublic}
-						<option value="public">Public</option>
+						<option value="public">Publique</option>
 					{/if}
 					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s</option>
@@ -144,7 +144,7 @@
 					bind:value={defaultStoryVisibility}
 				>
 					{#if isPublic}
-						<option value="public">Public</option>
+						<option value="public">Publique</option>
 					{/if}
 					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s</option>

@@ -109,9 +109,9 @@
 	</span>
 	<select bind:value onchange={handleChange} disabled={isLoading} class="visibility-select">
 		{#if isPublicInstance}
-			<option value="public">Public</option>
+			<option value="public">Publique</option>
 		{:else if postId && initialVisibility === 'public'}
-			<option value="public" disabled>Public (restreint)</option>
+			<option value="public" disabled>Publique (restreinte)</option>
 		{/if}
 		<option value="network">Instance</option>
 		<option value="followers">Abonné(e)s</option>

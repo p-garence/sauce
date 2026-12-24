@@ -78,7 +78,7 @@
 					}}
 				>
 					{#if isPublicInstance}
-						<option value="public">Public (Tout le monde)</option>
+						<option value="public">Publique (Tout le monde)</option>
 					{/if}
 					<option value="network">Instance (Membres de l'instance)</option>
 					<option value="followers">Abonné(e)s uniquement</option>

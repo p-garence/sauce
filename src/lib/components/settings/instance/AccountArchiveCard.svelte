@@ -4,7 +4,7 @@
   @description Export et import d'archive portable (.tar.gz) du compte utilisateur (fonctionne même sans fédération ou avec des instances bannies).
   @responsibilities
     - Déclencher le téléchargement de l'archive complète du compte (profil, posts, stories archivées, packs créés, médias, abonnements)
-    - Permettre l'import d'une archive `.tar.gz` avec choix des catégories et affichage d'un rapport détaillé
+    - Permettre l'import progressif d'une archive `.tar.gz` : sélection du fichier puis affichage des catégories et du bouton d'import
 -->
 <script lang="ts">
 	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
@@ -28,6 +28,7 @@
 	let isExporting = $state(false);
 	let exportError = $state('');
 
+	let fileInputEl = $state<HTMLInputElement | null>(null);
 	let selectedFile = $state<File | null>(null);
 	let importProfile = $state(true);
 	let importPosts = $state(true);
@@ -37,6 +38,18 @@
 	let isImporting = $state(false);
 	let importError = $state('');
 	let importReport = $state<ImportReport | null>(null);
+
+	function openFilePicker() {
+		fileInputEl?.click();
+	}
+
+	function clearSelectedFile() {
+		selectedFile = null;
+		importError = '';
+		if (fileInputEl) {
+			fileInputEl.value = '';
+		}
+	}
 
 	async function handleExport() {
 		isExporting = true;
@@ -95,7 +108,7 @@
 				throw new Error(data.error || "Erreur lors de l'import de l'archive.");
 			}
 			importReport = data.report;
-			selectedFile = null;
+			clearSelectedFile();
 		} catch (err) {
 			importError = err instanceof Error ? err.message : "Erreur lors de l'import.";
 		} finally {
@@ -104,17 +117,17 @@
 	}
 </script>
 
-<SettingsCard title="Portabilité des données (Archive .tar.gz)">
+<SettingsCard title="Exporter et importer ses données">
 	<p class="card-hint">
-		Vous pouvez à tout moment exporter l'ensemble de vos données (profil, publications, stories
-		archivées, packs créés, médias et liste d'abonnements) et les importer sur n'importe quelle
-		autre instance, même si la fédération est désactivée ou si une instance est bannie.
+		Vous pouvez à tout moment exporter vos données et les importer sur n'importe quelle autre
+		instance. Seuls vos abonnés et vos interactions sur des posts externes ne seront pas migrés
+		automatiquement : pour transférer vos abonnés, utilisez la migration de compte ci-dessous.
 	</p>
 
 	<div class="archive-section">
 		<h4 class="sub-title">Exporter mon compte</h4>
 		<button type="button" class="btn-primary" disabled={isExporting} onclick={handleExport}>
-			{isExporting ? "Préparation de l'archive..." : 'Télécharger mon archive (.tar.gz)'}
+			{isExporting ? "Préparation de l'archive..." : 'Télécharger mon archive'}
 		</button>
 		{#if exportError}
 			<p class="msg-error" role="alert">{exportError}</p>
@@ -125,8 +138,11 @@
 
 	<div class="archive-section">
 		<h4 class="sub-title">Importer une archive sur ce compte</h4>
+
 		<input
+			bind:this={fileInputEl}
 			type="file"
+			class="sr-file-input"
 			accept=".tar.gz,.tgz,application/gzip,application/x-gzip"
 			onchange={(e) => {
 				selectedFile = e.currentTarget.files?.[0] ?? null;
@@ -134,25 +150,57 @@
 			}}
 		/>
 
-		<div class="options-grid">
-			<label><input type="checkbox" bind:checked={importProfile} /> Profil (nom, bio, avatar)</label
-			>
-			<label><input type="checkbox" bind:checked={importPosts} /> Publications & médias</label>
-			<label><input type="checkbox" bind:checked={importStories} /> Stories archivées</label>
-			<label><input type="checkbox" bind:checked={importPacks} /> Asset Packs créés</label>
-			<label
-				><input type="checkbox" bind:checked={importFollowing} /> Restaurer mes abonnements</label
-			>
-		</div>
+		{#if !selectedFile}
+			<button type="button" class="btn-secondary" onclick={openFilePicker}>
+				Importer mon archive
+			</button>
+		{:else}
+			<div class="import-panel">
+				<div class="selected-file-row">
+					<span class="selected-file-name" title={selectedFile.name}>{selectedFile.name}</span>
+					<div class="selected-file-actions">
+						<button type="button" class="btn-link" onclick={openFilePicker} disabled={isImporting}>
+							Changer
+						</button>
+						<button
+							type="button"
+							class="btn-link danger"
+							onclick={clearSelectedFile}
+							disabled={isImporting}
+						>
+							Annuler
+						</button>
+					</div>
+				</div>
 
-		<button
-			type="button"
-			class="btn-secondary"
-			disabled={!selectedFile || isImporting}
-			onclick={handleImport}
-		>
-			{isImporting ? 'Import en cours...' : "Importer l'archive sélectionnée"}
-		</button>
+				<div class="options-list">
+					<label class="option-card" class:checked={importProfile}>
+						<input type="checkbox" bind:checked={importProfile} />
+						<span>Profil (nom, bio, avatar)</span>
+					</label>
+					<label class="option-card" class:checked={importPosts}>
+						<input type="checkbox" bind:checked={importPosts} />
+						<span>Publications & médias</span>
+					</label>
+					<label class="option-card" class:checked={importStories}>
+						<input type="checkbox" bind:checked={importStories} />
+						<span>Stories archivées</span>
+					</label>
+					<label class="option-card" class:checked={importPacks}>
+						<input type="checkbox" bind:checked={importPacks} />
+						<span>Packs créés</span>
+					</label>
+					<label class="option-card" class:checked={importFollowing}>
+						<input type="checkbox" bind:checked={importFollowing} />
+						<span>Restaurer mes abonnements</span>
+					</label>
+				</div>
+
+				<button type="button" class="btn-primary" disabled={isImporting} onclick={handleImport}>
+					{isImporting ? 'Import en cours...' : "Importer l'archive"}
+				</button>
+			</div>
+		{/if}
 
 		{#if importError}
 			<p class="msg-error" role="alert">{importError}</p>
@@ -213,19 +261,95 @@
 		margin: 16px 0;
 	}
 
-	.options-grid {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 16px;
-		font-size: 0.84rem;
-		color: var(--text-primary);
+	.sr-file-input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
 	}
 
-	.options-grid label {
-		display: inline-flex;
+	.import-panel {
+		width: 100%;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		align-items: flex-start;
+		padding: 14px;
+		border-radius: 10px;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
+	}
+
+	.selected-file-row {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		gap: 6px;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.selected-file-name {
+		font-size: 0.84rem;
+		font-weight: 600;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		color: var(--text-primary);
+		word-break: break-all;
+	}
+
+	.selected-file-actions {
+		display: inline-flex;
+		gap: 10px;
+	}
+
+	.btn-link {
+		background: none;
+		border: none;
+		padding: 0;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--accent-text);
 		cursor: pointer;
+	}
+
+	.btn-link.danger {
+		color: var(--danger-text);
+	}
+
+	.options-list {
+		width: 100%;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 8px;
+	}
+
+	.option-card {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 10px;
+		border-radius: 8px;
+		border: 1px solid var(--border-default);
+		background: var(--bg-surface);
+		font-size: 0.84rem;
+		color: var(--text-primary);
+		cursor: pointer;
+		transition: border-color 0.15s ease;
+	}
+
+	.option-card.checked {
+		border-color: var(--accent);
+	}
+
+	.option-card input {
+		accent-color: var(--accent);
+		margin: 0;
 	}
 
 	.btn-primary,

@@ -88,14 +88,11 @@ export async function getFederationCacheConfig(): Promise<InstanceFederationSett
 }
 
 /**
- * Vérifie que la fédération locale est active (instance publique + fédération activée).
+ * Vérifie que la fédération locale est active (instance en mode public).
  */
 export async function assertLocalFederationEnabled(): Promise<void> {
 	const settings = await getInstanceSettings();
 	if (!settings.privacySettings.isPublicInstance) {
-		throw new Error("La fédération nécessite que l'instance soit en mode public.");
-	}
-	if (!settings.federationSettings?.enabled) {
-		throw new Error("La fédération n'est pas activée sur cette instance.");
+		throw new Error("La fédération n'est disponible que lorsque l'instance est en mode public.");
 	}
 }

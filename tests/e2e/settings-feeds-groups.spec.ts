@@ -222,8 +222,8 @@ test.describe
 	test('6. Onglet Instance : informations serveur et export/import portable (.tar.gz)', async () => {
 		await page.goto('/parametres?tab=instance');
 		await expect(page.locator('h2:has-text("Informations sur cette instance")')).toBeVisible();
-		await expect(page.locator('h2:has-text("Portabilité des données")')).toBeVisible();
-		await expect(page.locator('h2:has-text("Transfert automatique des abonnés")')).toBeVisible();
+		await expect(page.locator('h2:has-text("Exporter et importer ses données")')).toBeVisible();
+		await expect(page.locator('h2:has-text("Migration de compte")')).toBeVisible();
 
 		// Export de l'archive portable via l'API (vérifie le format gzip non vide)
 		const exportRes = await page.request.get('/api/account/export');
@@ -238,7 +238,7 @@ test.describe
 			mimeType: 'application/gzip',
 			buffer: archiveBuffer
 		});
-		await page.locator('button:has-text("Importer l\'archive sélectionnée")').click();
+		await page.locator('button:has-text("Importer l\'archive")').click();
 		await expect(page.locator('.report-box')).toBeVisible({ timeout: 15000 });
 		await expect(page.locator('.report-box')).toContainText('Import terminé depuis');
 	});

@@ -23,6 +23,7 @@ export * from './comments';
 export * from './commentPrivacy';
 export * from './dm';
 export * from './accountMove';
+export * from './oneClickMigration';
 export * from './storyDelivery';
 export * from './groupChat';
 export * from './registerHandlers';

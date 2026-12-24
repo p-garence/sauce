@@ -7,7 +7,6 @@
   - Afficher le domaine canonique, la version du protocole, l'empreinte de clé Ed25519 et le lien vers le manifeste public.
 -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import type { InstanceManifest } from '$lib/types';
 
@@ -20,7 +19,6 @@
 	let { manifest, isPublicInstance, federationEnabled }: Props = $props();
 
 	let copied = $state(false);
-	let toggling = $state(false);
 
 	async function copyDomain() {
 		try {
@@ -45,46 +43,23 @@
 			</p>
 		</div>
 		<span class="status-pill" class:active={isPublicInstance && federationEnabled}>
-			{isPublicInstance && federationEnabled ? 'Fédération active' : 'Fédération désactivée'}
+			{isPublicInstance && federationEnabled ? 'Fédération active' : 'Instance privée (isolée)'}
 		</span>
 	</div>
 
 	{#if !isPublicInstance}
 		<div class="notice-warning">
-			Votre instance est actuellement en <strong>mode privé</strong>. Activez d'abord le mode public
-			dans <a href={resolve('/admin/settings')}>Paramètres du serveur</a> pour pouvoir utiliser la fédération.
+			Votre instance est actuellement en <strong>mode privé</strong> : elle reste isolée et
+			n'échange aucune donnée avec les autres serveurs. Passez en mode public dans
+			<a href={resolve('/admin/settings')}>Paramètres du serveur</a> pour activer automatiquement la fédération.
 		</div>
 	{:else}
-		<form
-			method="POST"
-			action="?/toggleFederation"
-			class="toggle-row"
-			use:enhance={() => {
-				toggling = true;
-				return async ({ update }) => {
-					await update();
-					toggling = false;
-				};
-			}}
-		>
-			<input type="hidden" name="enabled" value={String(!federationEnabled)} />
-			<div class="toggle-info">
-				<strong>Activer la fédération sur ce serveur</strong>
-				<p>
-					Lorsque désactivée, votre serveur reste isolé et rejette toute demande d'amitié ou requête
-					inter-instances.
-				</p>
-			</div>
-			<button type="submit" class="btn-toggle" class:danger={federationEnabled} disabled={toggling}>
-				{#if toggling}
-					Mise à jour…
-				{:else if federationEnabled}
-					Désactiver
-				{:else}
-					Activer
-				{/if}
-			</button>
-		</form>
+		<div class="notice-info">
+			La fédération est automatiquement active car votre instance est en <strong>mode public</strong
+			>. Ajoutez des instances amies ci-dessous pour partager un flux fédéré commun, ou bannissez un
+			serveur indésirable. Pour isoler totalement cette instance, passez-la en mode privé dans
+			<a href={resolve('/admin/settings')}>Paramètres du serveur</a>.
+		</div>
 	{/if}
 
 	<div class="identity-grid">
@@ -159,48 +134,19 @@
 		font-weight: 600;
 	}
 
-	.toggle-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 14px;
-		border-radius: 10px;
+	.notice-info {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		flex-wrap: wrap;
-	}
-
-	.toggle-info strong {
-		display: block;
-		font-size: 0.94rem;
-		color: var(--text-primary);
-	}
-
-	.toggle-info p {
-		margin: 3px 0 0;
-		font-size: 0.83rem;
-		color: var(--text-muted);
-	}
-
-	.btn-toggle {
-		border: none;
+		color: var(--text-secondary);
+		padding: 12px 14px;
 		border-radius: 8px;
-		padding: 9px 16px;
-		font-size: 0.88rem;
+		font-size: 0.86rem;
+		line-height: 1.45;
+	}
+
+	.notice-info a {
+		color: var(--accent-text);
 		font-weight: 600;
-		cursor: pointer;
-		background: #111827;
-		color: #ffffff;
-	}
-
-	.btn-toggle.danger {
-		background: var(--danger-hover);
-	}
-
-	.btn-toggle:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 
 	.identity-grid {

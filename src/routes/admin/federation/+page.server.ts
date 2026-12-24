@@ -52,26 +52,6 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions: Actions = {
-	toggleFederation: async ({ request }) => {
-		await requireAdmin(request);
-		const data = await request.formData();
-		const enabled = data.get('enabled') === 'true';
-
-		const settings = await getInstanceSettings();
-		if (enabled && !settings.privacySettings.isPublicInstance) {
-			return fail(400, {
-				success: false,
-				message: "Impossible d'activer la fédération tant que l'instance est en mode privé."
-			});
-		}
-
-		await updateInstanceSettingsSection('federationSettings', { enabled });
-		return {
-			success: true,
-			message: enabled ? 'Fédération activée.' : 'Fédération désactivée.'
-		};
-	},
-
 	addFriend: async ({ request, url }) => {
 		await requireAdmin(request);
 		const data = await request.formData();
