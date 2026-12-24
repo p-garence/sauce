@@ -55,9 +55,11 @@
 		</div>
 	{:else}
 		<div class="notice-info">
-			La fédération est automatiquement active car votre instance est en <strong>mode public</strong
-			>. Ajoutez des instances amies ci-dessous pour partager un flux fédéré commun, ou bannissez un
-			serveur indésirable. Pour isoler totalement cette instance, passez-la en mode privé dans
+			La fédération est automatiquement active car votre instance est en <strong>
+				mode public
+			</strong>. Ajoutez des instances amies ci-dessous pour partager un flux fédéré commun, ou
+			bannissez un serveur indésirable. Pour isoler totalement cette instance, passez-la en mode
+			privé dans
 			<a href={resolve('/admin/settings')}>Paramètres du serveur</a>.
 		</div>
 	{/if}

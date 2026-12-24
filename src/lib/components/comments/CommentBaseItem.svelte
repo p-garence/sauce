@@ -218,9 +218,9 @@
 			<div class="author-meta">
 				<FormattedDate date={comment.createdAt} class="time" />
 				{#if isEdited}
-					<span class="edited-badge" title={formatFullDate(comment.updatedAt, { withTime: true })}
-						>(modifié)</span
-					>
+					<span class="edited-badge" title={formatFullDate(comment.updatedAt, { withTime: true })}>
+						(modifié)
+					</span>
 				{/if}
 				{#if commentActions.length > 0 && !isEditing}
 					<div class="action-menu-container">

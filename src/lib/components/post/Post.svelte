@@ -195,9 +195,9 @@
 {:else if isHidden}
 	<div class="hidden-post">
 		<p>Post masqué.</p>
-		<button type="button" onclick={() => togglePostHide(post, false)} class="btn-undo"
-			>Annuler</button
-		>
+		<button type="button" onclick={() => togglePostHide(post, false)} class="btn-undo">
+			Annuler
+		</button>
 	</div>
 {:else if isRssPost}
 	<RssPostCard {post} />

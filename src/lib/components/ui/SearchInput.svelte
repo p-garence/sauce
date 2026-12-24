@@ -29,9 +29,9 @@
 	<span class="search-icon" aria-hidden="true"><Icon name="action.search" size={16} /></span>
 	<input type="text" {placeholder} bind:value {oninput} />
 	{#if isLoading}
-		<span class="loading-spinner" aria-label="Chargement"
-			><Icon name="status.time" size={14} /></span
-		>
+		<span class="loading-spinner" aria-label="Chargement">
+			<Icon name="status.time" size={14} />
+		</span>
 	{:else if value}
 		<button class="clear-btn" type="button" onclick={handleClear} aria-label="Effacer">
 			<Icon name="action.close" size={14} />

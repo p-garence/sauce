@@ -271,9 +271,9 @@
 										)}
 									title="Modifier le quota d'upload"
 								>
-									<strong
-										>{((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)} Go</strong
-									>
+									<strong>
+										{((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)} Go
+									</strong>
 								</button>
 							</form>
 						</td>

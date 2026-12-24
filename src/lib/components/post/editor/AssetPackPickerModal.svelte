@@ -107,9 +107,9 @@
 					<div class="picker-item-card">
 						<div class="picker-item-info">
 							<strong class="picker-item-name">{set.name}</strong>
-							<span class="picker-item-meta"
-								>{emList.length} emoji{emList.length > 1 ? 's' : ''}</span
-							>
+							<span class="picker-item-meta">
+								{emList.length} emoji{emList.length > 1 ? 's' : ''}
+							</span>
 							{#if set.description}
 								<p class="picker-item-desc">{set.description}</p>
 							{/if}

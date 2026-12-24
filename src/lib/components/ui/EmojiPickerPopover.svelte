@@ -144,9 +144,9 @@
 	{:else if activeEmojiSets.length === 0}
 		<div class="picker-empty">
 			<p>Aucun pack d'émojis actif.</p>
-			<a href={resolve('/parametres?tab=emojis')} class="btn-manage"
-				>Activer un pack dans les Paramètres</a
-			>
+			<a href={resolve('/parametres?tab=emojis')} class="btn-manage">
+				Activer un pack dans les Paramètres
+			</a>
 		</div>
 	{:else}
 		<!-- 1. BARRE DE FAVORIS PROPRE À L'UTILISATEUR -->

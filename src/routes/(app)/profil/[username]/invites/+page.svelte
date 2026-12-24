@@ -64,12 +64,12 @@
 					</div>
 				</a>
 				<div class="actions">
-					<button class="btn accept" onclick={() => handleAction(req.id, 'accept')}
-						>Confirmer</button
-					>
-					<button class="btn refuse" onclick={() => handleAction(req.id, 'refuse')}
-						>Supprimer</button
-					>
+					<button class="btn accept" onclick={() => handleAction(req.id, 'accept')}>
+						Confirmer
+					</button>
+					<button class="btn refuse" onclick={() => handleAction(req.id, 'refuse')}>
+						Supprimer
+					</button>
 				</div>
 			</div>
 		{/each}

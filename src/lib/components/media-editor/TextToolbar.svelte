@@ -108,9 +108,9 @@
 					activeText.relWidth = Math.min(0.75, parseFloat(e.currentTarget.value));
 				}}
 			/>
-			<span class="slider-val"
-				>{Math.round((Math.min(0.75, activeText.relWidth) / 0.75) * 100)}%</span
-			>
+			<span class="slider-val">
+				{Math.round((Math.min(0.75, activeText.relWidth) / 0.75) * 100)}%
+			</span>
 		</div>
 	</div>
 </div>

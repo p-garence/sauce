@@ -243,8 +243,9 @@
 								checked={feed?.groupIds?.includes(group.id)}
 							/>
 							{#if group.icon && group.icon !== 'star'}
-								<span class="group-icon-custom"><Icon name={group.icon as IconId} size={16} /></span
-								>
+								<span class="group-icon-custom">
+									<Icon name={group.icon as IconId} size={16} />
+								</span>
 							{/if}
 							<span class="group-name">{group.name}</span>
 						</label>
@@ -458,8 +459,9 @@
 								}}
 							/>
 							{#if group.icon && group.icon !== 'star'}
-								<span class="group-icon-custom"><Icon name={group.icon as IconId} size={16} /></span
-								>
+								<span class="group-icon-custom">
+									<Icon name={group.icon as IconId} size={16} />
+								</span>
 							{/if}
 							<span class="group-name">{group.name}</span>
 						</label>

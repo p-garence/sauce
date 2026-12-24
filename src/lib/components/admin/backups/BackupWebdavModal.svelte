@@ -166,9 +166,9 @@
 					<option value={25}>Fragments de 25 Mo</option>
 					<option value={50}>Fragments de 50 Mo</option>
 					<option value={100}>Fragments de 100 Mo</option>
-					<option value={0}
-						>Archive unique sans découpage (Nécessite client_max_body_size élevé)</option
-					>
+					<option value={0}>
+						Archive unique sans découpage (Nécessite client_max_body_size élevé)
+					</option>
 				</select>
 				<span class="field-hint">
 					Si le serveur Nginx rejette l'envoi avec l'erreur HTTP 413, sélectionnez 5 Mo ou 10 Mo.

@@ -211,9 +211,9 @@
 
 					{#if editDuration === 'custom'}
 						<div class="drawer-custom-hours">
-							<label for="drawer_custom_hours_input" class="custom-hours-label"
-								>Durée en heures :</label
-							>
+							<label for="drawer_custom_hours_input" class="custom-hours-label">
+								Durée en heures :
+							</label>
 							<div class="custom-hours-row">
 								<input
 									id="drawer_custom_hours_input"

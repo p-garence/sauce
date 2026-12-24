@@ -182,10 +182,10 @@
 					/>
 					<div class="checkbox-text">
 						<strong>Approbation des messages par défaut</strong>
-						<span
-							>Nécessite d'approuver une demande de contact avant de recevoir des messages privés de
-							non-abonnés.</span
-						>
+						<span>
+							Nécessite d'approuver une demande de contact avant de recevoir des messages privés de
+							non-abonnés.
+						</span>
 					</div>
 				</label>
 

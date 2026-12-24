@@ -255,9 +255,9 @@
 
 				{#if checkState.latest.changelog}
 					<div class="release-notes">
-						<span class="release-notes-label"
-							>Notes de version (v{checkState.latest.version}) :</span
-						>
+						<span class="release-notes-label">
+							Notes de version (v{checkState.latest.version}) :
+						</span>
 						<p class="release-notes-content">{checkState.latest.changelog}</p>
 					</div>
 				{/if}

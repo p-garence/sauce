@@ -205,9 +205,9 @@
 							<span class="badge badge-vis">{post.visibility}</span>
 						</td>
 						<td>
-							<span class="sub-text"
-								>{post.likesCount ?? 0} j'aime • {post.commentsCount ?? 0} coms</span
-							>
+							<span class="sub-text">
+								{post.likesCount ?? 0} j'aime • {post.commentsCount ?? 0} coms
+							</span>
 						</td>
 						<td>
 							<FormattedDate date={post.createdAt} class="sub-text" />

@@ -84,8 +84,9 @@
 	<PageHeader title="Nouvelle discussion" back_location="/chat" />
 
 	<div class="mode-tabs">
-		<button class:active={mode === 'direct'} onclick={() => (mode = 'direct')}>Message privé</button
-		>
+		<button class:active={mode === 'direct'} onclick={() => (mode = 'direct')}>
+			Message privé
+		</button>
 		<button class:active={mode === 'group'} onclick={() => (mode = 'group')}>Nouveau Groupe</button>
 	</div>
 

@@ -131,9 +131,9 @@
 						required
 						minlength="16"
 					/>
-					<span class="field-hint"
-						>Correspond à RECO_API_TOKEN (ou RECO_DOMAIN_TOKENS) sur le serveur cible.</span
-					>
+					<span class="field-hint">
+						Correspond à RECO_API_TOKEN (ou RECO_DOMAIN_TOKENS) sur le serveur cible.
+					</span>
 				</div>
 			</div>
 

@@ -208,9 +208,9 @@
 
 		{#if importReport}
 			<div class="report-box" role="status">
-				<strong
-					>Import terminé depuis @{importReport.sourceUsername}@{importReport.sourceDomain}</strong
-				>
+				<strong>
+					Import terminé depuis @{importReport.sourceUsername}@{importReport.sourceDomain}
+				</strong>
 				<ul>
 					<li>
 						Publications importées : {importReport.importedPosts} (doublons ignorés : {importReport.skippedDuplicatePosts})

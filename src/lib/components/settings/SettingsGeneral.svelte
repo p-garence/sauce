@@ -329,9 +329,9 @@
 					required
 					autocomplete="email"
 				/>
-				<span class="field-hint"
-					>Cette adresse sera immédiatement effective pour vos prochaines connexions.</span
-				>
+				<span class="field-hint">
+					Cette adresse sera immédiatement effective pour vos prochaines connexions.
+				</span>
 
 				<div class="edit-actions">
 					<button
