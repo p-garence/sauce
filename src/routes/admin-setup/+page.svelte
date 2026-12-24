@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { enhance } from '$app/forms';
-	import '$lib/styles/admin-setup.css';
+	import '#lib/styles/admin-setup.css';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -142,11 +142,7 @@
 			</p>
 			<div class="admin-setup-stepper" aria-label="Progression">
 				{#each STEP_LABELS as label, idx (label)}
-					<div
-						class="admin-setup-step-dot"
-						class:active={step === idx + 1}
-						class:done={step > idx + 1}
-					>
+					<div class={['admin-setup-step-dot', { active: step === idx + 1, done: step > idx + 1 }]}>
 						<span class="dot-num">{idx + 1}</span>
 						<span class="dot-label">{label}</span>
 					</div>
@@ -165,7 +161,7 @@
 			method="POST"
 			enctype="multipart/form-data"
 			novalidate
-			use:enhance={({ cancel }) => {
+			{@attach enhance(({ cancel }) => {
 				stepError = '';
 				const err = validateStep(5);
 				if (err) {
@@ -178,7 +174,7 @@
 					await update();
 					loading = false;
 				};
-			}}
+			})}
 		>
 			<input type="hidden" name="backupEnabled" value={backupEnabled ? 'true' : 'false'} />
 			<input type="hidden" name="recoEnabled" value={effectiveRecoEnabled ? 'true' : 'false'} />
@@ -301,7 +297,7 @@
 				</p>
 
 				<div class="choice-grid">
-					<label class="choice-card" class:selected={visibilityMode === 'public'}>
+					<label class={['choice-card', { selected: visibilityMode === 'public' }]}>
 						<input type="radio" name="visibilityMode" value="public" bind:group={visibilityMode} />
 						<div class="choice-body">
 							<strong>Instance publique</strong>
@@ -312,7 +308,7 @@
 						</div>
 					</label>
 
-					<label class="choice-card" class:selected={visibilityMode === 'private'}>
+					<label class={['choice-card', { selected: visibilityMode === 'private' }]}>
 						<input type="radio" name="visibilityMode" value="private" bind:group={visibilityMode} />
 						<div class="choice-body">
 							<strong>Instance privée</strong>
@@ -372,7 +368,7 @@
 								Permet d'envoyer des alertes mobiles et bureau aux membres.
 							</span>
 						</div>
-						<span class="badge" class:badge-ok={data.pushConfigured}>
+						<span class={['badge', { 'badge-ok': data.pushConfigured }]}>
 							{data.pushConfigured ? 'Fonctionnelles' : 'Non configurées (.env)'}
 						</span>
 					</div>
@@ -384,7 +380,7 @@
 								Permet la réinitialisation de mot de passe par e-mail.
 							</span>
 						</div>
-						<span class="badge" class:badge-ok={data.smtpConfigured}>
+						<span class={['badge', { 'badge-ok': data.smtpConfigured }]}>
 							{data.smtpConfigured ? 'Fonctionnels' : 'Non configurés (.env)'}
 						</span>
 					</div>
@@ -500,14 +496,14 @@
 							<div class="drawer-body">
 								{#if data.managedRecoAvailable}
 									<div class="choice-grid">
-										<label class="choice-card" class:selected={recoMode === 'managed'}>
+										<label class={['choice-card', { selected: recoMode === 'managed' }]}>
 											<input type="radio" value="managed" bind:group={recoMode} />
 											<div class="choice-body">
 												<strong>Serveur Sauce et Ail (inclus)</strong>
 												<span>{data.managedRecoUrl} — prêt à l'emploi sans configuration.</span>
 											</div>
 										</label>
-										<label class="choice-card" class:selected={recoMode === 'custom'}>
+										<label class={['choice-card', { selected: recoMode === 'custom' }]}>
 											<input type="radio" value="custom" bind:group={recoMode} />
 											<div class="choice-body">
 												<strong>Autre serveur social_reco</strong>

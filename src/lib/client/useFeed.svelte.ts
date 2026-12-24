@@ -5,7 +5,7 @@
 
 import { saveProfileState, getProfileState } from './profileMemory.svelte';
 import { saveMainFeedState, getMainFeedState } from './feedMemory.svelte';
-import type { PostData, PostSortMode, SerializedPost } from '$lib/types';
+import type { PostData, PostSortMode, SerializedPost } from '#lib/types/index.ts';
 import { SvelteDate } from 'svelte/reactivity';
 
 type FeedOptions = {

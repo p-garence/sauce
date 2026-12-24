@@ -10,7 +10,7 @@ import {
 	verifyMoveTargetToken,
 	type MoveTargetTokenPayload
 } from './accountMove';
-import { validateTarArchiveSafety } from '$lib/server/accountMigration/archive';
+import { validateTarArchiveSafety } from '#lib/server/accountMigration/archive.ts';
 
 const execFileAsync = promisify(execFile);
 

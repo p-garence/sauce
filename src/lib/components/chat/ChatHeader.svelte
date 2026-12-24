@@ -13,11 +13,11 @@
 
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
-	import type { MenuAction } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import type { MenuAction } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */
@@ -63,18 +63,19 @@
 			onBack(e);
 		} else {
 			e.preventDefault();
+
 			if (canGoBack) window.history.back();
-			else goto(resolve('/chat'));
+			else goto(resolve('chat'));
 		}
 	}
 </script>
 
 <header class="chat-header">
-	<a href={resolve('/chat')} class="back-btn" aria-label="Retour" onclick={handleBackClick}>
+	<a href={resolve('chat')} class="back-btn" aria-label="Retour" onclick={handleBackClick}>
 		<span class="icon"><Icon name="action.back" size={20} /></span>
 	</a>
 
-	<a href={resolve(`/chat/${chatId}/infos`)} class="chat-user-info">
+	<a href={resolve(`chat/${chatId}/infos`)} class="chat-user-info">
 		<Avatar src={image} name={title} alt={title} size="40px" />
 		<div class="header-text-container">
 			<div class="header-title-row">

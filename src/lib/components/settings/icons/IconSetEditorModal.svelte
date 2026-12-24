@@ -10,10 +10,10 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { IconId } from '$lib/icons/types';
-	import { iconTheme } from '$lib/client/iconTheme.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
+	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
 
 	interface IconEntry {
 		id: IconId;
@@ -102,11 +102,10 @@
 		</p>
 		<div class="mosaic-grid">
 			{#each icons as item (item.id)}
-				{@const hasCustom = Boolean(iconTheme.getCustomIcon(item.id))}
+				{const hasCustom = $derived(Boolean(iconTheme.getCustomIcon(item.id)))}
 				<button
 					type="button"
-					class="mosaic-tile"
-					class:has-custom={hasCustom}
+					class={['mosaic-tile', { 'has-custom': hasCustom }]}
 					onclick={() => onSelectIcon(item)}
 					title="{item.label} (Cliquer pour modifier)"
 				>

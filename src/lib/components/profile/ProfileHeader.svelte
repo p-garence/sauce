@@ -11,13 +11,13 @@
 	 */
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import OpenOnMyInstanceBar from '$lib/components/post/OpenOnMyInstanceBar.svelte';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
-	import StoryAvatar from '$lib/components/stories/StoryAvatar.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatFullDate } from '$lib/dates';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import type { StoryBundle } from '$lib/types';
+	import OpenOnMyInstanceBar from '#lib/components/post/OpenOnMyInstanceBar.svelte';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import StoryAvatar from '#lib/components/stories/StoryAvatar.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import type { StoryBundle } from '#lib/types/index.ts';
 
 	export interface ProfileData {
 		id: string;
@@ -120,7 +120,7 @@
 
 		<div class="profile-actions">
 			{#if isOwnProfile}
-				<a href={resolve('/modifier_profil')} class="btn-action edit">Modifier</a>
+				<a href={resolve('modifier_profil')} class="btn-action edit">Modifier</a>
 			{:else if isLoggedIn}
 				<div class="action-group">
 					<FollowButton
@@ -130,7 +130,7 @@
 						onToggle={onFollowToggle}
 					/>
 					{#if profile.username !== 'serveur'}
-						<a href={resolve(`/api/chat/direct/${profile.username}`)} class="btn-action message">
+						<a href={resolve(`api/chat/direct/${profile.username}`)} class="btn-action message">
 							Message
 						</a>
 					{/if}
@@ -138,7 +138,7 @@
 			{:else}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
-					href={`${resolve('/login')}?redirectTo=${encodeURIComponent(`/profil/${profile.username || ''}`)}`}
+					href={`${resolve('login')}?redirectTo=${encodeURIComponent(`/profil/${profile.username || ''}`)}`}
 					class="btn-action edit"
 				>
 					Se connecter
@@ -234,12 +234,12 @@
 {#if !isLocked}
 	<section class="stats-section">
 		{#if isLoggedIn}
-			<a href={resolve(`/profil/${profile.username || ''}/abonnes`)} class="stat-box link">
+			<a href={resolve(`profil/${profile.username || ''}/abonnes`)} class="stat-box link">
 				<span class="stat-number">{followersCount}</span>
 				<span class="stat-label">Abonnés</span>
 			</a>
 
-			<a href={resolve(`/profil/${profile.username || ''}/abonnements`)} class="stat-box link">
+			<a href={resolve(`profil/${profile.username || ''}/abonnements`)} class="stat-box link">
 				<span class="stat-number">{stats.following}</span>
 				<span class="stat-label">Abonnements</span>
 			</a>
@@ -265,7 +265,7 @@
 				{:then mutualsCount}
 					{#if mutualsCount > 0}
 						<a
-							href={resolve(`/profil/${profile.username || ''}/en-commun`)}
+							href={resolve(`profil/${profile.username || ''}/en-commun`)}
 							class="stat-box link mutuals"
 						>
 							<span class="stat-number">{mutualsCount}</span>
@@ -276,7 +276,7 @@
 			{/if}
 		{:else if isOwnProfile && pendingCount > 0}
 			<a
-				href={resolve(`/profil/${profile.username || ''}/invites`)}
+				href={resolve(`profil/${profile.username || ''}/invites`)}
 				class="stat-box link pending-box"
 			>
 				<span class="stat-number pending-number">{pendingCount}</span>

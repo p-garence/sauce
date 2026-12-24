@@ -5,7 +5,7 @@
  */
 
 import { and, eq, inArray, isNotNull, or, type SQL } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	posts,
 	hiddenPosts,
@@ -14,12 +14,12 @@ import {
 	userGroupMembers,
 	userBlocks,
 	user as userTable
-} from '$lib/server/db/schema';
-import type { FeedSortMode, PostData } from '$lib/types';
+} from '#lib/server/db/schema/index.ts';
+import type { FeedSortMode, PostData } from '#lib/types/index.ts';
 import type { CursorData } from '../cursor';
 import { canSeePost, notHidden, notSeen } from './helpers';
-import { getFriendsNetworkPosts } from '$lib/server/federation';
-import { isEphemeralFederatedPostId } from '$lib/server/federation/helpers';
+import { getFriendsNetworkPosts } from '#lib/server/federation/index.ts';
+import { isEphemeralFederatedPostId } from '#lib/server/federation/helpers.ts';
 
 export type FeedConfigRow = typeof userFeeds.$inferSelect;
 

@@ -3,7 +3,7 @@
  * @description Types internes Drizzle pour les requêtes de publications.
  */
 
-import type { PostType, PostVisibility } from '$lib/types';
+import type { PostType, PostVisibility } from '#lib/types/index.ts';
 
 export interface DbPostRow {
 	id: string;

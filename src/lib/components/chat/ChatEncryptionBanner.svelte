@@ -12,7 +12,7 @@
 
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		/** Identifiant de la conversation */
@@ -63,7 +63,7 @@
 
 {#if isEncrypted}
 	{#if !encryptionKey}
-		<a href={resolve(`/chat/${chatId}/infos`)} class="encrypted-missing-key-banner">
+		<a href={resolve(`chat/${chatId}/infos`)} class="encrypted-missing-key-banner">
 			<Icon name="status.lock" size={16} />
 			<span>Le Chat est chiffré, clique ici pour ajouter la clefs de déchiffrement</span>
 		</a>
@@ -98,7 +98,7 @@
 					<span>{keyCopied ? 'Clé copiée !' : 'Copier la clé'}</span>
 				</button>
 
-				<a href={resolve(`/chat/${chatId}/infos`)} class="btn-banner-infos">
+				<a href={resolve(`chat/${chatId}/infos`)} class="btn-banner-infos">
 					<span>Gérer dans les infos</span>
 				</a>
 			</div>

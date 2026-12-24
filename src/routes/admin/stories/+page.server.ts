@@ -11,9 +11,9 @@ import {
 	getAdminStats,
 	deleteStoryByAdmin,
 	archiveStoryByAdmin
-} from '$lib/server/admin';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { encodeCursor } from '$lib/server/cursor';
+} from '#lib/server/admin.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { encodeCursor } from '#lib/server/cursor.ts';
 
 function getErrorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : 'Une erreur est survenue';

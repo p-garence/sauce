@@ -7,8 +7,11 @@
 
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { materializeRemotePublicPost, normalizeInstanceDomain } from '$lib/server/federation';
-import { isValidUuid } from '$lib/utils/validation';
+import {
+	materializeRemotePublicPost,
+	normalizeInstanceDomain
+} from '#lib/server/federation/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 
 function extractRemoteTarget(url: URL): { domain: string; remotePostId: string } | null {
 	const rawDomain = url.searchParams.get('domain')?.trim() || '';

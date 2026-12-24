@@ -11,10 +11,10 @@
 	 */
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { AppNotification, NotificationActorData } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
+	import type { AppNotification, NotificationActorData } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
 
 	export interface GroupedNotification {
 		id: string;
@@ -44,25 +44,25 @@
 	function getNotifLink(notifItem: GroupedNotification): string {
 		if (notifItem.type === 'follow' && notifItem.actionState === 'pending') {
 			const sessionUsername = page.data.sessionUser?.username || '';
-			return resolve(`/profil/${sessionUsername}/invites`);
+			return resolve(`profil/${sessionUsername}/invites`);
 		}
 		if (notifItem.content?.includes('story') && notifItem.entityId) {
-			return resolve(`/story/${notifItem.entityId}`);
+			return resolve(`story/${notifItem.entityId}`);
 		}
 		if ((notifItem.type === 'like' || notifItem.type === 'comment') && notifItem.entityId) {
-			return resolve(`/post/${notifItem.entityId}`);
+			return resolve(`post/${notifItem.entityId}`);
 		}
 		if (notifItem.type === 'system' && notifItem.entityId) {
-			return resolve(`/post/${notifItem.entityId}`);
+			return resolve(`post/${notifItem.entityId}`);
 		}
 		if (notifItem.type === 'mention' && notifItem.entityId) {
 			if (notifItem.entityId.startsWith('chat_') || notifItem.content?.includes('message')) {
-				return resolve(`/chat/${notifItem.entityId.replace(/^chat_/, '')}`);
+				return resolve(`chat/${notifItem.entityId.replace(/^chat_/, '')}`);
 			}
-			return resolve(`/post/${notifItem.entityId}`);
+			return resolve(`post/${notifItem.entityId}`);
 		}
-		if (notifItem.actors[0]?.username) return resolve(`/profil/${notifItem.actors[0].username}`);
-		return resolve('/flux');
+		if (notifItem.actors[0]?.username) return resolve(`profil/${notifItem.actors[0].username}`);
+		return resolve('flux');
 	}
 
 	function getMessage(notifItem: GroupedNotification): string {
@@ -148,7 +148,7 @@
 	onclick={() => onItemClick?.()}
 >
 	<!-- Avatars simples ou empilés si plusieurs acteurs -->
-	<div class="avatar-container" class:avatar-stacked={item.actors.length > 1}>
+	<div class={['avatar-container', { 'avatar-stacked': item.actors.length > 1 }]}>
 		{#if item.type === 'system'}
 			<div class="avatar avatar-server">
 				<Icon name="status.server" size={18} />

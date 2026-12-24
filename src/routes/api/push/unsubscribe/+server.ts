@@ -1,6 +1,6 @@
 import { json, error } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { deletePushSubscription } from '$lib/server/push';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { deletePushSubscription } from '#lib/server/push.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {

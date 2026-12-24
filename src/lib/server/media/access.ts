@@ -4,7 +4,7 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	posts,
 	stories,
@@ -16,10 +16,10 @@ import {
 	assetPacks,
 	userAssetPacks,
 	postDrafts
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { sql, eq, and, or, inArray } from 'drizzle-orm';
-import { canSeePostSql, canSeeStorySql } from '$lib/server/permissions';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { canSeePostSql, canSeeStorySql } from '#lib/server/permissions/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 
 /**
  * Résultat du contrôle d'accès à un fichier média.

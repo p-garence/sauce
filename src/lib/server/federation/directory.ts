@@ -5,7 +5,7 @@
 
 import crypto from 'node:crypto';
 import { and, desc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	chatParticipants,
 	comments,
@@ -15,8 +15,8 @@ import {
 	postLikes,
 	posts,
 	user as userTable
-} from '$lib/server/db/schema';
-import { isPublicProfileSql } from '$lib/server/permissions';
+} from '#lib/server/db/schema/index.ts';
+import { isPublicProfileSql } from '#lib/server/permissions/index.ts';
 import { assertLocalFederationEnabled, getFederationCacheConfig } from './cacheConfig';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
 import {

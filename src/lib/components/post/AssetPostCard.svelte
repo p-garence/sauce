@@ -1,24 +1,15 @@
-<!--
-  @component AssetPostCard
-  @domain post
-  @description Carte interactive de publication partageant un Asset Pack (icônes, émojis, etc.) avec matérialisation à la volée pour les posts fédérés éphémères.
-  @responsibilities
-    - Afficher l'aperçu du pack attaché à une publication (vignettes, titre, description, auteur)
-    - Matérialiser à la volée un post fédéré éphémère (`fed:...`) au premier clic (sauvegarde, activation, like)
-    - Appeler l'API unifiée `/api/asset-packs/[kind]/[id]/[action]` et synchroniser les stores locaux
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { iconTheme } from '$lib/client/iconTheme.svelte';
-	import { emojiStore } from '$lib/client/emojiStore.svelte';
-	import { getAssetPackConfig } from '$lib/assets/registry';
-	import type { AssetPackSummary } from '$lib/assets/types';
-	import { setPackActive, toggleLikePack, toggleSavePack } from '$lib/client/assetPacksApi';
-	import type { AttachedAssetPack } from '$lib/types';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
+	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { getAssetPackConfig } from '#lib/assets/registry.ts';
+	import type { AssetPackSummary } from '#lib/assets/types.ts';
+	import { setPackActive, toggleLikePack, toggleSavePack } from '#lib/client/assetPacksApi.ts';
+	import type { AttachedAssetPack } from '#lib/types/index.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	interface Props {
 		/** Pack unifié attaché au post */
@@ -59,10 +50,10 @@
 			Boolean(effectivePackId) &&
 			iconTheme.activeIconSetId === effectivePackId
 	);
+
 	let isActive = $derived(
 		activeOverride ?? (pack.kind === 'icon' ? isRealtimeActiveIcon : Boolean(pack.isActive))
 	);
-
 	let currentUserId = $derived(page.data.sessionUser?.id);
 	let isOwn = $derived(
 		Boolean(
@@ -92,10 +83,12 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ postId })
 		});
+
 		const data = (await res.json().catch(() => ({}))) as {
 			attachedPackId?: string | null;
 			error?: string;
 		};
+
 		if (!res.ok || !data.attachedPackId) {
 			throw new Error(data.error || 'Impossible de récupérer ce pack distant.');
 		}
@@ -105,7 +98,7 @@
 
 	async function handleToggleLike() {
 		if (!page.data.sessionUser) {
-			goto(resolve('/login'));
+			goto(resolve('login'));
 			return;
 		}
 		isLiking = true;
@@ -123,7 +116,7 @@
 
 	async function handleToggleSave() {
 		if (!page.data.sessionUser) {
-			goto(resolve('/login'));
+			goto(resolve('login'));
 			return;
 		}
 		isSaving = true;
@@ -148,7 +141,7 @@
 
 	async function handleToggleActivate() {
 		if (!page.data.sessionUser) {
-			goto(resolve('/login'));
+			goto(resolve('login'));
 			return;
 		}
 		isActivating = true;
@@ -176,6 +169,16 @@
 	}
 </script>
 
+<!--
+  @component AssetPostCard
+  @domain post
+  @description Carte interactive de publication partageant un Asset Pack (icônes, émojis, etc.) avec matérialisation à la volée pour les posts fédérés éphémères.
+  @responsibilities
+    - Afficher l'aperçu du pack attaché à une publication (vignettes, titre, description, auteur)
+    - Matérialiser à la volée un post fédéré éphémère (`fed:...`) au premier clic (sauvegarde, activation, like)
+    - Appeler l'API unifiée `/api/asset-packs/[kind]/[id]/[action]` et synchroniser les stores locaux
+-->
+
 <div class="asset-post-card">
 	<div class="asset-post-header">
 		<div class="asset-badge-row">
@@ -185,7 +188,7 @@
 			</span>
 			{#if creatorUsername}
 				<a
-					href={resolve(`/profil/${encodeURIComponent(creatorUsername)}`)}
+					href={resolve(`profil/${encodeURIComponent(creatorUsername)}`)}
 					class="asset-post-creator"
 				>
 					par {formatUserHandle(creatorUsername, page.url.host)}
@@ -214,8 +217,7 @@
 		{#if !pack.isDeletedByOwner}
 			<button
 				type="button"
-				class="btn-asset-like"
-				class:liked={isLiked}
+				class={['btn-asset-like', { liked: isLiked }]}
 				aria-pressed={isLiked}
 				disabled={isLiking}
 				onclick={handleToggleLike}
@@ -235,8 +237,7 @@
 			{#if !isOwn}
 				<button
 					type="button"
-					class="btn-asset-save"
-					class:saved={isSaved}
+					class={['btn-asset-save', { saved: isSaved }]}
 					disabled={isSaving}
 					onclick={handleToggleSave}
 				>

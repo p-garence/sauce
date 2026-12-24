@@ -4,12 +4,12 @@
  */
 
 import { and, sql, eq, or, desc, ilike, lt, type SQL } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { posts, postLikes, hiddenPosts, user, follows } from '$lib/server/db/schema';
-import type { PostData } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { db } from '#lib/server/db/index.ts';
+import { posts, postLikes, hiddenPosts, user, follows } from '#lib/server/db/schema/index.ts';
+import type { PostData } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { CursorData } from '../cursor';
-import { getTagsForPosts } from '$lib/server/tags';
+import { getTagsForPosts } from '#lib/server/tags.ts';
 import { canSeePost, notHidden, formatPosts } from './helpers';
 import type { DbPostRow } from './types';
 

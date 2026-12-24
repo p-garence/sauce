@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { InstancePrivacySettings } from '$lib/types';
+	import type { InstancePrivacySettings } from '#lib/types/index.ts';
 	import AdminConfirmModal from './AdminConfirmModal.svelte';
 
 	interface Props {
@@ -68,7 +68,7 @@
 		</p>
 	</div>
 
-	<div class="status-banner" class:status-private={!isPublic} class:status-public={isPublic}>
+	<div class={['status-banner', { 'status-private': !isPublic, 'status-public': isPublic }]}>
 		<div class="status-info">
 			<span class="status-indicator"></span>
 			<div>
@@ -99,13 +99,13 @@
 	<form
 		method="POST"
 		action="?/savePrivacy"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSaving = true;
 			return async ({ update }) => {
 				await update({ reset: false });
 				isSaving = false;
 			};
-		}}
+		})}
 		class="settings-form"
 	>
 		<div class="form-grid">
@@ -228,14 +228,14 @@
 	id="toggleInstanceModeForm"
 	method="POST"
 	action="?/toggleInstanceMode"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		isToggling = true;
 		return async ({ update }) => {
 			await update();
 			isToggling = false;
 			showConfirmModal = false;
 		};
-	}}
+	})}
 	style="display: none;"
 >
 	<input type="hidden" name="isPublic" value={targetMode === 'public' ? 'true' : 'false'} />

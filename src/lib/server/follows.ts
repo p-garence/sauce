@@ -3,18 +3,18 @@
  * @description Gestion des abonnements, demandes d'abonnement, statuts relationnels et listes abonnés/abonnements.
  */
 
-import { db } from '$lib/server/db';
-import { follows, user as userTable, notifications } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { follows, user as userTable, notifications } from '#lib/server/db/schema/index.ts';
 import { eq, and, sql } from 'drizzle-orm';
-import { sendNotification } from '$lib/server/notifications';
-import { isBlockedBidirectional } from '$lib/server/permissions';
+import { sendNotification } from '#lib/server/notifications.ts';
+import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import {
 	sendFederatedFollowDecision,
 	sendFederatedFollowEvent,
 	sortRequestsByOriginPriority
-} from '$lib/server/federation';
-import { notifyRecoUserInteraction } from '$lib/server/reco';
-import type { NotificationPayload } from '$lib/types';
+} from '#lib/server/federation/index.ts';
+import { notifyRecoUserInteraction } from '#lib/server/reco/index.ts';
+import type { NotificationPayload } from '#lib/types/index.ts';
 
 export interface FollowRelationshipStatus {
 	isFollowing: boolean;

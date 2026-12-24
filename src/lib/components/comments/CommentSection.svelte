@@ -12,9 +12,9 @@
 
 	import { slide } from 'svelte/transition';
 	import { page } from '$app/state';
-	import type { CommentData } from '$lib/types';
-	import CommentItem from '$lib/components/comments/CommentItem.svelte';
-	import CommentComposer from '$lib/components/comments/CommentComposer.svelte';
+	import type { CommentData } from '#lib/types/index.ts';
+	import CommentItem from '#lib/components/comments/CommentItem.svelte';
+	import CommentComposer from '#lib/components/comments/CommentComposer.svelte';
 
 	interface Props {
 		/** Identifiant de la publication ciblée */

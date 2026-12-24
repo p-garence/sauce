@@ -3,8 +3,8 @@
  * @description Calcul et entrelacement proportionnel (interleaving) de flux multiples pour les flux composites (blend).
  */
 
-import { userFeeds } from '$lib/server/db/schema';
-import type { PostData } from '$lib/types';
+import { userFeeds } from '#lib/server/db/schema/index.ts';
+import type { PostData } from '#lib/types/index.ts';
 import type { CursorData } from '../cursor';
 import { getFilteredPosts } from './feed';
 

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import type { UserSearchResult } from '$lib/types';
+	import type { UserSearchResult } from '#lib/types/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import UserSearch from '$lib/components/profile/UserSearch.svelte';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import UserSearch from '#lib/components/profile/UserSearch.svelte';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import {
 		generateSecureChatKey,
 		getStoredChatKey,
 		setStoredChatKey
-	} from '$lib/client/chatEncryption';
+	} from '#lib/client/chatEncryption.ts';
 
 	let mode = $state<'direct' | 'group'>('direct');
 	let isEncrypted = $state(false);
@@ -22,7 +22,7 @@
 	async function handleUserSelect(user: UserSearchResult) {
 		if (mode === 'direct') {
 			try {
-				const res = await fetch(resolve(`/api/chat/direct/${user.username}`), {
+				const res = await fetch(resolve(`api/chat/direct/${user.username}`), {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ isEncrypted })
@@ -32,13 +32,13 @@
 					if (isEncrypted && isNew && !getStoredChatKey(chatId)) {
 						setStoredChatKey(chatId, generateSecureChatKey());
 					}
-					goto(resolve(`/chat/${chatId}`));
+					goto(resolve(`chat/${chatId}`));
 					return;
 				}
 			} catch (e) {
 				console.error('Erreur lors de la création du chat', e);
 			}
-			goto(resolve(`/api/chat/direct/${user.username}`));
+			goto(resolve(`api/chat/direct/${user.username}`));
 		} else {
 			if (!selectedUsers.find((u) => u.id === user.id)) {
 				selectedUsers.push(user);
@@ -55,7 +55,7 @@
 		isSubmitting = true;
 
 		try {
-			const res = await fetch(resolve('/api/chat/group/create'), {
+			const res = await fetch(resolve('api/chat/group/create'), {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -70,7 +70,7 @@
 				if (isEncrypted && isNew && !getStoredChatKey(chatId)) {
 					setStoredChatKey(chatId, generateSecureChatKey());
 				}
-				goto(resolve(`/chat/${chatId}`));
+				goto(resolve(`chat/${chatId}`));
 			}
 		} catch (e) {
 			console.error(e);
@@ -84,10 +84,13 @@
 	<PageHeader title="Nouvelle discussion" back_location="/chat" />
 
 	<div class="mode-tabs">
-		<button class:active={mode === 'direct'} onclick={() => (mode = 'direct')}>
+		<button class={{ active: mode === 'direct' }} onclick={() => (mode = 'direct')}>
 			Message privé
 		</button>
-		<button class:active={mode === 'group'} onclick={() => (mode = 'group')}>Nouveau Groupe</button>
+
+		<button class={{ active: mode === 'group' }} onclick={() => (mode = 'group')}>
+			Nouveau Groupe
+		</button>
 	</div>
 
 	<div class="encryption-option-bar">

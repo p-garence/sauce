@@ -17,7 +17,7 @@ import {
 	isNull,
 	type SQL
 } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	posts,
 	postLikes,
@@ -29,15 +29,18 @@ import {
 	tags,
 	postTags,
 	userAssetPacks
-} from '$lib/server/db/schema';
-import type { PostData, FeedSortMode, PostType, UserFeed } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+} from '#lib/server/db/schema/index.ts';
+import type { PostData, FeedSortMode, PostType, UserFeed } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { CursorData } from '../cursor';
-import { getTagsForPosts } from '$lib/server/tags';
+import { getTagsForPosts } from '#lib/server/tags.ts';
 import { canSeePost, notHidden, notSeen, formatPosts } from './helpers';
-import { isAcceptedFollowerSql, isFederatedPostRecipientSql } from '$lib/server/permissions';
+import {
+	isAcceptedFollowerSql,
+	isFederatedPostRecipientSql
+} from '#lib/server/permissions/index.ts';
 import type { DbPostRow } from './types';
-import { getRssFeedPosts } from '$lib/server/rss';
+import { getRssFeedPosts } from '#lib/server/rss/index.ts';
 import { getFriendsNetworkFeedPosts, type FeedConfigRow } from './federatedFeed';
 import { getRecommendedFeedPosts } from './recoFeed';
 import { getBlendedFeedPosts } from './blend';

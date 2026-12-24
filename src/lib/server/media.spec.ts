@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formatBytes, diffRemovedMedia, extractMediaFilenames } from './media';
-import type { CarouselItem } from '$lib/types';
+import type { CarouselItem } from '#lib/types/index.ts';
 
 describe('formatBytes', () => {
 	it('formats 0 bytes correctly', () => {

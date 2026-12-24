@@ -3,21 +3,21 @@
  * @description Gestion des conversations (salons, participants, invitations, permissions, sourdine).
  */
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	chats,
 	chatParticipants,
 	user as userTable,
 	follows,
 	messages
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { eq, and, inArray, not, sql } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import {
 	blockUserGlobal,
 	unblockUserGlobal,
 	isBlockedBidirectional
-} from '$lib/server/permissions';
+} from '#lib/server/permissions/index.ts';
 
 /**
  * Définit le statut d'une invitation selon les règles de confidentialité du destinataire.

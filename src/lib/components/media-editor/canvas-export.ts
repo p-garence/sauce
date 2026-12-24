@@ -1,5 +1,5 @@
 import type { TextItem, DrawingStroke, ImageOverlayItem } from './types';
-import { emojiStore } from '$lib/client/emojiStore.svelte';
+import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
 
 /**
  * Mesure la largeur d'une ligne contenant du texte et des tokens d'émojis personnalisés

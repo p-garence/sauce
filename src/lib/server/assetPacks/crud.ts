@@ -3,11 +3,15 @@
  * @description Lecture de bibliothèque, consultation des packs actifs et opérations CRUD locales sur les asset packs.
  */
 
-import { db } from '$lib/server/db';
-import { assetPacks, userAssetPacks, posts } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks, userAssetPacks, posts } from '#lib/server/db/schema/index.ts';
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
-import { getAssetPackConfig } from '$lib/assets/registry';
-import type { AssetPackKind, AssetPackLibraryResponse, AssetPackSummary } from '$lib/assets/types';
+import { getAssetPackConfig } from '#lib/assets/registry.ts';
+import type {
+	AssetPackKind,
+	AssetPackLibraryResponse,
+	AssetPackSummary
+} from '#lib/assets/types.ts';
 import { AssetPackError, deactivateAllOfKindTx } from './shared';
 
 /**

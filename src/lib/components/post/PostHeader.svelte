@@ -11,13 +11,13 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { PostData, PostVisibility, MenuAction } from '$lib/types';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import VisibilitySelect from '$lib/components/post/VisibilitySelect.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
-	import { isEphemeralFederatedPost } from '$lib/client/federation';
+	import type { PostData, PostVisibility, MenuAction } from '#lib/types/index.ts';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import { isEphemeralFederatedPost } from '#lib/client/federation.ts';
 
 	interface Props {
 		/** Données de la publication */
@@ -57,16 +57,15 @@
 
 	function goToProfile(e: MouseEvent) {
 		e.preventDefault();
-		goto(resolve(`/profil/${post.author.username}`), { state: { showBack: true } });
+		goto(resolve(`profil/${post.author.username}`), { state: { showBack: true } });
 	}
 </script>
 
 <header class="post-header">
 	{#if isSystemPost}
-		<a href={resolve('/profil/serveur')} class="author-profile-link" onclick={goToProfile}>
-			<div class="avatar avatar-server">
-				<Icon name="status.server" size={18} />
-			</div>
+		<a href={resolve('profil/serveur')} class="author-profile-link" onclick={goToProfile}>
+			<div class="avatar avatar-server"><Icon name="status.server" size={18} /></div>
+
 			<div class="author-info">
 				<strong>Le serveur</strong>
 				<FormattedDate date={post.createdAt} class="date" />
@@ -74,7 +73,7 @@
 		</a>
 	{:else}
 		<a
-			href={resolve(`/profil/${post.author.username}`)}
+			href={resolve(`profil/${post.author.username}`)}
 			class="author-profile-link"
 			onclick={goToProfile}
 		>

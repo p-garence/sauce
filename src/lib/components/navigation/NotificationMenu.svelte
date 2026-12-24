@@ -12,12 +12,12 @@
 	import { fade, slide } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { SvelteMap } from 'svelte/reactivity';
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
-	import type { AppNotification } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import type { AppNotification } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import NotificationItem, {
 		type GroupedNotification
-	} from '$lib/components/navigation/NotificationItem.svelte';
+	} from '#lib/components/navigation/NotificationItem.svelte';
 
 	let isOpen = $state(false);
 	let isLoadingMore = $state(false);

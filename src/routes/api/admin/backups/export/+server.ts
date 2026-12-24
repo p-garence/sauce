@@ -5,8 +5,8 @@
 
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertAdmin } from '$lib/server/admin';
-import { createBackupArchive } from '$lib/server/backup';
+import { assertAdmin } from '#lib/server/admin.ts';
+import { createBackupArchive } from '#lib/server/backup/index.ts';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
 

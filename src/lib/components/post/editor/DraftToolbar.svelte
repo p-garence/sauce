@@ -8,7 +8,7 @@
   - Indiquer visuellement lorsqu'un brouillon serveur est en cours d'édition.
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		draftsCount: number;

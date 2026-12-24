@@ -12,13 +12,13 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import { formatBytes } from '$lib/utils/format';
-	import { encryptChatMessage } from '$lib/client/chatEncryption';
-	import type { EmojiItem, Message } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
-	import VoiceMessagePlayer from '$lib/components/chat/VoiceMessagePlayer.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import { encryptChatMessage } from '#lib/client/chatEncryption.ts';
+	import type { EmojiItem, Message } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
+	import VoiceMessagePlayer from '#lib/components/chat/VoiceMessagePlayer.svelte';
 
 	type ChatMessage = Message & {
 		sender?: { name: string | null; username: string | null; image: string | null } | null;
@@ -236,7 +236,7 @@
 <div class="chat-input-area">
 	<!-- Bandeau d'aperçu du fichier ou vocal prêt à l'envoi -->
 	{#if selectedFile && !isRecording}
-		<div class="file-preview-strip" class:is-voice={isVoiceSelected}>
+		<div class={['file-preview-strip', { 'is-voice': isVoiceSelected }]}>
 			{#if isVoiceSelected && recordedAudioUrl}
 				<VoiceMessagePlayer src={recordedAudioUrl} isSent={false} name="Aperçu vocal" />
 			{:else if selectedFilePreview}
@@ -287,8 +287,7 @@
 		{#if !isEncrypted && !disableAttachments}
 			<button
 				type="button"
-				class="toolbar-tool-btn mic-btn"
-				class:recording-active={isRecording}
+				class={['toolbar-tool-btn mic-btn', { 'recording-active': isRecording }]}
 				title={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message vocal'}
 				onclick={onToggleVoiceRecording}
 				disabled={isSubmitting}
@@ -305,7 +304,7 @@
 		action="?/sendMessage"
 		class="message-form"
 		enctype="multipart/form-data"
-		use:enhance={({ formData, cancel }) => {
+		{@attach enhance(({ formData, cancel }) => {
 			if (isEncrypted && !payloadToSubmit) {
 				cancel();
 				triggerSubmit();
@@ -334,7 +333,7 @@
 				savedSelectionRange = null;
 				isSubmitting = false;
 			};
-		}}
+		})}
 	>
 		<input
 			type="file"
@@ -344,7 +343,7 @@
 			tabindex="-1"
 		/>
 		<input type="hidden" name="content" value={payloadToSubmit || messageContent} />
-		<div class="input-wrapper" class:locked={isEncryptionLocked}>
+		<div class={['input-wrapper', { locked: isEncryptionLocked }]}>
 			{#if !isEncrypted}
 				<MentionSuggestions
 					bind:this={mentionSuggestionsRef}
@@ -355,8 +354,7 @@
 			{/if}
 			<div
 				bind:this={messageInputElement}
-				class="rich-chat-input"
-				class:locked={isEncryptionLocked}
+				class={['rich-chat-input', { locked: isEncryptionLocked }]}
 				contenteditable={isSubmitting || isEncryptionLocked ? 'false' : 'true'}
 				role="textbox"
 				tabindex={isSubmitting || isEncryptionLocked ? -1 : 0}

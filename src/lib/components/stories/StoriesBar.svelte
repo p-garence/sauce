@@ -1,17 +1,12 @@
-<!--
-  @component StoriesBar
-  @domain stories
-  @description Bandeau horizontal des stories actives (locales et fédérées) en haut du flux.
--->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { StoryBundle, StoryItem } from '$lib/types';
+	import type { StoryBundle, StoryItem } from '#lib/types/index.ts';
 	import StoryViewerModal from './StoryViewerModal.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import StoryAvatar from '$lib/components/stories/StoryAvatar.svelte';
-	import { splitUserHandle } from '$lib/utils/handle';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import StoryAvatar from '#lib/components/stories/StoryAvatar.svelte';
+	import { splitUserHandle } from '#lib/utils/handle.ts';
 
 	interface Props {
 		currentUserId?: string;
@@ -66,7 +61,7 @@
 		if (onAddStory) {
 			onAddStory();
 		} else {
-			goto(resolve('/publier?type=story'));
+			goto(resolve('publier?type=story'));
 		}
 	}
 
@@ -138,6 +133,12 @@
 	}
 </script>
 
+<!--
+  @component StoriesBar
+  @domain stories
+  @description Bandeau horizontal des stories actives (locales et fédérées) en haut du flux.
+-->
+
 <div class="stories-bar-container">
 	<div class="stories-scroll">
 		<!-- 1. Bulle de l'utilisateur courant -->
@@ -172,7 +173,7 @@
 
 		<!-- 2. Bulles des autres utilisateurs suivis -->
 		{#each otherBundles as bundle (bundle.author.id)}
-			{@const authorHandle = splitUserHandle(bundle.author.username)}
+			{const authorHandle = $derived(splitUserHandle(bundle.author.username))}
 			<div class="story-bubble-wrapper">
 				<div class="bubble-container">
 					<StoryAvatar

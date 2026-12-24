@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getPublicChronologicalPosts } from '$lib/server/posts';
-import { encodeCursor } from '$lib/server/cursor';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getPublicChronologicalPosts } from '#lib/server/posts/index.ts';
+import { encodeCursor } from '#lib/server/cursor.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const { sessionUser } = await parent();

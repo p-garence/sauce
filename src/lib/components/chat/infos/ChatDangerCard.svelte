@@ -11,8 +11,8 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '$lib/client/chatEncryption';
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
+	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '#lib/client/chatEncryption.ts';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */
@@ -39,7 +39,7 @@
 		<form
 			method="POST"
 			action="?/clearChat"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				actionError = '';
 				if (isEncrypted) {
 					removeStoredChatKey(chatId);
@@ -51,7 +51,7 @@
 					}
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<button
 				type="submit"
@@ -70,7 +70,7 @@
 			<form
 				method="POST"
 				action="?/toggleBlock"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					actionError = '';
 					return async ({ result, update }) => {
 						if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
@@ -78,7 +78,7 @@
 						}
 						await update({ reset: false });
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="action" value={amIBlocked ? 'unblock' : 'block'} />
 				<button
@@ -98,7 +98,7 @@
 			<form
 				method="POST"
 				action="?/leaveGroup"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					actionError = '';
 					if (isEncrypted) {
 						removeStoredChatKey(chatId);
@@ -110,7 +110,7 @@
 						}
 						await update({ reset: false });
 					};
-				}}
+				})}
 			>
 				<button
 					type="submit"

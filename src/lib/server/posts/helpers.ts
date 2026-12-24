@@ -3,11 +3,11 @@
  * @description Prédicats SQL réutilisables (visibilité, masquage, vues) et formatage des publications pour le client.
  */
 
-import { db } from '$lib/server/db';
-import { posts, hiddenPosts, postViews } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { posts, hiddenPosts, postViews } from '#lib/server/db/schema/index.ts';
 import { and, eq, not, exists, type SQL } from 'drizzle-orm';
-import type { CarouselItem, PostData, AttachedAssetPack } from '$lib/types';
-import { canSeePostSql } from '$lib/server/permissions';
+import type { CarouselItem, PostData, AttachedAssetPack } from '#lib/types/index.ts';
+import { canSeePostSql } from '#lib/server/permissions/index.ts';
 import type { DbPostRow } from './types';
 
 /**

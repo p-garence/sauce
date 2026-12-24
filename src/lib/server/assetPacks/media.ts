@@ -3,10 +3,10 @@
  * @description Helpers médias liés aux asset packs (protection anti-orphelins, contrôle d'accès /media/ et quotas disque).
  */
 
-import { db } from '$lib/server/db';
-import { assetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks } from '#lib/server/db/schema/index.ts';
 import { and, eq, sql } from 'drizzle-orm';
-import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
+import { getAssetPackConfig, isAssetPackKind } from '#lib/assets/registry.ts';
 
 /**
  * Extrait la liste plate des URLs médias référencées par tous les asset_packs en base.

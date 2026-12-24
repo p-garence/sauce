@@ -13,11 +13,11 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
 
 	interface Props {
 		/** Métadonnées de la conversation */
@@ -71,7 +71,7 @@
 			method="POST"
 			action="?/updateGroup"
 			class="edit-group-form"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				isSubmitting = true;
 				errorMessage = '';
 				return async ({ result, update }) => {
@@ -83,7 +83,7 @@
 					}
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<label>
 				Nom du groupe
@@ -142,7 +142,7 @@
 				{/if}
 
 				<div class="direct-actions-row">
-					<a href={resolve(`/profil/${otherUser.username}`)} class="btn-profile">
+					<a href={resolve(`profil/${otherUser.username}`)} class="btn-profile">
 						<Icon name="action.external" size={15} />
 						<span>Voir le profil</span>
 					</a>
@@ -156,7 +156,8 @@
 
 				{#if isAdmin}
 					<button type="button" class="btn-edit" onclick={() => (isEditingInfos = true)}>
-						<span class="icon"><Icon name="action.edit" size={16} /></span> Modifier les infos
+						<span class="icon"><Icon name="action.edit" size={16} /></span>
+						Modifier les infos
 					</button>
 				{/if}
 			{/if}
@@ -169,12 +170,12 @@
 	<form
 		method="POST"
 		action="?/toggleMute"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			globalStream.setChatMuted(chat.id, !isMuted);
 			return async ({ update }) => {
 				await update();
 			};
-		}}
+		})}
 	>
 		<input type="hidden" name="mute" value={isMuted ? 'false' : 'true'} />
 		<button type="submit" class="mute-btn-row">
@@ -197,7 +198,7 @@
 					{/if}
 				</span>
 			</div>
-			<span class="mute-action-pill" class:is-muted={isMuted}>
+			<span class={['mute-action-pill', { 'is-muted': isMuted }]}>
 				{isMuted ? 'Rétablir' : 'Couper'}
 			</span>
 		</button>

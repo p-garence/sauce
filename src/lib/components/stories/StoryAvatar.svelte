@@ -46,10 +46,15 @@
 {#if onclick && (hasStory || onclick !== null)}
 	<button
 		type="button"
-		class="story-avatar-btn {className}"
-		class:has-story={hasStory}
-		class:unviewed={hasStory && unviewed}
-		class:group-ring={hasStory && unviewed && groupRing}
+		class={[
+			'story-avatar-btn',
+			className,
+			{
+				'has-story': hasStory,
+				unviewed: hasStory && unviewed,
+				'group-ring': hasStory && unviewed && groupRing
+			}
+		]}
 		style={containerStyle}
 		{onclick}
 		{title}
@@ -69,10 +74,15 @@
 	</button>
 {:else}
 	<div
-		class="story-avatar-container {className}"
-		class:has-story={hasStory}
-		class:unviewed={hasStory && unviewed}
-		class:group-ring={hasStory && unviewed && groupRing}
+		class={[
+			'story-avatar-container',
+			className,
+			{
+				'has-story': hasStory,
+				unviewed: hasStory && unviewed,
+				'group-ring': hasStory && unviewed && groupRing
+			}
+		]}
 		style={containerStyle}
 		{title}
 		role="img"

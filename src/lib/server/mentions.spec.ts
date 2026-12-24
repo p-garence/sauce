@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { extractMentions, notifyMentions } from './mentions';
-import { db } from '$lib/server/db';
-import { sendNotification } from '$lib/server/notifications';
+import { db } from '#lib/server/db/index.ts';
+import { sendNotification } from '#lib/server/notifications.ts';
 
-vi.mock('$lib/server/db', () => ({
+vi.mock('#lib/server/db/index.ts', () => ({
 	db: {
 		query: {
 			user: {
@@ -13,7 +13,7 @@ vi.mock('$lib/server/db', () => ({
 	}
 }));
 
-vi.mock('$lib/server/notifications', () => ({
+vi.mock('#lib/server/notifications.ts', () => ({
 	sendNotification: vi.fn()
 }));
 

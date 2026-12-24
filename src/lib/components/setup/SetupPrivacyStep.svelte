@@ -9,7 +9,7 @@
     - Piloter la navigation précédente ou suivante
 -->
 <script lang="ts">
-	import SettingsToggle from '$lib/components/settings/ui/SettingsToggle.svelte';
+	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
 
 	/**
 	 * Propriétés du composant SetupPrivacyStep

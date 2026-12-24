@@ -1,21 +1,21 @@
 <script lang="ts">
-	import TopNav from '$lib/components/navigation/TopNav.svelte';
+	import TopNav from '#lib/components/navigation/TopNav.svelte';
 	import {
 		invalidateAll,
 		beforeNavigate,
 		afterNavigate,
 		disableScrollHandling
 	} from '$app/navigation';
-	import InfiniteFeed from '$lib/components/post/InfiniteFeed.svelte';
-	import StoriesBar from '$lib/components/stories/StoriesBar.svelte';
-	import { useFeed } from '$lib/client/useFeed.svelte';
+	import InfiniteFeed from '#lib/components/post/InfiniteFeed.svelte';
+	import StoriesBar from '#lib/components/stories/StoriesBar.svelte';
+	import { useFeed } from '#lib/client/useFeed.svelte.ts';
 	import {
 		getMainFeedState,
 		updateMainFeedScroll,
 		clearMainFeedState
-	} from '$lib/client/feedMemory.svelte';
+	} from '#lib/client/feedMemory.svelte.ts';
 	import type { PageData } from './$types';
-	import type { SerializedPost } from '$lib/types';
+	import type { SerializedPost } from '#lib/types/index.ts';
 	import { onMount, tick } from 'svelte';
 	import { SvelteDate } from 'svelte/reactivity';
 
@@ -125,7 +125,8 @@
 	});
 
 	// Sauvegarde immédiate lors du clic sur un lien (profil, post, autre onglet dans la bottom-nav)
-	beforeNavigate(() => {
+	beforeNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		if (isRestoringScroll) return;
 		const currentY =
 			typeof window !== 'undefined'
@@ -135,7 +136,9 @@
 	});
 
 	// SvelteKit exécute afterNavigate APRÈS son propre cycle de routage et de scroll
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		try {
 			disableScrollHandling();
 		} catch {
@@ -171,14 +174,12 @@
 				// Chargement direct depuis l'API pour le nouveau flux
 				const res = await fetch(`/api/feed-posts?feedId=${feedId}&limit=${postsPerScroll}`);
 				if (res.ok) {
-					const json = (await res.json()) as {
-						posts: SerializedPost[];
-						nextCursor: string | null;
-					};
+					const json = (await res.json()) as { posts: SerializedPost[]; nextCursor: string | null };
 					const formattedPosts = json.posts.map((p) => ({
 						...p,
 						createdAt: new SvelteDate(p.createdAt)
 					}));
+
 					feed.reset(formattedPosts, json.nextCursor);
 				} else {
 					await invalidateAll();
@@ -213,6 +214,7 @@
 					...p,
 					createdAt: new SvelteDate(p.createdAt)
 				}));
+
 				feed.reset(formattedPosts, json.nextCursor);
 			} else {
 				await invalidateAll();

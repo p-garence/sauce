@@ -8,8 +8,8 @@
 	 * - Piloter l'état d'ouverture/fermeture du popover
 	 * - Déléguer la gestion et la sélection des collections d'émojis à EmojiPickerPopover
 	 */
-	import EmojiPickerPopover from '$lib/components/ui/EmojiPickerPopover.svelte';
-	import type { EmojiItem } from '$lib/types';
+	import EmojiPickerPopover from '#lib/components/ui/EmojiPickerPopover.svelte';
+	import type { EmojiItem } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Callback déclenché lors de la sélection d'un émoji */
@@ -56,8 +56,7 @@
 <div class="emoji-button-container {customClass}">
 	<button
 		type="button"
-		class="btn-emoji-trigger {variant}"
-		class:active={isOpen}
+		class={['btn-emoji-trigger', variant, { active: isOpen }]}
 		title="Émojis personnalisés"
 		onpointerdown={(e) => e.preventDefault()}
 		onclick={toggleOpen}

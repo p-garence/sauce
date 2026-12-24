@@ -9,8 +9,8 @@
     - Mettre à jour les propriétés visuelles de l'objet TextItem
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { EDITOR_FONTS, EDITOR_COLORS, type EditorFont } from '$lib/constants';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { EDITOR_FONTS, EDITOR_COLORS, type EditorFont } from '#lib/constants.ts';
 	import type { TextItem } from './types';
 
 	/**
@@ -55,8 +55,7 @@
 		<!-- Bouton Police -->
 		<button
 			type="button"
-			class="btn-picker"
-			class:active={showFontPicker}
+			class={['btn-picker', { active: showFontPicker }]}
 			onpointerdown={(e) => e.preventDefault()}
 			onclick={onToggleFontPicker}
 		>
@@ -68,8 +67,7 @@
 		<!-- Bouton Couleur -->
 		<button
 			type="button"
-			class="btn-picker"
-			class:active={showColorPicker}
+			class={['btn-picker', { active: showColorPicker }]}
 			onpointerdown={(e) => e.preventDefault()}
 			onclick={onToggleColorPicker}
 		>
@@ -87,8 +85,7 @@
 			{#each EDITOR_FONTS as font (font.family)}
 				<button
 					type="button"
-					class="chip-option"
-					class:selected={activeText.fontFamily === font.family}
+					class={['chip-option', { selected: activeText.fontFamily === font.family }]}
 					style="font-family: {font.family}; font-weight: {font.weight};"
 					onpointerdown={(e) => e.preventDefault()}
 					onclick={() => onSelectFont(font)}
@@ -105,8 +102,7 @@
 			{#each EDITOR_COLORS as color (color)}
 				<button
 					type="button"
-					class="color-option-dot"
-					class:selected={activeText.color === color}
+					class={['color-option-dot', { selected: activeText.color === color }]}
 					style="background-color: {color};"
 					onpointerdown={(e) => e.preventDefault()}
 					onclick={() => onSelectColor(color)}

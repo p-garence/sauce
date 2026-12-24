@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { recordPostViews } from '$lib/server/posts';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { recordPostViews } from '#lib/server/posts/index.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {

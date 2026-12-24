@@ -5,8 +5,8 @@
 
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertAdmin } from '$lib/server/admin';
-import { getAllBackupConfigs, getGlobalRestoreStatus } from '$lib/server/backup';
+import { assertAdmin } from '#lib/server/admin.ts';
+import { getAllBackupConfigs, getGlobalRestoreStatus } from '#lib/server/backup/index.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	try {

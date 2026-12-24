@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getUserByUsername } from '$lib/server/users';
-import { getMutualFollows } from '$lib/server/follows';
-import { isBlockedBidirectional, sanitizeUserForViewer } from '$lib/server/permissions';
+import { getUserByUsername } from '#lib/server/users.ts';
+import { getMutualFollows } from '#lib/server/follows.ts';
+import { isBlockedBidirectional, sanitizeUserForViewer } from '#lib/server/permissions/index.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {

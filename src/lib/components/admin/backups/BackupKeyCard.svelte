@@ -59,7 +59,7 @@
 			<form
 				method="POST"
 				action="?/rotateKey"
-				use:enhance={({ cancel }) => {
+				{@attach enhance(({ cancel }) => {
 					if (
 						!confirm(
 							'Voulez-vous vraiment recycler la clé de chiffrement ?\n\nLes futures sauvegardes utiliseront cette nouvelle clé. Pensez à immédiatement copier la nouvelle clé.'
@@ -73,7 +73,7 @@
 						isRotatingKey = false;
 						await update();
 					};
-				}}
+				})}
 			>
 				<button type="submit" class="btn btn-danger-outline" disabled={isRotatingKey}>
 					{isRotatingKey ? 'Génération...' : 'Recycler la clé'}

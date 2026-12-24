@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import Post from './Post.svelte';
-	import type { PostData } from '$lib/types';
+	import type { PostData } from '#lib/types/index.ts';
 
 	let { posts }: { posts: PostData[] } = $props();
 </script>

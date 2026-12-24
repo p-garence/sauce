@@ -3,24 +3,29 @@
  * @description Envoi, mise à jour, suppression et notifications en temps réel pour les messages de chat.
  */
 
-import { db, client } from '$lib/server/db';
-import { chats, chatParticipants, user as userTable, messages } from '$lib/server/db/schema';
+import { db, client } from '#lib/server/db/index.ts';
+import {
+	chats,
+	chatParticipants,
+	user as userTable,
+	messages
+} from '#lib/server/db/schema/index.ts';
 import { eq, and } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
-import { notifyMentions } from '$lib/server/mentions';
-import { sendPushNotification } from '$lib/server/push';
-import { deleteMediaFiles } from '$lib/server/media';
+import { notifyMentions } from '#lib/server/mentions.ts';
+import { sendPushNotification } from '#lib/server/push.ts';
+import { deleteMediaFiles } from '#lib/server/media/index.ts';
 import {
 	getRemoteDirectChatRecipient,
 	sendFederatedDirectMessage,
 	sendFederatedDirectMessageDelete,
 	sendFederatedDirectMessageUpdate
-} from '$lib/server/federation/dm';
+} from '#lib/server/federation/dm.ts';
 import {
 	sendFederatedGroupMessage,
 	sendFederatedGroupMessageDelete,
 	sendFederatedGroupMessageUpdate
-} from '$lib/server/federation/groupChat';
+} from '#lib/server/federation/groupChat.ts';
 import { assertCanSendChatMessage } from './conversations';
 
 /**

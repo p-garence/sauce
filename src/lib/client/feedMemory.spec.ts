@@ -6,7 +6,7 @@ import {
 	removePostFromMainFeedMemory,
 	clearMainFeedState
 } from './feedMemory.svelte';
-import type { PostData } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
 
 describe('feedMemory', () => {
 	beforeEach(() => {

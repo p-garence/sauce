@@ -5,16 +5,16 @@
  */
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { db, client } from '$lib/server/db';
+import { db, client } from '#lib/server/db/index.ts';
 import {
 	chats,
 	chatParticipants,
 	follows,
 	messages,
 	user as userTable
-} from '$lib/server/db/schema';
-import { sendPushNotification } from '$lib/server/push';
-import { isValidUuid } from '$lib/utils/validation';
+} from '#lib/server/db/schema/index.ts';
+import { sendPushNotification } from '#lib/server/push.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,

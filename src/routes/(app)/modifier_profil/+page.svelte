@@ -2,10 +2,10 @@
 	import { enhance } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
-	import { formatFullDate } from '$lib/dates';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+	import { formatFullDate } from '#lib/dates.ts';
 	let { data, form } = $props();
 	let isSaving = $state(false);
 
@@ -85,7 +85,7 @@
 			id="edit-profile-form"
 			method="POST"
 			class="edit-form"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				isSaving = true;
 				return async ({ result, update }) => {
 					if (result.type === 'success') {
@@ -98,14 +98,14 @@
 							window.history.back(); // Retour naturel (efface la page modifier)
 						} else {
 							// Vient d'un lien direct : on le redirige explicitement vers le post
-							goto(resolve(`/profil/${data.profile.username}`), { replaceState: true });
+							goto(resolve(`profil/${data.profile.username}`), { replace: true });
 						}
 					} else {
 						await update({ reset: false });
 						isSaving = false;
 					}
 				};
-			}}
+			})}
 		>
 			<div class="avatar-section">
 				<div class="avatar-wrapper">
@@ -148,9 +148,12 @@
 					disabled
 					class="disabled-input"
 				/>
+
 				<span class="field-hint" style="font-size: 0.8rem; color: #71717a; margin-top: 4px;">
-					Pour modifier votre pseudo, rendez-vous dans <a
-						href={resolve('/parametres?tab=general')}
+					Pour modifier votre pseudo, rendez-vous dans
+
+					<a
+						href={resolve('parametres?tab=general')}
 						style="color: #2563eb; text-decoration: underline;"
 					>
 						Paramètres &gt; Général

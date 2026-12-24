@@ -11,9 +11,9 @@
 
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
-	import type { ChatContact } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
+	import type { ChatContact } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
 
 	interface Props {
 		/** Demande de message à afficher */
@@ -24,8 +24,9 @@
 </script>
 
 <div class="contact-row pending-row">
-	<a href={resolve(`/chat/${contact.id}`)} class="contact-link">
+	<a href={resolve(`chat/${contact.id}`)} class="contact-link">
 		<Avatar src={contact.image} name={contact.title} alt={contact.title} size="50px" />
+
 		<div class="contact-info">
 			<div class="contact-title-row">
 				<span class="username unread-text">{contact.title}</span>
@@ -44,11 +45,11 @@
 	</a>
 	{#if contact.status === 'pending'}
 		<div class="invitation-actions">
-			<form action="?/acceptChat" method="POST" use:enhance>
+			<form action="?/acceptChat" method="POST" {@attach enhance()}>
 				<input type="hidden" name="chatId" value={contact.id} />
 				<button type="submit" class="btn-accept">Accepter</button>
 			</form>
-			<form action="?/rejectChat" method="POST" use:enhance>
+			<form action="?/rejectChat" method="POST" {@attach enhance()}>
 				<input type="hidden" name="chatId" value={contact.id} />
 				<button type="submit" class="btn-reject" aria-label="Refuser">
 					<Icon name="action.close" size={14} />

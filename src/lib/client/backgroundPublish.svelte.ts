@@ -5,10 +5,10 @@
  */
 
 import { resolve } from '$app/paths';
-import { toastStore } from '$lib/client/toastStore.svelte';
-import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
-import { clearProfileState } from '$lib/client/profileMemory.svelte.js';
-import type { EditorCarouselItem } from '$lib/types';
+import { toastStore } from '#lib/client/toastStore.svelte.ts';
+import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+import { clearProfileState } from '#lib/client/profileMemory.svelte.js';
+import type { EditorCarouselItem } from '#lib/types/index.ts';
 
 const BACKGROUND_UPLOAD_SIZE_THRESHOLD_BYTES = 5 * 1024 * 1024; // 5 Mo
 const POLL_INTERVAL_MS = 2000;
@@ -37,7 +37,7 @@ function pollJobStatus(jobId: string, toastId: string, username?: string): void 
 	const tick = async () => {
 		attempts += 1;
 		try {
-			const res = await fetch(resolve(`/api/posts/async/${jobId}`), { cache: 'no-store' });
+			const res = await fetch(resolve(`api/posts/async/${jobId}`), { cache: 'no-store' });
 			if (!res.ok) {
 				if (res.status === 404 || attempts >= MAX_POLL_ATTEMPTS) {
 					toastStore.update(toastId, {
@@ -89,7 +89,7 @@ function pollJobStatus(jobId: string, toastId: string, username?: string): void 
 					message: 'Publication prête !',
 					detail: undefined,
 					progress: undefined,
-					action: job.postId ? { label: 'Voir', href: resolve(`/post/${job.postId}`) } : undefined,
+					action: job.postId ? { label: 'Voir', href: resolve(`post/${job.postId}`) } : undefined,
 					durationMs: 10000
 				});
 				return;
@@ -141,7 +141,7 @@ export function startBackgroundPublish(options: {
 	});
 
 	const xhr = new XMLHttpRequest();
-	xhr.open('POST', resolve('/api/posts/async'));
+	xhr.open('POST', resolve('api/posts/async'));
 
 	xhr.upload.onprogress = (event) => {
 		if (!event.lengthComputable || event.total === 0) return;
@@ -232,7 +232,7 @@ export function startBackgroundPostUpdate(options: {
 	});
 
 	const xhr = new XMLHttpRequest();
-	xhr.open('POST', resolve(`/api/posts/${postId}/async`));
+	xhr.open('POST', resolve(`api/posts/${postId}/async`));
 
 	xhr.upload.onprogress = (event) => {
 		if (!event.lengthComputable || event.total === 0) return;
@@ -322,7 +322,7 @@ export function startBackgroundStoryPublish(options: {
 	});
 
 	const xhr = new XMLHttpRequest();
-	xhr.open('POST', resolve('/api/stories'));
+	xhr.open('POST', resolve('api/stories'));
 
 	xhr.upload.onprogress = (event) => {
 		if (!event.lengthComputable || event.total === 0) return;
@@ -362,7 +362,7 @@ export function startBackgroundStoryPublish(options: {
 					message: 'Story publiée !',
 					detail: undefined,
 					progress: undefined,
-					action: storyId ? { label: 'Voir', href: resolve(`/story/${storyId}`) } : undefined,
+					action: storyId ? { label: 'Voir', href: resolve(`story/${storyId}`) } : undefined,
 					durationMs: 10000
 				});
 			} else {

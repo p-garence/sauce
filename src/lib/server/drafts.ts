@@ -4,8 +4,8 @@
  * (création, mise à jour, listing, lecture, suppression et nettoyage des médias associés).
  */
 
-import { db } from '$lib/server/db';
-import { postDrafts, userGroups, assetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { postDrafts, userGroups, assetPacks } from '#lib/server/db/schema/index.ts';
 import { and, desc, eq } from 'drizzle-orm';
 import type {
 	CarouselItem,
@@ -13,7 +13,7 @@ import type {
 	PostDraftSummary,
 	PostVisibility,
 	PublishLayoutItem
-} from '$lib/types';
+} from '#lib/types/index.ts';
 import {
 	saveUploadedFile,
 	deleteMediaFiles,
@@ -21,9 +21,9 @@ import {
 	getUserMediaUsage,
 	getMediaFileSize,
 	formatBytes
-} from '$lib/server/media';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { isValidUuid } from '$lib/utils/validation';
+} from '#lib/server/media/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 
 export interface SavePostDraftInput {
 	draftId?: string | null;

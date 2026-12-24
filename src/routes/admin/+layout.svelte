@@ -1,18 +1,9 @@
-<!--
-  @component AdminLayout
-  @domain admin
-  @description Layout principal de la console d'administration avec barre latérale sur grand écran et menu burger rétractable sur mobile.
-  @responsibilities
-    - Fournir une navigation hiérarchique claire par groupes logiques sans émojis
-    - Gérer l'état du menu mobile (ouverture/fermeture du tiroir latéral)
-    - Offrir des raccourcis vers l'application principale et les informations de session admin
--->
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import type { Snippet } from 'svelte';
-	import '$lib/styles/admin.css';
+	import '#lib/styles/admin.css';
 
 	interface Props {
 		children: Snippet;
@@ -59,7 +50,6 @@
 		label: string;
 		exact?: boolean;
 	}
-
 	interface AdminNavGroup {
 		title: string;
 		items: AdminNavItem[];
@@ -168,6 +158,16 @@
 	}
 </script>
 
+<!--
+  @component AdminLayout
+  @domain admin
+  @description Layout principal de la console d'administration avec barre latérale sur grand écran et menu burger rétractable sur mobile.
+  @responsibilities
+    - Fournir une navigation hiérarchique claire par groupes logiques sans émojis
+    - Gérer l'état du menu mobile (ouverture/fermeture du tiroir latéral)
+    - Offrir des raccourcis vers l'application principale et les informations de session admin
+-->
+
 <div class="admin-shell">
 	<!-- BARRE SUPÉRIEURE MOBILE -->
 	<header class="mobile-topbar">
@@ -192,10 +192,10 @@
 				<line x1="3" y1="18" x2="21" y2="18"></line>
 			</svg>
 		</button>
-		<div class="mobile-brand">
-			<span class="brand-title">Administration</span>
-		</div>
-		<a href={resolve('/flux')} class="mobile-exit-btn" title="Retour au réseau"> Quitter </a>
+
+		<div class="mobile-brand"><span class="brand-title">Administration</span></div>
+
+		<a href={resolve('flux')} class="mobile-exit-btn" title="Retour au réseau">Quitter</a>
 	</header>
 
 	<!-- OVERLAY SOMBRE SUR MOBILE -->
@@ -210,7 +210,7 @@
 	{/if}
 
 	<!-- BARRE LATÉRALE (SIDEBAR) -->
-	<aside class="admin-sidebar" class:open={isMobileMenuOpen}>
+	<aside class={['admin-sidebar', { open: isMobileMenuOpen }]}>
 		<div class="sidebar-header">
 			<div class="brand-badge-group">
 				<span class="brand-name">Console Admin</span>
@@ -235,8 +235,7 @@
 							<li>
 								<a
 									href={resolve(item.href)}
-									class="nav-link"
-									class:active={isItemActive(item.href, item.exact)}
+									class={['nav-link', { active: isItemActive(item.href, item.exact) }]}
 									onclick={closeMobileMenu}
 								>
 									<span>{item.label}</span>
@@ -249,7 +248,7 @@
 		</nav>
 
 		<div class="sidebar-footer">
-			<a href={resolve('/flux')} class="btn-return-app">
+			<a href={resolve('flux')} class="btn-return-app">
 				<svg
 					viewBox="0 0 24 24"
 					width="16"

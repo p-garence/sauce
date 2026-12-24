@@ -1,6 +1,6 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { toggleCommentLike } from '$lib/server/comments';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { toggleCommentLike } from '#lib/server/comments.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {

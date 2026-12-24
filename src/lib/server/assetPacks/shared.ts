@@ -3,11 +3,11 @@
  * @description Types d'erreur, validation du type de pack et helpers transactionnels internes partagés.
  */
 
-import { db } from '$lib/server/db';
-import { assetPacks, userAssetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks, userAssetPacks } from '#lib/server/db/schema/index.ts';
 import { and, eq, inArray } from 'drizzle-orm';
-import { isAssetPackKind } from '$lib/assets/registry';
-import type { AssetPackKind } from '$lib/assets/types';
+import { isAssetPackKind } from '#lib/assets/registry.ts';
+import type { AssetPackKind } from '#lib/assets/types.ts';
 
 export type AssetPackTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

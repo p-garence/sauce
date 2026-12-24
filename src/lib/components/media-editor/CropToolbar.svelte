@@ -17,7 +17,7 @@
 		onRedo: () => void;
 	}
 
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	let {
 		zoom,

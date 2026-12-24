@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import type { PageData } from './$types';
-	import AdminStoriesTab from '$lib/components/admin/AdminStoriesTab.svelte';
+	import AdminStoriesTab from '#lib/components/admin/AdminStoriesTab.svelte';
 
 	interface Props {
 		data: PageData;

@@ -5,9 +5,9 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { StoryBundle } from '$lib/types';
-import { sanitizeRecoParams } from '$lib/server/flux';
-import { sortStoryBundles } from '$lib/server/stories/feed';
+import type { StoryBundle } from '#lib/types/index.ts';
+import { sanitizeRecoParams } from '#lib/server/flux.ts';
+import { sortStoryBundles } from '#lib/server/stories/feed.ts';
 import {
 	isRecoCircuitOpen,
 	normalizeRecoBaseUrl,

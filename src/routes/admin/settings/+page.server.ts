@@ -5,14 +5,14 @@
 
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { assertAdmin } from '$lib/server/admin';
+import { assertAdmin } from '#lib/server/admin.ts';
 import {
 	getInstanceSettings,
 	updateInstanceSettingsSection,
 	setInstancePublicStatus
-} from '$lib/server/instanceSettings';
-import { removeInstanceIcon, saveInstanceIcon } from '$lib/server/instanceIcon';
-import { notifyRecoInstanceDomainPurge } from '$lib/server/reco';
+} from '#lib/server/instanceSettings.ts';
+import { removeInstanceIcon, saveInstanceIcon } from '#lib/server/instanceIcon.ts';
+import { notifyRecoInstanceDomainPurge } from '#lib/server/reco/index.ts';
 import type {
 	InstancePrivacySettings,
 	InstancePerformanceSettings,
@@ -21,8 +21,12 @@ import type {
 	FeedSource,
 	FeedSortMode,
 	FeedTimeWindow
-} from '$lib/types';
-import { VALID_FEED_SOURCES, VALID_FEED_SORT_MODES, VALID_FEED_TIME_WINDOWS } from '$lib/constants';
+} from '#lib/types/index.ts';
+import {
+	VALID_FEED_SOURCES,
+	VALID_FEED_SORT_MODES,
+	VALID_FEED_TIME_WINDOWS
+} from '#lib/constants.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);

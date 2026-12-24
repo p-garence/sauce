@@ -10,9 +10,9 @@
 	 * - Lier bidirectionnellement l'asset sélectionné vers le formulaire parent.
 	 */
 
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import AssetPackPickerModal from '$lib/components/post/editor/AssetPackPickerModal.svelte';
-	import type { EmojiItem, EmojiSet, IconSet } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import AssetPackPickerModal from '#lib/components/post/editor/AssetPackPickerModal.svelte';
+	import type { EmojiItem, EmojiSet, IconSet } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Pack d'icônes actuellement joint (bindable) */
@@ -71,9 +71,10 @@
 <div class="attached-asset-picker-container">
 	{#if attachedIconSet || attachedEmojiSet}
 		<div
-			class="attached-card"
-			class:icon-theme={Boolean(attachedIconSet)}
-			class:emoji-theme={Boolean(attachedEmojiSet)}
+			class={[
+				'attached-card',
+				{ 'icon-theme': Boolean(attachedIconSet), 'emoji-theme': Boolean(attachedEmojiSet) }
+			]}
 		>
 			<div class="attached-header">
 				<div class="attached-badge">

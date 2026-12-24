@@ -7,7 +7,7 @@
 	import type { Snippet } from 'svelte';
 	import { onDestroy } from 'svelte';
 	import { page } from '$app/state';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		enabled?: boolean;

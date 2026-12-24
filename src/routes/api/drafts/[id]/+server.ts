@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { getUserDraft, deleteUserDraft, listUserDrafts } from '$lib/server/drafts';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getUserDraft, deleteUserDraft, listUserDrafts } from '#lib/server/drafts.ts';
 
 export const GET: RequestHandler = async ({ params, request }) => {
 	const session = await requireApiSession(request);

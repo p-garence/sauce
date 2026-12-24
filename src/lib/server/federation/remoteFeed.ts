@@ -4,7 +4,7 @@
  */
 
 import { and, desc, eq, gt, inArray, lt, ne } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	assetPacks,
 	federatedFeedCache,
@@ -13,11 +13,11 @@ import {
 	postTags,
 	tags,
 	user as userTable
-} from '$lib/server/db/schema';
-import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
-import { getCached, invalidateCachePrefix, setCached } from '$lib/server/cache';
-import { isPublicProfileSql } from '$lib/server/permissions';
-import type { CarouselItem, PostData, PostType } from '$lib/types';
+} from '#lib/server/db/schema/index.ts';
+import { getAssetPackConfig, isAssetPackKind } from '#lib/assets/registry.ts';
+import { getCached, invalidateCachePrefix, setCached } from '#lib/server/cache.ts';
+import { isPublicProfileSql } from '#lib/server/permissions/index.ts';
+import type { CarouselItem, PostData, PostType } from '#lib/types/index.ts';
 import { assertLocalFederationEnabled, getFederationCacheConfig } from './cacheConfig';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
 import {

@@ -11,7 +11,7 @@ import {
 	seedTestPosts,
 	seedTestUsers,
 	seedInviteKeys
-} from '$lib/server/admin';
+} from '#lib/server/admin.ts';
 
 function getErrorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : 'Une erreur est survenue';

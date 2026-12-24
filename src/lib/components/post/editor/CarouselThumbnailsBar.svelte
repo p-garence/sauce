@@ -10,8 +10,8 @@
 	 * - Fournir les boutons rapides d'ajout d'une nouvelle slide texte ou média.
 	 */
 
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { EditorCarouselItem } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { EditorCarouselItem } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Liste ordonnée des slides du carrousel */
@@ -46,7 +46,7 @@
 <div class="carousel-controls">
 	<div class="thumbnails">
 		{#each items as item, i (item.id)}
-			<div class="thumb-wrapper" class:active={i === currentIndex}>
+			<div class={['thumb-wrapper', { active: i === currentIndex }]}>
 				{#if i === currentIndex && i > 0}
 					<button
 						type="button"

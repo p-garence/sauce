@@ -4,9 +4,9 @@
   @description Rendu polymorphe d'icônes SVG (packs natifs ou personnalisés).
 -->
 <script lang="ts">
-	import type { IconId } from '$lib/icons/types';
-	import { ORIGINAL_ICONS, LUCIDE_ICONS } from '$lib/icons/registry';
-	import { iconTheme } from '$lib/client/iconTheme.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
+	import { ORIGINAL_ICONS, LUCIDE_ICONS } from '#lib/icons/registry.ts';
+	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
 
 	let {
 		name,

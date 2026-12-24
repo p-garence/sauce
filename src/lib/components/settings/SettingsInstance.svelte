@@ -9,7 +9,7 @@
 	import InstanceInfoCard from './instance/InstanceInfoCard.svelte';
 	import AccountArchiveCard from './instance/AccountArchiveCard.svelte';
 	import AccountMoveCard from './instance/AccountMoveCard.svelte';
-	import type { InstanceSettingsData } from '$lib/types';
+	import type { InstanceSettingsData } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Paramètres globaux de l'instance */

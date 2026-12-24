@@ -1,6 +1,6 @@
 import { redirect, json } from '@sveltejs/kit';
-import { requireSession, requireApiSession } from '$lib/server/auth';
-import { getOrCreateDirectChatWithDetails } from '$lib/server/chat';
+import { requireSession, requireApiSession } from '#lib/server/auth.ts';
+import { getOrCreateDirectChatWithDetails } from '#lib/server/chat/index.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, request, url }) => {

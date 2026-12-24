@@ -5,8 +5,8 @@
  */
 
 import crypto from 'node:crypto';
-import { db } from '$lib/server/db';
-import { instances, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { instances, user as userTable } from '#lib/server/db/schema/index.ts';
 import { and, eq, sql } from 'drizzle-orm';
 import { getFederationCacheConfig } from './cacheConfig';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';

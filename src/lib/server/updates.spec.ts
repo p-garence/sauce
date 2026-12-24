@@ -6,11 +6,25 @@ const { mockEnv, mockGetAllBackupConfigs, mockExecuteBackupToCloud } = vi.hoiste
 	mockExecuteBackupToCloud: vi.fn()
 }));
 
-vi.mock('$env/dynamic/private', () => ({
-	env: mockEnv
+vi.mock('$app/env/private', () => ({
+	get UPDATE_SERVER_URL() {
+		return mockEnv.UPDATE_SERVER_URL;
+	},
+	get UPDATE_TOKEN() {
+		return mockEnv.UPDATE_TOKEN;
+	},
+	get UPDATER_API_URL() {
+		return mockEnv.UPDATER_API_URL;
+	},
+	get DOCKER_IMAGE() {
+		return mockEnv.DOCKER_IMAGE;
+	},
+	get MANAGED_HOSTING() {
+		return mockEnv.MANAGED_HOSTING;
+	}
 }));
 
-vi.mock('$lib/server/backup', () => ({
+vi.mock('#lib/server/backup/index.ts', () => ({
 	getAllBackupConfigs: (...args: unknown[]) => mockGetAllBackupConfigs(...args),
 	executeBackupToCloud: (...args: unknown[]) => mockExecuteBackupToCloud(...args)
 }));

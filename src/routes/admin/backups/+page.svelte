@@ -6,14 +6,17 @@
 -->
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
-	import { formatBytes } from '$lib/utils/format';
-	import BackupKeyCard from '$lib/components/admin/backups/BackupKeyCard.svelte';
-	import BackupExportCard from '$lib/components/admin/backups/BackupExportCard.svelte';
-	import BackupWebdavSection from '$lib/components/admin/backups/BackupWebdavSection.svelte';
-	import BackupWebdavModal from '$lib/components/admin/backups/BackupWebdavModal.svelte';
-	import BackupImportCard from '$lib/components/admin/backups/BackupImportCard.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
-	import type { BackupConfigItem, RestoreStatusState } from '$lib/components/admin/backups/types';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import BackupKeyCard from '#lib/components/admin/backups/BackupKeyCard.svelte';
+	import BackupExportCard from '#lib/components/admin/backups/BackupExportCard.svelte';
+	import BackupWebdavSection from '#lib/components/admin/backups/BackupWebdavSection.svelte';
+	import BackupWebdavModal from '#lib/components/admin/backups/BackupWebdavModal.svelte';
+	import BackupImportCard from '#lib/components/admin/backups/BackupImportCard.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import type {
+		BackupConfigItem,
+		RestoreStatusState
+	} from '#lib/components/admin/backups/types.ts';
 
 	interface Props {
 		data: PageData;

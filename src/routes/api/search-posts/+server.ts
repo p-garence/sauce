@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
+import { requireApiSession } from '#lib/server/auth.ts';
 import type { RequestHandler } from './$types';
-import { searchPosts } from '$lib/server/posts';
-import { decodeCursor, encodeCursor } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { clampLimit } from '$lib/constants';
+import { searchPosts } from '#lib/server/posts/index.ts';
+import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { clampLimit } from '#lib/constants.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);

@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { setActiveUserFeed } from '$lib/server/flux';
-import { isValidUuid } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { setActiveUserFeed } from '#lib/server/flux.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {

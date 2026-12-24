@@ -5,15 +5,15 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { db } from '$lib/server/db';
-import { user, posts, messages, comments, postDrafts } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { user, posts, messages, comments, postDrafts } from '#lib/server/db/schema/index.ts';
 import { isNotNull, ilike, or } from 'drizzle-orm';
-import type { CarouselItem } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { listAllAssetPackMediaUrls } from '$lib/server/assetPacks';
+import type { CarouselItem } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { listAllAssetPackMediaUrls } from '#lib/server/assetPacks/index.ts';
 import { UPLOAD_DIR } from './config';
 import { invalidateStorageUsageCache } from './instanceQuota';
-import { INSTANCE_ICON_FILES } from '$lib/server/instanceIcon';
+import { INSTANCE_ICON_FILES } from '#lib/server/instanceIcon.ts';
 
 export interface OrphanMediaItem {
 	filename: string;

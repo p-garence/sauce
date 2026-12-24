@@ -5,9 +5,9 @@
 	 * @description Rendu des pièces jointes d'un message (image, vidéo, audio vocal ou fichier téléchargeable).
 	 */
 
-	import { formatBytes } from '$lib/utils/format';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import VoiceMessagePlayer from '$lib/components/chat/VoiceMessagePlayer.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import VoiceMessagePlayer from '#lib/components/chat/VoiceMessagePlayer.svelte';
 
 	interface Props {
 		mediaUrl: string;
@@ -56,9 +56,7 @@
 	<a
 		href={mediaUrl}
 		download={mediaName || 'fichier'}
-		class="message-file-card"
-		class:sent={isSent}
-		class:received={!isSent}
+		class={['message-file-card', { sent: isSent, received: !isSent }]}
 		target="_blank"
 		rel="noopener noreferrer external"
 	>

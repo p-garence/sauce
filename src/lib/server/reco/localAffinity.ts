@@ -7,7 +7,7 @@
  */
 
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	comments,
 	follows,
@@ -17,8 +17,8 @@ import {
 	stories,
 	storyLikes,
 	user as userTable
-} from '$lib/server/db/schema';
-import { getLocalInstanceDomain } from '$lib/server/federation';
+} from '#lib/server/db/schema/index.ts';
+import { getLocalInstanceDomain } from '#lib/server/federation/index.ts';
 import type { RecoEphemeralSeeds } from './client';
 
 const AFFINITY_WINDOW_DAYS = 90;

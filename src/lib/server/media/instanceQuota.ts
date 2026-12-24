@@ -5,10 +5,17 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { env } from '$env/dynamic/private';
-import type { InstanceStorageQuotaSource, ServerAppStorageStats } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { formatBytes } from '$lib/utils/format';
+
+import {
+	MANAGED_HOSTING,
+	MANAGED_STORAGE_QUOTA_BYTES,
+	INSTANCE_STORAGE_QUOTA_GB
+} from '$app/env/private';
+import { PUBLIC_VITRINE_URL } from '$app/env/public';
+
+import type { InstanceStorageQuotaSource, ServerAppStorageStats } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { formatBytes } from '#lib/utils/format.ts';
 import { BACKUPS_DIR, FEDERATION_CACHE_DIR, UPLOAD_DIR } from './config';
 
 const GB = 1024 * 1024 * 1024;
@@ -74,11 +81,11 @@ function normalizeOptionalUrl(raw: string | undefined): string | null {
  *   sinon réglage admin `mediaSettings.instanceStorageQuotaBytes`, sinon illimité.
  */
 export async function getInstanceStorageQuotaConfig(): Promise<InstanceStorageQuotaConfig> {
-	const isManagedHosting = env.MANAGED_HOSTING?.trim().toLowerCase() === 'true';
-	const vitrineUrl = normalizeOptionalUrl(env.PUBLIC_VITRINE_URL);
+	const isManagedHosting = MANAGED_HOSTING?.trim().toLowerCase() === 'true';
+	const vitrineUrl = normalizeOptionalUrl(PUBLIC_VITRINE_URL);
 
 	if (isManagedHosting) {
-		const managedBytes = parsePositiveInt(env.MANAGED_STORAGE_QUOTA_BYTES);
+		const managedBytes = parsePositiveInt(MANAGED_STORAGE_QUOTA_BYTES);
 		if (managedBytes === null) {
 			return {
 				quotaBytes: null,
@@ -97,7 +104,7 @@ export async function getInstanceStorageQuotaConfig(): Promise<InstanceStorageQu
 		};
 	}
 
-	const envQuotaGb = parsePositiveInt(env.INSTANCE_STORAGE_QUOTA_GB);
+	const envQuotaGb = parsePositiveInt(INSTANCE_STORAGE_QUOTA_GB);
 	if (envQuotaGb !== null) {
 		return {
 			quotaBytes: envQuotaGb * GB,

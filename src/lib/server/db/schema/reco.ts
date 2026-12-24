@@ -4,7 +4,7 @@
  */
 
 import { boolean, jsonb, pgTable, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
-import type { RecoAlgorithmManifest } from '$lib/types/reco';
+import type { RecoAlgorithmManifest } from '#lib/types/reco.ts';
 
 export const recoServers = pgTable('reco_servers', {
 	id: uuid('id').defaultRandom().primaryKey(),

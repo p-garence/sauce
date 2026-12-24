@@ -5,9 +5,9 @@
 	 * @description Boîte d'édition inline d'un message de chat avec saisie riche et sélecteur d'emojis.
 	 */
 
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import type { EmojiItem } from '$lib/types';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import type { EmojiItem } from '#lib/types/index.ts';
 
 	interface Props {
 		initialContent: string;

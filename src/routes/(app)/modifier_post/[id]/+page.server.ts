@@ -1,12 +1,12 @@
 import { fail, error, redirect } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
-import { getTagsForPosts, getTrendingTags } from '$lib/server/tags';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { listUserOwnedAssetPacks } from '$lib/server/assetPacks';
+import { requireSession } from '#lib/server/auth.ts';
+import { getTagsForPosts, getTrendingTags } from '#lib/server/tags.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { listUserOwnedAssetPacks } from '#lib/server/assetPacks/index.ts';
 import type { PageServerLoad, Actions } from './$types';
-import type { CarouselItem } from '$lib/types';
-import { isValidUuid, parseTagsInput } from '$lib/utils/validation';
-import { getPostForEditing, updatePublishedPost } from '$lib/server/posts';
+import type { CarouselItem } from '#lib/types/index.ts';
+import { isValidUuid, parseTagsInput } from '#lib/utils/validation.ts';
+import { getPostForEditing, updatePublishedPost } from '#lib/server/posts/index.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	if (!isValidUuid(params.id)) {

@@ -11,13 +11,13 @@
 	 */
 
 	import { resolve } from '$app/paths';
-	import type { ChatContact, MenuAction } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import RichContent from '$lib/components/ui/RichContent.svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
-	import { getStoredChatKey, decryptChatMessage } from '$lib/client/chatEncryption';
+	import type { ChatContact, MenuAction } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import { getStoredChatKey, decryptChatMessage } from '#lib/client/chatEncryption.ts';
 
 	interface Props {
 		/** Contact / conversation à afficher */
@@ -58,8 +58,9 @@
 </script>
 
 <div class="contact-row">
-	<a href={resolve(`/chat/${contact.id}`)} class="contact-link">
+	<a href={resolve(`chat/${contact.id}`)} class="contact-link">
 		<Avatar src={contact.image} name={contact.title} alt={contact.title} size="50px" />
+
 		<div class="contact-info">
 			<div class="contact-title-row">
 				<span class="username {contact.isUnread ? 'unread-text' : ''}">{contact.title}</span>
@@ -97,9 +98,7 @@
 		{/if}
 	</a>
 	{#if actions.length > 0}
-		<div class="contact-actions">
-			<ActionMenu {actions} />
-		</div>
+		<div class="contact-actions"><ActionMenu {actions} /></div>
 	{/if}
 </div>
 

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	let { data } = $props();
 
 	// 1. Vérité serveur (réactive si data change)
@@ -50,7 +50,7 @@
 
 		{#each requests as req (req.id)}
 			<div class="request-row">
-				<a href={resolve(`/profil/${req.username}`)} class="user-info">
+				<a href={resolve(`profil/${req.username}`)} class="user-info">
 					<Avatar
 						src={req.image}
 						name={req.name}

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { UserSearchResult } from '$lib/types';
+	import type { UserSearchResult } from '#lib/types/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import UserSearch from '$lib/components/profile/UserSearch.svelte';
-	import PostSearch from '$lib/components/post/PostSearch.svelte';
-	import TopNav from '$lib/components/navigation/TopNav.svelte';
+	import UserSearch from '#lib/components/profile/UserSearch.svelte';
+	import PostSearch from '#lib/components/post/PostSearch.svelte';
+	import TopNav from '#lib/components/navigation/TopNav.svelte';
 
 	let activeTab = $state<'posts' | 'users'>('posts');
 
@@ -16,7 +16,7 @@
 	};
 
 	function handleUserSelect(user: UserSearchResult) {
-		goto(resolve(`/profil/${user.username}`), { state: { showBack: true } });
+		goto(resolve(`profil/${user.username}`), { state: { showBack: true } });
 	}
 </script>
 
@@ -24,10 +24,17 @@
 	<TopNav title="Explorer" />
 
 	<div class="tabs">
-		<button class="tab" class:active={activeTab === 'posts'} onclick={() => (activeTab = 'posts')}>
+		<button
+			class={['tab', { active: activeTab === 'posts' }]}
+			onclick={() => (activeTab = 'posts')}
+		>
 			Publications
 		</button>
-		<button class="tab" class:active={activeTab === 'users'} onclick={() => (activeTab = 'users')}>
+
+		<button
+			class={['tab', { active: activeTab === 'users' }]}
+			onclick={() => (activeTab = 'users')}
+		>
 			Personnes
 		</button>
 	</div>

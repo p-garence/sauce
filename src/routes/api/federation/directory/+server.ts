@@ -6,7 +6,10 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getLocalPublicDirectory, verifyIncomingFederationRequest } from '$lib/server/federation';
+import {
+	getLocalPublicDirectory,
+	verifyIncomingFederationRequest
+} from '#lib/server/federation/index.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	try {

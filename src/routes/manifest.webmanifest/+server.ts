@@ -3,8 +3,8 @@
  * @description Génère dynamiquement le manifeste PWA avec le nom et la description de l'instance.
  */
 import type { RequestHandler } from './$types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
 
 export const GET: RequestHandler = async () => {
 	const settings = await getInstanceSettings();

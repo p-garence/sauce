@@ -1,7 +1,7 @@
 <script lang="ts">
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import InfiniteFeed from '$lib/components/post/InfiniteFeed.svelte';
-	import { useFeed } from '$lib/client/useFeed.svelte.js';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import InfiniteFeed from '#lib/components/post/InfiniteFeed.svelte';
+	import { useFeed } from '#lib/client/useFeed.svelte.js';
 
 	let { data } = $props();
 

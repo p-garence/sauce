@@ -4,7 +4,7 @@
  * pour le recadrage spatial manuel des vidéos.
  */
 
-import type { VideoCropRect, VideoTrimRange } from '$lib/types';
+import type { VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
 
 export const MIN_VIDEO_CROP_FRACTION = 0.05;
 export const MIN_VIDEO_TRIM_DURATION_SEC = 0.5;

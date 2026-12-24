@@ -1,5 +1,5 @@
-import { requireApiSession } from '$lib/server/auth';
-import { listenUserEventStream } from '$lib/server/notifications';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { listenUserEventStream } from '#lib/server/notifications.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request }) => {

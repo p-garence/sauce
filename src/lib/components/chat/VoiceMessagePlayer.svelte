@@ -114,7 +114,7 @@
 	);
 </script>
 
-<div class="voice-player" class:is-sent={isSent}>
+<div class={['voice-player', { 'is-sent': isSent }]}>
 	<audio
 		bind:this={audioElement}
 		{src}
@@ -171,10 +171,9 @@
 		<div class="waveform-container" onclick={handleWaveformClick} title="Naviguer dans le vocal">
 			<div class="waveform-bars">
 				{#each WAVE_BARS as heightPercent, i (i)}
-					{@const barProgress = ((i + 1) / WAVE_BARS.length) * 100}
+					{const barProgress = $derived(((i + 1) / WAVE_BARS.length) * 100)}
 					<span
-						class="wave-bar"
-						class:played={barProgress <= progressPercent}
+						class={['wave-bar', { played: barProgress <= progressPercent }]}
 						style="height: {heightPercent}%;"
 					></span>
 				{/each}

@@ -5,8 +5,8 @@
  */
 
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { assertAdmin, getAdminUsers } from '$lib/server/admin';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { assertAdmin, getAdminUsers } from '#lib/server/admin.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request }) => {

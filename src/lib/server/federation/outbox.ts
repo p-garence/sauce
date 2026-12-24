@@ -4,8 +4,8 @@
  * avec backoff exponentiel, exécution non-bloquante (`kickOutbox`) et worker léger de rattrapage.
  */
 
-import { db } from '$lib/server/db';
-import { federationOutbox, instances } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { federationOutbox, instances } from '#lib/server/db/schema/index.ts';
 import { and, asc, desc, eq, inArray, lt, lte, or, sql } from 'drizzle-orm';
 import { getFederationCacheConfig } from './cacheConfig';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';

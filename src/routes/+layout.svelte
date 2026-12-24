@@ -2,8 +2,8 @@
 	import { afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import '../app.css';
-	import MediaEditorModal from '$lib/components/media-editor/MediaEditorModal.svelte';
-	import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
+	import MediaEditorModal from '#lib/components/media-editor/MediaEditorModal.svelte';
+	import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
 	let { data, children } = $props();
 
 	let instanceName = $derived(
@@ -22,7 +22,9 @@
 		}
 	});
 
-	afterNavigate(({ from }) => {
+	afterNavigate(({ from, shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		if (from) {
 			sessionStorage.setItem('app_navigated', 'true');
 		}

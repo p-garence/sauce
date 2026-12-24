@@ -4,9 +4,11 @@
  */
 
 import path from 'node:path';
-import { env } from '$env/dynamic/private';
 
-const baseDataFolder = env.HOST_DATA_PATH || 'data';
+import { HOST_DATA_PATH } from '$app/env/private';
+
+const baseDataFolder = HOST_DATA_PATH || 'data';
+
 export const DATA_DIR = path.resolve(baseDataFolder);
 export const UPLOAD_DIR = path.resolve(baseDataFolder, 'uploads');
 export const BACKUPS_DIR = path.resolve(baseDataFolder, 'backups');

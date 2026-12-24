@@ -11,10 +11,10 @@
 -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { UserMediaUsage, UserMediaStoryItem } from '$lib/types';
-	import { removePostFromMainFeedMemory } from '$lib/client/feedMemory.svelte';
-	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
-	import type { StoryBundle, StoryItem, PostVisibility, UserGroup } from '$lib/types';
+	import type { UserMediaUsage, UserMediaStoryItem } from '#lib/types/index.ts';
+	import { removePostFromMainFeedMemory } from '#lib/client/feedMemory.svelte.ts';
+	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
+	import type { StoryBundle, StoryItem, PostVisibility, UserGroup } from '#lib/types/index.ts';
 	import StorageQuotaCard from './media/StorageQuotaCard.svelte';
 	import PostsMediaCard from './media/PostsMediaCard.svelte';
 	import StoriesMediaCard from './media/StoriesMediaCard.svelte';

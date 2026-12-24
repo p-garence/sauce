@@ -16,7 +16,7 @@ import {
 	index
 } from 'drizzle-orm/pg-core';
 import { consentLevelEnum, roleEnum } from './enums';
-import type { ProfileVisibility, NotificationSettings } from '$lib/types';
+import type { ProfileVisibility, NotificationSettings } from '#lib/types/index.ts';
 
 export const user = pgTable('user', {
 	id: text('id').primaryKey(),

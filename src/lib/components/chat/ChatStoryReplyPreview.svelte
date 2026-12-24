@@ -5,7 +5,7 @@
 	 * @description Vignette cliquable d'une réponse à une story dans une bulle de chat.
 	 */
 
-	import type { StoryReplyData } from '$lib/stories';
+	import type { StoryReplyData } from '#lib/stories.ts';
 
 	interface Props {
 		story: StoryReplyData;
@@ -18,9 +18,7 @@
 
 <button
 	type="button"
-	class="story-reply-preview"
-	class:sent={isSent}
-	class:received={!isSent}
+	class={['story-reply-preview', { sent: isSent, received: !isSent }]}
 	onclick={() => onOpen(story)}
 	title="Cliquer pour voir la story"
 >

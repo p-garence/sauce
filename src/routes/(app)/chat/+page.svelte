@@ -13,14 +13,14 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
-	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '$lib/client/chatEncryption';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '#lib/client/chatEncryption.ts';
 	import type { PageData } from './$types';
-	import type { ChatContact, ChatMessage, MenuAction } from '$lib/types';
-	import TopNav from '$lib/components/navigation/TopNav.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import ChatConversationRow from '$lib/components/chat/inbox/ChatConversationRow.svelte';
-	import ChatRequestRow from '$lib/components/chat/inbox/ChatRequestRow.svelte';
+	import type { ChatContact, ChatMessage, MenuAction } from '#lib/types/index.ts';
+	import TopNav from '#lib/components/navigation/TopNav.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import ChatConversationRow from '#lib/components/chat/inbox/ChatConversationRow.svelte';
+	import ChatRequestRow from '#lib/components/chat/inbox/ChatRequestRow.svelte';
 
 	interface Props {
 		data: PageData;
@@ -121,10 +121,7 @@
 					const formData = new FormData();
 					formData.set('chatId', contact.id);
 					formData.set('mute', isMuted ? 'false' : 'true');
-					await fetch(resolve('/chat?/toggleMuteChat'), {
-						method: 'POST',
-						body: formData
-					});
+					await fetch(resolve('chat?/toggleMuteChat'), { method: 'POST', body: formData });
 					await invalidateAll();
 				}
 			},
@@ -140,7 +137,7 @@
 					liveUpdates = liveUpdates.filter((m) => m.chatId !== contact.id);
 					const formData = new FormData();
 					formData.set('chatId', contact.id);
-					await fetch(resolve(`/chat?/clearChat&chatId=${contact.id}`), {
+					await fetch(resolve(`chat?/clearChat&chatId=${contact.id}`), {
 						method: 'POST',
 						body: formData
 					});
@@ -155,7 +152,7 @@
 	<TopNav title="Discussions">
 		{#snippet rightAction()}
 			<a
-				href={resolve('/creer_discussion')}
+				href={resolve('creer_discussion')}
 				class="new-chat-btn-header"
 				aria-label="Nouveau message"
 			>
@@ -168,16 +165,15 @@
 	<div class="tabs">
 		<button
 			type="button"
-			class="tab"
-			class:active={currentTab === 'active'}
+			class={['tab', { active: currentTab === 'active' }]}
 			onclick={() => (currentTab = 'active')}
 		>
 			Messages
 		</button>
+
 		<button
 			type="button"
-			class="tab"
-			class:active={currentTab === 'pending'}
+			class={['tab', { active: currentTab === 'pending' }]}
 			onclick={() => (currentTab = 'pending')}
 		>
 			Invitations
@@ -197,7 +193,7 @@
 			{/each}
 		{:else}
 			<div class="pending-header">
-				<a href={resolve('/parametres?tab=privacy')} class="blocked-settings-link">
+				<a href={resolve('parametres?tab=privacy')} class="blocked-settings-link">
 					<Icon name="status.lock" size={14} />
 					<span>Gérer les comptes bloqués</span>
 				</a>
@@ -212,7 +208,7 @@
 				</button>
 			</div>
 
-			{@const displayedList = showRefused ? refusedContacts : pendingContacts}
+			{const displayedList = $derived(showRefused ? refusedContacts : pendingContacts)}
 
 			{#if displayedList.length === 0}
 				<div class="empty-state">

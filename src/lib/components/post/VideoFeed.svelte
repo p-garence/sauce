@@ -6,7 +6,7 @@
 <!-- src/lib/components/VideoFeed.svelte -->
 <script lang="ts">
 	import VideoPlayer from './VideoPlayer.svelte';
-	import type { PostData } from '$lib/types';
+	import type { PostData } from '#lib/types/index.ts';
 
 	// On attend la liste des posts en props
 	let { posts }: { posts: PostData[] } = $props();

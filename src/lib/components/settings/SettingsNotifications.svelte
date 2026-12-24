@@ -4,16 +4,16 @@
   @description Section des paramètres de notifications in-app et Web Push (abonnement et test d'appareil).
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import SettingsToggle from '$lib/components/settings/ui/SettingsToggle.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
 	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
-	import type { User } from '$lib/types';
+	import type { User } from '#lib/types/index.ts';
 	import {
 		getPushSubscriptionState,
 		subscribeToPush,
 		unsubscribeFromPush
-	} from '$lib/client/pushNotifications';
+	} from '#lib/client/pushNotifications.ts';
 
 	type FormResult = { success?: boolean; message?: string } | null;
 	let {
@@ -108,7 +108,7 @@
 </script>
 
 {#if form?.message}
-	<div class="alert-box" class:error={!form.success} class:success={form.success}>
+	<div class={['alert-box', { error: !form.success, success: form.success }]}>
 		{form.message}
 	</div>
 {/if}
@@ -120,10 +120,14 @@
 >
 	{#if pushFeedback}
 		<div
-			class="alert-box"
-			class:error={pushFeedback.type === 'error'}
-			class:success={pushFeedback.type === 'success'}
-			class:info={pushFeedback.type === 'info'}
+			class={[
+				'alert-box',
+				{
+					error: pushFeedback.type === 'error',
+					success: pushFeedback.type === 'success',
+					info: pushFeedback.type === 'info'
+				}
+			]}
 		>
 			{pushFeedback.message}
 		</div>
@@ -169,7 +173,7 @@
 	bind:this={formRef}
 	method="POST"
 	action="?/updateNotificationToggles"
-	use:enhance={({ formData }) => {
+	{@attach enhance(({ formData }) => {
 		const hasAny = message || follow || comment || like;
 		formData.set('all', String(hasAny));
 		formData.set('message', String(message));
@@ -184,7 +188,7 @@
 			optComment = null;
 			optLike = null;
 		};
-	}}
+	})}
 >
 	<SettingsCard
 		title="Préférences des notifications"

@@ -9,10 +9,10 @@
     - Permettre de rétablir l'icône par défaut
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import type { IconId } from '$lib/icons/types';
-	import { iconTheme } from '$lib/client/iconTheme.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
+	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
 
 	interface IconEntry {
 		id: IconId;

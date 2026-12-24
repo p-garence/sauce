@@ -3,16 +3,21 @@
  * @description Détection, vérification des permissions, suggestions et notifications de mentions @pseudo.
  */
 
-import { db } from '$lib/server/db';
-import { user as userTable, posts, chatParticipants, follows } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	user as userTable,
+	posts,
+	chatParticipants,
+	follows
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, ilike, inArray, not, or, sql } from 'drizzle-orm';
-import { sendNotification } from '$lib/server/notifications';
+import { sendNotification } from '#lib/server/notifications.ts';
 import {
 	assertChatParticipant,
 	isBlockedBidirectional,
 	canSeePostSql,
 	notBlockedSql
-} from '$lib/server/permissions';
+} from '#lib/server/permissions/index.ts';
 
 /**
  * Extrait les mentions uniques (@username) d'un texte.

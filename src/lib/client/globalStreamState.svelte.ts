@@ -2,9 +2,14 @@
  * @module client/globalStreamState
  * @description Connexion SSE temps réel, badges de notifications/messages non lus et événements globaux.
  */
+import { browser } from '$app/env';
 
-import { browser } from '$app/environment';
-import type { ChatMessage, AppNotification, StreamEvent, MessageReactionGroup } from '$lib/types';
+import type {
+	ChatMessage,
+	AppNotification,
+	StreamEvent,
+	MessageReactionGroup
+} from '#lib/types/index.ts';
 
 class GlobalStreamState {
 	// ÉTATS

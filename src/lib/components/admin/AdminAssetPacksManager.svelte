@@ -11,10 +11,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { getAssetPackConfig } from '$lib/assets/registry';
-	import type { AssetPackKind, AssetPackSummary } from '$lib/assets/types';
-	import { adminFetchPacks, adminPushPack, adminSetDefaults } from '$lib/client/assetPacksApi';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import { getAssetPackConfig } from '#lib/assets/registry.ts';
+	import type { AssetPackKind, AssetPackSummary } from '#lib/assets/types.ts';
+	import { adminFetchPacks, adminPushPack, adminSetDefaults } from '#lib/client/assetPacksApi.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	interface Props {
 		/** Type de pack géré (icon, emoji, etc.) */
@@ -174,9 +174,9 @@
 	{:else}
 		<div class="packs-grid">
 			{#each filteredPacks as pack (pack.id)}
-				{@const count = countOf(pack)}
-				{@const previews = previewsOf(pack)}
-				<div class="pack-card" class:is-default={pack.isInstanceDefault}>
+				{const count = $derived(countOf(pack))}
+				{const previews = $derived(previewsOf(pack))}
+				<div class={['pack-card', { 'is-default': pack.isInstanceDefault }]}>
 					<div class="pack-card-header">
 						<div>
 							<h4 class="pack-name">{pack.name}</h4>
@@ -219,8 +219,7 @@
 					<div class="pack-actions">
 						<button
 							type="button"
-							class="btn-action"
-							class:btn-active={pack.isInstanceDefault}
+							class={['btn-action', { 'btn-active': pack.isInstanceDefault }]}
 							disabled={busyPackId === pack.id}
 							onclick={() => handleToggleDefault(pack)}
 						>

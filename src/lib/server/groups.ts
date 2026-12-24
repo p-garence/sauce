@@ -3,25 +3,25 @@
  * @description CRUD des groupes d'audience personnalisés et gestion de leurs membres.
  */
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	userGroups,
 	userGroupMembers,
 	posts,
 	stories,
 	user as userTable
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import {
 	deliverPostDeleteToRemoteFollowers,
 	deliverPostUpsertToRemoteFollowers,
 	getRemoteGroupRecipientsByDomain
-} from '$lib/server/federation/postDelivery';
+} from '#lib/server/federation/postDelivery.ts';
 import {
 	deliverStoryDeleteToRemoteFollowers,
 	deliverStoryUpsertToRemoteFollowers
-} from '$lib/server/federation/storyDelivery';
-import type { UserGroup } from '$lib/types';
+} from '#lib/server/federation/storyDelivery.ts';
+import type { UserGroup } from '#lib/types/index.ts';
 
 export interface CreateGroupInput {
 	ownerId: string;

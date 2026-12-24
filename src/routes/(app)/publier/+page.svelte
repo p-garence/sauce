@@ -16,7 +16,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '$lib/assets/types';
+	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '#lib/assets/types.ts';
 	import type {
 		EmojiItem,
 		EmojiSet,
@@ -25,33 +25,33 @@
 		PostDraftSummary,
 		PostVisibility,
 		TrendingTagItem
-	} from '$lib/types';
-	import { publishComposer } from '$lib/client/publishComposerState.svelte';
+	} from '#lib/types/index.ts';
+	import { publishComposer } from '#lib/client/publishComposerState.svelte.ts';
 	import {
 		computeActiveTags,
 		createPostEditorController,
 		extractHashtagsFromPost
-	} from '$lib/client/postEditor.svelte';
+	} from '#lib/client/postEditor.svelte.ts';
 	import {
 		shouldUseBackgroundPublish,
 		startBackgroundPublish
-	} from '$lib/client/backgroundPublish.svelte';
-	import { clearProfileState } from '$lib/client/profileMemory.svelte.js';
-	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
-	import TopNav from '$lib/components/navigation/TopNav.svelte';
-	import VisibilitySelect from '$lib/components/post/VisibilitySelect.svelte';
-	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import AttachedAssetPicker from '$lib/components/post/editor/AttachedAssetPicker.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
-	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
-	import PostTagsEditor from '$lib/components/post/editor/PostTagsEditor.svelte';
-	import DraftToolbar from '$lib/components/post/editor/DraftToolbar.svelte';
-	import DraftsModal from '$lib/components/post/editor/DraftsModal.svelte';
-	import VideoCropModal from '$lib/components/post/editor/VideoCropModal.svelte';
-	import StoryCreator from '$lib/components/stories/StoryCreator.svelte';
+	} from '#lib/client/backgroundPublish.svelte.ts';
+	import { clearProfileState } from '#lib/client/profileMemory.svelte.js';
+	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+	import TopNav from '#lib/components/navigation/TopNav.svelte';
+	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
+	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import AttachedAssetPicker from '#lib/components/post/editor/AttachedAssetPicker.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
+	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
+	import PostTagsEditor from '#lib/components/post/editor/PostTagsEditor.svelte';
+	import DraftToolbar from '#lib/components/post/editor/DraftToolbar.svelte';
+	import DraftsModal from '#lib/components/post/editor/DraftsModal.svelte';
+	import VideoCropModal from '#lib/components/post/editor/VideoCropModal.svelte';
+	import StoryCreator from '#lib/components/stories/StoryCreator.svelte';
 
 	interface Props {
 		form?: { message?: string };
@@ -92,14 +92,13 @@
 	});
 
 	let drafts = $state<PostDraftSummary[]>(untrack(() => data.initialDrafts || []));
-
 	let publishMode = $state<'post' | 'story'>(
 		page.url.searchParams.get('type') === 'story' ? 'story' : 'post'
 	);
-
 	let isPublicInstance = $derived(
 		page.data.instanceSettings?.privacySettings?.isPublicInstance !== false
 	);
+
 	let defaultVisibility = $derived<PostVisibility>(
 		!isPublicInstance
 			? (page.data.instanceSettings?.privacySettings?.defaultPostVisibility === 'public'
@@ -147,7 +146,6 @@
 	const mergedOwnedIconSets = $derived.by<IconSet[]>(() =>
 		(data.userOwnedAssetPacks || []).filter((p) => p.kind === 'icon').map(packToIconSet)
 	);
-
 	const mergedOwnedEmojiSets = $derived.by<EmojiSet[]>(() =>
 		(data.userOwnedAssetPacks || []).filter((p) => p.kind === 'emoji').map(packToEmojiSet)
 	);
@@ -156,6 +154,7 @@
 	let attachedIconSet = $state<IconSet | null>(
 		untrack(() => (data.initialPack?.kind === 'icon' ? packToIconSet(data.initialPack) : null))
 	);
+
 	let attachedEmojiSet = $state<EmojiSet | null>(
 		untrack(() => (data.initialPack?.kind === 'emoji' ? packToEmojiSet(data.initialPack) : null))
 	);
@@ -279,7 +278,6 @@
 	let detectedTagsFromText = $derived(
 		extractHashtagsFromPost(publishComposer.items, publishComposer.caption, isSimpleText)
 	);
-
 	let allActiveTags = $derived(
 		computeActiveTags(publishComposer.customTags, detectedTagsFromText, publishComposer.removedTags)
 	);
@@ -287,7 +285,7 @@
 	async function refreshDraftsList() {
 		isLoadingDrafts = true;
 		try {
-			const res = await fetch(resolve('/api/drafts'));
+			const res = await fetch(resolve('api/drafts'));
 			if (res.ok) {
 				const json = (await res.json()) as { drafts?: PostDraftSummary[] };
 				drafts = json.drafts || [];
@@ -329,10 +327,8 @@
 				formData.append('media', file);
 			}
 
-			const res = await fetch(resolve('/api/drafts'), {
-				method: 'POST',
-				body: formData
-			});
+			const res = await fetch(resolve('api/drafts'), { method: 'POST', body: formData });
+
 			const result = (await res.json()) as {
 				success?: boolean;
 				message?: string;
@@ -373,7 +369,7 @@
 				if (!saved) return;
 			}
 
-			const res = await fetch(resolve(`/api/drafts/${draftId}`));
+			const res = await fetch(resolve(`api/drafts/${draftId}`));
 			if (!res.ok) {
 				errorMessage = 'Ce brouillon est introuvable ou a déjà été supprimé.';
 				await refreshDraftsList();
@@ -397,7 +393,7 @@
 		isDraftActionBusy = true;
 		errorMessage = '';
 		try {
-			const res = await fetch(resolve(`/api/drafts/${draftId}`), { method: 'DELETE' });
+			const res = await fetch(resolve(`api/drafts/${draftId}`), { method: 'DELETE' });
 			if (res.ok) {
 				const json = (await res.json()) as { drafts?: PostDraftSummary[] };
 				drafts = json.drafts || drafts.filter((d) => d.id !== draftId);
@@ -422,16 +418,15 @@
 	<div class="mode-tabs">
 		<button
 			type="button"
-			class="mode-tab"
-			class:active={publishMode === 'post'}
+			class={['mode-tab', { active: publishMode === 'post' }]}
 			onclick={() => (publishMode = 'post')}
 		>
 			Post
 		</button>
+
 		<button
 			type="button"
-			class="mode-tab"
-			class:active={publishMode === 'story'}
+			class={['mode-tab', { active: publishMode === 'story' }]}
 			onclick={() => (publishMode = 'story')}
 		>
 			Story
@@ -456,7 +451,7 @@
 		<form
 			method="POST"
 			enctype="multipart/form-data"
-			use:enhance={({ formData, cancel }) => {
+			{@attach enhance(({ formData, cancel }) => {
 				errorMessage = '';
 
 				let { layout, files } = publishComposer.buildFormPayload();
@@ -500,7 +495,7 @@
 					publishComposer.reset(defaultVisibility);
 					attachedIconSet = null;
 					attachedEmojiSet = null;
-					void goto(resolve('/flux'));
+					void goto(resolve('flux'));
 					return;
 				}
 
@@ -524,7 +519,7 @@
 					await update();
 					loading = false;
 				};
-			}}
+			})}
 		>
 			<DraftToolbar
 				draftsCount={drafts.length}
@@ -683,7 +678,7 @@
 />
 
 {#if pendingRemoveIndex !== null}
-	{@const itemToRemove = publishComposer.items[pendingRemoveIndex]}
+	{const itemToRemove = $derived(publishComposer.items[pendingRemoveIndex])}
 	<div
 		class="confirm-backdrop"
 		role="dialog"

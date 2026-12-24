@@ -5,18 +5,18 @@
 
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { assertAdmin, ensureSystemUser } from '$lib/server/admin';
-import { createPost } from '$lib/server/posts';
+import { assertAdmin, ensureSystemUser } from '#lib/server/admin.ts';
+import { createPost } from '#lib/server/posts/index.ts';
 import {
 	saveUploadedFile,
 	deleteMediaFiles,
 	getUserMediaUsage,
 	formatBytes
-} from '$lib/server/media';
-import { broadcastSystemNotification } from '$lib/server/notifications';
-import { getTrendingTags } from '$lib/server/tags';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import type { CarouselItem } from '$lib/types';
+} from '#lib/server/media/index.ts';
+import { broadcastSystemNotification } from '#lib/server/notifications.ts';
+import { getTrendingTags } from '#lib/server/tags.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import type { CarouselItem } from '#lib/types/index.ts';
 
 function getErrorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : 'Une erreur est survenue';
@@ -72,8 +72,8 @@ export const actions: Actions = {
 				| { type: 'text'; text: string; align?: 'left' | 'center' | 'right' }
 				| {
 						type: 'media';
-						videoCrop?: import('$lib/types').VideoCropRect | null;
-						videoTrim?: import('$lib/types').VideoTrimRange | null;
+						videoCrop?: import('#lib/types/index.ts').VideoCropRect | null;
+						videoTrim?: import('#lib/types/index.ts').VideoTrimRange | null;
 				  }
 			>;
 			const files = formData.getAll('media') as File[];

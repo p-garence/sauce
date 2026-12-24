@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { getPublishJobForUser } from '$lib/server/publishJobs';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getPublishJobForUser } from '#lib/server/publishJobs.ts';
 
 export const GET: RequestHandler = async ({ params, request }) => {
 	const session = await requireApiSession(request);

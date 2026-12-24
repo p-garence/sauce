@@ -11,7 +11,15 @@
 
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
-import { env } from '$env/dynamic/private';
+
+import {
+	SMTP_HOST,
+	SMTP_PORT,
+	SMTP_SECURE,
+	SMTP_USER,
+	SMTP_PASS,
+	SMTP_FROM
+} from '$app/env/private';
 
 export interface SendResetPasswordEmailParams {
 	to: string;
@@ -84,7 +92,7 @@ export function resetRateLimits(): void {
  * Indique si un serveur SMTP a été configuré via les variables d'environnement.
  */
 export function isSmtpConfigured(): boolean {
-	return Boolean(env.SMTP_HOST && env.SMTP_HOST.trim().length > 0);
+	return Boolean(SMTP_HOST && SMTP_HOST.trim().length > 0);
 }
 
 /**
@@ -99,19 +107,14 @@ export function getMailTransporter(): Transporter | null {
 		return cachedTransporter;
 	}
 
-	const port = env.SMTP_PORT ? parseInt(env.SMTP_PORT, 10) : 587;
-	const isSecure = env.SMTP_SECURE === 'true' || port === 465;
+	const port = SMTP_PORT ? parseInt(SMTP_PORT, 10) : 587;
+	const isSecure = SMTP_SECURE === 'true' || port === 465;
 
 	cachedTransporter = nodemailer.createTransport({
-		host: env.SMTP_HOST,
+		host: SMTP_HOST,
 		port,
 		secure: isSecure,
-		auth: env.SMTP_USER
-			? {
-					user: env.SMTP_USER,
-					pass: env.SMTP_PASS || ''
-				}
-			: undefined
+		auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS || '' } : undefined
 	});
 
 	return cachedTransporter;
@@ -203,7 +206,7 @@ export async function sendPasswordResetEmail({
 	}
 
 	const { text, html } = buildResetPasswordEmailTemplate(name, resetUrl);
-	const fromAddress = env.SMTP_FROM || 'Réseau Social <noreply@social.local>';
+	const fromAddress = SMTP_FROM || 'Réseau Social <noreply@social.local>';
 
 	// 2. Mode local / développement sans SMTP
 	if (!isSmtpConfigured()) {

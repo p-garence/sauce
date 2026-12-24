@@ -3,16 +3,16 @@
  * @description Création, lecture, marquage, diffusion temps réel (SSE/Postgres NOTIFY) et Web Push des notifications.
  */
 
-import { db, client } from '$lib/server/db';
-import { notifications, user as userTable } from '$lib/server/db/schema';
+import { db, client } from '#lib/server/db/index.ts';
+import { notifications, user as userTable } from '#lib/server/db/schema/index.ts';
 import { eq, and, desc, lt, sql } from 'drizzle-orm';
 import type {
 	AppNotification,
 	NotificationActorData,
 	NotificationPayload,
 	StreamEvent
-} from '$lib/types';
-import { sendPushNotification } from '$lib/server/push';
+} from '#lib/types/index.ts';
+import { sendPushNotification } from '#lib/server/push.ts';
 
 export type { NotificationPayload };
 

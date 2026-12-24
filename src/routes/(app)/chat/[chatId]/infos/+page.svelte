@@ -9,12 +9,12 @@
 	 * - Proposer le retour direct vers le chat actif.
 	 */
 
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import type { PageData } from './$types';
-	import ChatMetaCard from '$lib/components/chat/infos/ChatMetaCard.svelte';
-	import ChatEncryptionCard from '$lib/components/chat/infos/ChatEncryptionCard.svelte';
-	import ChatMembersCard from '$lib/components/chat/infos/ChatMembersCard.svelte';
-	import ChatDangerCard from '$lib/components/chat/infos/ChatDangerCard.svelte';
+	import ChatMetaCard from '#lib/components/chat/infos/ChatMetaCard.svelte';
+	import ChatEncryptionCard from '#lib/components/chat/infos/ChatEncryptionCard.svelte';
+	import ChatMembersCard from '#lib/components/chat/infos/ChatMembersCard.svelte';
+	import ChatDangerCard from '#lib/components/chat/infos/ChatDangerCard.svelte';
 
 	interface Props {
 		data: PageData;

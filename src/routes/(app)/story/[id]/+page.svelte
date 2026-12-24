@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
+	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -16,7 +16,7 @@
 		if (hasNavigated) {
 			window.history.back();
 		} else {
-			goto(resolve('/flux'), { replaceState: true });
+			goto(resolve('flux'), { replace: true });
 		}
 	}
 </script>
@@ -35,8 +35,12 @@
 		<div class="card">
 			<span class="icon">⌛</span>
 			<h2>Story indisponible</h2>
-			<p>{data.message || 'Cette story a expiré ou n’est plus disponible.'}</p>
-			<a href={resolve('/flux')} class="btn-home">Retour au flux</a>
+
+			<p>
+				{data.message || 'Cette story a expiré ou n’est plus disponible.'}
+			</p>
+
+			<a href={resolve('flux')} class="btn-home">Retour au flux</a>
 		</div>
 	</div>
 {/if}

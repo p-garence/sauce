@@ -59,9 +59,9 @@ export default defineConfig(
 				{
 					patterns: [
 						{
-							group: ['$lib/server/db', '$lib/server/db/*', 'drizzle-orm', 'drizzle-orm/*'],
+							group: ['#lib/server/db/index.ts', '#lib/server/db/*', 'drizzle-orm', 'drizzle-orm/*'],
 							message:
-								'Les routes ne doivent pas accéder directement à la base de données. Passez par un service métier dans `$lib/server/<domaine>/`.'
+								'Les routes ne doivent pas accéder directement à la base de données. Passez par un service métier dans `#lib/server/<domaine>/`.'
 						}
 					]
 				}

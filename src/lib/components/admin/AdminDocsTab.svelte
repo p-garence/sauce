@@ -7,10 +7,10 @@
 	 * - Proposer un lien direct vers la documentation unifiée hébergée sur la vitrine (/wiki/)
 	 * - Résumer les points d'administration clés de l'instance
 	 */
-	import { env as publicEnv } from '$env/dynamic/public';
+	import { PUBLIC_VITRINE_URL } from '$app/env/public';
 
 	const vitrineBase = (
-		publicEnv.PUBLIC_VITRINE_URL || 'https://sauce-et-ail.delicieux-squelette.xyz'
+		PUBLIC_VITRINE_URL || 'https://sauce-et-ail.delicieux-squelette.xyz'
 	).replace(/\/+$/, '');
 	const wikiUrl = `${vitrineBase}/wiki/`;
 </script>

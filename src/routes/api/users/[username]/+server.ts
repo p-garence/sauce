@@ -1,13 +1,13 @@
 import { json } from '@sveltejs/kit';
-import { getOptionalSession } from '$lib/server/auth';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { checkFollowStatus } from '$lib/server/follows';
+import { getOptionalSession } from '#lib/server/auth.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { checkFollowStatus } from '#lib/server/follows.ts';
 import {
 	isBlockedBidirectional,
 	isUserProfilePublic,
 	sanitizeUserForViewer
-} from '$lib/server/permissions';
-import { getUserByUsername } from '$lib/server/users';
+} from '#lib/server/permissions/index.ts';
+import { getUserByUsername } from '#lib/server/users.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, request }) => {

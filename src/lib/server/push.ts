@@ -4,18 +4,17 @@
  */
 
 import webpush from 'web-push';
-import { env } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
-import { db } from '$lib/server/db';
-import { pushSubscriptions } from '$lib/server/db/schema';
+import { VAPID_PRIVATE_KEY, VAPID_SUBJECT } from '$app/env/private';
+import { PUBLIC_VAPID_KEY } from '$app/env/public';
+import { db } from '#lib/server/db/index.ts';
+import { pushSubscriptions } from '#lib/server/db/schema/index.ts';
 import { eq, and } from 'drizzle-orm';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
 
-const publicKey =
-	publicEnv.PUBLIC_VAPID_KEY || env.PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '';
-const privateKey = env.VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '';
-const subject = env.VAPID_SUBJECT || process.env.VAPID_SUBJECT || 'mailto:admin@sauce-et-ail.local';
+const publicKey = PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '';
+const privateKey = VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '';
+const subject = VAPID_SUBJECT || process.env.VAPID_SUBJECT || 'mailto:admin@sauce-et-ail.local';
 
 if (publicKey && privateKey) {
 	webpush.setVapidDetails(subject, publicKey, privateKey);

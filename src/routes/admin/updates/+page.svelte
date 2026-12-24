@@ -1,12 +1,3 @@
-<!--
-  @component AdminUpdatesPage
-  @domain admin
-  @description Page d'administration permettant de vérifier la disponibilité d'une mise à jour sur le registre Docker et de mettre à jour l'instance en un clic.
-  @responsibilities
-    - Afficher la version actuelle de l'instance et l'état de la configuration Docker / Watchtower
-    - Vérifier les nouvelles versions publiées sur le serveur configuré dans UPDATE_SERVER_URL
-    - Permettre de déclencher une sauvegarde WebDAV préalable puis la mise à jour du conteneur avec suivi de redémarrage
--->
 <script lang="ts">
 	import { untrack, onDestroy } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -70,9 +61,8 @@
 		pollInterval = setInterval(async () => {
 			attempts += 1;
 			try {
-				const res = await fetch(resolve('/api/version'), {
-					cache: 'no-store'
-				});
+				const res = await fetch(resolve('api/version'), { cache: 'no-store' });
+
 				if (!res.ok) {
 					sawContainerDown = true;
 					pollStatusText = 'Redémarrage du serveur en cours, veuillez patienter...';
@@ -110,6 +100,16 @@
 	});
 </script>
 
+<!--
+  @component AdminUpdatesPage
+  @domain admin
+  @description Page d'administration permettant de vérifier la disponibilité d'une mise à jour sur le registre Docker et de mettre à jour l'instance en un clic.
+  @responsibilities
+    - Afficher la version actuelle de l'instance et l'état de la configuration Docker / Watchtower
+    - Vérifier les nouvelles versions publiées sur le serveur configuré dans UPDATE_SERVER_URL
+    - Permettre de déclencher une sauvegarde WebDAV préalable puis la mise à jour du conteneur avec suivi de redémarrage
+-->
+
 <div class="updates-page">
 	<header class="page-header">
 		<div>
@@ -122,7 +122,7 @@
 	</header>
 
 	{#if form?.message && !isPollingRestart}
-		<div class="feedback-banner" class:error={!form.success} class:success={form.success}>
+		<div class={['feedback-banner', { error: !form.success, success: form.success }]}>
 			{form.message}
 		</div>
 	{/if}
@@ -165,7 +165,7 @@
 				{#if data.configStatus.isManagedHosting}
 					<span class="status-pill ok">Hébergement géré</span>
 				{:else}
-					<span class="status-pill" class:ok={canTriggerUpdate} class:warn={!canTriggerUpdate}>
+					<span class={['status-pill', { ok: canTriggerUpdate, warn: !canTriggerUpdate }]}>
 						{canTriggerUpdate ? 'Opérationnel' : 'Configuration incomplète'}
 					</span>
 				{/if}
@@ -216,14 +216,14 @@
 			<form
 				method="POST"
 				action="?/checkUpdate"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					isChecking = true;
 					pollCompletedMessage = '';
 					return async ({ update }) => {
 						await update();
 						isChecking = false;
 					};
-				}}
+				})}
 			>
 				<button type="submit" class="btn-secondary" disabled={isChecking || isPollingRestart}>
 					{isChecking ? 'Vérification en cours...' : 'Vérifier la disponibilité'}
@@ -237,7 +237,7 @@
 				<span>{checkState.error}</span>
 			</div>
 		{:else if checkState.latest}
-			<div class="update-comparison-box" class:has-update={hasUpdate}>
+			<div class={['update-comparison-box', { 'has-update': hasUpdate }]}>
 				<div class="comparison-main">
 					<div class="comparison-status">
 						{#if hasUpdate}
@@ -267,7 +267,7 @@
 						<span class="tags-label">Tags disponibles sur le registre :</span>
 						<div class="tags-list">
 							{#each checkState.availableVersions.slice(0, 8) as ver (ver)}
-								<span class="tag-chip" class:active={ver === currentVersion}>v{ver}</span>
+								<span class={['tag-chip', { active: ver === currentVersion }]}>v{ver}</span>
 							{/each}
 						</div>
 					</div>
@@ -297,7 +297,7 @@
 				method="POST"
 				action="?/applyUpdate"
 				class="apply-form"
-				use:enhance={({ cancel }) => {
+				{@attach enhance(({ cancel }) => {
 					const confirmText = hasUpdate
 						? `Voulez-vous lancer la mise à jour de v${currentVersion} vers v${latestVersion} ?\n\nL'instance sera brièvement redémarrée (environ 10 à 20 secondes).`
 						: `Votre instance est déjà en v${currentVersion}.\n\nVoulez-vous tout de même forcer la vérification et la synchronisation de l'image Docker :latest ?`;
@@ -316,7 +316,7 @@
 							startRestartPolling(targetVer, initialVer);
 						}
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="runBackupFirst" value={runBackupFirst ? 'true' : 'false'} />
 
@@ -337,7 +337,7 @@
 					{:else}
 						<span class="backup-hint">
 							Aucune sauvegarde WebDAV active.
-							<a href={resolve('/admin/backups')}>Configurer une sauvegarde</a>
+							<a href={resolve('admin/backups')}>Configurer une sauvegarde</a>
 						</span>
 					{/if}
 				</div>

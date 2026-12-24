@@ -1,15 +1,10 @@
-<!--
-  @component LikesModal
-  @domain post
-  @description Modale affichant la liste des utilisateurs ayant aimé une publication.
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
 
 	interface LikerUser {
 		id: string;
@@ -68,6 +63,12 @@
 	}
 </script>
 
+<!--
+  @component LikesModal
+  @domain post
+  @description Modale affichant la liste des utilisateurs ayant aimé une publication.
+-->
+
 <Modal {isOpen} {title} maxWidth="440px" bodyPadding="8px 0" onclose={onClose}>
 	{#if isLoading}
 		<div class="loading-state">
@@ -86,8 +87,9 @@
 		<ul class="users-list">
 			{#each users as u (u.id)}
 				<li class="user-row">
-					<a href={resolve(`/profil/${u.username || ''}`)} class="user-info" onclick={onClose}>
+					<a href={resolve(`profil/${u.username || ''}`)} class="user-info" onclick={onClose}>
 						<Avatar src={u.image} name={u.name} username={u.username} size={44} />
+
 						<div class="names">
 							<strong class="display-name">{u.name || u.username}</strong>
 							{#if u.username}

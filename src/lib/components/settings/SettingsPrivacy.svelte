@@ -9,11 +9,11 @@
     - Intégrer la gestion des utilisateurs bloqués
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import SettingsToggle from '$lib/components/settings/ui/SettingsToggle.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import type { User, UserGroup } from '$lib/types';
+	import type { User, UserGroup } from '#lib/types/index.ts';
 	import PrivacyRetroactiveCard from './privacy/PrivacyRetroactiveCard.svelte';
 	import PrivacyBlockedUsersCard from './privacy/PrivacyBlockedUsersCard.svelte';
 
@@ -96,7 +96,7 @@
 </script>
 
 {#if form?.message}
-	<div class="alert-box" class:error={!form.success} class:success={form.success}>
+	<div class={['alert-box', { error: !form.success, success: form.success }]}>
 		{form.message}
 	</div>
 {/if}
@@ -106,7 +106,7 @@
 	bind:this={formRef}
 	method="POST"
 	action="?/updatePrivacyToggles"
-	use:enhance={({ formData }) => {
+	{@attach enhance(({ formData }) => {
 		formData.set('isPublicProfile', String(isPublicProfile));
 		formData.set('requireFollowRequest', String(effectiveRequireFollow));
 		formData.set('showFollowers', String(showFollowers));
@@ -123,7 +123,7 @@
 			optRequireMessage = null;
 			optAllowMentions = null;
 		};
-	}}
+	})}
 >
 	<SettingsCard
 		title="Confidentialité du profil"
@@ -202,13 +202,13 @@
 			method="POST"
 			action="?/restoreExternalComments"
 			class="restore-comments-form"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				isRestoringComments = true;
 				return async ({ update }) => {
 					await update();
 					isRestoringComments = false;
 				};
-			}}
+			})}
 		>
 			<p class="restore-info">
 				{revokedExternalCommentsCount} ancien{revokedExternalCommentsCount > 1 ? 's' : ''} commentaire{revokedExternalCommentsCount >

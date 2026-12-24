@@ -8,9 +8,9 @@
   - Demander une confirmation avant de supprimer définitivement un brouillon.
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import type { PostDraftSummary } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import type { PostDraftSummary } from '#lib/types/index.ts';
 
 	interface Props {
 		open: boolean;
@@ -121,7 +121,7 @@
 		{:else}
 			<ul class="drafts-list">
 				{#each drafts as draft (draft.id)}
-					<li class="draft-item" class:is-active={draft.id === activeDraftId}>
+					<li class={['draft-item', { 'is-active': draft.id === activeDraftId }]}>
 						<div class="draft-thumb">
 							{#if draft.thumbnailUrl}
 								<img src={draft.thumbnailUrl} alt="Aperçu du brouillon" />

@@ -1,6 +1,6 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { createGroupChat } from '$lib/server/chat';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { createGroupChat } from '#lib/server/chat/index.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {

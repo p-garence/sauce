@@ -19,24 +19,24 @@
 		computeActiveTags,
 		createPostEditorController,
 		extractHashtagsFromPost
-	} from '$lib/client/postEditor.svelte';
-	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
+	} from '#lib/client/postEditor.svelte.ts';
+	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
 	import {
 		shouldUseBackgroundPublish,
 		startBackgroundPostUpdate
-	} from '$lib/client/backgroundPublish.svelte';
-	import { generateId } from '$lib/utils/id';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import AttachedAssetPicker from '$lib/components/post/editor/AttachedAssetPicker.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
-	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
-	import PostTagsEditor from '$lib/components/post/editor/PostTagsEditor.svelte';
-	import VideoCropModal from '$lib/components/post/editor/VideoCropModal.svelte';
-	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '$lib/assets/types';
+	} from '#lib/client/backgroundPublish.svelte.ts';
+	import { generateId } from '#lib/utils/id.ts';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import AttachedAssetPicker from '#lib/components/post/editor/AttachedAssetPicker.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
+	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
+	import PostTagsEditor from '#lib/components/post/editor/PostTagsEditor.svelte';
+	import VideoCropModal from '#lib/components/post/editor/VideoCropModal.svelte';
+	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '#lib/assets/types.ts';
 	import type {
 		CarouselItem as DbCarouselItem,
 		EditorCarouselItem,
@@ -46,7 +46,7 @@
 		PostVisibility,
 		TrendingTagItem,
 		InstanceSettingsData
-	} from '$lib/types';
+	} from '#lib/types/index.ts';
 
 	interface Props {
 		data: {
@@ -243,7 +243,7 @@
 			id="edit-post-form"
 			method="POST"
 			enctype="multipart/form-data"
-			use:enhance={({ formData, cancel }) => {
+			{@attach enhance(({ formData, cancel }) => {
 				isSaving = true;
 
 				let layout = items.map((item) => {
@@ -306,7 +306,7 @@
 					if (hasNavigated) {
 						window.history.back();
 					} else {
-						goto(resolve(`/post/${data.post.id}`), { replaceState: true });
+						goto(resolve(`post/${data.post.id}`), { replace: true });
 					}
 					return;
 				}
@@ -319,14 +319,14 @@
 						if (hasNavigated) {
 							window.history.back();
 						} else {
-							goto(resolve(`/post/${data.post.id}`), { replaceState: true });
+							goto(resolve(`post/${data.post.id}`), { replace: true });
 						}
 					} else {
 						await update({ reset: false });
 						isSaving = false;
 					}
 				};
-			}}
+			})}
 		>
 			<CarouselSlideEditor
 				item={items[currentIndex]}

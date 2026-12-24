@@ -1,6 +1,6 @@
-import { requireApiSession } from '$lib/server/auth';
-import { markChatAsRead } from '$lib/server/chat';
-import { isValidUuid } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { markChatAsRead } from '#lib/server/chat/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request }) => {

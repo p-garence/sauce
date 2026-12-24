@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
-import { updateUserProfile } from '$lib/server/users';
+import { requireSession } from '#lib/server/auth.ts';
+import { updateUserProfile } from '#lib/server/users.ts';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ parent }) => {

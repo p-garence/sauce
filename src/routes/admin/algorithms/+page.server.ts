@@ -5,7 +5,7 @@
 
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { requireAdmin } from '$lib/server/auth';
+import { requireAdmin } from '#lib/server/auth.ts';
 import {
 	addRecoServer,
 	backfillPublicPostsToRecoServer,
@@ -14,7 +14,7 @@ import {
 	syncRecoServerCatalog,
 	toggleRecoServerEnabled,
 	updateRecoServerEnabledAlgos
-} from '$lib/server/reco';
+} from '#lib/server/reco/index.ts';
 
 export const load: PageServerLoad = async () => {
 	const servers = await listRecoServersAdmin();

@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import SettingsGeneral from '$lib/components/settings/SettingsGeneral.svelte';
-	import SettingsReferral from '$lib/components/settings/SettingsReferral.svelte';
-	import SettingsFeeds from '$lib/components/settings/SettingsFeeds.svelte';
-	import SettingsAlgorithms from '$lib/components/settings/SettingsAlgorithms.svelte';
-	import SettingsPrivacy from '$lib/components/settings/SettingsPrivacy.svelte';
-	import SettingsNotifications from '$lib/components/settings/SettingsNotifications.svelte';
-	import SettingsMedia from '$lib/components/settings/SettingsMedia.svelte';
-	import SettingsIcons from '$lib/components/settings/SettingsIcons.svelte';
-	import SettingsEmojis from '$lib/components/settings/SettingsEmojis.svelte';
-	import SettingsInstance from '$lib/components/settings/SettingsInstance.svelte';
-	import TopNav from '$lib/components/navigation/TopNav.svelte';
-	import SettingsGroups from '$lib/components/settings/SettingsGroups.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { IconId, UserFeed } from '$lib/types';
+	import SettingsGeneral from '#lib/components/settings/SettingsGeneral.svelte';
+	import SettingsReferral from '#lib/components/settings/SettingsReferral.svelte';
+	import SettingsFeeds from '#lib/components/settings/SettingsFeeds.svelte';
+	import SettingsAlgorithms from '#lib/components/settings/SettingsAlgorithms.svelte';
+	import SettingsPrivacy from '#lib/components/settings/SettingsPrivacy.svelte';
+	import SettingsNotifications from '#lib/components/settings/SettingsNotifications.svelte';
+	import SettingsMedia from '#lib/components/settings/SettingsMedia.svelte';
+	import SettingsIcons from '#lib/components/settings/SettingsIcons.svelte';
+	import SettingsEmojis from '#lib/components/settings/SettingsEmojis.svelte';
+	import SettingsInstance from '#lib/components/settings/SettingsInstance.svelte';
+	import TopNav from '#lib/components/navigation/TopNav.svelte';
+	import SettingsGroups from '#lib/components/settings/SettingsGroups.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { IconId, UserFeed } from '#lib/types/index.ts';
 	import { page } from '$app/state';
-	import '$lib/styles/settings.css';
+	import '#lib/styles/settings.css';
 
 	let { data, form } = $props();
 	let activeTab = $state(page.url.searchParams.get('tab') || 'general');
@@ -99,9 +99,10 @@
 	<TopNav title="Paramètres" />
 
 	<div
-		class="tabs-nav-wrapper"
-		class:can-scroll-left={canScrollLeft}
-		class:can-scroll-right={canScrollRight}
+		class={[
+			'tabs-nav-wrapper',
+			{ 'can-scroll-left': canScrollLeft, 'can-scroll-right': canScrollRight }
+		]}
 	>
 		<nav
 			class="tabs-nav"
@@ -112,8 +113,7 @@
 			{#each tabs as tab (tab.id)}
 				<button
 					type="button"
-					class="tab-btn"
-					class:active={activeTab === tab.id}
+					class={['tab-btn', { active: activeTab === tab.id }]}
 					aria-current={activeTab === tab.id ? 'page' : undefined}
 					onclick={() => selectTab(tab.id)}
 				>

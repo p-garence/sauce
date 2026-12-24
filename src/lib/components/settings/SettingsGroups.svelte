@@ -8,7 +8,7 @@
     - Intégrer le formulaire de création
 -->
 <script lang="ts">
-	import type { UserGroup } from '$lib/types';
+	import type { UserGroup } from '#lib/types/index.ts';
 	import GroupCreateCard from './groups/GroupCreateCard.svelte';
 	import GroupItemCard from './groups/GroupItemCard.svelte';
 

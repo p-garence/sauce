@@ -5,13 +5,13 @@
 
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
-import { assertAdmin } from '$lib/server/admin';
-import { getAllBackupConfigs } from '$lib/server/backup';
+import { assertAdmin } from '#lib/server/admin.ts';
+import { getAllBackupConfigs } from '#lib/server/backup/index.ts';
 import {
 	checkRemoteUpdate,
 	getUpdaterConfigStatus,
 	triggerInstanceUpdate
-} from '$lib/server/updates';
+} from '#lib/server/updates.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);

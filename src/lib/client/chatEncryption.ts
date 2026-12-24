@@ -4,7 +4,7 @@
  * et gestion locale des clés de déchiffrement dans localStorage.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 const STORAGE_PREFIX = 'secret_chat_key_';
 
@@ -76,6 +76,7 @@ export function getDeleteChatConfirmMessage(isEncrypted: boolean): string {
 	if (!isEncrypted) {
 		return 'Voulez-vous vraiment effacer cette conversation de votre côté ?';
 	}
+
 	return (
 		'Voulez-vous vraiment supprimer cette discussion chiffrée de votre côté ?\n\n' +
 		'• La clé de déchiffrement sera également supprimée de votre appareil.\n' +

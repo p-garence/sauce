@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '#lib/auth-client.ts';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import '$lib/styles/auth.css';
+	import '#lib/styles/auth.css';
 
 	let { form } = $props();
 
@@ -69,14 +69,14 @@
 			} else if (res?.data) {
 				const loggedUser = res.data.user as { isBanned?: boolean } | undefined;
 				if (loggedUser?.isBanned) {
-					await goto(resolve('/banned'), { replaceState: true, invalidateAll: true });
+					await goto(resolve('banned'), { replace: true, invalidateAll: true });
 				} else {
 					const rawRedirect = page.url.searchParams.get('redirectTo')?.trim() || '';
 					if (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
 						// eslint-disable-next-line svelte/no-navigation-without-resolve
-						await goto(rawRedirect, { replaceState: true, invalidateAll: true });
+						await goto(rawRedirect, { replace: true, invalidateAll: true });
 					} else {
-						await goto(resolve('/flux'), { replaceState: true, invalidateAll: true });
+						await goto(resolve('flux'), { replace: true, invalidateAll: true });
 					}
 				}
 			} else {
@@ -127,7 +127,7 @@
 				<p>{instanceDescription}</p>
 			{/if}
 			{#if hasInstanceRules}
-				<a href={resolve('/regles')} class="rules-btn">Règles de l'instance</a>
+				<a href={resolve('regles')} class="rules-btn">Règles de l'instance</a>
 			{/if}
 		</header>
 	{/if}
@@ -137,7 +137,7 @@
 			<div class="tabs">
 				<button
 					type="button"
-					class:active={mode === 'login'}
+					class={{ active: mode === 'login' }}
 					onclick={() => {
 						mode = 'login';
 						error = '';
@@ -147,7 +147,7 @@
 				</button>
 				<button
 					type="button"
-					class:active={mode === 'register'}
+					class={{ active: mode === 'register' }}
 					onclick={() => {
 						mode = 'register';
 						error = '';
@@ -251,7 +251,7 @@
 				action="?/registerWithKey"
 				class="auth-form"
 				novalidate
-				use:enhance={() => {
+				{@attach enhance(() => {
 					loading = true;
 					return async ({ update }) => {
 						try {
@@ -261,7 +261,7 @@
 							loading = false;
 						}
 					};
-				}}
+				})}
 			>
 				<h2>Rejoindre le réseau</h2>
 
@@ -315,7 +315,7 @@
 	{#if isPublicInstance}
 		<div class="public-access-card">
 			<p>Découvrir les publications publiques sans compte</p>
-			<a href={resolve('/public')} class="btn-public-access">Voir la partie publique</a>
+			<a href={resolve('public')} class="btn-public-access">Voir la partie publique</a>
 		</div>
 	{/if}
 </main>

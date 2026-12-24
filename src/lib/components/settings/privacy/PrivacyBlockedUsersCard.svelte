@@ -7,10 +7,10 @@
     - Déclencher le déblocage via le formulaire sécurisé SvelteKit
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	type BlockedUserItem = {
 		id: string;
@@ -64,13 +64,13 @@
 						<form
 							method="POST"
 							action="?/unblockUser"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								unblockingId = blocked.id;
 								return async ({ update }) => {
 									unblockingId = null;
 									await update();
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="targetUserId" value={blocked.id} />
 							<button type="submit" class="btn-unblock" disabled={unblockingId === blocked.id}>

@@ -4,21 +4,28 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db, client } from '$lib/server/db';
-import { user, posts, comments, instances, stories, messages } from '$lib/server/db/schema';
+import { db, client } from '#lib/server/db/index.ts';
+import {
+	user,
+	posts,
+	comments,
+	instances,
+	stories,
+	messages
+} from '#lib/server/db/schema/index.ts';
 import { eq, or, sql, count, lt, and, type SQL } from 'drizzle-orm';
-import { deleteMediaFiles } from '$lib/server/media';
-import { canSeePost } from '$lib/server/posts';
-import { canSeeStory } from '$lib/server/stories';
-import { auth } from '$lib/server/auth';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { deleteMediaFiles } from '#lib/server/media/index.ts';
+import { canSeePost } from '#lib/server/posts/index.ts';
+import { canSeeStory } from '#lib/server/stories/index.ts';
+import { auth } from '#lib/server/auth.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import {
 	notifyRecoAuthorUnlisted,
 	purgeUserFromAllRecoServers,
 	syncUserPublicPostsToReco
-} from '$lib/server/reco';
-import type { CursorData } from '$lib/server/cursor';
-import type { CarouselItem } from '$lib/types';
+} from '#lib/server/reco/index.ts';
+import type { CursorData } from '#lib/server/cursor.ts';
+import type { CarouselItem } from '#lib/types/index.ts';
 
 export const SYSTEM_USER_ID = 'server-system-user';
 export const SYSTEM_USER_USERNAME = 'serveur';
@@ -422,7 +429,7 @@ export async function getAdminStories(options?: {
  * Delete a post by admin and clean up associated media on disk.
  */
 export async function deletePostByAdmin(adminUserId: string, postId: string) {
-	const { deletePostById } = await import('$lib/server/posts/interactions');
+	const { deletePostById } = await import('#lib/server/posts/interactions.ts');
 	const res = await deletePostById({
 		postId,
 		actorId: adminUserId,

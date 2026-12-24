@@ -14,11 +14,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { untrack, tick } from 'svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import LoadMoreFooter from '$lib/components/ui/LoadMoreFooter.svelte';
-	import type { MenuAction } from '$lib/types';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import LoadMoreFooter from '#lib/components/ui/LoadMoreFooter.svelte';
+	import type { MenuAction } from '#lib/types/index.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	export interface AdminPostAuthor {
 		id?: string;
@@ -72,7 +72,7 @@
 			list.push({
 				label: 'Voir la publication',
 				onClick: () => {
-					window.open(resolve(`/post/${post.id}`), '_blank');
+					window.open(resolve(`post/${post.id}`), '_blank');
 				}
 			});
 		}
@@ -114,6 +114,7 @@
 		postsList.filter((p) => {
 			const query = postSearch.toLowerCase().trim();
 			if (!query) return true;
+
 			return (
 				(p.content && p.content.toLowerCase().includes(query)) ||
 				(p.author?.username && p.author.username.toLowerCase().includes(query)) ||
@@ -127,11 +128,11 @@
 	<form
 		method="POST"
 		action="?/deletePost"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			return async ({ update }) => {
 				await update();
 			};
-		}}
+		})}
 		bind:this={hiddenActionForm}
 		class="hidden-form"
 	>

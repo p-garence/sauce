@@ -11,9 +11,9 @@
 	 */
 
 	import { resolve } from '$app/paths';
-	import type { EmojiItem } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Emoji from '$lib/components/ui/Emoji.svelte';
+	import type { EmojiItem } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Emoji from '#lib/components/ui/Emoji.svelte';
 
 	interface Props {
 		/** Liste des emojis favoris de l'utilisateur */
@@ -64,7 +64,7 @@
 		</div>
 
 		<a
-			href={resolve('/parametres?tab=emojis')}
+			href={resolve('parametres?tab=emojis')}
 			class="add-favorites-btn"
 			title="Gérer mes émojis favoris"
 			onclick={(e) => e.stopPropagation()}
@@ -73,7 +73,7 @@
 		</a>
 	{:else}
 		<a
-			href={resolve('/parametres?tab=emojis')}
+			href={resolve('parametres?tab=emojis')}
 			class="configure-link"
 			onclick={(e) => e.stopPropagation()}
 			title="Ajouter des emojis favoris dans les paramètres"

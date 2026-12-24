@@ -10,8 +10,8 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { IconId } from '$lib/icons/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
 
 	const GROUP_ICON_OPTIONS: { id: IconId | ''; label: string }[] = [
 		{ id: '', label: 'Aucune' },
@@ -49,7 +49,7 @@
 	<form
 		method="POST"
 		action="?/createGroup"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSubmitting = true;
 			errorMessage = '';
 			return async ({ result, update }) => {
@@ -61,7 +61,7 @@
 				}
 				await update({ reset: false });
 			};
-		}}
+		})}
 	>
 		<input type="hidden" name="icon" value={selectedIcon} />
 
@@ -94,8 +94,7 @@
 				{#each GROUP_ICON_OPTIONS as opt (opt.id)}
 					<button
 						type="button"
-						class="icon-option-btn"
-						class:active={selectedIcon === opt.id}
+						class={['icon-option-btn', { active: selectedIcon === opt.id }]}
 						onclick={() => (selectedIcon = opt.id)}
 						title={opt.label}
 					>

@@ -9,9 +9,9 @@
     - Gérer la sélection et déclencher la mise à jour des favoris
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import type { EmojiItem } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import type { EmojiItem } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant EmojiFavoritesCard
@@ -163,11 +163,10 @@
 
 					<div class="picker-grid">
 						{#each col.emojis as emoji (col.id + '_' + emoji.id)}
-							{@const isCurrentFav = userFavoriteEmojiIds.includes(emoji.id)}
+							{const isCurrentFav = $derived(userFavoriteEmojiIds.includes(emoji.id))}
 							<button
 								type="button"
-								class="picker-item-btn"
-								class:is-already-fav={isCurrentFav}
+								class={['picker-item-btn', { 'is-already-fav': isCurrentFav }]}
 								title={isCurrentFav ? 'Actuellement en favori' : 'Choisir cet émoji'}
 								onclick={() => handleSelectEmoji(emoji.id)}
 							>

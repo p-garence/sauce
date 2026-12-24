@@ -11,9 +11,9 @@
 	 */
 
 	import { resolve } from '$app/paths';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import type { EmojiItem, EmojiSet, IconSet } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import type { EmojiItem, EmojiSet, IconSet } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Indique si la modale est actuellement ouverte */
@@ -46,8 +46,7 @@
 	<div class="modal-tabs">
 		<button
 			type="button"
-			class="modal-tab"
-			class:active={activeTab === 'icons'}
+			class={['modal-tab', { active: activeTab === 'icons' }]}
 			onclick={() => (activeTab = 'icons')}
 		>
 			<Icon name="status.palette" size={16} />
@@ -55,8 +54,7 @@
 		</button>
 		<button
 			type="button"
-			class="modal-tab"
-			class:active={activeTab === 'emojis'}
+			class={['modal-tab', { active: activeTab === 'emojis' }]}
 			onclick={() => (activeTab = 'emojis')}
 		>
 			<Icon name="status.tag" size={16} />
@@ -69,12 +67,13 @@
 			{#if userOwnedIconSets.length === 0}
 				<div class="empty-packs-notice">
 					<p>Vous n'avez pas encore créé de pack d'icônes.</p>
-					<a href={resolve('/parametres?tab=icons')} class="link-settings">Gérer mes icônes</a>
+
+					<a href={resolve('parametres?tab=icons')} class="link-settings">Gérer mes icônes</a>
 				</div>
 			{:else}
 				<div class="packs-picker-list">
 					{#each userOwnedIconSets as set (set.id)}
-						{@const iconsCount = Object.keys(set.icons || {}).length}
+						{const iconsCount = $derived(Object.keys(set.icons || {}).length)}
 						<div class="picker-item-card">
 							<div class="picker-item-info">
 								<strong class="picker-item-name">{set.name}</strong>
@@ -98,12 +97,13 @@
 		{:else if userOwnedEmojiSets.length === 0}
 			<div class="empty-packs-notice">
 				<p>Vous n'avez pas encore créé de collection d'emojis.</p>
-				<a href={resolve('/parametres?tab=emojis')} class="link-settings">Gérer mes emojis</a>
+
+				<a href={resolve('parametres?tab=emojis')} class="link-settings">Gérer mes emojis</a>
 			</div>
 		{:else}
 			<div class="packs-picker-list">
 				{#each userOwnedEmojiSets as set (set.id)}
-					{@const emList = (set.emojis as EmojiItem[]) || []}
+					{const emList = $derived((set.emojis as EmojiItem[]) || [])}
 					<div class="picker-item-card">
 						<div class="picker-item-info">
 							<strong class="picker-item-name">{set.name}</strong>

@@ -14,16 +14,16 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
-	import type { CommentData, MenuAction, EmojiItem } from '$lib/types';
-	import RichContent from '$lib/components/ui/RichContent.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import { formatFullDate } from '$lib/dates';
-	import { apiToggleCommentLike, apiDeleteComment, apiUpdateComment } from '$lib/client/api';
+	import type { CommentData, MenuAction, EmojiItem } from '#lib/types/index.ts';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { apiToggleCommentLike, apiDeleteComment, apiUpdateComment } from '#lib/client/api.ts';
 
 	interface Props {
 		/** Données du commentaire (bindable) */
@@ -177,22 +177,21 @@
 	}
 </script>
 
-<div class="comment-row" class:reply={isReply} class:deleting={isDeleting}>
+<div class={['comment-row', { reply: isReply, deleting: isDeleting }]}>
 	{#if isDeleted}
-		<div class="avatar disabled" class:small={isReply} aria-hidden="true">
+		<div class={['avatar disabled', { small: isReply }]} aria-hidden="true">
 			<div class="avatar-placeholder deleted">?</div>
 		</div>
 	{:else if isPrivate}
-		<div class="avatar disabled" class:small={isReply} aria-hidden="true">
+		<div class={['avatar disabled', { small: isReply }]} aria-hidden="true">
 			<div class="avatar-placeholder deleted">
 				<Icon name="status.lock" size={isReply ? 12 : 14} />
 			</div>
 		</div>
 	{:else}
 		<a
-			href={resolve(`/profil/${comment.author?.username || ''}`)}
-			class="avatar"
-			class:small={isReply}
+			href={resolve(`profil/${comment.author?.username || ''}`)}
+			class={['avatar', { small: isReply }]}
 		>
 			<Avatar
 				src={comment.author?.image}
@@ -211,7 +210,7 @@
 			{:else if isPrivate}
 				<span class="author-deleted"><em>Profil privé</em></span>
 			{:else}
-				<a href={resolve(`/profil/${comment.author?.username || ''}`)} class="author-link">
+				<a href={resolve(`profil/${comment.author?.username || ''}`)} class="author-link">
 					<strong>{comment.author?.name || comment.author?.username}</strong>
 				</a>
 			{/if}
@@ -254,6 +253,7 @@
 						<button type="button" class="btn-cancel-edit" onclick={cancelEdit} disabled={isSaving}>
 							Annuler
 						</button>
+
 						<button
 							type="button"
 							class="btn-save-edit"

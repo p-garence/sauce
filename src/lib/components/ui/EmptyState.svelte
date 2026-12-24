@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { IconId } from '$lib/icons/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
 
 	let {
 		icon,
@@ -27,7 +27,7 @@
 	} = $props();
 </script>
 
-<div class="empty-state {className}" class:compact>
+<div class={['empty-state', className, { compact }]}>
 	{#if icon}
 		<span class="empty-icon" aria-hidden="true">
 			<Icon name={icon} size={iconSize} />

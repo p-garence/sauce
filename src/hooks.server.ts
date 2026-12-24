@@ -1,15 +1,16 @@
+import type { Handle } from '@sveltejs/kit/hooks';
+
 // src/hooks.server.ts
-import type { Handle } from '@sveltejs/kit';
-import { building } from '$app/environment';
-import { auth } from '$lib/server/auth';
+import { building } from '$app/env';
+import { auth } from '#lib/server/auth.ts';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
-import { cleanupExpiredStories } from '$lib/server/stories';
-import { ensureOptimizationIndexes } from '$lib/server/db/indexes';
-import { ensureSystemUser } from '$lib/server/admin';
-import { initBackupScheduler } from '$lib/server/backup';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { startOutboxWorker } from '$lib/server/federation';
+import { cleanupExpiredStories } from '#lib/server/stories/index.ts';
+import { ensureOptimizationIndexes } from '#lib/server/db/indexes.ts';
+import { ensureSystemUser } from '#lib/server/admin.ts';
+import { initBackupScheduler } from '#lib/server/backup/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { startOutboxWorker } from '#lib/server/federation/index.ts';
 
 let lastStoryCleanup = 0;
 let hasInitBackupScheduler = false;

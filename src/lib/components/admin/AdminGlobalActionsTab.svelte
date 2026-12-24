@@ -61,7 +61,7 @@
 			<form
 				method="POST"
 				action="?/generateUsers"
-				use:enhance
+				{@attach enhance()}
 				onsubmit={(e) => {
 					if (!confirm('Générer 30 utilisateurs de test aléatoires ?')) e.preventDefault();
 				}}
@@ -80,7 +80,7 @@
 			<form
 				method="POST"
 				action="?/generatePosts"
-				use:enhance
+				{@attach enhance()}
 				onsubmit={(e) => {
 					if (!confirm('Générer 30 publications de test aléatoires ?')) e.preventDefault();
 				}}
@@ -98,7 +98,7 @@
 			<form
 				method="POST"
 				action="?/generateKeys"
-				use:enhance
+				{@attach enhance()}
 				onsubmit={(e) => {
 					if (!confirm('Générer 10 clés d’invitation administrateur ?')) e.preventDefault();
 				}}

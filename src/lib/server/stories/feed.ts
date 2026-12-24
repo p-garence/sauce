@@ -3,7 +3,7 @@
  * @description Récupération et structuration des flux de stories (flux global, par story, par utilisateur).
  */
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	stories,
 	storyViews,
@@ -12,11 +12,11 @@ import {
 	userGroups,
 	userGroupMembers,
 	follows
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, gt, desc, inArray, type SQL } from 'drizzle-orm';
-import type { StoryBundle, StoryItem } from '$lib/types';
-import { canSeeStorySql } from '$lib/server/permissions';
-import { getAuthorAffinityScores } from '$lib/server/reco';
+import type { StoryBundle, StoryItem } from '#lib/types/index.ts';
+import { canSeeStorySql } from '#lib/server/permissions/index.ts';
+import { getAuthorAffinityScores } from '#lib/server/reco/index.ts';
 
 /**
  * Trie de manière pure une liste de `StoryBundle` selon les règles produit :

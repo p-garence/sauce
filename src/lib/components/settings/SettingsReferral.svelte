@@ -9,9 +9,9 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
-	import type { InviteKey, FormResult } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
+	import type { InviteKey, FormResult } from '#lib/types/index.ts';
 
 	let {
 		keys,
@@ -57,13 +57,13 @@
 	<form
 		method="POST"
 		action="?/generateKey"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			loading = true;
 			return async ({ update }) => {
 				await update();
 				loading = false;
 			};
-		}}
+		})}
 	>
 		<div class="button-wrapper">
 			<SettingsButton type="submit" disabled={loading || keys.length >= maxInvites}>
@@ -83,7 +83,7 @@
 					aria-label="Copier la clé de parrainage {k.key}"
 				>
 					<span class="key-code">{k.key}</span>
-					<span class="copy-badge" class:copied={copiedKeyId === k.id}>
+					<span class={['copy-badge', { copied: copiedKeyId === k.id }]}>
 						{#if copiedKeyId === k.id}
 							<svg
 								viewBox="0 0 24 24"

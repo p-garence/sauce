@@ -4,7 +4,7 @@
  * et à leur promotion transparente vers un identifiant local après matérialisation en BDD.
  */
 
-import type { PostData } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
 import { globalPostState } from './postState.svelte';
 
 const EPHEMERAL_FEDERATED_PREFIX = 'fed:';

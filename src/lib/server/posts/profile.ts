@@ -4,14 +4,17 @@
  */
 
 import { and, sql, eq, lt, lte, gt, gte, or, desc, asc, type SQL } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { posts, postLikes, hiddenPosts, user, instances } from '$lib/server/db/schema';
-import type { PostData, PostSortMode } from '$lib/types';
+import { db } from '#lib/server/db/index.ts';
+import { posts, postLikes, hiddenPosts, user, instances } from '#lib/server/db/schema/index.ts';
+import type { PostData, PostSortMode } from '#lib/types/index.ts';
 import type { CursorData } from '../cursor';
-import { getTagsForPosts } from '$lib/server/tags';
-import { fetchRemoteInstanceFeed, mapFederatedPostToPostData } from '$lib/server/federation';
-import { isEphemeralFederatedPostId } from '$lib/server/federation/helpers';
-import { isValidUuid } from '$lib/utils/validation';
+import { getTagsForPosts } from '#lib/server/tags.ts';
+import {
+	fetchRemoteInstanceFeed,
+	mapFederatedPostToPostData
+} from '#lib/server/federation/index.ts';
+import { isEphemeralFederatedPostId } from '#lib/server/federation/helpers.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import { canSeePost, notHidden, formatPosts } from './helpers';
 import { queryPosts } from './feed';
 import type { DbPostRow } from './types';

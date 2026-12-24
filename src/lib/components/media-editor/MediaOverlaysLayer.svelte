@@ -9,7 +9,7 @@
     - Notifier l'historique lors de la fin d'un déplacement
 -->
 <script lang="ts">
-	import RichContent from '$lib/components/ui/RichContent.svelte';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import type { TextItem, ImageOverlayItem } from './types';
 	import { clampTextPosition } from './editor-math';
 
@@ -208,18 +208,22 @@
 
 <!-- Calques d'images incrustées -->
 {#each images as item (item.id)}
-	{@const isSelected = activeImageId === item.id}
-	{@const pxX = item.relX * cropW}
-	{@const pxY = item.relY * cropW}
-	{@const targetW = Math.round(item.relScale * cropW)}
-	{@const targetH = Math.round(targetW / (item.aspectRatio || 1))}
+	{const isSelected = $derived(activeImageId === item.id)}
+	{const pxX = $derived(item.relX * cropW)}
+	{const pxY = $derived(item.relY * cropW)}
+	{const targetW = $derived(Math.round(item.relScale * cropW))}
+	{const targetH = $derived(Math.round(targetW / (item.aspectRatio || 1)))}
 	<div
-		class="image-overlay-element"
-		class:selected={isSelected}
-		class:dragging={isDraggingImage && activeImageId === item.id}
-		class:shape-circle={item.shape === 'circle'}
-		class:shape-rounded={item.shape === 'rounded'}
-		class:shape-square={item.shape === 'square'}
+		class={[
+			'image-overlay-element',
+			{
+				selected: isSelected,
+				dragging: isDraggingImage && activeImageId === item.id,
+				'shape-circle': item.shape === 'circle',
+				'shape-rounded': item.shape === 'rounded',
+				'shape-square': item.shape === 'square'
+			}
+		]}
 		style="
 			left: calc(50% + {pxX}px);
 			top: calc(50% + {pxY}px);
@@ -247,16 +251,20 @@
 
 <!-- Calques de texte superposés -->
 {#each texts as item (item.id)}
-	{@const isSelected = activeTextId === item.id}
-	{@const pxX = item.relX * cropW}
-	{@const pxY = item.relY * cropW}
-	{@const pxSize = Math.max(6, Math.round(item.relFontSize * cropW))}
-	{@const pxWidth = Math.min(Math.round(cropW * 0.75), Math.round(item.relWidth * cropW))}
+	{const isSelected = $derived(activeTextId === item.id)}
+	{const pxX = $derived(item.relX * cropW)}
+	{const pxY = $derived(item.relY * cropW)}
+	{const pxSize = $derived(Math.max(6, Math.round(item.relFontSize * cropW)))}
+	{const pxWidth = $derived(Math.min(Math.round(cropW * 0.75), Math.round(item.relWidth * cropW)))}
 	<div
-		class="text-element"
-		class:selected={isSelected}
-		class:dragging={isDraggingText && activeTextId === item.id}
-		class:has-bg={item.hasBackground}
+		class={[
+			'text-element',
+			{
+				selected: isSelected,
+				dragging: isDraggingText && activeTextId === item.id,
+				'has-bg': item.hasBackground
+			}
+		]}
 		style="
 			left: calc(50% + {pxX}px);
 			top: calc(50% + {pxY}px);

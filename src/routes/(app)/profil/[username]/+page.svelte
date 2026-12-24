@@ -9,18 +9,18 @@
 	 * - Gérer la visionneuse de stories (StoryViewerModal)
 	 */
 	import { resolve } from '$app/paths';
-	import PostGrid from '$lib/components/post/PostGrid.svelte';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import SortSelect from '$lib/components/ui/SortSelect.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { useFeed } from '$lib/client/useFeed.svelte';
+	import PostGrid from '#lib/components/post/PostGrid.svelte';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import SortSelect from '#lib/components/ui/SortSelect.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { useFeed } from '#lib/client/useFeed.svelte.ts';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { page } from '$app/state';
-	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
-	import ProfileHeader from '$lib/components/profile/ProfileHeader.svelte';
-	import ProfileNavTabs from '$lib/components/profile/ProfileNavTabs.svelte';
-	import type { StoryBundle, StoryItem } from '$lib/types';
+	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
+	import ProfileHeader from '#lib/components/profile/ProfileHeader.svelte';
+	import ProfileNavTabs from '#lib/components/profile/ProfileNavTabs.svelte';
+	import type { StoryBundle, StoryItem } from '#lib/types/index.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -64,13 +64,13 @@
 	async function handleSortChange() {
 		const activeFeed = currentTab === 'posts' ? postsFeed : likesFeed;
 
-		const params = new SvelteURLSearchParams(page.url.searchParams);
+		const params = new SvelteURLSearchParams(page.url.searchParams.toString());
 		params.set('sort', activeFeed.sortMode);
 
 		// @ts-expect-error no way to implement this with good types
 		const newPath = resolve(`${page.url.pathname}?${params.toString()}`);
 
-		goto(newPath, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(newPath, { replace: true, reset: false });
 
 		try {
 			const type = currentTab === 'posts' ? 'posts' : 'likes';
@@ -153,15 +153,17 @@
 				<Icon name="status.lock" size={28} />
 			</div>
 			<h2>Ce profil est privé</h2>
+
 			<p>Connectez-vous pour consulter ce compte ou demander à vous abonner.</p>
-			<a href={resolve('/login')} class="btn-login-gate">Se connecter</a>
+
+			<a href={resolve('login')} class="btn-login-gate">Se connecter</a>
 		</section>
 	{:else}
 		{#if data.profile.movedToHandle}
 			<div class="migrated-account-banner" role="status">
 				<span>
 					Ce compte a déménagé vers
-					<a href={resolve(`/profil/${encodeURIComponent(data.profile.movedToHandle)}`)}>
+					<a href={resolve(`profil/${encodeURIComponent(data.profile.movedToHandle)}`)}>
 						@{data.profile.movedToHandle}
 					</a>.
 				</span>

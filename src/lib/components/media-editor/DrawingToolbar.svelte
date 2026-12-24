@@ -4,8 +4,8 @@
   @description Barre d'outils de dessin à main levée (couleur, épaisseur, annulation) dans l'éditeur média.
 -->
 <script lang="ts">
-	import { EDITOR_COLORS } from '$lib/constants';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import { EDITOR_COLORS } from '#lib/constants.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		brushColor: string;
@@ -68,8 +68,7 @@
 						{#each EDITOR_COLORS as color (color)}
 							<button
 								type="button"
-								class="palette-dot"
-								class:selected={brushColor === color}
+								class={['palette-dot', { selected: brushColor === color }]}
 								style="background-color: {color};"
 								onclick={() => {
 									onColorChange(color);

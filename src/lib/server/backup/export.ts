@@ -10,8 +10,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
-import { env } from '$env/dynamic/private';
-import { UPLOAD_DIR } from '$lib/server/media/config';
+import { DATABASE_URL, ORIGIN } from '$app/env/private';
+import { UPLOAD_DIR } from '#lib/server/media/config.ts';
 
 const execAsync = promisify(exec);
 
@@ -60,7 +60,7 @@ export async function calculateFileSha256(filePath: string): Promise<string> {
 export async function dumpDatabase(
 	targetPath: string
 ): Promise<{ sizeBytes: number; sha256: string }> {
-	const dbUrl = env.DATABASE_URL || 'postgres://root:mysecretpassword@localhost:5432/social';
+	const dbUrl = DATABASE_URL || 'postgres://root:mysecretpassword@localhost:5432/social';
 	let dumpSuccess = false;
 	let lastError: unknown = null;
 
@@ -149,9 +149,7 @@ export async function createBackupArchive(): Promise<BackupArchiveResult> {
 		const manifest: BackupManifest = {
 			version: '1.0',
 			createdAt: new Date().toISOString(),
-			instance: {
-				url: env.ORIGIN || 'http://localhost:4539'
-			},
+			instance: { url: ORIGIN || 'http://localhost:4539' },
 			stats: {
 				databaseSizeBytes: dbSizeBytes,
 				uploadsCount: uploadsStats.count,

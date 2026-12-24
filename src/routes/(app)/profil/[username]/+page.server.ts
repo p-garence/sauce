@@ -1,24 +1,24 @@
 import { error } from '@sveltejs/kit';
-import { getLikedPosts, getProfilePosts } from '$lib/server/posts';
+import { getLikedPosts, getProfilePosts } from '#lib/server/posts/index.ts';
 import {
 	checkFollowStatus,
 	getMutualFollowsCount,
 	getPendingFollowCount
-} from '$lib/server/follows';
-import { encodeCursor } from '$lib/server/cursor';
-import { getUserStoryBundle } from '$lib/server/stories';
+} from '#lib/server/follows.ts';
+import { encodeCursor } from '#lib/server/cursor.ts';
+import { getUserStoryBundle } from '#lib/server/stories/index.ts';
 import {
 	isBlockedBidirectional,
 	isUserProfilePublic,
 	sanitizeUserForViewer
-} from '$lib/server/permissions';
-import { ensureSystemUser } from '$lib/server/admin';
-import { findOrResolveUserByUsername } from '$lib/server/federation';
+} from '#lib/server/permissions/index.ts';
+import { ensureSystemUser } from '#lib/server/admin.ts';
+import { findOrResolveUserByUsername } from '#lib/server/federation/index.ts';
 import type { PageServerLoad } from './$types';
-import type { PostData } from '$lib/types';
-import type { CursorData } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import type { PostSortMode } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
+import type { CursorData } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import type { PostSortMode } from '#lib/types/index.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	// 1. On récupère la session depuis le layout (peut être null pour un visiteur anonyme)

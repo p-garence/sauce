@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		/** Identifiant UUID local de la publication publique (si barre sur un post) */
@@ -119,7 +119,7 @@
 	}
 </script>
 
-<div class="open-remote-bar" class:profile-variant={variant === 'profile'}>
+<div class={['open-remote-bar', { 'profile-variant': variant === 'profile' }]}>
 	{#if savedOrigin && savedHost && !isEditing}
 		<div class="saved-row">
 			<button

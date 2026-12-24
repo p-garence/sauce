@@ -9,11 +9,11 @@
     - Proposer les boutons d'édition (visibilité/archivage) et de suppression
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaStoryItem } from '$lib/types';
-	import type { UserGroup } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import type { UserMediaStoryItem } from '#lib/types/index.ts';
+	import type { UserGroup } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant StoriesMediaCard
@@ -92,24 +92,21 @@
 		<div class="stories-tabs">
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={storyFilter === 'all'}
+				class={['filter-chip', { active: storyFilter === 'all' }]}
 				onclick={() => (storyFilter = 'all')}
 			>
 				Toutes ({stories.length})
 			</button>
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={storyFilter === 'archived'}
+				class={['filter-chip', { active: storyFilter === 'archived' }]}
 				onclick={() => (storyFilter = 'archived')}
 			>
 				Archivées ({stories.filter((s) => s.isExpired && s.isArchived).length})
 			</button>
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={storyFilter === 'active'}
+				class={['filter-chip', { active: storyFilter === 'active' }]}
 				onclick={() => (storyFilter = 'active')}
 			>
 				En cours ({stories.filter((s) => !s.isExpired).length})

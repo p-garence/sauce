@@ -9,7 +9,7 @@ import type { RequestHandler } from './$types';
 import {
 	getLocalPublicFederationFeed,
 	verifyIncomingSignedGetRequest
-} from '$lib/server/federation';
+} from '#lib/server/federation/index.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const rawLimit = Number(url.searchParams.get('limit') ?? '20');

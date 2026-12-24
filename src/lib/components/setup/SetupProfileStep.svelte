@@ -9,7 +9,7 @@
     - Déclenchement du passage à l'étape suivante via le callback onNext
 -->
 <script lang="ts">
-	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
+	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
 
 	/**
 	 * Propriétés du composant SetupProfileStep

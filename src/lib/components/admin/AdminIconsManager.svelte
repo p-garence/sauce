@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { InstanceSettingsData } from '$lib/types';
+	import type { InstanceSettingsData } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Configuration actuelle des paramètres de l'instance */

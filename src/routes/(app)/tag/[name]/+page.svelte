@@ -3,9 +3,9 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { SvelteURLSearchParams, SvelteDate } from 'svelte/reactivity';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import PostGrid from '$lib/components/post/PostGrid.svelte';
-	import type { PostData, PostSortMode, SerializedPost } from '$lib/types';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import PostGrid from '#lib/components/post/PostGrid.svelte';
+	import type { PostData, PostSortMode, SerializedPost } from '#lib/types/index.ts';
 
 	let { data } = $props();
 
@@ -29,11 +29,11 @@
 		if (sortMode === newSort && posts.length > 0) return;
 		sortMode = newSort;
 
-		const params = new SvelteURLSearchParams(page.url.searchParams);
+		const params = new SvelteURLSearchParams(page.url.searchParams.toString());
 		params.set('sort', newSort);
 		// @ts-expect-error path resolution with query
 		const newPath = resolve(`${page.url.pathname}?${params.toString()}`);
-		goto(newPath, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(newPath, { replace: true, reset: false });
 
 		try {
 			isLoadingMore = true;

@@ -11,7 +11,7 @@ import {
 	deleteAssetPack,
 	getAssetPackById,
 	updateAssetPack
-} from '$lib/server/assetPacks';
+} from '#lib/server/assetPacks/index.ts';
 
 export const GET: RequestHandler = async ({ locals, params }) => {
 	if (!locals.user) {

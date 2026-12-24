@@ -1,11 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getUserByUsername } from '$lib/server/users';
-import { checkFollowStatus, getFollowing } from '$lib/server/follows';
+import { getUserByUsername } from '#lib/server/users.ts';
+import { checkFollowStatus, getFollowing } from '#lib/server/follows.ts';
 import {
 	isBlockedBidirectional,
 	isUserProfilePublic,
 	sanitizeUserForViewer
-} from '$lib/server/permissions';
+} from '#lib/server/permissions/index.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {

@@ -1,19 +1,9 @@
-<!--
-  @component ChatFilesMediaCard
-  @domain settings/media
-  @description Carte de gestion des fichiers partagés dans la messagerie avec filtrage par type et suppression.
-  @responsibilities
-    - Filtrer les fichiers de messagerie par catégorie (tous, photos, vidéos, fichiers, vocaux)
-    - Trier par date d'envoi ou taille
-    - Permettre le téléchargement ou l'accès direct au salon de discussion
-    - Proposer la suppression définitive des pièces jointes
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaMessageItem } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import type { UserMediaMessageItem } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant ChatFilesMediaCard
@@ -63,6 +53,17 @@
 	const visibleChatFiles = $derived(filteredChatFiles.slice(0, chatFilesLimit));
 </script>
 
+<!--
+  @component ChatFilesMediaCard
+  @domain settings/media
+  @description Carte de gestion des fichiers partagés dans la messagerie avec filtrage par type et suppression.
+  @responsibilities
+    - Filtrer les fichiers de messagerie par catégorie (tous, photos, vidéos, fichiers, vocaux)
+    - Trier par date d'envoi ou taille
+    - Permettre le téléchargement ou l'accès direct au salon de discussion
+    - Proposer la suppression définitive des pièces jointes
+-->
+
 <SettingsCard
 	title="Fichiers de messagerie"
 	description="Consultez et gérez vos photos, vidéos et documents partagés dans vos conversations."
@@ -71,16 +72,15 @@
 		<div class="stories-tabs">
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={chatFileFilter === 'all'}
+				class={['filter-chip', { active: chatFileFilter === 'all' }]}
 				onclick={() => (chatFileFilter = 'all')}
 			>
 				Tous ({chatFiles.length})
 			</button>
+
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={chatFileFilter === 'image'}
+				class={['filter-chip', { active: chatFileFilter === 'image' }]}
 				onclick={() => (chatFileFilter = 'image')}
 			>
 				<Icon name="media.image" size={13} /> Photos ({chatFiles.filter(
@@ -89,8 +89,7 @@
 			</button>
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={chatFileFilter === 'video'}
+				class={['filter-chip', { active: chatFileFilter === 'video' }]}
 				onclick={() => (chatFileFilter = 'video')}
 			>
 				<Icon name="media.video" size={13} /> Vidéos ({chatFiles.filter(
@@ -99,8 +98,7 @@
 			</button>
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={chatFileFilter === 'file'}
+				class={['filter-chip', { active: chatFileFilter === 'file' }]}
 				onclick={() => (chatFileFilter = 'file')}
 			>
 				<Icon name="action.attachment" size={13} /> Fichiers ({chatFiles.filter(
@@ -109,8 +107,7 @@
 			</button>
 			<button
 				type="button"
-				class="filter-chip"
-				class:active={chatFileFilter === 'audio'}
+				class={['filter-chip', { active: chatFileFilter === 'audio' }]}
 				onclick={() => (chatFileFilter = 'audio')}
 			>
 				<Icon name="action.mic" size={13} /> Vocaux ({chatFiles.filter(
@@ -183,7 +180,7 @@
 							<Icon name="action.attachment" size={15} />
 						</a>
 						<a
-							href={resolve(`/chat/${file.chatId}`)}
+							href={resolve(`chat/${file.chatId}`)}
 							class="btn-chat-action btn-chat-goto"
 							title="Aller à la discussion"
 						>

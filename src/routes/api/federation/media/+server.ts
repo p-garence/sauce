@@ -5,7 +5,7 @@
  */
 
 import type { RequestHandler } from './$types';
-import { proxyFederatedMedia } from '$lib/server/federation';
+import { proxyFederatedMedia } from '#lib/server/federation/index.ts';
 
 export const GET: RequestHandler = async ({ request, url, locals }) => {
 	const domain = url.searchParams.get('domain');

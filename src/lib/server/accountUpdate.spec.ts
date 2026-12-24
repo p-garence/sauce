@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isValidUsername } from '$lib/utils/validation';
+import { isValidUsername } from '#lib/utils/validation.ts';
 
 describe('Account update validation', () => {
 	describe('Username validation', () => {

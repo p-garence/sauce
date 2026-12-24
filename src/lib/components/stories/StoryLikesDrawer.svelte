@@ -1,17 +1,8 @@
-<!--
-  @component StoryLikesDrawer
-  @domain stories
-  @description Tiroir modal affichant la liste des utilisateurs ayant aimé la story (accessible par l'auteur).
-  @responsibilities
-    - Afficher le nombre total de likes et l'état de chargement
-    - Lister les profils des utilisateurs (avatar, nom complet, pseudo) avec redirection au clic
-    - Gérer la fermeture au clic sur le backdrop ou la croix
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		isOpen: boolean;
@@ -34,6 +25,16 @@
 		onClose
 	}: Props = $props();
 </script>
+
+<!--
+  @component StoryLikesDrawer
+  @domain stories
+  @description Tiroir modal affichant la liste des utilisateurs ayant aimé la story (accessible par l'auteur).
+  @responsibilities
+    - Afficher le nombre total de likes et l'état de chargement
+    - Lister les profils des utilisateurs (avatar, nom complet, pseudo) avec redirection au clic
+    - Gérer la fermeture au clic sur le backdrop ou la croix
+-->
 
 {#if isOpen}
 	<div
@@ -67,7 +68,7 @@
 						{#each likes as u (u.id)}
 							<li class="drawer-user-row">
 								<a
-									href={resolve(`/profil/${u.username || ''}`)}
+									href={resolve(`profil/${u.username || ''}`)}
 									class="drawer-user-info"
 									onclick={onClose}
 								>

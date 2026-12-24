@@ -6,7 +6,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import Modal from '$lib/components/ui/Modal.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
 	import type { BackupConfigItem } from './types';
 
 	interface Props {
@@ -68,13 +68,13 @@
 	<form
 		method="POST"
 		action="?/saveConfig"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSaving = true;
 			return async ({ update }) => {
 				isSaving = false;
 				await update();
 			};
-		}}
+		})}
 		class="modal-form"
 	>
 		<input type="hidden" name="id" value={editingId} />

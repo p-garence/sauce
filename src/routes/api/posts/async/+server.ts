@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { enqueueAsyncPublish } from '$lib/server/publishJobs';
-import { parseTagsInput } from '$lib/utils/validation';
-import type { PostVisibility, PublishLayoutItem } from '$lib/types';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { enqueueAsyncPublish } from '#lib/server/publishJobs.ts';
+import { parseTagsInput } from '#lib/utils/validation.ts';
+import type { PostVisibility, PublishLayoutItem } from '#lib/types/index.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);

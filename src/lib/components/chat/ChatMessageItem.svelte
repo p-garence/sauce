@@ -11,18 +11,18 @@
 	 */
 
 	import { page } from '$app/state';
-	import { formatFullDate, formatDateISO } from '$lib/dates';
-	import { parseStoryReply, type StoryReplyData } from '$lib/stories';
-	import type { EmojiItem, MenuAction, ChatMessage } from '$lib/types';
-	import RichContent from '$lib/components/ui/RichContent.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import MessageReactionBar from '$lib/components/chat/MessageReactionBar.svelte';
-	import MessageReactionsModal from '$lib/components/chat/MessageReactionsModal.svelte';
-	import ChatMessageMedia from '$lib/components/chat/ChatMessageMedia.svelte';
-	import ChatStoryReplyPreview from '$lib/components/chat/ChatStoryReplyPreview.svelte';
-	import ChatMessageInlineEditor from '$lib/components/chat/ChatMessageInlineEditor.svelte';
-	import Emoji from '$lib/components/ui/Emoji.svelte';
+	import { formatFullDate, formatDateISO } from '#lib/dates.ts';
+	import { parseStoryReply, type StoryReplyData } from '#lib/stories.ts';
+	import type { EmojiItem, MenuAction, ChatMessage } from '#lib/types/index.ts';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import MessageReactionBar from '#lib/components/chat/MessageReactionBar.svelte';
+	import MessageReactionsModal from '#lib/components/chat/MessageReactionsModal.svelte';
+	import ChatMessageMedia from '#lib/components/chat/ChatMessageMedia.svelte';
+	import ChatStoryReplyPreview from '#lib/components/chat/ChatStoryReplyPreview.svelte';
+	import ChatMessageInlineEditor from '#lib/components/chat/ChatMessageInlineEditor.svelte';
+	import Emoji from '#lib/components/ui/Emoji.svelte';
 
 	interface Props {
 		/** Message affiché */
@@ -191,11 +191,14 @@
 
 <div
 	bind:this={messageElementRef}
-	class="message {isMe ? 'sent' : 'received'} {isMentioned && !isLocked
-		? 'mentioned'
-		: ''} {isDeleted ? 'deleted' : ''} {isEditing ? 'editing' : ''}"
-	class:has-reactions={totalReactionsCount > 0}
-	class:reaction-bar-active={showReactionBar}
+	class={[
+		'message',
+		isMe ? 'sent' : 'received',
+		isMentioned && !isLocked && 'mentioned',
+		isDeleted && 'deleted',
+		isEditing && 'editing',
+		{ 'has-reactions': totalReactionsCount > 0, 'reaction-bar-active': showReactionBar }
+	]}
 	role="group"
 	aria-label="Message de {isMe
 		? 'vous'
@@ -257,8 +260,7 @@
 	{#if message.reactions && message.reactions.length > 0}
 		<button
 			type="button"
-			class="message-reactions-badge"
-			class:has-user-reacted={hasUserReactedAny}
+			class={['message-reactions-badge', { 'has-user-reacted': hasUserReactedAny }]}
 			onclick={(e) => {
 				e.stopPropagation();
 				showReactionsModal = true;

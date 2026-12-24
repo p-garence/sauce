@@ -10,18 +10,18 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import AlgoParamsFields from './AlgoParamsFields.svelte';
-	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
+	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
 	import type {
 		ConsentLevel,
 		RecoAlgorithmManifest,
 		RecoParamsRecord,
 		StoreAlgorithmEntry,
 		UserFeed
-	} from '$lib/types';
+	} from '#lib/types/index.ts';
 
 	interface Props {
 		consentLevel: ConsentLevel;
@@ -141,18 +141,18 @@
 		method="POST"
 		action="?/updateConsentLevel"
 		class="consent-form"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			savingConsent = true;
 			clearMainFeedState();
 			return async ({ update }) => {
 				await update({ reset: false });
 				savingConsent = false;
 			};
-		}}
+		})}
 	>
 		<div class="consent-cards">
 			{#each CONSENT_OPTIONS as opt (opt.value)}
-				<label class="consent-card" class:selected={selectedConsent === opt.value}>
+				<label class={['consent-card', { selected: selectedConsent === opt.value }]}>
 					<div class="consent-top">
 						<div class="consent-radio-title">
 							<input
@@ -203,8 +203,8 @@
 
 	<div class="store-list">
 		{#each storeAlgorithms as entry (entryKey(entry))}
-			{@const key = entryKey(entry)}
-			{@const installedCount = countInstalledFeeds(entry)}
+			{const key = $derived(entryKey(entry))}
+			{const installedCount = $derived(countInstalledFeeds(entry))}
 			<div class="store-card">
 				<div class="store-card-header">
 					<div class="store-title-block">
@@ -229,14 +229,14 @@
 					method="POST"
 					action="?/installAlgoFeed"
 					class="install-form"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						installingKey = key;
 						clearMainFeedState();
 						return async ({ update }) => {
 							await update({ reset: false });
 							installingKey = null;
 						};
-					}}
+					})}
 				>
 					<input type="hidden" name="recoServerId" value={entry.serverId} />
 					<input type="hidden" name="recoAlgoId" value={entry.manifest.id} />

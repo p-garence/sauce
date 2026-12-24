@@ -3,10 +3,10 @@
  * @description Gestion des 6 émojis favoris rapides d'un utilisateur et résolution des shortcodes :emoji: depuis `asset_packs`.
  */
 
-import { db } from '$lib/server/db';
-import { assetPacks, user, userAssetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks, user, userAssetPacks } from '#lib/server/db/schema/index.ts';
 import { and, eq, or } from 'drizzle-orm';
-import type { EmojiPackPayload } from '$lib/assets/types';
+import type { EmojiPackPayload } from '#lib/assets/types.ts';
 
 const MAX_FAVORITE_EMOJIS = 6;
 

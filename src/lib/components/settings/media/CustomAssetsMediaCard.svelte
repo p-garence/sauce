@@ -1,18 +1,9 @@
-<!--
-  @component CustomAssetsMediaCard
-  @domain settings/media
-  @description Carte récapitulative de l'espace disque occupé par les packs d'icônes et d'émojis personnalisés.
-  @responsibilities
-    - Présenter la liste des packs d'icônes créés et leur poids
-    - Présenter la liste des collections d'émojis créées et leur poids
-    - Fournir les raccourcis de navigation vers les onglets de gestion dédiés
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaIconSetItem, UserMediaEmojiSetItem } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import type { UserMediaIconSetItem, UserMediaEmojiSetItem } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant CustomAssetsMediaCard
@@ -27,6 +18,16 @@
 	let { iconSets = [], emojiSets = [] }: Props = $props();
 </script>
 
+<!--
+  @component CustomAssetsMediaCard
+  @domain settings/media
+  @description Carte récapitulative de l'espace disque occupé par les packs d'icônes et d'émojis personnalisés.
+  @responsibilities
+    - Présenter la liste des packs d'icônes créés et leur poids
+    - Présenter la liste des collections d'émojis créées et leur poids
+    - Fournir les raccourcis de navigation vers les onglets de gestion dédiés
+-->
+
 <SettingsCard
 	title="Packs d'icônes & Collections d'emojis"
 	description="Consultez l'espace disque occupé par vos créations d'icônes et d'emojis personnalisés."
@@ -39,7 +40,8 @@
 					<Icon name="status.palette" size={18} />
 					<strong>Packs d'icônes ({iconSets.length})</strong>
 				</div>
-				<a href={resolve('/parametres?tab=icons')} class="link-manage">Gérer les icônes →</a>
+
+				<a href={resolve('parametres?tab=icons')} class="link-manage">Gérer les icônes →</a>
 			</div>
 			{#if iconSets.length === 0}
 				<p class="asset-empty">Aucun pack d'icônes personnalisé créé.</p>
@@ -65,7 +67,8 @@
 					<Icon name="media.image" size={18} />
 					<strong>Collections d'emojis ({emojiSets.length})</strong>
 				</div>
-				<a href={resolve('/parametres?tab=emojis')} class="link-manage">Gérer les emojis →</a>
+
+				<a href={resolve('parametres?tab=emojis')} class="link-manage">Gérer les emojis →</a>
 			</div>
 			{#if emojiSets.length === 0}
 				<p class="asset-empty">Aucune collection d'emojis créée.</p>

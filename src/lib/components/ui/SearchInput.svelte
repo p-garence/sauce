@@ -4,7 +4,7 @@
   @description Champ de recherche réutilisable avec icône loupe et bouton d'effacement.
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	let {
 		value = $bindable(''),
 		placeholder = 'Rechercher...',

@@ -5,8 +5,8 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { createMoveTargetTokenForUser } from '$lib/server/federation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { createMoveTargetTokenForUser } from '#lib/server/federation/index.ts';
 
 export const POST: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);

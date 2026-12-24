@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { getUserById } from '$lib/server/users';
-import type { User } from '$lib/types';
+import { getUserById } from '#lib/server/users.ts';
+import type { User } from '#lib/types/index.ts';
 
 export const load: LayoutServerLoad = async ({ parent }) => {
 	// 1. On récupère la session de base fournie par le layout racine

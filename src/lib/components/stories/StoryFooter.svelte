@@ -1,19 +1,9 @@
-<!--
-  @component StoryFooter
-  @domain stories
-  @description Barre inférieure du lecteur de stories comprenant les réponses DM (avec picker émojis et soumission), le bouton like et lien chat pour les spectateurs, ou les statistiques d'interactions pour l'auteur.
-  @responsibilities
-    - Afficher le retour d'envoi de réponse DM (succès ou erreur avec lien vers le chat)
-    - Proposer la saisie de réponse avec sélecteur d'émojis et touche Entrée
-    - Fournir les boutons Like (avec compteur animé) et message direct pour les spectateurs
-    - Afficher la pillule de statistiques d'interactions pour l'auteur
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { StoryItem, EmojiItem } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import { splitUserHandle } from '$lib/utils/handle';
+	import type { StoryItem, EmojiItem } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import { splitUserHandle } from '#lib/utils/handle.ts';
 
 	interface Props {
 		currentStory: StoryItem;
@@ -59,13 +49,24 @@
 	);
 </script>
 
+<!--
+  @component StoryFooter
+  @domain stories
+  @description Barre inférieure du lecteur de stories comprenant les réponses DM (avec picker émojis et soumission), le bouton like et lien chat pour les spectateurs, ou les statistiques d'interactions pour l'auteur.
+  @responsibilities
+    - Afficher le retour d'envoi de réponse DM (succès ou erreur avec lien vers le chat)
+    - Proposer la saisie de réponse avec sélecteur d'émojis et touche Entrée
+    - Fournir les boutons Like (avec compteur animé) et message direct pour les spectateurs
+    - Afficher la pillule de statistiques d'interactions pour l'auteur
+-->
+
 <footer class="story-footer" style={keyboardOffset > 0 ? `bottom: ${keyboardOffset}px;` : ''}>
 	{#if replyFeedback}
 		<div class="reply-feedback {replyFeedback.type}">
 			<span>{replyFeedback.message}</span>
 			{#if replyFeedback.chatId}
 				<a
-					href={resolve(`/chat/${replyFeedback.chatId}`)}
+					href={resolve(`chat/${replyFeedback.chatId}`)}
 					class="feedback-chat-link"
 					onclick={onClose}
 				>
@@ -99,8 +100,7 @@
 			<div class="reply-input-box">
 				<input
 					type="text"
-					class="reply-input"
-					class:has-send={Boolean(replyText.trim())}
+					class={['reply-input', { 'has-send': Boolean(replyText.trim()) }]}
 					placeholder="Répondre à {authorDisplayLabel}..."
 					bind:value={replyText}
 					onfocus={onInputFocus}
@@ -129,8 +129,7 @@
 			<!-- Bouton Like -->
 			<button
 				type="button"
-				class="btn-like"
-				class:liked={currentStory.isLiked}
+				class={['btn-like', { liked: currentStory.isLiked }]}
 				onclick={onToggleLike}
 				title={currentStory.isLiked ? 'Ne plus aimer' : 'Aimer la story'}
 				aria-label="Aimer la story"
@@ -147,7 +146,7 @@
 			<!-- Bouton Message direct -->
 			{#if authorUsername}
 				<a
-					href={resolve(`/api/chat/direct/${authorUsername}`)}
+					href={resolve(`api/chat/direct/${authorUsername}`)}
 					class="btn-message"
 					title="Envoyer un message à {authorDisplayLabel}"
 					aria-label="Envoyer un message"

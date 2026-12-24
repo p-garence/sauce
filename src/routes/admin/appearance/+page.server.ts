@@ -4,8 +4,8 @@
  */
 
 import type { PageServerLoad } from './$types';
-import { assertAdmin } from '$lib/server/admin';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { assertAdmin } from '#lib/server/admin.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);

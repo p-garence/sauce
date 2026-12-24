@@ -5,15 +5,18 @@
 
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { assertAdmin } from '$lib/server/admin';
+import { assertAdmin } from '#lib/server/admin.ts';
 import {
 	getServerAppStorageStats,
 	getOrphanMedia,
 	deleteOrphanMedia,
 	getInstanceStorageQuotaConfig,
 	invalidateStorageUsageCache
-} from '$lib/server/media';
-import { getInstanceSettings, updateInstanceSettingsSection } from '$lib/server/instanceSettings';
+} from '#lib/server/media/index.ts';
+import {
+	getInstanceSettings,
+	updateInstanceSettingsSection
+} from '#lib/server/instanceSettings.ts';
 
 const GB = 1024 * 1024 * 1024;
 const MAX_SELF_HOSTED_QUOTA_GB = 100_000;

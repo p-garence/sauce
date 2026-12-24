@@ -187,7 +187,7 @@
 		{/if}
 	{/if}
 
-	<div class="grid" class:visible={isDragging}>
+	<div class={['grid', { visible: isDragging }]}>
 		<div class="vline" style="left: 33.33%"></div>
 		<div class="vline" style="left: 66.66%"></div>
 		<div class="hline" style="top: 33.33%"></div>

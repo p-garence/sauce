@@ -1,21 +1,11 @@
-<!--
-  @component StoryHeader
-  @domain stories
-  @description En-tête du lecteur de story affichant les métadonnées de l'auteur (avatar, nom, badge groupe, date) et les contrôles (téléchargement, édition, suppression, follow, fermeture).
-  @responsibilities
-    - Afficher les infos de l'auteur et la date de publication
-    - Afficher le badge de groupe avec couleur et icône si applicable
-    - Fournir les actions de gestion pour l'auteur (téléchargement, paramètres, suppression)
-    - Fournir le bouton de suivi (FollowButton) pour les tiers et le bouton de fermeture
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { splitUserHandle } from '$lib/utils/handle';
-	import type { StoryBundle, StoryItem, IconId } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
+	import { splitUserHandle } from '#lib/utils/handle.ts';
+	import type { StoryBundle, StoryItem, IconId } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
 
 	interface Props {
 		author: StoryBundle['author'];
@@ -42,9 +32,20 @@
 	let authorHandle = $derived(splitUserHandle(author.username));
 </script>
 
+<!--
+  @component StoryHeader
+  @domain stories
+  @description En-tête du lecteur de story affichant les métadonnées de l'auteur (avatar, nom, badge groupe, date) et les contrôles (téléchargement, édition, suppression, follow, fermeture).
+  @responsibilities
+    - Afficher les infos de l'auteur et la date de publication
+    - Afficher le badge de groupe avec couleur et icône si applicable
+    - Fournir les actions de gestion pour l'auteur (téléchargement, paramètres, suppression)
+    - Fournir le bouton de suivi (FollowButton) pour les tiers et le bouton de fermeture
+-->
+
 <header class="story-header">
 	<a
-		href={resolve(`/profil/${author.username || ''}`)}
+		href={resolve(`profil/${author.username || ''}`)}
 		class="author-info"
 		onclick={(e) => {
 			e.stopPropagation();

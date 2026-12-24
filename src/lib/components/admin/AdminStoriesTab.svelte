@@ -14,11 +14,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { untrack, tick } from 'svelte';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import LoadMoreFooter from '$lib/components/ui/LoadMoreFooter.svelte';
-	import type { MenuAction } from '$lib/types';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import LoadMoreFooter from '#lib/components/ui/LoadMoreFooter.svelte';
+	import type { MenuAction } from '#lib/types/index.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	export interface AdminStoryAuthor {
 		id?: string;
@@ -79,7 +79,7 @@
 			list.push({
 				label: 'Voir la story',
 				onClick: () => {
-					window.open(resolve(`/story/${story.id}`), '_blank');
+					window.open(resolve(`story/${story.id}`), '_blank');
 				}
 			});
 		}
@@ -168,11 +168,11 @@
 	<form
 		method="POST"
 		action={targetActionUrl}
-		use:enhance={() => {
+		{@attach enhance(() => {
 			return async ({ update }) => {
 				await update();
 			};
-		}}
+		})}
 		bind:this={hiddenActionForm}
 		class="hidden-form"
 	>
@@ -189,32 +189,31 @@
 		<div class="filter-group">
 			<button
 				type="button"
-				class="filter-btn"
-				class:active={statusFilter === 'all'}
+				class={['filter-btn', { active: statusFilter === 'all' }]}
 				onclick={() => (statusFilter = 'all')}
 			>
 				Toutes
 			</button>
+
 			<button
 				type="button"
-				class="filter-btn"
-				class:active={statusFilter === 'active'}
+				class={['filter-btn', { active: statusFilter === 'active' }]}
 				onclick={() => (statusFilter = 'active')}
 			>
 				Actives
 			</button>
+
 			<button
 				type="button"
-				class="filter-btn"
-				class:active={statusFilter === 'archived'}
+				class={['filter-btn', { active: statusFilter === 'archived' }]}
 				onclick={() => (statusFilter = 'archived')}
 			>
 				Archivées
 			</button>
+
 			<button
 				type="button"
-				class="filter-btn"
-				class:active={statusFilter === 'expired'}
+				class={['filter-btn', { active: statusFilter === 'expired' }]}
 				onclick={() => (statusFilter = 'expired')}
 			>
 				Expirées
@@ -240,7 +239,7 @@
 			</thead>
 			<tbody>
 				{#each filteredStories as story (story.id)}
-					{@const isExpired = new Date(story.expiresAt) <= new Date()}
+					{const isExpired = $derived(new Date(story.expiresAt) <= new Date())}
 					<tr>
 						<td>
 							<strong>

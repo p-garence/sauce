@@ -3,9 +3,9 @@
  * @description Store Svelte 5 des collections d'emojis actives, favoris rapides et résolution distante.
  */
 
-import { browser } from '$app/environment';
-import type { EmojiPackPayload, AssetPackSummary } from '$lib/assets/types';
-import type { EmojiItem } from '$lib/types';
+import { browser } from '$app/env';
+import type { EmojiPackPayload, AssetPackSummary } from '#lib/assets/types.ts';
+import type { EmojiItem } from '#lib/types/index.ts';
 
 class EmojiStoreState {
 	emojiMap = $state<Record<string, string>>({});
@@ -26,9 +26,8 @@ class EmojiStoreState {
 
 			const unifiedRes = await fetch('/api/asset-packs/emoji/active');
 			if (unifiedRes.ok) {
-				const data = (await unifiedRes.json()) as {
-					packs?: AssetPackSummary<'emoji'>[];
-				};
+				const data = (await unifiedRes.json()) as { packs?: AssetPackSummary<'emoji'>[] };
+
 				if (Array.isArray(data.packs)) {
 					for (const pack of data.packs) {
 						const payload = pack.payload as EmojiPackPayload | undefined;

@@ -1,5 +1,5 @@
 import { error, redirect, isHttpError } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
+import { requireSession } from '#lib/server/auth.ts';
 import {
 	getChatInfosData,
 	updateGroupInfo,
@@ -11,8 +11,8 @@ import {
 	softDeleteChat,
 	blockChatUser,
 	unblockChatUser
-} from '$lib/server/chat';
-import { isValidUuid } from '$lib/utils/validation';
+} from '#lib/server/chat/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {

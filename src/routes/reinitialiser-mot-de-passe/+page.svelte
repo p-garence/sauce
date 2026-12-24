@@ -13,9 +13,9 @@
 
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import '$lib/styles/auth.css';
+	import '#lib/styles/auth.css';
 	import { goto } from '$app/navigation';
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '#lib/auth-client.ts';
 
 	const token = $derived(page.url.searchParams.get('token') || '');
 
@@ -60,8 +60,9 @@
 				}
 			} else {
 				success = true;
+
 				setTimeout(async () => {
-					await goto(resolve('/login'), { replaceState: true });
+					await goto(resolve('login'), { replace: true });
 				}, 2200);
 			}
 		} catch {
@@ -73,7 +74,7 @@
 </script>
 
 <main class="auth-container">
-	<a href={resolve('/login')} class="back-link">← Retour à la connexion</a>
+	<a href={resolve('login')} class="back-link">← Retour à la connexion</a>
 
 	<div class="auth-box">
 		<h2>Nouveau mot de passe</h2>
@@ -84,7 +85,7 @@
 				demande depuis la page de connexion.
 			</div>
 			<div class="action-footer">
-				<a href={resolve('/login')} class="submit-btn text-center">Faire une demande</a>
+				<a href={resolve('login')} class="submit-btn text-center">Faire une demande</a>
 			</div>
 		{:else if success}
 			<div class="info-box">
@@ -92,7 +93,7 @@
 				Redirection vers la page de connexion en cours...
 			</div>
 			<div class="action-footer">
-				<a href={resolve('/login')} class="submit-btn text-center">Se connecter immédiatement</a>
+				<a href={resolve('login')} class="submit-btn text-center">Se connecter immédiatement</a>
 			</div>
 		{:else}
 			<p class="desc-text">Définissez votre nouveau mot de passe (au moins 8 caractères).</p>

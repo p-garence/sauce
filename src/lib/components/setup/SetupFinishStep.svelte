@@ -1,24 +1,14 @@
-<!--
-  @component SetupFinishStep
-  @domain setup
-  @description Étape 4 de l'onboarding : activation optionnelle des notifications push sur l'appareil et finalisation.
-  @responsibilities
-    - Proposer l'activation immédiate des notifications Web Push sur cet appareil
-    - Gérer les états spécifiques des notifications (permission accordée/refusée, iOS PWA, support navigateur)
-    - Soumettre le formulaire final completeSetup avec enrichissement progressif SvelteKit
-    - Transmettre l'ensemble des données d'onboarding (profil, avatar, visibilité)
--->
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import SettingsToggle from '$lib/components/settings/ui/SettingsToggle.svelte';
+	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
 	import {
 		getPushSubscriptionState,
 		subscribeToPush,
 		unsubscribeFromPush
-	} from '$lib/client/pushNotifications';
+	} from '#lib/client/pushNotifications.ts';
 
 	/**
 	 * Propriétés du composant SetupFinishStep
@@ -116,20 +106,31 @@
 	}
 </script>
 
+<!--
+  @component SetupFinishStep
+  @domain setup
+  @description Étape 4 de l'onboarding : activation optionnelle des notifications push sur l'appareil et finalisation.
+  @responsibilities
+    - Proposer l'activation immédiate des notifications Web Push sur cet appareil
+    - Gérer les états spécifiques des notifications (permission accordée/refusée, iOS PWA, support navigateur)
+    - Soumettre le formulaire final completeSetup avec enrichissement progressif SvelteKit
+    - Transmettre l'ensemble des données d'onboarding (profil, avatar, visibilité)
+-->
+
 <form
 	method="POST"
 	action="?/completeSetup"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		isLoadingForm = true;
 		return async ({ update, result }) => {
 			isLoadingForm = false;
 			if (result.type === 'success') {
-				await goto(resolve('/flux'));
+				await goto(resolve('flux'));
 			} else {
 				await update({ reset: false });
 			}
 		};
-	}}
+	})}
 >
 	<!-- Données consolidées de tout l'onboarding -->
 	<input type="hidden" name="name" value={name} />
@@ -148,10 +149,15 @@
 		<div class="notification-setup-box">
 			{#if pushFeedback}
 				<div
-					class="alert-box mini"
-					class:error={pushFeedback.type === 'error'}
-					class:success={pushFeedback.type === 'success'}
-					class:info={pushFeedback.type === 'info'}
+					class={[
+						'alert-box',
+						'mini',
+						{
+							error: pushFeedback.type === 'error',
+							success: pushFeedback.type === 'success',
+							info: pushFeedback.type === 'info'
+						}
+					]}
 				>
 					{pushFeedback.message}
 				</div>

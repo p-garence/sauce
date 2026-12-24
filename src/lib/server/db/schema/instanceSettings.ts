@@ -11,7 +11,7 @@ import type {
 	InstanceContentDefaults,
 	InstanceGeneralSettings,
 	InstanceFederationSettings
-} from '$lib/types';
+} from '#lib/types/index.ts';
 
 export const instanceSettings = pgTable('instance_settings', {
 	id: varchar('id', { length: 50 }).primaryKey().default('default'),

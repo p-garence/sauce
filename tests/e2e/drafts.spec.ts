@@ -97,7 +97,9 @@ test.describe
 		const getByOther = await pageB.request.get(`/api/drafts/${savedDraftId}`);
 		expect(getByOther.status()).toBe(404);
 
-		const deleteByOther = await pageB.request.delete(`/api/drafts/${savedDraftId}`);
+		const deleteByOther = await pageB.request.delete(`/api/drafts/${savedDraftId}`, {
+			headers: { Origin: 'http://localhost:4173' }
+		});
 		expect(deleteByOther.status()).toBe(404);
 	});
 

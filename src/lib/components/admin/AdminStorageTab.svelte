@@ -11,8 +11,8 @@
 	 */
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import type { ServerAppStorageStats } from '$lib/types';
-	import { formatBytes } from '$lib/utils/format';
+	import type { ServerAppStorageStats } from '#lib/types/index.ts';
+	import { formatBytes } from '#lib/utils/format.ts';
 
 	export interface OrphanItem {
 		filename: string;
@@ -104,8 +104,10 @@
 			</div>
 			<div class="header-badges">
 				<span
-					class="badge-source"
-					class:badge-danger={serverStorage?.quotaSource === 'managed_unconfigured'}
+					class={[
+						'badge-source',
+						{ 'badge-danger': serverStorage?.quotaSource === 'managed_unconfigured' }
+					]}
 				>
 					{quotaSourceLabel}
 				</span>
@@ -158,7 +160,8 @@
 						{formatBytes(serverStorage?.federationCacheBytes ?? 0)} utilisés
 						{#if (serverStorage?.federationCacheReservedBytes ?? 0) > 0}
 							({formatBytes(serverStorage?.federationCacheReservedBytes ?? 0)} réservés —
-							<a href={resolve('/admin/federation')} class="inline-link">ajuster</a>)
+
+							<a href={resolve('admin/federation')} class="inline-link">ajuster</a>)
 						{/if}
 					</span>
 				</div>
@@ -263,15 +266,15 @@
 
 				<form
 					method="POST"
-					action="{resolve('/admin/storage')}?/updateInstanceQuota"
+					action="{resolve('admin/storage')}?/updateInstanceQuota"
 					class="quota-form"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						isSavingQuota = true;
 						return async ({ update }) => {
 							await update();
 							isSavingQuota = false;
 						};
-					}}
+					})}
 				>
 					<div class="quota-input-group">
 						<input
@@ -330,14 +333,14 @@
 		{#if orphans && orphans.orphanCount > 0}
 			<form
 				method="POST"
-				action="{resolve('/admin/storage')}?/cleanupOrphans"
-				use:enhance={() => {
+				action="{resolve('admin/storage')}?/cleanupOrphans"
+				{@attach enhance(() => {
 					isCleaning = true;
 					return async ({ update }) => {
 						await update();
 						isCleaning = false;
 					};
-				}}
+				})}
 				onsubmit={(e) => {
 					if (
 						!confirm(

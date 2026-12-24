@@ -11,8 +11,8 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import { encryptChatMessage } from '$lib/client/chatEncryption';
-	import type { Message } from '$lib/types';
+	import { encryptChatMessage } from '#lib/client/chatEncryption.ts';
+	import type { Message } from '#lib/types/index.ts';
 
 	type ChatMessage = Message & {
 		sender?: { name: string | null; username: string | null; image: string | null } | null;
@@ -109,7 +109,7 @@
 			method="POST"
 			action="?/sendMessage"
 			class="message-form"
-			use:enhance={({ formData, cancel }) => {
+			{@attach enhance(({ formData, cancel }) => {
 				if (isEncrypted && !encryptedIntroPayload) {
 					cancel();
 					handleIntroSubmit();
@@ -126,7 +126,7 @@
 					encryptedIntroPayload = '';
 					isSubmitting = false;
 				};
-			}}
+			})}
 		>
 			<input
 				type="text"
@@ -162,22 +162,22 @@
 			<form
 				method="POST"
 				action="?/acceptChat"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					return async ({ update }) => {
 						await update();
 					};
-				}}
+				})}
 			>
 				<button type="submit" class="btn-accept-large">Accepter</button>
 			</form>
 			<form
 				method="POST"
 				action="?/rejectChat"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					return async ({ update }) => {
 						await update();
 					};
-				}}
+				})}
 			>
 				<button type="submit" class="btn-reject-large">Refuser</button>
 			</form>

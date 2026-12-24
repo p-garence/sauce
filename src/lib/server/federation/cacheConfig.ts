@@ -3,8 +3,8 @@
  * @description Lecture, normalisation et validation des stratégies de cache et quotas médias de la fédération.
  */
 
-import type { FederationFeedCacheStrategy, InstanceFederationSettings } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import type { FederationFeedCacheStrategy, InstanceFederationSettings } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 
 export const FEDERATION_CACHE_LIMITS = {
 	minFeedTtlSeconds: 10,

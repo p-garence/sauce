@@ -4,7 +4,7 @@
  * ayant des abonnés distants acceptés (1 seul push par domaine, compatible profils publics et privés).
  */
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	comments,
 	federatedPostRecipients,
@@ -13,13 +13,18 @@ import {
 	user as userTable,
 	userGroupMembers,
 	userGroups
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
-import { getTagsForPosts, syncPostTags } from '$lib/server/tags';
-import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
-import { upsertRemoteAssetPack } from '$lib/server/assetPacks';
-import { isValidUuid } from '$lib/utils/validation';
-import type { CarouselItem, CommentVisibility, PostType, PostVisibility } from '$lib/types';
+import { getTagsForPosts, syncPostTags } from '#lib/server/tags.ts';
+import { getAssetPackConfig, isAssetPackKind } from '#lib/assets/registry.ts';
+import { upsertRemoteAssetPack } from '#lib/server/assetPacks/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
+import type {
+	CarouselItem,
+	CommentVisibility,
+	PostType,
+	PostVisibility
+} from '#lib/types/index.ts';
 import {
 	ensureKnownInstance,
 	ensureRemoteUser,

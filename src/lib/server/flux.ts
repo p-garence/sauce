@@ -3,19 +3,19 @@
  * @description Gestion des flux personnalisés (CRUD, flux actif, parsing FormData).
  */
 
-import { db } from '$lib/server/db';
-import { userFeeds, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { userFeeds, user as userTable } from '#lib/server/db/schema/index.ts';
 import { eq, count, and } from 'drizzle-orm';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { VALID_FEED_SORT_MODES, VALID_FEED_TIME_WINDOWS } from '$lib/constants';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { VALID_FEED_SORT_MODES, VALID_FEED_TIME_WINDOWS } from '#lib/constants.ts';
 import type {
 	FeedSource,
 	FeedSortMode,
 	FeedTimeWindow,
 	DefaultFeedConfig,
 	RecoParamsRecord
-} from '$lib/types';
-import { parseTagsInput } from '$lib/utils/validation';
+} from '#lib/types/index.ts';
+import { parseTagsInput } from '#lib/utils/validation.ts';
 
 export interface FeedConfigInput {
 	name: string;

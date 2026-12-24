@@ -3,10 +3,10 @@
  * @description Génération de données de test pour l'administration (utilisateurs, posts, clés d'invitation).
  */
 
-import { db } from '$lib/server/db';
-import { user, inviteKeys } from '$lib/server/db/schema';
-import { createPost } from '$lib/server/posts';
-import { generateInviteCode } from '$lib/server/auth';
+import { db } from '#lib/server/db/index.ts';
+import { user, inviteKeys } from '#lib/server/db/schema/index.ts';
+import { createPost } from '#lib/server/posts/index.ts';
+import { generateInviteCode } from '#lib/server/auth.ts';
 
 const ADJECTIVES = [
 	'Curieux',

@@ -26,8 +26,7 @@
 </script>
 
 <div
-	class="alert alert-{variant} {className}"
-	class:compact
+	class={['alert', 'alert-' + variant, className, { compact }]}
 	role={variant === 'error' ? 'alert' : 'status'}
 >
 	<div class="alert-body">

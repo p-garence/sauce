@@ -7,7 +7,7 @@ import { pgTable, uuid, text, timestamp, jsonb, index } from 'drizzle-orm/pg-cor
 import { user } from './auth';
 import { assetPacks } from './assetPacks';
 import { postVisibilityEnum } from './enums';
-import type { CarouselItem } from '$lib/types';
+import type { CarouselItem } from '#lib/types/index.ts';
 
 export const postDrafts = pgTable(
 	'post_drafts',

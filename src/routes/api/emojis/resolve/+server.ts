@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { resolveCustomEmojis } from '$lib/server/emojiPreferences';
+import { resolveCustomEmojis } from '#lib/server/emojiPreferences.ts';
 
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const namesParam = url.searchParams.get('names') || '';

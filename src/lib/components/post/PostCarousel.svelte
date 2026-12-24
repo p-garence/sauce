@@ -4,9 +4,9 @@
   @description Carrousel de lecture de slides (texte, images, vidéos) avec navigation et indicateurs.
 -->
 <script lang="ts">
-	import type { CarouselItem } from '$lib/types';
-	import RichContent from '$lib/components/ui/RichContent.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import type { CarouselItem } from '#lib/types/index.ts';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import CarouselVideoPlayer from './CarouselVideoPlayer.svelte';
 
 	let { mediaUrls }: { mediaUrls: CarouselItem[] } = $props();

@@ -6,11 +6,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { searchMemory } from '$lib/client/searchMemory.svelte';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import type { UserSearchResult } from '$lib/types';
-	import SearchInput from '$lib/components/ui/SearchInput.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
+	import { searchMemory } from '#lib/client/searchMemory.svelte.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import type { UserSearchResult } from '#lib/types/index.ts';
+	import SearchInput from '#lib/components/ui/SearchInput.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
 
 	let {
 		onSelect,
@@ -108,19 +108,18 @@
 		{/if}
 
 		{#each displayedResults as user, i (user.id)}
-			{@const currentGroup = user.is_following
-				? 'abonnements'
-				: user.is_follower
-					? 'abonnes'
-					: 'autres'}
-			{@const prevGroup =
+			{const currentGroup = $derived(
+				user.is_following ? 'abonnements' : user.is_follower ? 'abonnes' : 'autres'
+			)}
+			{const prevGroup = $derived(
 				i > 0
 					? displayedResults[i - 1].is_following
 						? 'abonnements'
 						: displayedResults[i - 1].is_follower
 							? 'abonnes'
 							: 'autres'
-					: null}
+					: null
+			)}
 
 			<!-- Si on change de groupe, on affiche un titre -->
 			{#if currentGroup !== prevGroup}

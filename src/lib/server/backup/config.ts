@@ -5,8 +5,8 @@
  * Stocké directement dans PostgreSQL via la table backup_config.
  */
 
-import { db } from '$lib/server/db';
-import { backupConfig } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { backupConfig } from '#lib/server/db/schema/index.ts';
 import { eq, desc } from 'drizzle-orm';
 import { generateBackupKey } from './crypto';
 

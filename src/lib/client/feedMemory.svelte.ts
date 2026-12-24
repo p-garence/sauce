@@ -4,7 +4,7 @@
  */
 
 // src/lib/client/feedMemory.svelte.ts
-import type { PostData } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
 
 export type MainFeedCacheData = {
 	feedId: string;

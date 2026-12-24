@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
 	import Feed from './Feed.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { PostData } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { PostData } from '#lib/types/index.ts';
 
 	let {
 		posts = [],

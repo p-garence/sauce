@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import Post from '$lib/components/post/Post.svelte'; // Votre composant existant !
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import Post from '#lib/components/post/Post.svelte'; // Votre composant existant !
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	let { data } = $props();
 </script>
@@ -19,7 +19,7 @@
 				<span class="icon"><Icon name="action.delete" size={32} /></span>
 				<h2>Post introuvable</h2>
 				<p>Cette publication a été supprimée ou n'existe pas.</p>
-				<a href={resolve('/flux')} class="btn-home">Retour au flux</a>
+				<a href={resolve('flux')} class="btn-home">Retour au flux</a>
 			</div>
 		{/if}
 	</main>

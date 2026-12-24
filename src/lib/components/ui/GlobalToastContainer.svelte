@@ -10,8 +10,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { fly } from 'svelte/transition';
-	import { toastStore, type ToastItem } from '$lib/client/toastStore.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import { toastStore, type ToastItem } from '#lib/client/toastStore.svelte.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	async function handleAction(toast: ToastItem) {
 		const action = toast.action;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ProfileUsersListPage from '$lib/components/profile/ProfileUsersListPage.svelte';
+	import ProfileUsersListPage from '#lib/components/profile/ProfileUsersListPage.svelte';
 
 	let { data } = $props();
 </script>

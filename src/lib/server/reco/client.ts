@@ -3,7 +3,7 @@
  * @description Client HTTP typé avec timeouts courts et circuit-breaker en mémoire pour communiquer avec les moteurs social_reco.
  */
 
-import type { RecoAlgorithmManifest } from '$lib/types/reco';
+import type { RecoAlgorithmManifest } from '#lib/types/reco.ts';
 
 export interface RecoServerTarget {
 	id: string;

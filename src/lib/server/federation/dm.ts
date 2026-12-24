@@ -5,12 +5,17 @@
  * pour les instances externes non amies (anti-spam) et notification SSE/push.
  */
 
-import { db, client } from '$lib/server/db';
-import { chats, chatParticipants, messages, user as userTable } from '$lib/server/db/schema';
+import { db, client } from '#lib/server/db/index.ts';
+import {
+	chats,
+	chatParticipants,
+	messages,
+	user as userTable
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { isBlockedBidirectional } from '$lib/server/permissions';
-import { getOrCreateDirectChat } from '$lib/server/chat/conversations';
-import { sendPushNotification } from '$lib/server/push';
+import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
+import { getOrCreateDirectChat } from '#lib/server/chat/conversations.ts';
+import { sendPushNotification } from '#lib/server/push.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,

@@ -18,7 +18,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { user } from './auth';
-import type { AssetPackKind, AssetPackPayload } from '$lib/assets/types';
+import type { AssetPackKind, AssetPackPayload } from '#lib/assets/types.ts';
 
 export const assetPacks = pgTable(
 	'asset_packs',

@@ -76,7 +76,7 @@
 	}: Props = $props();
 </script>
 
-<div class="pack-card" data-pack-id={id} class:is-active={isActive} class:is-editing={isEditing}>
+<div class={['pack-card', { 'is-active': isActive, 'is-editing': isEditing }]} data-pack-id={id}>
 	<div class="pack-card-header">
 		<div>
 			<strong class="pack-title">{name}</strong>
@@ -115,8 +115,7 @@
 		{#if onLike}
 			<button
 				type="button"
-				class="btn-pack-like"
-				class:liked={isLiked}
+				class={['btn-pack-like', { liked: isLiked }]}
 				aria-pressed={isLiked}
 				onclick={onLike}
 			>
@@ -132,7 +131,7 @@
 		{/if}
 
 		{#if isOwned && onEdit}
-			<button type="button" class="btn-pack-edit" class:editing={isEditing} onclick={onEdit}>
+			<button type="button" class={['btn-pack-edit', { editing: isEditing }]} onclick={onEdit}>
 				{isEditing ? 'Édition en cours' : 'Éditer'}
 			</button>
 		{/if}

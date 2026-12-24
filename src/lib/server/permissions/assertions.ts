@@ -4,10 +4,10 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { posts, stories, userGroups, chatParticipants } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { posts, stories, userGroups, chatParticipants } from '#lib/server/db/schema/index.ts';
 import { and, eq } from 'drizzle-orm';
-import { isValidUuid } from '$lib/utils/validation';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import { isBlockedBidirectional } from './blocks';
 import { canSeePostSql, canSeeStorySql } from './visibility';
 

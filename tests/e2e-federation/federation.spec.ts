@@ -903,7 +903,9 @@ test.describe('Fédération inter-instances (Instance A <-> Instance B)', () => 
 			.toBeGreaterThanOrEqual(1);
 
 		// 5. Bob supprime la story -> propagation StoryDelete vers Instance A
-		const deleteRes = await bobPublic.request.delete(`${INSTANCE_B}/api/stories/${bobStoryId}`);
+		const deleteRes = await bobPublic.request.delete(`${INSTANCE_B}/api/stories/${bobStoryId}`, {
+			headers: { Origin: INSTANCE_B }
+		});
 		expect(deleteRes.status()).toBe(200);
 
 		await expect
@@ -1203,7 +1205,9 @@ test.describe('Fédération inter-instances (Instance A <-> Instance B)', () => 
 		);
 
 		// 7. Annuler la redirection pour laisser l'état propre pour le test 8
-		const cancelRes = await bobPublic.request.post(`${INSTANCE_B}/api/account/move/cancel`);
+		const cancelRes = await bobPublic.request.post(`${INSTANCE_B}/api/account/move/cancel`, {
+			headers: { Origin: INSTANCE_B }
+		});
 		expect(cancelRes.status()).toBe(200);
 		await ctxBobA.close();
 	});

@@ -9,8 +9,8 @@
     - Permettre le vidage du cache local de l'application
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import { formatBytes } from '$lib/utils/format';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
 
 	/**
 	 * Propriétés du composant StorageQuotaCard

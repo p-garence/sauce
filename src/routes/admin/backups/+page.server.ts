@@ -5,8 +5,8 @@
 
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
-import { assertAdmin, getDatabaseSizeBytes } from '$lib/server/admin';
-import { getServerAppStorageStats } from '$lib/server/media';
+import { assertAdmin, getDatabaseSizeBytes } from '#lib/server/admin.ts';
+import { getServerAppStorageStats } from '#lib/server/media/index.ts';
 import {
 	getAllBackupConfigs,
 	getBackupConfigById,
@@ -18,7 +18,7 @@ import {
 	testWebdavConnection,
 	executeBackupToCloud,
 	getGlobalRestoreStatus
-} from '$lib/server/backup';
+} from '#lib/server/backup/index.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);

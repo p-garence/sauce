@@ -3,12 +3,12 @@
  * @description Administration des packs par défaut d'instance, push unique aux membres existants et matérialisation fédérée.
  */
 
-import { db } from '$lib/server/db';
-import { assetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks } from '#lib/server/db/schema/index.ts';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
-import { getAssetPackConfig } from '$lib/assets/registry';
-import type { AssetPackKind, AssetPackPayloadMap, AssetPackSummary } from '$lib/assets/types';
-import { invalidateInstanceSettingsCache } from '$lib/server/instanceSettings';
+import { getAssetPackConfig } from '#lib/assets/registry.ts';
+import type { AssetPackKind, AssetPackPayloadMap, AssetPackSummary } from '#lib/assets/types.ts';
+import { invalidateInstanceSettingsCache } from '#lib/server/instanceSettings.ts';
 import { getAssetPackById } from './crud';
 import { AssetPackError } from './shared';
 

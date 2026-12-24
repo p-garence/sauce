@@ -1,7 +1,7 @@
 import { json, error } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { getStoryInteractions } from '$lib/server/stories';
-import { isValidUuid } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getStoryInteractions } from '#lib/server/stories/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, request }) => {

@@ -7,11 +7,11 @@
   - Afficher les retours de succès et d'erreur des actions serveur.
 -->
 <script lang="ts">
-	import FederationIdentityCard from '$lib/components/admin/federation/FederationIdentityCard.svelte';
-	import FederationFriendsCard from '$lib/components/admin/federation/FederationFriendsCard.svelte';
-	import FederationCacheCard from '$lib/components/admin/federation/FederationCacheCard.svelte';
-	import FederationOutboxCard from '$lib/components/admin/federation/FederationOutboxCard.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
+	import FederationIdentityCard from '#lib/components/admin/federation/FederationIdentityCard.svelte';
+	import FederationFriendsCard from '#lib/components/admin/federation/FederationFriendsCard.svelte';
+	import FederationCacheCard from '#lib/components/admin/federation/FederationCacheCard.svelte';
+	import FederationOutboxCard from '#lib/components/admin/federation/FederationOutboxCard.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();

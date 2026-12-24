@@ -1,6 +1,6 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { togglePostHide } from '$lib/server/posts';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { togglePostHide } from '#lib/server/posts/index.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, url }) => {

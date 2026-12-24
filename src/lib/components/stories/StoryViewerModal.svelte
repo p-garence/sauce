@@ -12,7 +12,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import type { StoryBundle, StoryItem, PostVisibility, UserGroup, EmojiItem } from '$lib/types';
+	import type {
+		StoryBundle,
+		StoryItem,
+		PostVisibility,
+		UserGroup,
+		EmojiItem
+	} from '#lib/types/index.ts';
 	import StoryProgressBar from './StoryProgressBar.svelte';
 	import StoryHeader from './StoryHeader.svelte';
 	import StoryMediaViewer from './StoryMediaViewer.svelte';

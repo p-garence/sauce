@@ -6,7 +6,7 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getLocalActorCard, verifyIncomingSignedGetRequest } from '$lib/server/federation';
+import { getLocalActorCard, verifyIncomingSignedGetRequest } from '#lib/server/federation/index.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const auth = await verifyIncomingSignedGetRequest(request, url);

@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { InstancePerformanceSettings } from '$lib/types';
+	import type { InstancePerformanceSettings } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Paramètres de performance actuels de l'instance */
@@ -71,13 +71,13 @@
 	<form
 		method="POST"
 		action="?/savePerformance"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSaving = true;
 			return async ({ update }) => {
 				await update({ reset: false });
 				isSaving = false;
 			};
-		}}
+		})}
 		class="settings-form"
 	>
 		<div class="form-grid">

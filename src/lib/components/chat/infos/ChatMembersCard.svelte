@@ -13,9 +13,9 @@
 
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import UserSearch from '$lib/components/profile/UserSearch.svelte';
-	import type { UserSearchResult } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import UserSearch from '#lib/components/profile/UserSearch.svelte';
+	import type { UserSearchResult } from '#lib/types/index.ts';
 
 	interface Participant {
 		userId: string;
@@ -74,7 +74,7 @@
 				bind:this={addUserForm}
 				method="POST"
 				action="?/addMember"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					errorMessage = '';
 					return async ({ result, update }) => {
 						if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
@@ -82,7 +82,7 @@
 						}
 						await update();
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="username" value={selectedUserToAdd?.username || ''} />
 				<input type="hidden" name="makeAdmin" value={inviteAsAdmin ? 'true' : 'false'} />
@@ -98,7 +98,7 @@
 		{#each participants as p (p.userId)}
 			<div class="member-item">
 				<a
-					href={p.user?.username ? resolve(`/profil/${p.user.username}`) : resolve('/chat')}
+					href={p.user?.username ? resolve(`profil/${p.user.username}`) : resolve('chat')}
 					class="member-info"
 				>
 					{#if p.user?.image}
@@ -119,7 +119,7 @@
 				{#if isAdmin && p.userId !== currentUserId}
 					<div class="member-actions">
 						{#if !p.isAdmin}
-							<form method="POST" action="?/toggleAdmin" use:enhance>
+							<form method="POST" action="?/toggleAdmin" {@attach enhance()}>
 								<input type="hidden" name="userId" value={p.userId} />
 								<input type="hidden" name="action" value="promote" />
 								<button
@@ -135,7 +135,7 @@
 							</form>
 						{/if}
 
-						<form method="POST" action="?/removeMember" use:enhance>
+						<form method="POST" action="?/removeMember" {@attach enhance()}>
 							<input type="hidden" name="userId" value={p.userId} />
 							<button
 								type="submit"

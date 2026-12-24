@@ -5,10 +5,10 @@
  * déduplication idempotente (`federation_inbox_log`) et routage vers les handlers métiers.
  */
 
-import { db } from '$lib/server/db';
-import { federationInboxLog, instances } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { federationInboxLog, instances } from '#lib/server/db/schema/index.ts';
 import { eq, lt } from 'drizzle-orm';
-import { isValidUuid } from '$lib/utils/validation';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import { ensureKnownInstance } from './actorResolver';
 import { getFederationCacheConfig } from './cacheConfig';
 import { verifyFederationSignature } from './crypto';

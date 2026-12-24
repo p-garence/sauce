@@ -7,7 +7,7 @@
     - Permettre l'import progressif d'une archive `.tar.gz` : sélection du fichier puis affichage des catégories et du bouton d'import
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 
 	interface ImportReport {
 		sourceDomain: string;
@@ -174,23 +174,23 @@
 				</div>
 
 				<div class="options-list">
-					<label class="option-card" class:checked={importProfile}>
+					<label class={['option-card', { checked: importProfile }]}>
 						<input type="checkbox" bind:checked={importProfile} />
 						<span>Profil (nom, bio, avatar)</span>
 					</label>
-					<label class="option-card" class:checked={importPosts}>
+					<label class={['option-card', { checked: importPosts }]}>
 						<input type="checkbox" bind:checked={importPosts} />
 						<span>Publications & médias</span>
 					</label>
-					<label class="option-card" class:checked={importStories}>
+					<label class={['option-card', { checked: importStories }]}>
 						<input type="checkbox" bind:checked={importStories} />
 						<span>Stories archivées</span>
 					</label>
-					<label class="option-card" class:checked={importPacks}>
+					<label class={['option-card', { checked: importPacks }]}>
 						<input type="checkbox" bind:checked={importPacks} />
 						<span>Packs créés</span>
 					</label>
-					<label class="option-card" class:checked={importFollowing}>
+					<label class={['option-card', { checked: importFollowing }]}>
 						<input type="checkbox" bind:checked={importFollowing} />
 						<span>Restaurer mes abonnements</span>
 					</label>

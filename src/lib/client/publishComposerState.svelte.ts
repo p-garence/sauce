@@ -4,14 +4,14 @@
  * synchronisé automatiquement avec IndexedDB pour survivre aux rafraîchissements (F5).
  */
 
-import { browser } from '$app/environment';
-import { generateId } from '$lib/utils/id';
+import { browser } from '$app/env';
+import { generateId } from '#lib/utils/id.ts';
 import type {
 	EditorCarouselItem,
 	PostDraftDetail,
 	PostVisibility,
 	PublishLayoutItem
-} from '$lib/types';
+} from '#lib/types/index.ts';
 import {
 	loadComposerSnapshot,
 	saveComposerSnapshot,
@@ -294,10 +294,7 @@ export class PublishComposerState {
 						: {}),
 					...(item.type === 'video' && item.videoTrim
 						? {
-								videoTrim: {
-									start: item.videoTrim.start,
-									end: item.videoTrim.end
-								}
+								videoTrim: { start: item.videoTrim.start, end: item.videoTrim.end }
 							}
 						: {}),
 					...(item.type === 'video' && item.videoMuted ? { videoMuted: true } : {})

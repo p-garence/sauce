@@ -9,9 +9,9 @@
     - Naviguer entre les étapes précédentes et suivantes
 -->
 <script lang="ts">
-	import FeedItemCard from '$lib/components/settings/feeds/FeedItemCard.svelte';
-	import FeedConfigForm from '$lib/components/settings/feeds/FeedConfigForm.svelte';
-	import type { UserFeed, UserGroup } from '$lib/types';
+	import FeedItemCard from '#lib/components/settings/feeds/FeedItemCard.svelte';
+	import FeedConfigForm from '#lib/components/settings/feeds/FeedConfigForm.svelte';
+	import type { UserFeed, UserGroup } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant SetupFeedsStep
@@ -61,7 +61,7 @@
 				/>
 			</div>
 		{:else if editingFeedId}
-			{@const currentEditingFeed = feeds.find((f) => f.id === editingFeedId)}
+			{const currentEditingFeed = $derived(feeds.find((f) => f.id === editingFeedId))}
 			{#if currentEditingFeed}
 				<div class="feed-form-wrapper">
 					<h3 class="form-title">Modifier le flux</h3>

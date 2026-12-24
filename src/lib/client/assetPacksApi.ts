@@ -8,7 +8,7 @@ import type {
 	AssetPackLibraryResponse,
 	AssetPackPayload,
 	AssetPackSummary
-} from '$lib/assets/types';
+} from '#lib/assets/types.ts';
 
 /** Corps de création ou de mise à jour d'un pack. */
 export interface AssetPackWriteBody<K extends AssetPackKind = AssetPackKind> {

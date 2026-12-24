@@ -1,15 +1,10 @@
-<!--
-  @component PostGrid
-  @domain post
-  @description Grille de miniatures carrées de publications pour les profils et la recherche.
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { togglePostHide } from '$lib/client/postActions';
-	import { getEffectiveHidden } from '$lib/client/postState.svelte';
-	import type { PostData } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import RichContent from '$lib/components/ui/RichContent.svelte';
+	import { togglePostHide } from '#lib/client/postActions.ts';
+	import { getEffectiveHidden } from '#lib/client/postState.svelte.ts';
+	import type { PostData } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
 
 	let {
 		posts = [],
@@ -34,10 +29,10 @@
 	// Construction propre et native de l'URL
 	function getPostUrl(postId: string) {
 		if (!username) {
-			return resolve(`/post/${postId}`);
+			return resolve(`post/${postId}`);
 		}
 
-		const basePath = resolve(`/profil/${username}/${feedUrlBase}`);
+		const basePath = resolve(`profil/${username}/${feedUrlBase}`);
 		const query = sortMode
 			? `sort=${encodeURIComponent(sortMode)}&post=${encodeURIComponent(postId)}`
 			: `post=${encodeURIComponent(postId)}`;
@@ -46,10 +41,16 @@
 	}
 </script>
 
+<!--
+  @component PostGrid
+  @domain post
+  @description Grille de miniatures carrées de publications pour les profils et la recherche.
+-->
+
 <div class="post-grid-wrapper">
 	<div class="post-grid">
 		{#each posts as post (post.id)}
-			{@const isHidden = getEffectiveHidden(post)}
+			{const isHidden = $derived(getEffectiveHidden(post))}
 
 			{#if isHidden}
 				<div class="grid-item hidden-grid-item">
@@ -61,23 +62,26 @@
 					</div>
 				</div>
 			{:else}
-				{@const mediaList = post.mediaUrls || []}
-				{@const firstMedia = mediaList[0]}
-				{@const isPureText = mediaList.length === 1 && firstMedia?.type === 'text'}
-				{@const hasVideo =
+				{const mediaList = $derived(post.mediaUrls || [])}
+				{const firstMedia = $derived(mediaList[0])}
+				{const isPureText = $derived(mediaList.length === 1 && firstMedia?.type === 'text')}
+				{const hasVideo = $derived(
 					post.postType === 'video' ||
-					mediaList.some(
-						(m) => m.type === 'video' || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(m.content || '')
-					)}
-				{@const isFirstVideo =
+						mediaList.some(
+							(m) => m.type === 'video' || /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(m.content || '')
+						)
+				)}
+				{const isFirstVideo = $derived(
 					firstMedia?.type === 'video' ||
-					/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(firstMedia?.content || '')}
-				{@const isCarousel = mediaList.length > 1}
-				{@const videoPoster =
+						/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(firstMedia?.content || '')
+				)}
+				{const isCarousel = $derived(mediaList.length > 1)}
+				{const videoPoster = $derived(
 					firstMedia?.poster ||
-					(firstMedia?.content
-						? firstMedia.content.replace(/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i, '_poster.webp$2')
-						: '')}
+						(firstMedia?.content
+							? firstMedia.content.replace(/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i, '_poster.webp$2')
+							: '')
+				)}
 
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a href={getPostUrl(post.id)} class="grid-item">
@@ -113,7 +117,7 @@
 						{/if}
 
 						{#if hasVideo}
-							<span class="media-icon" class:shifted={isCarousel} title="Vidéo">
+							<span class={['media-icon', { shifted: isCarousel }]} title="Vidéo">
 								<Icon name="media.video" size={13} color="white" />
 							</span>
 						{/if}

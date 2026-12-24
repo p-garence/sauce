@@ -3,9 +3,9 @@ import type { RequestHandler } from './$types';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { UPLOAD_DIR, canAccessMediaFile } from '$lib/server/media';
-import { isInstanceIconFilename } from '$lib/server/instanceIcon';
-import { verifyIncomingSignedGetRequest } from '$lib/server/federation';
+import { UPLOAD_DIR, canAccessMediaFile } from '#lib/server/media/index.ts';
+import { isInstanceIconFilename } from '#lib/server/instanceIcon.ts';
+import { verifyIncomingSignedGetRequest } from '#lib/server/federation/index.ts';
 
 // Fonction utilitaire pour le type MIME
 function getContentType(ext: string): string {

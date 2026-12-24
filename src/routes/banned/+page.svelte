@@ -1,11 +1,5 @@
-<!--
-@component
-@domain auth
-@description Page d'information affichée lorsqu'un compte utilisateur est banni de l'instance.
-@responsibilities Informer l'utilisateur de la suspension de son compte, fournir un accès au ticket de support et permettre la déconnexion.
--->
 <script lang="ts">
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '#lib/auth-client.ts';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 
@@ -19,7 +13,7 @@
 		} catch {
 			// Ignorer les erreurs réseau éventuelles
 		} finally {
-			await goto(resolve('/login'), { replaceState: true });
+			await goto(resolve('login'), { replace: true });
 		}
 	}
 
@@ -28,6 +22,13 @@
 		showTicketNotice = true;
 	}
 </script>
+
+<!--
+@component
+@domain auth
+@description Page d'information affichée lorsqu'un compte utilisateur est banni de l'instance.
+@responsibilities Informer l'utilisateur de la suspension de son compte, fournir un accès au ticket de support et permettre la déconnexion.
+-->
 
 <main class="banned-container">
 	<div class="banned-card">
@@ -42,8 +43,8 @@
 				stroke-linecap="round"
 				stroke-linejoin="round"
 			>
-				<circle cx="12" cy="12" r="10" />
-				<line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+				<circle cx="12" cy="12" r="10"></circle>
+				<line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
 			</svg>
 		</div>
 

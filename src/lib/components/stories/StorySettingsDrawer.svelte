@@ -11,8 +11,8 @@
 -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { StoryItem, PostVisibility, UserGroup } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import type { StoryItem, PostVisibility, UserGroup } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		isOpen: boolean;

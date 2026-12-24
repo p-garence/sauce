@@ -14,9 +14,9 @@ import {
 	updateUserNameByAdmin,
 	addInvitesToUser,
 	updateUserQuota
-} from '$lib/server/admin';
-import { auth } from '$lib/server/auth';
-import { getUserById } from '$lib/server/users';
+} from '#lib/server/admin.ts';
+import { auth } from '#lib/server/auth.ts';
+import { getUserById } from '#lib/server/users.ts';
 
 function getErrorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : 'Une erreur est survenue';

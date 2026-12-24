@@ -1,7 +1,7 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { toggleStoryLike } from '$lib/server/stories';
-import { isValidUuid } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { toggleStoryLike } from '#lib/server/stories/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ params, request }) => {

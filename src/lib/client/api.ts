@@ -2,7 +2,7 @@
  * @module client/api
  * @description Client HTTP centralisé et typé pour les appels `/api/*` (posts, commentaires, relations, groupes, notifications, chat).
  */
-import type { CommentData } from '$lib/types';
+import type { CommentData } from '#lib/types/index.ts';
 
 async function apiFetch<T = unknown>(url: string, init?: RequestInit): Promise<T> {
 	const res = await fetch(url, {
@@ -205,7 +205,7 @@ export async function apiSetActiveFeed(feedId: string) {
  * Modifie le contenu texte d'un message de conversation.
  */
 export async function apiUpdateChatMessage(messageId: string, content: string) {
-	return apiFetch<{ success: boolean; message: import('$lib/types').ChatMessage }>(
+	return apiFetch<{ success: boolean; message: import('#lib/types/index.ts').ChatMessage }>(
 		`/api/chat/messages/${messageId}`,
 		{
 			method: 'PATCH',
@@ -219,7 +219,7 @@ export async function apiUpdateChatMessage(messageId: string, content: string) {
  * Supprime un message de conversation.
  */
 export async function apiDeleteChatMessage(messageId: string) {
-	return apiFetch<{ success: boolean; message?: import('$lib/types').ChatMessage }>(
+	return apiFetch<{ success: boolean; message?: import('#lib/types/index.ts').ChatMessage }>(
 		`/api/chat/messages/${messageId}`,
 		{
 			method: 'DELETE'
@@ -232,13 +232,13 @@ export async function apiDeleteChatMessage(messageId: string) {
  */
 export async function apiToggleChatMessageReaction(
 	messageId: string,
-	emoji: import('$lib/types').EmojiItem
+	emoji: import('#lib/types/index.ts').EmojiItem
 ) {
 	return apiFetch<{
 		success: boolean;
 		messageId: string;
 		chatId: string;
-		reactions: import('$lib/types').MessageReactionGroup[];
+		reactions: import('#lib/types/index.ts').MessageReactionGroup[];
 	}>('/api/chat/reactions', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

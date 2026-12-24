@@ -3,19 +3,19 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { getInstanceIconUrls } from '$lib/utils/instanceIcon';
+import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
 
 const mockState = vi.hoisted(() => ({
 	uploadDir: ''
 }));
 
-vi.mock('$lib/server/media/config', () => ({
+vi.mock('#lib/server/media/config.ts', () => ({
 	get UPLOAD_DIR() {
 		return mockState.uploadDir;
 	}
 }));
 
-vi.mock('$lib/server/media/instanceQuota', () => ({
+vi.mock('#lib/server/media/instanceQuota.ts', () => ({
 	invalidateStorageUsageCache: vi.fn()
 }));
 

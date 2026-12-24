@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { checkFollowStatus, toggleFollow } from '$lib/server/follows';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { checkFollowStatus, toggleFollow } from '#lib/server/follows.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request, url }) => {

@@ -4,7 +4,7 @@
  */
 
 import type { PageServerLoad } from './$types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 
 export const load: PageServerLoad = async () => {
 	const settings = await getInstanceSettings();

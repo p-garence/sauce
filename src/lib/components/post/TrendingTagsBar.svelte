@@ -4,7 +4,7 @@
   @description Ruban horizontal défilant des tags populaires.
 -->
 <script lang="ts">
-	import type { TrendingTagItem } from '$lib/types';
+	import type { TrendingTagItem } from '#lib/types/index.ts';
 
 	let {
 		tags = [],
@@ -51,11 +51,10 @@
 
 		<div class="trending-tags-list" onwheel={handleHorizontalScroll}>
 			{#each normalizedTags as tag (tag.name)}
-				{@const isSelected = selectedTags.includes(tag.name)}
+				{const isSelected = $derived(selectedTags.includes(tag.name))}
 				<button
 					type="button"
-					class="trending-tag-chip"
-					class:selected={isSelected}
+					class={['trending-tag-chip', { selected: isSelected }]}
 					onclick={() => onTagClick(tag.name)}
 					title="{isSelected ? 'Retirer' : 'Ajouter'} #{tag.name}{tag.count !== undefined
 						? ` (${tag.count} post${tag.count > 1 ? 's' : ''})`

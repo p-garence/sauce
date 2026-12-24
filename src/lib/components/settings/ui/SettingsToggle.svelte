@@ -21,7 +21,7 @@
 	} = $props();
 </script>
 
-<label class="setting-row" class:disabled>
+<label class={['setting-row', { disabled }]}>
 	<div class="setting-text">
 		<strong>{title}</strong>
 		{#if description}<p>{description}</p>{/if}

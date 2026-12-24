@@ -6,14 +6,14 @@
 
 import crypto from 'node:crypto';
 import { asc, eq } from 'drizzle-orm';
-import { env } from '$env/dynamic/private';
-import { db } from '$lib/server/db';
-import { recoServers } from '$lib/server/db/schema';
+import { RECO_SERVICE_URL, RECO_API_TOKEN } from '$app/env/private';
+import { db } from '#lib/server/db/index.ts';
+import { recoServers } from '#lib/server/db/schema/index.ts';
 import type {
 	RecoAlgorithmManifest,
 	RecoServerPublicSummary,
 	StoreAlgorithmEntry
-} from '$lib/types/reco';
+} from '#lib/types/reco.ts';
 import {
 	fetchRecoAlgorithms,
 	fetchRecoHealth,
@@ -48,8 +48,8 @@ export async function ensureEnvRecoServerBootstrapped(): Promise<void> {
 	if (envBootstrapDone) return;
 	envBootstrapDone = true;
 
-	const rawUrl = (env.RECO_SERVICE_URL || '').trim();
-	const rawToken = (env.RECO_API_TOKEN || '').trim();
+	const rawUrl = (RECO_SERVICE_URL || '').trim();
+	const rawToken = (RECO_API_TOKEN || '').trim();
 	if (!rawUrl || rawToken.length < 16) return;
 
 	try {

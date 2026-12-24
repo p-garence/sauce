@@ -5,11 +5,11 @@
  */
 
 import { json } from '@sveltejs/kit';
-import { requireApiAdmin } from '$lib/server/auth';
-import { getAdminStories } from '$lib/server/admin';
-import { decodeCursor, encodeCursor } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { clampLimit } from '$lib/constants';
+import { requireApiAdmin } from '#lib/server/auth.ts';
+import { getAdminStories } from '#lib/server/admin.ts';
+import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { clampLimit } from '#lib/constants.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request, url }) => {

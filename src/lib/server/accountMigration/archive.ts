@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	assetPacks,
 	follows,
@@ -24,23 +24,23 @@ import {
 	userBlocks,
 	userGroupMembers,
 	userGroups
-} from '$lib/server/db/schema';
-import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
-import type { AssetPackKind, AssetPackPayload } from '$lib/assets/types';
+} from '#lib/server/db/schema/index.ts';
+import { getAssetPackConfig, isAssetPackKind } from '#lib/assets/registry.ts';
+import type { AssetPackKind, AssetPackPayload } from '#lib/assets/types.ts';
 import {
 	getLocalInstanceDomain,
 	normalizeInstanceDomain,
 	resolveRemoteActorByHandle,
 	sendFederatedFollowEvent
-} from '$lib/server/federation';
-import { getUserMediaUsage } from '$lib/server/media';
-import { UPLOAD_DIR } from '$lib/server/media/config';
+} from '#lib/server/federation/index.ts';
+import { getUserMediaUsage } from '#lib/server/media/index.ts';
+import { UPLOAD_DIR } from '#lib/server/media/config.ts';
 import {
 	assertInstanceStorageAvailable,
 	invalidateStorageUsageCache
-} from '$lib/server/media/instanceQuota';
-import { getTagsForPosts, syncPostTags } from '$lib/server/tags';
-import type { CarouselItem, PostType, PostVisibility } from '$lib/types';
+} from '#lib/server/media/instanceQuota.ts';
+import { getTagsForPosts, syncPostTags } from '#lib/server/tags.ts';
+import type { CarouselItem, PostType, PostVisibility } from '#lib/types/index.ts';
 
 const execFileAsync = promisify(execFile);
 

@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { db } from '$lib/server/db';
-import { posts, user, chatParticipants, messages, notifications } from '$lib/server/db/schema';
-import { getFilteredPosts, getProfilePosts } from '$lib/server/posts';
-import { getTrendingTags } from '$lib/server/tags';
+import { db } from '#lib/server/db/index.ts';
+import {
+	posts,
+	user,
+	chatParticipants,
+	messages,
+	notifications
+} from '#lib/server/db/schema/index.ts';
+import { getFilteredPosts, getProfilePosts } from '#lib/server/posts/index.ts';
+import { getTrendingTags } from '#lib/server/tags.ts';
 import { sql } from 'drizzle-orm';
 
 interface BenchmarkResult {

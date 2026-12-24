@@ -4,8 +4,13 @@
  * lorsqu'un utilisateur local bascule entre profil public et profil privé.
  */
 
-import { db } from '$lib/server/db';
-import { comments, federationOutbox, posts, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	comments,
+	federationOutbox,
+	posts,
+	user as userTable
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { getLocalActorCard } from './actorResolver';
 import { getFederationCacheConfig } from './cacheConfig';

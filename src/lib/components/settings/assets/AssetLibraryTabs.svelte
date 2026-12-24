@@ -30,8 +30,7 @@
 <div class="asset-tabs-bar">
 	<button
 		type="button"
-		class="tab-btn"
-		class:active={activeTab === 'owned'}
+		class={['tab-btn', { active: activeTab === 'owned' }]}
 		onclick={() => onTabChange('owned')}
 	>
 		Mes {itemLabel}
@@ -39,8 +38,7 @@
 	</button>
 	<button
 		type="button"
-		class="tab-btn"
-		class:active={activeTab === 'saved'}
+		class={['tab-btn', { active: activeTab === 'saved' }]}
 		onclick={() => onTabChange('saved')}
 	>
 		Sauvegardés

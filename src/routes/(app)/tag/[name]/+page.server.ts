@@ -1,9 +1,9 @@
 import { redirect } from '@sveltejs/kit';
-import { getPostsByTag } from '$lib/server/tags';
-import { encodeCursor } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getPostsByTag } from '#lib/server/tags.ts';
+import { encodeCursor } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { PageServerLoad } from './$types';
-import type { PostSortMode } from '$lib/types';
+import type { PostSortMode } from '#lib/types/index.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const { sessionUser } = await parent();

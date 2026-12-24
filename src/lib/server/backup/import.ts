@@ -9,8 +9,8 @@ import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
-import { env } from '$env/dynamic/private';
-import { UPLOAD_DIR } from '$lib/server/media/config';
+import { DATABASE_URL } from '$app/env/private';
+import { UPLOAD_DIR } from '#lib/server/media/config.ts';
 import type { BackupManifest } from './export';
 
 const execAsync = promisify(exec);
@@ -137,7 +137,7 @@ export async function executeRestore(
 		// 3. Wipe et Restauration de la base de données PostgreSQL
 		if (shouldRestoreDb) {
 			const sqlPath = path.join(stagingDir, 'database.sql');
-			const dbUrl = env.DATABASE_URL || 'postgres://root:mysecretpassword@localhost:5432/social';
+			const dbUrl = DATABASE_URL || 'postgres://root:mysecretpassword@localhost:5432/social';
 			let dbSuccess = false;
 			let dbError: unknown = null;
 

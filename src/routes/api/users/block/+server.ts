@@ -1,9 +1,16 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { blockUserGlobal, unblockUserGlobal, getBlockedUsersList } from '$lib/server/permissions';
-import { findUserIdByIdOrRemoteActorId, findUserIdByUsernameInsensitive } from '$lib/server/users';
-import { findOrResolveUserByUsername } from '$lib/server/federation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import {
+	blockUserGlobal,
+	unblockUserGlobal,
+	getBlockedUsersList
+} from '#lib/server/permissions/index.ts';
+import {
+	findUserIdByIdOrRemoteActorId,
+	findUserIdByUsernameInsensitive
+} from '#lib/server/users.ts';
+import { findOrResolveUserByUsername } from '#lib/server/federation/index.ts';
 
 export const GET: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);

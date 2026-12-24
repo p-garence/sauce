@@ -3,14 +3,14 @@
  * @description Contrats TypeScript du protocole de fédération Sauce (manifeste, signatures HTTP, états d'amitié).
  */
 
-import type { AssetPackKind, AssetPackPayload } from '$lib/assets/types';
+import type { AssetPackKind, AssetPackPayload } from '#lib/assets/types.ts';
 import type {
 	TrustLevel,
 	InstanceManifest,
 	FederatedInstanceRecord,
 	FederationMediaCacheStats,
 	FederationOutboxStats
-} from '$lib/types';
+} from '#lib/types/index.ts';
 
 export type {
 	TrustLevel,

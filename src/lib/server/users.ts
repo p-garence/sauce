@@ -3,7 +3,7 @@
  * @description Accès base de données et logique métier pour les utilisateurs (recherche, consultation, mise à jour de profil, onboarding).
  */
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	user as userTable,
 	follows,
@@ -11,9 +11,9 @@ import {
 	userGroupMembers,
 	userFeeds,
 	inviteKeys
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, or, ilike, isNull, ne, notInArray, sql, type SQL } from 'drizzle-orm';
-import { auth } from '$lib/server/auth';
+import { auth } from '#lib/server/auth.ts';
 import type {
 	DefaultFeedConfig,
 	FeedSortMode,
@@ -22,13 +22,13 @@ import type {
 	User,
 	UserGroup,
 	UserSearchResult
-} from '$lib/types';
+} from '#lib/types/index.ts';
 import type { CursorData } from './cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { notBlockedSql } from '$lib/server/permissions';
-import { parseFederatedHandle } from '$lib/server/federation/helpers';
-import { deleteMediaFiles } from '$lib/server/media';
-import { sendFederatedActorUpdate } from '$lib/server/federation';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { notBlockedSql } from '#lib/server/permissions/index.ts';
+import { parseFederatedHandle } from '#lib/server/federation/helpers.ts';
+import { deleteMediaFiles } from '#lib/server/media/index.ts';
+import { sendFederatedActorUpdate } from '#lib/server/federation/index.ts';
 
 /**
  * Recherche ou liste les utilisateurs du réseau (locaux et distants publics) avec score relationnel

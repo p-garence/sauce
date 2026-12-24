@@ -8,8 +8,8 @@
     - Piloter l'ouverture du formulaire de création d'un nouveau flux
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import type { StoreAlgorithmEntry, UserGroup, UserFeed } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import type { StoreAlgorithmEntry, UserGroup, UserFeed } from '#lib/types/index.ts';
 	import FeedConfigForm from './feeds/FeedConfigForm.svelte';
 	import FeedItemCard from './feeds/FeedItemCard.svelte';
 

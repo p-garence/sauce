@@ -1,3 +1,15 @@
+<script lang="ts">
+	import type { PageData } from './$types';
+	import { resolve } from '$app/paths';
+	import { formatBytes } from '#lib/utils/format.ts';
+
+	interface Props {
+		data: PageData;
+	}
+
+	let { data }: Props = $props();
+</script>
+
 <!--
   @component AdminDashboardPage
   @domain admin
@@ -6,17 +18,6 @@
     - Afficher les indicateurs de santé et d'activité de l'instance (membres, contenus, stockage)
     - Proposer des accès directs aux différentes sections de gestion
 -->
-<script lang="ts">
-	import type { PageData } from './$types';
-	import { resolve } from '$app/paths';
-	import { formatBytes } from '$lib/utils/format';
-
-	interface Props {
-		data: PageData;
-	}
-
-	let { data }: Props = $props();
-</script>
 
 <div class="dashboard-page">
 	<header class="page-header">
@@ -36,7 +37,7 @@
 				<span class="metric-value">{data.totalUsers}</span>
 			</div>
 			<span class="metric-subtext">Comptes enregistrés sur l'instance</span>
-			<a href={resolve('/admin/users')} class="metric-link">Gérer les utilisateurs →</a>
+			<a href={resolve('admin/users')} class="metric-link">Gérer les utilisateurs →</a>
 		</div>
 
 		<div class="metric-card">
@@ -45,7 +46,7 @@
 				<span class="metric-value">{data.stats.totalPosts}</span>
 			</div>
 			<span class="metric-subtext">Posts publics, abonnés ou groupes</span>
-			<a href={resolve('/admin/posts')} class="metric-link">Modérer les posts →</a>
+			<a href={resolve('admin/posts')} class="metric-link">Modérer les posts →</a>
 		</div>
 
 		<div class="metric-card">
@@ -54,7 +55,8 @@
 				<span class="metric-value">{data.stats.totalStories}</span>
 			</div>
 			<span class="metric-subtext">Publications éphémères en cours</span>
-			<a href={resolve('/admin/stories')} class="metric-link">Modérer les stories →</a>
+
+			<a href={resolve('admin/stories')} class="metric-link">Modérer les stories →</a>
 		</div>
 
 		<div class="metric-card">
@@ -80,7 +82,8 @@
 						.serverStorage.uploadsCount ?? 0} fichiers)
 				{/if}
 			</span>
-			<a href={resolve('/admin/storage')} class="metric-link">Détails du stockage →</a>
+
+			<a href={resolve('admin/storage')} class="metric-link">Détails du stockage →</a>
 		</div>
 	</div>
 
@@ -95,7 +98,8 @@
 					)}) ne sont plus référencés dans la base de données.
 				</p>
 			</div>
-			<a href={resolve('/admin/storage')} class="alert-action-btn"> Nettoyer le stockage </a>
+
+			<a href={resolve('admin/storage')} class="alert-action-btn">Nettoyer le stockage</a>
 		</div>
 	{/if}
 
@@ -103,37 +107,37 @@
 	<div class="quick-access-section">
 		<h2 class="section-title">Sections d'administration</h2>
 		<div class="quick-cards-grid">
-			<a href={resolve('/admin/users')} class="quick-card">
+			<a href={resolve('admin/users')} class="quick-card">
 				<h3>Utilisateurs</h3>
 				<p>Gestion des rôles, bannissements, quotas de stockage et clés d'invitation.</p>
 			</a>
 
-			<a href={resolve('/admin/permissions')} class="quick-card">
+			<a href={resolve('admin/permissions')} class="quick-card">
 				<h3>Permissions et rôles</h3>
 				<p>Configuration des privilèges d'accès, permissions des groupes et modérateurs.</p>
 			</a>
 
-			<a href={resolve('/admin/system-post')} class="quick-card">
+			<a href={resolve('admin/system-post')} class="quick-card">
 				<h3>Post système</h3>
 				<p>Diffuser un message officiel avec notification push à tous les membres.</p>
 			</a>
 
-			<a href={resolve('/admin/appearance')} class="quick-card">
+			<a href={resolve('admin/appearance')} class="quick-card">
 				<h3>Apparence et packs</h3>
 				<p>Gestion des packs d'icônes et d'émojis officiels de l'instance.</p>
 			</a>
 
-			<a href={resolve('/admin/backups')} class="quick-card">
+			<a href={resolve('admin/backups')} class="quick-card">
 				<h3>Sauvegardes</h3>
 				<p>Sauvegardes de la base de données PostgreSQL et snapshots médias.</p>
 			</a>
 
-			<a href={resolve('/admin/updates')} class="quick-card">
+			<a href={resolve('admin/updates')} class="quick-card">
 				<h3>Mises à jour</h3>
 				<p>Vérification des nouvelles versions sur le registre Docker et mise à jour en un clic.</p>
 			</a>
 
-			<a href={resolve('/admin/actions')} class="quick-card">
+			<a href={resolve('admin/actions')} class="quick-card">
 				<h3>Actions globales</h3>
 				<p>Maintenance, purge, outils de test et génération de données.</p>
 			</a>

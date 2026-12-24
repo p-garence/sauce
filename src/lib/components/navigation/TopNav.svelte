@@ -1,13 +1,8 @@
-<!--
-  @component TopNav
-  @domain navigation
-  @description Barre de navigation supérieure principale (flux, recherche, notifications, profil).
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import NotificationMenu from '$lib/components/navigation/NotificationMenu.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import NotificationMenu from '#lib/components/navigation/NotificationMenu.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { Snippet } from 'svelte';
 
 	interface FeedOption {
@@ -83,11 +78,18 @@
 	}
 </script>
 
+<!--
+  @component TopNav
+  @domain navigation
+  @description Barre de navigation supérieure principale (flux, recherche, notifications, profil).
+-->
+
 <svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
 
 <header class="top-nav">
 	<!-- GAUCHE : L'utilisateur -->
-	<a href={resolve(`/profil/${user.username}`)} class="profile-link">
+
+	<a href={resolve(`profil/${user.username}`)} class="profile-link">
 		<div class="avatar-mini">
 			{#if user.image}
 				<img src={user.image} alt="Avatar" />
@@ -104,9 +106,7 @@
 			<div class="feed-selector-wrapper" bind:this={menuWrapperRef}>
 				<button
 					type="button"
-					class="feed-selector"
-					class:loading={isChangingFeed}
-					class:open={isFeedMenuOpen}
+					class={['feed-selector', { loading: isChangingFeed, open: isFeedMenuOpen }]}
 					disabled={isChangingFeed}
 					aria-haspopup="listbox"
 					aria-expanded={isFeedMenuOpen}
@@ -120,13 +120,12 @@
 					<div class="feed-dropdown" role="listbox" aria-label="Choisir un flux">
 						<div class="feed-dropdown-list">
 							{#each feeds as feed (feed.id)}
-								{@const isSelected = feed.id === selectedFeed}
+								{const isSelected = $derived(feed.id === selectedFeed)}
 								<button
 									type="button"
 									role="option"
 									aria-selected={isSelected}
-									class="feed-option"
-									class:active={isSelected}
+									class={['feed-option', { active: isSelected }]}
 									onclick={() => selectFeed(feed.id)}
 								>
 									<span class="feed-option-main">
@@ -145,7 +144,7 @@
 						<div class="feed-dropdown-footer">
 							<!-- eslint-disable svelte/no-navigation-without-resolve -->
 							<a
-								href={`${resolve('/parametres')}?tab=feeds`}
+								href={`${resolve('parametres')}?tab=feeds`}
 								class="feed-manage-link"
 								onclick={() => (isFeedMenuOpen = false)}
 							>

@@ -11,10 +11,10 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import type { EmojiItem, EmojiSet } from '$lib/types';
-	import { cleanEmojiToken } from '$lib/emojis';
-	import { generateId } from '$lib/utils/id';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
+	import { cleanEmojiToken } from '#lib/emojis.ts';
+	import { generateId } from '#lib/utils/id.ts';
 
 	/**
 	 * Propriétés du composant EmojiSetEditorModal

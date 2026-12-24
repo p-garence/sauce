@@ -1,5 +1,5 @@
-import { requireApiSession } from '$lib/server/auth';
-import { getUnreadAndMutedChats } from '$lib/server/chat';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getUnreadAndMutedChats } from '#lib/server/chat/index.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 

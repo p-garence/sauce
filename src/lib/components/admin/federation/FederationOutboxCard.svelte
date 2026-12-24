@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { FederationOutboxStats } from '$lib/types';
+	import type { FederationOutboxStats } from '#lib/types/index.ts';
 
 	interface Props {
 		outboxStats: FederationOutboxStats;
@@ -32,13 +32,13 @@
 			<form
 				method="POST"
 				action="?/retryOutbox"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					isRetrying = true;
 					return async ({ update }) => {
 						await update();
 						isRetrying = false;
 					};
-				}}
+				})}
 			>
 				<button type="submit" class="btn-retry" disabled={isRetrying || !federationActive}>
 					{isRetrying ? 'Relance...' : `Relancer les échecs (${outboxStats.failed})`}
@@ -56,7 +56,7 @@
 			<span class="stat-label">Envoyés</span>
 			<strong class="stat-value">{outboxStats.sent}</strong>
 		</div>
-		<div class="stat-box" class:err={outboxStats.failed > 0}>
+		<div class={['stat-box', { err: outboxStats.failed > 0 }]}>
 			<span class="stat-label">En échec</span>
 			<strong class="stat-value">{outboxStats.failed}</strong>
 		</div>

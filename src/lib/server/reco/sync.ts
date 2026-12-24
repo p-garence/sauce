@@ -8,16 +8,16 @@
  */
 
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	postTags,
 	posts,
 	recoServers,
 	tags as tagsTable,
 	user as userTable
-} from '$lib/server/db/schema';
-import { getLocalInstanceDomain } from '$lib/server/federation';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+} from '#lib/server/db/schema/index.ts';
+import { getLocalInstanceDomain } from '#lib/server/federation/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import {
 	postRecoDeletePosts,
 	postRecoIngestEvents,

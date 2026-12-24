@@ -6,20 +6,29 @@
  */
 
 import { and, desc, eq, inArray, isNull, type SQL } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { hiddenPosts, instances, postViews, posts, user as userTable } from '$lib/server/db/schema';
-import type { PostData } from '$lib/types';
+import { db } from '#lib/server/db/index.ts';
+import {
+	hiddenPosts,
+	instances,
+	postViews,
+	posts,
+	user as userTable
+} from '#lib/server/db/schema/index.ts';
+import type { PostData } from '#lib/types/index.ts';
 import type { CursorData } from '../cursor';
-import { isValidUuid } from '$lib/utils/validation';
-import { getLocalInstanceDomain, materializeRemotePublicPost } from '$lib/server/federation';
-import { sanitizeRecoParams } from '$lib/server/flux';
+import { isValidUuid } from '#lib/utils/validation.ts';
+import {
+	getLocalInstanceDomain,
+	materializeRemotePublicPost
+} from '#lib/server/federation/index.ts';
+import { sanitizeRecoParams } from '#lib/server/flux.ts';
 import {
 	computeAnonActorKey,
 	getActiveRecoServerTargets,
 	getAuthorAffinityScores,
 	getEphemeralPublicSeeds,
 	postRecoRecommend
-} from '$lib/server/reco';
+} from '#lib/server/reco/index.ts';
 import { canSeePost, notHidden, notSeen } from './helpers';
 import { buildSortStrategy } from './sorting';
 import type { FeedConfigRow } from './federatedFeed';

@@ -4,27 +4,33 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { comments, commentLikes, follows, posts, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	comments,
+	commentLikes,
+	follows,
+	posts,
+	user as userTable
+} from '#lib/server/db/schema/index.ts';
 import { eq, desc, asc, sql, isNull, and, or } from 'drizzle-orm';
-import { sendNotification } from '$lib/server/notifications';
-import { notifyMentions } from '$lib/server/mentions';
+import { sendNotification } from '#lib/server/notifications.ts';
+import { notifyMentions } from '#lib/server/mentions.ts';
 import {
 	assertCanSeePost,
 	isUserProfilePublic,
 	notBlockedSql,
 	isValidUuid
-} from '$lib/server/permissions';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { clampLimit } from '$lib/constants';
+} from '#lib/server/permissions/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { clampLimit } from '#lib/constants.ts';
 import {
 	assertCanCommentOnPost,
 	sendFederatedCommentCreate,
 	sendFederatedCommentDelete,
 	sendFederatedCommentUpdate
-} from '$lib/server/federation/comments';
-import { notifyRecoPostUpsert, notifyRecoUserInteraction } from '$lib/server/reco';
-import type { NotificationPayload } from '$lib/types';
+} from '#lib/server/federation/comments.ts';
+import { notifyRecoPostUpsert, notifyRecoUserInteraction } from '#lib/server/reco/index.ts';
+import type { NotificationPayload } from '#lib/types/index.ts';
 
 export interface CommentFetchOptions {
 	postId: string;

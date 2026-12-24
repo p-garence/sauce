@@ -10,8 +10,8 @@
 -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { VideoCropRect, VideoTrimRange } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
 
 	export interface VideoEditResult {
 		crop: VideoCropRect | null;
@@ -630,8 +630,7 @@
 
 					<button
 						type="button"
-						class="btn-playback"
-						class:muted-active={isMuted}
+						class={['btn-playback', { 'muted-active': isMuted }]}
 						onclick={toggleMute}
 						title={isMuted ? 'Son coupé à la publication' : 'Couper le son à la publication'}
 						aria-label={isMuted ? 'Activer le son' : 'Couper le son'}

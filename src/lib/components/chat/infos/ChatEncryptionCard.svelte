@@ -13,14 +13,14 @@
 
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import {
 		getStoredChatKey,
 		setStoredChatKey,
 		removeStoredChatKey,
 		generateSecureChatKey,
 		isValidChatKeyFormat
-	} from '$lib/client/chatEncryption';
+	} from '#lib/client/chatEncryption.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */
@@ -151,9 +151,7 @@
 			<div class="alert alert-success">
 				<span>{successMessage}</span>
 				{#if keyJustAdded}
-					<a href={resolve(`/chat/${chatId}`)} class="btn-return-chat">
-						Retourner à la discussion
-					</a>
+					<a href={resolve(`chat/${chatId}`)} class="btn-return-chat">Retourner à la discussion</a>
 				{/if}
 			</div>
 		{/if}

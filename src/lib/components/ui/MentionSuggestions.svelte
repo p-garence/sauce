@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	let {
 		value = $bindable(''),

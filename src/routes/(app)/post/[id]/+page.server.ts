@@ -1,8 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getPostById } from '$lib/server/posts';
-import { isValidUuid } from '$lib/utils/validation';
-import { isEphemeralFederatedPostId, resolveLocalOrFederatedPostId } from '$lib/server/federation';
-import { markEntityNotificationsAsRead } from '$lib/server/notifications';
+import { getPostById } from '#lib/server/posts/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
+import {
+	isEphemeralFederatedPostId,
+	resolveLocalOrFederatedPostId
+} from '#lib/server/federation/index.ts';
+import { markEntityNotificationsAsRead } from '#lib/server/notifications.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent, url }) => {

@@ -1,9 +1,9 @@
-import { requireApiSession } from '$lib/server/auth';
+import { requireApiSession } from '#lib/server/auth.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getChatMessageHistory } from '$lib/server/chat';
-import { isValidUuid } from '$lib/utils/validation';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getChatMessageHistory } from '#lib/server/chat/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);

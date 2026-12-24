@@ -10,12 +10,12 @@
 	 * - Adapter le style selon que la publication est un simple texte ou un carrousel multimédia.
 	 */
 
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import TextAlignSelector from '$lib/components/ui/TextAlignSelector.svelte';
-	import type { EditorCarouselItem, EmojiItem } from '$lib/types';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import TextAlignSelector from '#lib/components/ui/TextAlignSelector.svelte';
+	import type { EditorCarouselItem, EmojiItem } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Slide actuellement active dans le carrousel */
@@ -134,7 +134,7 @@
 	}
 </script>
 
-<div class="editor-container" class:is-carousel={!isSimpleText}>
+<div class={['editor-container', { 'is-carousel': !isSimpleText }]}>
 	{#if item.type === 'text'}
 		<div class="text-slide-content-wrapper">
 			<RichTextInput

@@ -5,9 +5,9 @@
  */
 
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { assertAdmin } from '$lib/server/admin';
-import { getOrphanMedia, deleteOrphanMedia } from '$lib/server/media';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { assertAdmin } from '#lib/server/admin.ts';
+import { getOrphanMedia, deleteOrphanMedia } from '#lib/server/media/index.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request }) => {

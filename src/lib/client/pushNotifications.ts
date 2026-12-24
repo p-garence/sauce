@@ -3,7 +3,7 @@
  * @description Gestion client des notifications Web Push (détection support/iOS PWA, abonnement, désabonnement et test).
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
 	const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -29,9 +29,11 @@ export function isPushSupported(): boolean {
  */
 export function isIosNeedsInstall(): boolean {
 	if (!browser) return false;
+
 	const isIos =
 		/iPad|iPhone|iPod/.test(navigator.userAgent) ||
 		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 	// Sur iOS, window.navigator.standalone indique si l'app est lancée depuis l'écran d'accueil (PWA)
 	const isStandalone =
 		('standalone' in window.navigator &&

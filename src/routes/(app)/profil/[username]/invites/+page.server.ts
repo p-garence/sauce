@@ -1,6 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getPendingFollowRequests } from '$lib/server/follows';
-import { markFollowNotificationsAsRead } from '$lib/server/notifications';
+import { getPendingFollowRequests } from '#lib/server/follows.ts';
+import { markFollowNotificationsAsRead } from '#lib/server/notifications.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, params }) => {

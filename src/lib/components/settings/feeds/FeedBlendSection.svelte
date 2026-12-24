@@ -7,8 +7,8 @@
     - Ajuster le ratio de mixage via des presets rapides ou un curseur continu avec barre visuelle
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { UserFeed } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { UserFeed } from '#lib/types/index.ts';
 
 	interface Props {
 		idPrefix: string;
@@ -106,8 +106,7 @@
 				{#each RATIO_PRESETS as preset (preset.value)}
 					<button
 						type="button"
-						class="preset-chip"
-						class:active={blendRatio === preset.value}
+						class={['preset-chip', { active: blendRatio === preset.value }]}
 						onclick={() => onChangeRatio(preset.value)}
 					>
 						{preset.label}

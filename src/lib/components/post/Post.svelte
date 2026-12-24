@@ -8,33 +8,34 @@
 	 * - Gérer les états spéciaux (supprimé, auteur bloqué, masqué, RSS)
 	 * - Prendre en charge les interactions comme le double-tap pour aimer
 	 */
-	import type { PostData, MenuAction } from '$lib/types';
+	import type { PostData, MenuAction } from '#lib/types/index.ts';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto, invalidateAll } from '$app/navigation';
-	import PostHeader from '$lib/components/post/PostHeader.svelte';
-	import CommentSection from '$lib/components/comments/CommentSection.svelte';
-	import PostCarousel from '$lib/components/post/PostCarousel.svelte';
-	import PostActionsBar from '$lib/components/post/PostActionsBar.svelte';
-	import { trackView } from '$lib/client/viewTracker';
-	import RichContent from '$lib/components/ui/RichContent.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import PostHeader from '#lib/components/post/PostHeader.svelte';
+	import CommentSection from '#lib/components/comments/CommentSection.svelte';
+	import PostCarousel from '#lib/components/post/PostCarousel.svelte';
+	import PostActionsBar from '#lib/components/post/PostActionsBar.svelte';
+	import { fromAction } from 'svelte/attachments';
+	import { trackView } from '#lib/client/viewTracker.ts';
+	import RichContent from '#lib/components/ui/RichContent.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
-	import { togglePostHide } from '$lib/client/postActions';
-	import { getEffectiveHidden } from '$lib/client/postState.svelte';
-	import { removePostFromMainFeedMemory } from '$lib/client/feedMemory.svelte';
-	import DoubleTapDetector from '$lib/components/ui/DoubleTapDetector.svelte';
-	import { apiToggleLike } from '$lib/client/api';
-	import { clearProfileState } from '$lib/client/profileMemory.svelte';
-	import AssetPostCard from '$lib/components/post/AssetPostCard.svelte';
-	import RssPostCard from '$lib/components/post/RssPostCard.svelte';
-	import OpenOnMyInstanceBar from '$lib/components/post/OpenOnMyInstanceBar.svelte';
+	import { togglePostHide } from '#lib/client/postActions.ts';
+	import { getEffectiveHidden } from '#lib/client/postState.svelte.ts';
+	import { removePostFromMainFeedMemory } from '#lib/client/feedMemory.svelte.ts';
+	import DoubleTapDetector from '#lib/components/ui/DoubleTapDetector.svelte';
+	import { apiToggleLike } from '#lib/client/api.ts';
+	import { clearProfileState } from '#lib/client/profileMemory.svelte.ts';
+	import AssetPostCard from '#lib/components/post/AssetPostCard.svelte';
+	import RssPostCard from '#lib/components/post/RssPostCard.svelte';
+	import OpenOnMyInstanceBar from '#lib/components/post/OpenOnMyInstanceBar.svelte';
 	import {
 		applyMaterializedPostId,
 		isEphemeralFederatedPost,
 		materializeFederatedPost
-	} from '$lib/client/federation';
+	} from '#lib/client/federation.ts';
 
 	interface Props {
 		/** Données complètes de la publication */
@@ -74,7 +75,7 @@
 
 	async function handleDoubleTapLike() {
 		if (!page.data?.sessionUser) {
-			goto(resolve('/login'));
+			goto(resolve('login'));
 			return;
 		}
 
@@ -169,7 +170,7 @@
 			if (!isSystemPost) {
 				actions.push({
 					label: 'Modifier',
-					onClick: () => goto(resolve(`/modifier_post/${post.id}`), { state: { showBack: true } })
+					onClick: () => goto(resolve(`modifier_post/${post.id}`), { state: { showBack: true } })
 				});
 			}
 			actions.push({
@@ -205,7 +206,7 @@
 	<article
 		id="post-{post.id}"
 		class="post"
-		use:trackView={isLoggedIn && !isEphemeralRemote ? post.id : ''}
+		{@attach fromAction(trackView, () => (isLoggedIn && !isEphemeralRemote ? post.id : ''))}
 	>
 		<PostHeader
 			{post}
@@ -236,6 +237,7 @@
 				</div>
 				{#if showReadMoreBtn && !isTextExpanded}
 					<div class="text-fade-overlay"></div>
+
 					<button type="button" class="see-more-btn" onclick={() => (isTextExpanded = true)}>
 						Voir plus
 					</button>
@@ -263,7 +265,7 @@
 		{#if post.tags && post.tags.length > 0}
 			<div class="post-tags-row">
 				{#each post.tags as tag (tag)}
-					<a href={resolve(`/tag/${encodeURIComponent(tag)}`)} class="tag-pill">#{tag}</a>
+					<a href={resolve(`tag/${encodeURIComponent(tag)}`)} class="tag-pill">#{tag}</a>
 				{/each}
 			</div>
 		{/if}

@@ -8,9 +8,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import sharp from 'sharp';
-import type { CarouselItem, VideoCropRect, VideoTrimRange } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { formatBytes } from '$lib/utils/format';
+import type { CarouselItem, VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { formatBytes } from '#lib/utils/format.ts';
 import { UPLOAD_DIR } from './config';
 import { assertInstanceStorageAvailable, invalidateStorageUsageCache } from './instanceQuota';
 import { buildVideoFilterGraph, buildVideoTrimArgs } from './videoCrop';
@@ -497,4 +497,4 @@ export async function getMediaFileSize(contentOrFilename: string): Promise<numbe
 	}
 }
 
-export { formatBytes } from '$lib/utils/format';
+export { formatBytes } from '#lib/utils/format.ts';

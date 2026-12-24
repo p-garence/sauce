@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { getMentionSuggestions } from '$lib/server/mentions';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getMentionSuggestions } from '#lib/server/mentions.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request, url }) => {

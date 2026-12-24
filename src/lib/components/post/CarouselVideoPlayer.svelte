@@ -8,7 +8,7 @@
   - Rester compatible avec DoubleTapDetector (ne bloque pas le double-tap sur la zone vidéo).
 -->
 <script lang="ts">
-	import { detectVideoHasAudio, videoSoundState } from '$lib/client/videoSoundState.svelte';
+	import { detectVideoHasAudio, videoSoundState } from '#lib/client/videoSoundState.svelte.ts';
 
 	interface Props {
 		src: string;
@@ -87,10 +87,8 @@
 		);
 
 		observer.observe(node);
-		return {
-			destroy() {
-				observer.disconnect();
-			}
+		return () => {
+			observer.disconnect();
 		};
 	}
 
@@ -132,8 +130,7 @@
 </script>
 
 <div
-	class="custom-video-player"
-	class:is-paused={isPaused}
+	class={['custom-video-player', { 'is-paused': isPaused }]}
 	role="presentation"
 	onclick={togglePlay}
 >
@@ -145,7 +142,7 @@
 		muted={isMuted}
 		playsinline
 		preload={poster ? 'none' : 'metadata'}
-		use:videoObserver
+		{@attach videoObserver}
 		onplay={() => (isPaused = false)}
 		onpause={() => (isPaused = true)}
 		ontimeupdate={() => {
@@ -172,7 +169,7 @@
 
 	<div class="bottom-overlay">
 		<div class="controls-row">
-			<span class="time-pill" class:visible={isPaused || isHoveringBar}>
+			<span class={['time-pill', { visible: isPaused || isHoveringBar }]}>
 				{formatTime(currentTime)}{duration > 0 ? ` / ${formatTime(duration)}` : ''}
 			</span>
 

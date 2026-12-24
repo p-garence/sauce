@@ -15,19 +15,19 @@
 	import { onDestroy } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import type { EditorCarouselItem, EmojiItem } from '$lib/types';
-	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
-	import { generateId } from '$lib/utils/id';
-	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
-	import CarouselSlideEditor from '$lib/components/post/editor/CarouselSlideEditor.svelte';
-	import CarouselThumbnailsBar from '$lib/components/post/editor/CarouselThumbnailsBar.svelte';
+	import type { EditorCarouselItem, EmojiItem } from '#lib/types/index.ts';
+	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+	import { generateId } from '#lib/utils/id.ts';
+	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import TrendingTagsBar from '#lib/components/post/TrendingTagsBar.svelte';
+	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
+	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import VideoCropModal, {
 		type VideoEditResult
-	} from '$lib/components/post/editor/VideoCropModal.svelte';
+	} from '#lib/components/post/editor/VideoCropModal.svelte';
 
 	interface TrendingTagItem {
 		name: string;
@@ -313,12 +313,11 @@
 				</div>
 			</div>
 			<div class="success-actions">
-				<a href={resolve(`/post/${successPostId}`)} target="_blank" class="btn btn-view-post">
+				<a href={resolve(`post/${successPostId}`)} target="_blank" class="btn btn-view-post">
 					Voir la publication
 				</a>
-				<button type="button" class="btn btn-reset" onclick={resetForm}>
-					Créer un autre post
-				</button>
+
+				<button type="button" class="btn btn-reset" onclick={resetForm}>Créer un autre post</button>
 			</div>
 		</div>
 	{:else}
@@ -327,7 +326,7 @@
 			action="?/createSystemPost"
 			enctype="multipart/form-data"
 			class="system-post-form"
-			use:enhance={({ formData, cancel }) => {
+			{@attach enhance(({ formData, cancel }) => {
 				if (!notificationMessage.trim()) {
 					errorMessage = 'Le message de la notification est obligatoire.';
 					cancel();
@@ -379,7 +378,7 @@
 							(result.data?.message as string) || 'Une erreur est survenue lors de la création.';
 					}
 				};
-			}}
+			})}
 		>
 			<!-- 1. MESSAGE DE NOTIFICATION -->
 			<div class="form-group notif-msg-group">

@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
+import { requireSession } from '#lib/server/auth.ts';
 import type { PageServerLoad, Actions } from './$types';
 import {
 	getUserChatList,
@@ -7,7 +7,7 @@ import {
 	acceptChatInvitation,
 	rejectChatInvitation,
 	toggleChatMute
-} from '$lib/server/chat';
+} from '#lib/server/chat/index.ts';
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const { sessionUser } = await parent();

@@ -5,7 +5,11 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { AssetPackError, assertAssetPackKind, getActivePacksForUser } from '$lib/server/assetPacks';
+import {
+	AssetPackError,
+	assertAssetPackKind,
+	getActivePacksForUser
+} from '#lib/server/assetPacks/index.ts';
 
 export const GET: RequestHandler = async ({ locals, params }) => {
 	if (!locals.user) {

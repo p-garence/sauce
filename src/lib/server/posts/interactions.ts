@@ -5,7 +5,7 @@
 
 import { error } from '@sveltejs/kit';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	posts,
 	postLikes,
@@ -14,13 +14,13 @@ import {
 	user as userTable,
 	follows,
 	userGroups
-} from '$lib/server/db/schema';
-import { assertCanSeePost, canSeePostSql, notBlockedSql } from '$lib/server/permissions';
+} from '#lib/server/db/schema/index.ts';
+import { assertCanSeePost, canSeePostSql, notBlockedSql } from '#lib/server/permissions/index.ts';
 import {
 	sendNotification,
 	removeUnreadNotification,
 	type NotificationPayload
-} from '$lib/server/notifications';
+} from '#lib/server/notifications.ts';
 import {
 	isEphemeralFederatedPostId,
 	resolveLocalOrFederatedPostId,
@@ -28,16 +28,16 @@ import {
 	deliverPostDeleteToRemoteFollowers,
 	deliverPostUpsertToRemoteFollowers,
 	isFederatablePostVisibility
-} from '$lib/server/federation';
-import { deleteMediaFiles } from '$lib/server/media';
+} from '#lib/server/federation/index.ts';
+import { deleteMediaFiles } from '#lib/server/media/index.ts';
 import {
 	notifyRecoPostDelete,
 	notifyRecoPostUpsert,
 	notifyRecoUserInteraction
-} from '$lib/server/reco';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { isValidUuid } from '$lib/utils/validation';
-import type { CarouselItem, PostVisibility } from '$lib/types';
+} from '#lib/server/reco/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
+import type { CarouselItem, PostVisibility } from '#lib/types/index.ts';
 
 /**
  * Ajoute ou retire un like sur une publication (locale ou fédérée), met à jour le compteur

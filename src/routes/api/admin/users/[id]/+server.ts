@@ -5,7 +5,7 @@
  */
 
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
+import { requireApiSession } from '#lib/server/auth.ts';
 import {
 	assertAdmin,
 	toggleUserBan,
@@ -14,7 +14,7 @@ import {
 	addInvitesToUser,
 	updateUserQuota,
 	deleteUserByAdmin
-} from '$lib/server/admin';
+} from '#lib/server/admin.ts';
 import type { RequestHandler } from './$types';
 
 export const PATCH: RequestHandler = async ({ request, params }) => {

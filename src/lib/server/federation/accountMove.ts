@@ -7,10 +7,10 @@
 import crypto from 'node:crypto';
 import { verifyPassword } from 'better-auth/crypto';
 import { and, eq, sql } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { account, follows, instances, user as userTable } from '$lib/server/db/schema';
-import { sendNotification } from '$lib/server/notifications';
-import { isBlockedBidirectional } from '$lib/server/permissions';
+import { db } from '#lib/server/db/index.ts';
+import { account, follows, instances, user as userTable } from '#lib/server/db/schema/index.ts';
+import { sendNotification } from '#lib/server/notifications.ts';
+import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import {
 	ensureKnownInstance,
 	ensureRemoteUser,
@@ -25,7 +25,7 @@ import { registerInboxHandler, type InboxHandlerContext } from './inbox';
 import { buildInstanceBaseUrl, normalizeInstanceDomain, sendSignedFederationGet } from './network';
 import { enqueueFederationEvent } from './outbox';
 import { sendFederatedFollowEvent } from './follows';
-import type { AccountMovePreview } from '$lib/types';
+import type { AccountMovePreview } from '#lib/types/index.ts';
 import type { RemoteActorCard } from './types';
 
 export type { AccountMovePreview };

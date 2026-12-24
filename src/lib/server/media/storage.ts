@@ -4,8 +4,8 @@
  */
 
 import path from 'node:path';
-import { db } from '$lib/server/db';
-import { user, posts, stories, messages, postDrafts } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { user, posts, stories, messages, postDrafts } from '#lib/server/db/schema/index.ts';
 import { eq, isNotNull, and } from 'drizzle-orm';
 import type {
 	CarouselItem,
@@ -16,10 +16,10 @@ import type {
 	UserMediaEmojiSetItem,
 	ServerAppStorageStats,
 	UserMediaUsage
-} from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { listUserAssetPacksForStorage } from '$lib/server/assetPacks';
-import { getAssetPackConfig, isAssetPackKind } from '$lib/assets/registry';
+} from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { listUserAssetPacksForStorage } from '#lib/server/assetPacks/index.ts';
+import { getAssetPackConfig, isAssetPackKind } from '#lib/assets/registry.ts';
 import { computeServerAppStorageStats } from './instanceQuota';
 import { getMediaFileSize } from './processing';
 

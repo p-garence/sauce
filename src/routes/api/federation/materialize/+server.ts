@@ -6,9 +6,12 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { getPostById } from '$lib/server/posts';
-import { materializeRemotePublicPost, parseEphemeralFederatedPostId } from '$lib/server/federation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getPostById } from '#lib/server/posts/index.ts';
+import {
+	materializeRemotePublicPost,
+	parseEphemeralFederatedPostId
+} from '#lib/server/federation/index.ts';
 
 export const POST: RequestHandler = async ({ request, url }) => {
 	await requireApiSession(request);

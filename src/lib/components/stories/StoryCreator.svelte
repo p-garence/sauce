@@ -15,16 +15,21 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
-	import { startBackgroundStoryPublish } from '$lib/client/backgroundPublish.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import VisibilitySelect from '$lib/components/post/VisibilitySelect.svelte';
+	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+	import { startBackgroundStoryPublish } from '#lib/client/backgroundPublish.svelte.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
 	import VideoCropModal, {
 		type VideoEditResult
-	} from '$lib/components/post/editor/VideoCropModal.svelte';
-	import type { EmojiItem, PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
+	} from '#lib/components/post/editor/VideoCropModal.svelte';
+	import type {
+		EmojiItem,
+		PostVisibility,
+		VideoCropRect,
+		VideoTrimRange
+	} from '#lib/types/index.ts';
 
 	interface Props {
 		/** Callback appelé après la publication réussie de la story */
@@ -32,13 +37,13 @@
 	}
 
 	let { onPublished }: Props = $props();
-
 	let isPublicInstance = $derived(
 		page.data.instanceSettings?.privacySettings?.isPublicInstance !== false
 	);
 	let isOwnPrivateProfile = $derived(
 		page.data.sessionUser?.profileVisibility?.isPublicProfile === false
 	);
+
 	let defaultStoryVisibility = $derived<PostVisibility>(
 		!isPublicInstance
 			? (page.data.instanceSettings?.privacySettings?.defaultStoryVisibility === 'public'
@@ -46,6 +51,7 @@
 					: page.data.instanceSettings?.privacySettings?.defaultStoryVisibility) || 'followers'
 			: page.data.instanceSettings?.privacySettings?.defaultStoryVisibility || 'public'
 	);
+
 	let defaultStoryHours = $derived(
 		page.data.instanceSettings?.mediaSettings?.storyDurationHours || 24
 	);
@@ -244,7 +250,7 @@
 		if (onPublished) {
 			onPublished();
 		} else {
-			await goto(resolve('/flux'));
+			await goto(resolve('flux'));
 		}
 	}
 </script>
@@ -258,7 +264,7 @@
 
 	<div class="story-preview-container">
 		{#if storyMedia}
-			<div class="media-slide" class:cropped-video-stage={Boolean(storyVideoCropStyle)}>
+			<div class={['media-slide', { 'cropped-video-stage': Boolean(storyVideoCropStyle) }]}>
 				{#if storyMedia.type === 'video'}
 					<video
 						src={storyMedia.url}
@@ -408,32 +414,31 @@
 				<div class="duration-selector">
 					<button
 						type="button"
-						class="btn-duration"
-						class:active={storyDuration === '24h'}
+						class={['btn-duration', { active: storyDuration === '24h' }]}
 						onclick={() => (storyDuration = '24h')}
 					>
 						{defaultStoryHours}h
 					</button>
+
 					<button
 						type="button"
-						class="btn-duration"
-						class:active={storyDuration === '48h'}
+						class={['btn-duration', { active: storyDuration === '48h' }]}
 						onclick={() => (storyDuration = '48h')}
 					>
 						48h
 					</button>
+
 					<button
 						type="button"
-						class="btn-duration"
-						class:active={storyDuration === 'custom'}
+						class={['btn-duration', { active: storyDuration === 'custom' }]}
 						onclick={() => (storyDuration = 'custom')}
 					>
 						Autre
 					</button>
+
 					<button
 						type="button"
-						class="btn-duration"
-						class:active={storyDuration === 'never'}
+						class={['btn-duration', { active: storyDuration === 'never' }]}
 						onclick={() => (storyDuration = 'never')}
 					>
 						Permanente

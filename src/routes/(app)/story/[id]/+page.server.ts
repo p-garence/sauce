@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getStoryBundleForStory } from '$lib/server/stories';
-import { markEntityNotificationsAsRead } from '$lib/server/notifications';
-import { isValidUuid } from '$lib/utils/validation';
+import { getStoryBundleForStory } from '#lib/server/stories/index.ts';
+import { markEntityNotificationsAsRead } from '#lib/server/notifications.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, parent }) => {

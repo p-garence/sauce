@@ -3,7 +3,7 @@
  * @description Prédicats SQL de visibilité (profils, publications, stories) et assainissement RGPD des profils.
  */
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	posts,
 	stories,
@@ -13,7 +13,7 @@ import {
 	federatedPostRecipients,
 	federatedStoryRecipients,
 	user as userTable
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, gt, isNull, isNotNull, exists, or, sql, type SQL } from 'drizzle-orm';
 import { alias, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import { notBlockedSql } from './blocks';

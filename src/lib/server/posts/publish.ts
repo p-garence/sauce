@@ -3,8 +3,8 @@
  * @description Création orchestrée et mise à jour des publications (fichiers, quotas, layout, packs, tags).
  */
 
-import { db } from '$lib/server/db';
-import { posts, postDrafts, userGroups, assetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { posts, postDrafts, userGroups, assetPacks } from '#lib/server/db/schema/index.ts';
 import { and, eq } from 'drizzle-orm';
 import type {
 	CarouselItem,
@@ -13,7 +13,7 @@ import type {
 	PublishLayoutItem,
 	VideoCropRect,
 	VideoTrimRange
-} from '$lib/types';
+} from '#lib/types/index.ts';
 import {
 	saveUploadedFile,
 	deleteMediaFiles,
@@ -21,17 +21,17 @@ import {
 	getUserMediaUsage,
 	getMediaFileSize,
 	formatBytes
-} from '$lib/server/media';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { syncPostTags, extractTags } from '$lib/server/tags';
-import { notifyMentions } from '$lib/server/mentions';
+} from '#lib/server/media/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { syncPostTags, extractTags } from '#lib/server/tags.ts';
+import { notifyMentions } from '#lib/server/mentions.ts';
 import {
 	deliverPostDeleteToRemoteFollowers,
 	deliverPostUpsertToRemoteFollowers,
 	isFederatablePostVisibility
-} from '$lib/server/federation';
-import { notifyRecoPostUpsert } from '$lib/server/reco';
-import { isValidUuid } from '$lib/utils/validation';
+} from '#lib/server/federation/index.ts';
+import { notifyRecoPostUpsert } from '#lib/server/reco/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import { createPost } from './crud';
 
 export interface PublishPostInput {

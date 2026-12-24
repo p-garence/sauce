@@ -1,23 +1,13 @@
-<!--
-  @component SettingsIcons
-  @domain settings/icons
-  @description Panneau de gestion des thèmes d'icônes du système et des packs personnalisés.
-  @responsibilities
-    - Sélectionner le pack actif (vectoriel Lucide, emojis originaux, packs commu, thème personnalisé)
-    - Configurer le repli (fallback)
-    - Éditer et composer un pack d'icônes personnalisé (mosaïque, téléversement de SVG/images)
-    - Présenter la bibliothèque des packs créés et sauvegardés
--->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import { iconTheme } from '$lib/client/iconTheme.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
 	import { page } from '$app/state';
-	import type { IconId } from '$lib/icons/types';
-	import type { AssetPackSummary, IconPackPayload } from '$lib/assets/types';
-	import type { IconSet } from '$lib/types';
+	import type { IconId } from '#lib/icons/types.ts';
+	import type { AssetPackSummary, IconPackPayload } from '#lib/assets/types.ts';
+	import type { IconSet } from '#lib/types/index.ts';
 	import {
 		createPack,
 		deletePack,
@@ -26,12 +16,12 @@
 		toggleLikePack,
 		toggleSavePack,
 		updatePack
-	} from '$lib/client/assetPacksApi';
+	} from '#lib/client/assetPacksApi.ts';
 	import AssetLibraryTabs from './assets/AssetLibraryTabs.svelte';
 	import AssetPackCard from './assets/AssetPackCard.svelte';
 	import IconItemEditModal from './icons/IconItemEditModal.svelte';
 	import IconSetEditorModal from './icons/IconSetEditorModal.svelte';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	let instanceSettings = $derived(page.data.instanceSettings);
 	let allowedBuiltinPacks = $derived(
@@ -368,6 +358,17 @@
 	}
 </script>
 
+<!--
+  @component SettingsIcons
+  @domain settings/icons
+  @description Panneau de gestion des thèmes d'icônes du système et des packs personnalisés.
+  @responsibilities
+    - Sélectionner le pack actif (vectoriel Lucide, emojis originaux, packs commu, thème personnalisé)
+    - Configurer le repli (fallback)
+    - Éditer et composer un pack d'icônes personnalisé (mosaïque, téléversement de SVG/images)
+    - Présenter la bibliothèque des packs créés et sauvegardés
+-->
+
 <div class="settings-icons-container">
 	<!-- Bannière de pack actif -->
 	{#if activeServerSetId || iconTheme.activeIconSetName}
@@ -387,11 +388,10 @@
 			{#if allowedBuiltinPacks.includes('lucide')}
 				<button
 					type="button"
-					class="theme-option"
-					class:active={isLucideActive}
+					class={['theme-option', { active: isLucideActive }]}
 					onclick={selectLucide}
 				>
-					<span class="radio-indicator" class:checked={isLucideActive}></span>
+					<span class={['radio-indicator', { checked: isLucideActive }]}></span>
 					<span class="theme-name">vectoriel</span>
 				</button>
 			{/if}
@@ -399,26 +399,25 @@
 			{#if allowedBuiltinPacks.includes('original')}
 				<button
 					type="button"
-					class="theme-option"
-					class:active={isOriginalActive}
+					class={['theme-option', { active: isOriginalActive }]}
 					onclick={selectOriginal}
 				>
-					<span class="radio-indicator" class:checked={isOriginalActive}></span>
+					<span class={['radio-indicator', { checked: isOriginalActive }]}></span>
 					<span class="theme-name">emojis</span>
 				</button>
 			{/if}
 
 			<!-- Packs de la communauté autorisés par l'instance -->
 			{#each allowedCommunitySets as set (set.id)}
-				{@const isSetSelected =
-					activeServerSetId === set.id || iconTheme.activeIconSetId === set.id}
+				{const isSetSelected = $derived(
+					activeServerSetId === set.id || iconTheme.activeIconSetId === set.id
+				)}
 				<button
 					type="button"
-					class="theme-option"
-					class:active={isSetSelected}
+					class={['theme-option', { active: isSetSelected }]}
 					onclick={() => handleSelectCommunitySet(set)}
 				>
-					<span class="radio-indicator" class:checked={isSetSelected}></span>
+					<span class={['radio-indicator', { checked: isSetSelected }]}></span>
 					<span class="theme-name">
 						<span>{set.name}</span>
 						<span class="community-pill">Pack commu</span>
@@ -433,11 +432,10 @@
 
 			<button
 				type="button"
-				class="theme-option"
-				class:active={isCustomActive}
+				class={['theme-option', { active: isCustomActive }]}
 				onclick={selectCustom}
 			>
-				<span class="radio-indicator" class:checked={isCustomActive}></span>
+				<span class={['radio-indicator', { checked: isCustomActive }]}></span>
 				<span class="theme-name">custom</span>
 			</button>
 		</div>
@@ -449,8 +447,7 @@
 					{#if allowedBuiltinPacks.includes('lucide')}
 						<button
 							type="button"
-							class="fallback-btn"
-							class:active={iconTheme.fallback === 'lucide'}
+							class={['fallback-btn', { active: iconTheme.fallback === 'lucide' }]}
 							onclick={() => iconTheme.setFallback('lucide')}
 						>
 							vectoriel
@@ -459,8 +456,7 @@
 					{#if allowedBuiltinPacks.includes('original')}
 						<button
 							type="button"
-							class="fallback-btn"
-							class:active={iconTheme.fallback === 'original'}
+							class={['fallback-btn', { active: iconTheme.fallback === 'original' }]}
 							onclick={() => iconTheme.setFallback('original')}
 						>
 							emojis
@@ -504,7 +500,7 @@
 				{:else}
 					<div class="packs-list">
 						{#each ownedSets as set (set.id)}
-							{@const iconCount = Object.keys(set.icons || {}).length}
+							{const iconCount = $derived(Object.keys(set.icons || {}).length)}
 							<AssetPackCard
 								id={set.id}
 								name={set.name}
@@ -522,7 +518,7 @@
 								onActivate={() => handleActivateSet(set)}
 								onDeactivate={handleDeactivateActiveSet}
 								onEdit={() => handleLoadIntoEditor(set)}
-								onPublish={() => goto(resolve(`/publier?packId=${set.id}`))}
+								onPublish={() => goto(resolve(`publier?packId=${set.id}`))}
 								onDelete={() => handleDeleteSet(set)}
 							/>
 						{/each}
@@ -535,7 +531,7 @@
 			{:else}
 				<div class="packs-list">
 					{#each savedSets as set (set.id)}
-						{@const iconCount = Object.keys(set.icons || {}).length}
+						{const iconCount = $derived(Object.keys(set.icons || {}).length)}
 						<AssetPackCard
 							id={set.id}
 							name={set.name}

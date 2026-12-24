@@ -1,16 +1,8 @@
-<!--
-  @component PublicFeedPage
-  @domain feed
-  @description Flux public chronologique accessible aux visiteurs non connectés lorsque l'instance est en mode public.
-  @responsibilities
-  - Présenter l'instance et proposer un accès rapide à la connexion (ou au flux personnel si connecté).
-  - Afficher les publications publiques chronologiques des profils publics avec pagination infinie.
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
-	import InfiniteFeed from '$lib/components/post/InfiniteFeed.svelte';
-	import type { PostData } from '$lib/types';
+	import InfiniteFeed from '#lib/components/post/InfiniteFeed.svelte';
+	import type { PostData } from '#lib/types/index.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -25,8 +17,9 @@
 
 		try {
 			const res = await fetch(
-				`${resolve('/api/posts/public')}?cursor=${encodeURIComponent(nextCursor)}`
+				`${resolve('api/posts/public')}?cursor=${encodeURIComponent(nextCursor)}`
 			);
+
 			if (!res.ok) return;
 			const json = (await res.json()) as {
 				posts?: Array<Omit<PostData, 'createdAt'> & { createdAt: string }>;
@@ -49,6 +42,15 @@
 	}
 </script>
 
+<!--
+  @component PublicFeedPage
+  @domain feed
+  @description Flux public chronologique accessible aux visiteurs non connectés lorsque l'instance est en mode public.
+  @responsibilities
+  - Présenter l'instance et proposer un accès rapide à la connexion (ou au flux personnel si connecté).
+  - Afficher les publications publiques chronologiques des profils publics avec pagination infinie.
+-->
+
 <div class="public-feed-page">
 	<header class="public-banner">
 		<div class="banner-text">
@@ -60,9 +62,9 @@
 		</div>
 		<div class="banner-actions">
 			{#if data.isLoggedIn}
-				<a href={resolve('/flux')} class="btn-banner-primary">Mon flux</a>
+				<a href={resolve('flux')} class="btn-banner-primary">Mon flux</a>
 			{:else}
-				<a href={resolve('/login')} class="btn-banner-primary">Se connecter</a>
+				<a href={resolve('login')} class="btn-banner-primary">Se connecter</a>
 			{/if}
 		</div>
 	</header>

@@ -4,8 +4,13 @@ const { mockEnv } = vi.hoisted(() => ({
 	mockEnv: {} as Record<string, string | undefined>
 }));
 
-vi.mock('$env/dynamic/private', () => ({
-	env: mockEnv
+vi.mock('$app/env/private', () => ({
+	get ADMIN_SETUP_TOKEN() {
+		return mockEnv.ADMIN_SETUP_TOKEN;
+	},
+	get INITIAL_ADMIN_EMAIL() {
+		return mockEnv.INITIAL_ADMIN_EMAIL;
+	}
 }));
 
 import {

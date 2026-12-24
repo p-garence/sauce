@@ -9,8 +9,8 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { InstanceFederationSettings } from '$lib/types';
-	import type { FederationMediaCacheStats } from '$lib/types';
+	import type { InstanceFederationSettings } from '#lib/types/index.ts';
+	import type { FederationMediaCacheStats } from '#lib/types/index.ts';
 
 	interface Props {
 		cacheConfig: InstanceFederationSettings;
@@ -63,8 +63,7 @@
 		{#if mediaCacheStats.maxBytes > 0}
 			<div class="quota-bar">
 				<div
-					class="quota-fill"
-					class:high={mediaCacheStats.usagePercent >= 85}
+					class={['quota-fill', { high: mediaCacheStats.usagePercent >= 85 }]}
 					style="width: {mediaCacheStats.usagePercent}%"
 				></div>
 			</div>
@@ -75,13 +74,13 @@
 		method="POST"
 		action="?/updateCacheSettings"
 		class="cache-form"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			saving = true;
 			return async ({ update }) => {
 				await update({ reset: false });
 				saving = false;
 			};
-		}}
+		})}
 	>
 		<div class="form-grid">
 			<label class="field">
@@ -167,13 +166,13 @@
 		<form
 			method="POST"
 			action="?/syncDirectories"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busyAction = 'sync';
 				return async ({ update }) => {
 					await update();
 					busyAction = null;
 				};
-			}}
+			})}
 		>
 			<button
 				type="submit"
@@ -187,13 +186,13 @@
 		<form
 			method="POST"
 			action="?/purgeCaches"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busyAction = 'purge';
 				return async ({ update }) => {
 					await update();
 					busyAction = null;
 				};
-			}}
+			})}
 		>
 			<button type="submit" class="btn-danger-outline" disabled={saving || busyAction !== null}>
 				{busyAction === 'purge' ? 'Purge…' : 'Vider les caches (flux + médias)'}

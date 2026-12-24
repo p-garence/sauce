@@ -9,7 +9,7 @@ import type { RequestHandler } from './$types';
 import {
 	handleIncomingFriendRevoke,
 	verifyIncomingFederationRequest
-} from '$lib/server/federation';
+} from '#lib/server/federation/index.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	try {

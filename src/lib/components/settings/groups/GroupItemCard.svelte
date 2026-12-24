@@ -10,9 +10,9 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { IconId } from '$lib/icons/types';
-	import type { UserGroup } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
+	import type { UserGroup } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant GroupItemCard
@@ -68,7 +68,7 @@
 			method="POST"
 			action="?/updateGroup"
 			class="edit-group-form"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				isSubmitting = true;
 				return async ({ result, update }) => {
 					isSubmitting = false;
@@ -77,7 +77,7 @@
 					}
 					await update({ reset: false });
 				};
-			}}
+			})}
 		>
 			<input type="hidden" name="groupId" value={group.id} />
 			<input type="hidden" name="icon" value={editIcon} />
@@ -110,8 +110,7 @@
 					{#each GROUP_ICON_OPTIONS as opt (opt.id)}
 						<button
 							type="button"
-							class="icon-option-btn"
-							class:active={editIcon === opt.id}
+							class={['icon-option-btn', { active: editIcon === opt.id }]}
 							onclick={() => (editIcon = opt.id)}
 							title={opt.label}
 						>
@@ -165,11 +164,11 @@
 			<form
 				method="POST"
 				action="?/deleteGroup"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					return async ({ update }) => {
 						await update();
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="groupId" value={group.id} />
 				<button

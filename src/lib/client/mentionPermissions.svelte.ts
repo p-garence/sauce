@@ -3,7 +3,7 @@
  * @description Cache client des statuts de mention autorisée/refusée par nom d'utilisateur.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 class MentionPermissionStore {
 	private cache = $state<Record<string, boolean>>({});

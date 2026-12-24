@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { enhance } from '$app/forms';
-	import type { InstanceGeneralSettings } from '$lib/types';
+	import type { InstanceGeneralSettings } from '#lib/types/index.ts';
 
 	interface Props {
 		generalSettings: InstanceGeneralSettings;
@@ -53,7 +53,7 @@
 		action="?/saveGeneral"
 		enctype="multipart/form-data"
 		class="settings-form"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSaving = true;
 			return async ({ update }) => {
 				await update({ reset: false });
@@ -63,7 +63,7 @@
 					localPreviewUrl = null;
 				}
 			};
-		}}
+		})}
 	>
 		<input type="hidden" name="removeInstanceIcon" value={removeIcon ? 'true' : 'false'} />
 

@@ -3,27 +3,27 @@
  * @description Configuration Better Auth, sessions serveur/API et génération de codes d'invitation.
  */
 
-import { env } from '$env/dynamic/private';
+import { ORIGIN, BETTER_AUTH_SECRET } from '$app/env/private';
 import { betterAuth } from 'better-auth/minimal';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { redirect, error } from '@sveltejs/kit';
 import nodeCrypto from 'node:crypto';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import * as schema from './db/schema';
-import { sendPasswordResetEmail } from '$lib/server/email';
+import { sendPasswordResetEmail } from '#lib/server/email.ts';
 
 export const auth = betterAuth({
-	baseURL: env.ORIGIN,
-	secret: env.BETTER_AUTH_SECRET,
-	database: drizzleAdapter(db, { provider: 'pg', schema: schema }),
+	baseURL: ORIGIN,
+	secret: BETTER_AUTH_SECRET,
+	database: drizzleAdapter(db, { provider: 'pg', schema }),
 	emailAndPassword: {
 		enabled: true,
 		resetPasswordTokenExpiresIn: 900, // 15 minutes (900 secondes)
 		revokeSessionsOnPasswordReset: true,
 		async sendResetPassword({ user, token }) {
-			const baseOrigin = (env.ORIGIN || '').replace(/\/+$/, '');
+			const baseOrigin = (ORIGIN || '').replace(/\/+$/, '');
 			const resetUrl = `${baseOrigin}/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`;
 			await sendPasswordResetEmail({
 				to: user.email,

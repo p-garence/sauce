@@ -1,19 +1,9 @@
-<!--
-  @component PostsMediaCard
-  @domain settings/media
-  @description Carte de gestion des publications contenant des médias avec tri et suppression.
-  @responsibilities
-    - Lister les publications avec médias actifs
-    - Permettre le tri par taille (croissante/décroissante) ou date
-    - Permettre la pagination dynamique locale (Afficher plus / Réduire)
-    - Proposer la suppression ciblée et le lien vers l'édition
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaPostItem } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import type { UserMediaPostItem } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant PostsMediaCard
@@ -57,6 +47,17 @@
 
 	const visiblePosts = $derived(sortedPosts.slice(0, postsLimit));
 </script>
+
+<!--
+  @component PostsMediaCard
+  @domain settings/media
+  @description Carte de gestion des publications contenant des médias avec tri et suppression.
+  @responsibilities
+    - Lister les publications avec médias actifs
+    - Permettre le tri par taille (croissante/décroissante) ou date
+    - Permettre la pagination dynamique locale (Afficher plus / Réduire)
+    - Proposer la suppression ciblée et le lien vers l'édition
+-->
 
 <SettingsCard title="Publications" description="Consultez la taille et gérez les publications">
 	<div class="posts-controls">
@@ -119,7 +120,7 @@
 
 					<div class="post-actions">
 						<a
-							href={resolve(`/modifier_post/${post.id}`)}
+							href={resolve(`modifier_post/${post.id}`)}
 							class="btn-action btn-edit"
 							title="Modifier le post"
 						>

@@ -5,7 +5,7 @@
  */
 
 import crypto from 'node:crypto';
-import { env } from '$env/dynamic/private';
+import { ADMIN_SETUP_TOKEN, INITIAL_ADMIN_EMAIL } from '$app/env/private';
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
@@ -15,7 +15,7 @@ const failedAttemptsByIp = new Map<string, { count: number; resetAt: number }>()
  * Retourne le jeton `ADMIN_SETUP_TOKEN` configuré dans l'environnement, ou `null` s'il est absent.
  */
 export function getConfiguredSetupToken(): string | null {
-	const raw = (env.ADMIN_SETUP_TOKEN || '').trim();
+	const raw = (ADMIN_SETUP_TOKEN || '').trim();
 	return raw.length > 0 ? raw : null;
 }
 
@@ -23,7 +23,7 @@ export function getConfiguredSetupToken(): string | null {
  * Retourne l'adresse email d'administrateur pré-remplie (`INITIAL_ADMIN_EMAIL`) si configurée.
  */
 export function getInitialAdminEmail(): string {
-	return (env.INITIAL_ADMIN_EMAIL || '').trim();
+	return (INITIAL_ADMIN_EMAIL || '').trim();
 }
 
 /**

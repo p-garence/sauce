@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
 	import type { TextItem } from './types';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import TextAlignSelector from '$lib/components/ui/TextAlignSelector.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import TextAlignSelector from '#lib/components/ui/TextAlignSelector.svelte';
 
 	interface Props {
 		activeText: TextItem;
@@ -29,8 +29,7 @@
 
 		<button
 			type="button"
-			class="btn-icon"
-			class:active={activeText.hasBackground}
+			class={['btn-icon', { active: activeText.hasBackground }]}
 			onclick={onToggleBackground}
 			title="Fond contrasté"
 		>

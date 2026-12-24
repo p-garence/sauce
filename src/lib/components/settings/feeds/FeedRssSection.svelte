@@ -7,7 +7,7 @@
     - Afficher la liste des URLs configurées avec suppression et champs cachés `rssUrls`
 -->
 <script lang="ts">
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		idPrefix: string;

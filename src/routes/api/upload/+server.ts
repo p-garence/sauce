@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
+import { requireApiSession } from '#lib/server/auth.ts';
 import {
 	saveUploadedFile,
 	getUserMediaUsage,
@@ -7,9 +7,9 @@ import {
 	formatBytes,
 	deleteMediaFiles,
 	InstanceStorageQuotaError
-} from '$lib/server/media';
+} from '#lib/server/media/index.ts';
 import type { RequestHandler } from './$types';
-import type { CarouselItem } from '$lib/types';
+import type { CarouselItem } from '#lib/types/index.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	// 1. Vérification de sécurité

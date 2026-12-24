@@ -4,10 +4,10 @@
  * d'une publication : sélection/recadrage média (images & vidéos), gestion du carrousel et calcul des tags.
  */
 
-import { mediaEditor } from '$lib/client/mediaEditorState.svelte';
-import { generateId } from '$lib/utils/id';
-import type { EditorCarouselItem } from '$lib/types';
-import type { VideoEditResult } from '$lib/components/post/editor/VideoCropModal.svelte';
+import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+import { generateId } from '#lib/utils/id.ts';
+import type { EditorCarouselItem } from '#lib/types/index.ts';
+import type { VideoEditResult } from '#lib/components/post/editor/VideoCropModal.svelte';
 
 export interface PostEditorAdapter {
 	getItems: () => EditorCarouselItem[];

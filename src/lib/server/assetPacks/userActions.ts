@@ -4,11 +4,11 @@
  * désactivation d'un pack par défaut et likes atomiques avec propagation fédérée.
  */
 
-import { db } from '$lib/server/db';
-import { assetPacks, userAssetPacks, posts } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks, userAssetPacks, posts } from '#lib/server/db/schema/index.ts';
 import { and, eq, sql } from 'drizzle-orm';
-import { getAssetPackConfig } from '$lib/assets/registry';
-import type { AssetPackKind } from '$lib/assets/types';
+import { getAssetPackConfig } from '#lib/assets/registry.ts';
+import type { AssetPackKind } from '#lib/assets/types.ts';
 import { AssetPackError, deactivateAllOfKindTx } from './shared';
 
 /**
@@ -220,7 +220,7 @@ export async function toggleLikeAssetPack(
 
 	if (pack.sourceDomain && pack.remotePackId) {
 		const { sendFederatedAssetPackLikeEvent } =
-			await import('$lib/server/federation/storyDelivery');
+			await import('#lib/server/federation/storyDelivery.ts');
 		void sendFederatedAssetPackLikeEvent({
 			packId: pack.id,
 			actorUserId: userId,

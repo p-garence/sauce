@@ -9,8 +9,8 @@
 	 * - Relayer les interactions (réponse, suppression, mise à jour) vers le gestionnaire parent.
 	 */
 
-	import type { CommentData } from '$lib/types';
-	import CommentBaseItem from '$lib/components/comments/CommentBaseItem.svelte';
+	import type { CommentData } from '#lib/types/index.ts';
+	import CommentBaseItem from '#lib/components/comments/CommentBaseItem.svelte';
 
 	interface Props {
 		/** Données de la réponse (bindable) */

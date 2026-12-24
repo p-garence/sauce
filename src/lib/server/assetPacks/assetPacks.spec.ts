@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { db } from '$lib/server/db';
-import { user as userTable, assetPacks, userAssetPacks, posts } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	user as userTable,
+	assetPacks,
+	userAssetPacks,
+	posts
+} from '#lib/server/db/schema/index.ts';
 import { eq, inArray } from 'drizzle-orm';
 import {
 	createAssetPack,
@@ -11,7 +16,7 @@ import {
 	toggleLikeAssetPack,
 	publishAssetPack,
 	deleteAssetPack
-} from '$lib/server/assetPacks';
+} from '#lib/server/assetPacks/index.ts';
 
 describe('Asset Packs unifiés (Émojis & Icônes) : Cycle de vie complet', () => {
 	const suffix = Date.now().toString();

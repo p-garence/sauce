@@ -4,11 +4,16 @@
  * et calcul de la priorité d'affichage des demandes (local -> instances amies -> instances externes).
  */
 
-import { db } from '$lib/server/db';
-import { follows, instances, notifications, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	follows,
+	instances,
+	notifications,
+	user as userTable
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, sql } from 'drizzle-orm';
-import { sendNotification } from '$lib/server/notifications';
-import { isBlockedBidirectional } from '$lib/server/permissions';
+import { sendNotification } from '#lib/server/notifications.ts';
+import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,

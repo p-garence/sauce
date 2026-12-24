@@ -7,7 +7,7 @@
     - Gérer l'ajout et la suppression de tags ainsi que la sélection rapide depuis `TrendingTagsBar`
 -->
 <script lang="ts">
-	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
+	import TrendingTagsBar from '#lib/components/post/TrendingTagsBar.svelte';
 
 	interface Props {
 		idPrefix: string;

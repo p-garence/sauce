@@ -5,7 +5,7 @@
 
 import dns from 'node:dns/promises';
 import net from 'node:net';
-import { env } from '$env/dynamic/private';
+import { FEDERATION_ALLOW_LOCAL } from '$app/env/private';
 import type { InstanceManifest } from './types';
 import { signFederationRequest } from './crypto';
 
@@ -15,7 +15,7 @@ const DEFAULT_TIMEOUT_MS = 5000;
  * Indique si la fédération vers des adresses locales (`localhost` / HTTP) est autorisée (dev/tests).
  */
 export function isLocalFederationAllowed(): boolean {
-	return env.FEDERATION_ALLOW_LOCAL === 'true';
+	return FEDERATION_ALLOW_LOCAL === 'true';
 }
 
 /**
@@ -149,6 +149,7 @@ export async function fetchRemoteInstanceManifest(
 	}
 
 	const data = (await res.json()) as Partial<InstanceManifest>;
+
 	if (
 		!data ||
 		data.software !== 'sauce-social' ||

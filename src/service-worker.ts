@@ -36,7 +36,8 @@ const MAX_GROUPED_PREVIEW_ITEMS = 4;
 
 // 3. Réception de notifications Web Push
 sw.addEventListener('push', (event) => {
-	if (!event.data) return;
+	const pushData = event.data;
+	if (!pushData) return;
 
 	event.waitUntil(
 		(async () => {
@@ -70,9 +71,9 @@ sw.addEventListener('push', (event) => {
 			};
 
 			try {
-				payload = event.data.json();
+				payload = pushData.json();
 			} catch {
-				payload = { body: event.data.text() };
+				payload = { body: pushData.text() };
 			}
 
 			const title = payload.title || 'Sauce et Ail';
@@ -99,8 +100,12 @@ sw.addEventListener('push', (event) => {
 					renotify: Boolean(payload.tag),
 					data: {
 						url: payload.url || '/',
-						notificationId: payload.data?.notificationId,
-						entityId: payload.data?.entityId,
+						notificationId:
+							typeof payload.data?.notificationId === 'string'
+								? payload.data.notificationId
+								: undefined,
+						entityId:
+							typeof payload.data?.entityId === 'string' ? payload.data.entityId : undefined,
 						type: notifType,
 						count: 1,
 						items: [incomingPreview],

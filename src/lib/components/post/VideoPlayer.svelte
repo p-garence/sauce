@@ -5,7 +5,7 @@
 -->
 <!-- src/lib/components/VideoPlayer.svelte -->
 <script lang="ts">
-	import type { PostData } from '$lib/types';
+	import type { PostData } from '#lib/types/index.ts';
 
 	// Svelte 5 : récupération des props
 	let { post }: { post: PostData } = $props();

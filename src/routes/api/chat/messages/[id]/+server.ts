@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { deleteChatMessage, updateChatMessage } from '$lib/server/chat';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { deleteChatMessage, updateChatMessage } from '#lib/server/chat/index.ts';
 import type { RequestHandler } from './$types';
 
 export const PATCH: RequestHandler = async ({ params, request }) => {

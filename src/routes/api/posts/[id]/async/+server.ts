@@ -5,9 +5,9 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { enqueueAsyncPostUpdate } from '$lib/server/publishJobs';
-import { isValidUuid, parseTagsInput } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { enqueueAsyncPostUpdate } from '#lib/server/publishJobs.ts';
+import { isValidUuid, parseTagsInput } from '#lib/utils/validation.ts';
 
 export const POST: RequestHandler = async ({ request, params }) => {
 	const postId = params.id;

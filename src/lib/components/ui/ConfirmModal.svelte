@@ -9,7 +9,7 @@
 	 * - Gérer les boutons d'annulation et de validation (`primary` ou `danger`)
 	 */
 	import type { Snippet } from 'svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
 
 	interface Props {
 		/** Contrôle l'ouverture de la modale */

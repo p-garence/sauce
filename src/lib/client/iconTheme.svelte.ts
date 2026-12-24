@@ -3,9 +3,9 @@
  * @description Store Svelte 5 du pack d'icônes actif (Lucide par défaut ou pack personnalisé).
  */
 
-import { browser } from '$app/environment';
-import type { AssetPackSummary } from '$lib/assets/types';
-import type { IconId, IconPack } from '$lib/icons/types';
+import { browser } from '$app/env';
+import type { AssetPackSummary } from '#lib/assets/types.ts';
+import type { IconId, IconPack } from '#lib/icons/types.ts';
 
 class IconThemeState {
 	pack = $state<IconPack>('lucide');

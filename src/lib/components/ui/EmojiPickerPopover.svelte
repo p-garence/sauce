@@ -12,8 +12,8 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { emojiStore } from '$lib/client/emojiStore.svelte';
-	import type { EmojiItem, EmojiSet } from '$lib/types';
+	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Alignement horizontal du popover ('left' ou 'right') */
@@ -67,6 +67,7 @@
 		}
 
 		isLoading = true;
+
 		fetch('/api/asset-packs/emoji/active')
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
@@ -144,7 +145,8 @@
 	{:else if activeEmojiSets.length === 0}
 		<div class="picker-empty">
 			<p>Aucun pack d'émojis actif.</p>
-			<a href={resolve('/parametres?tab=emojis')} class="btn-manage">
+
+			<a href={resolve('parametres?tab=emojis')} class="btn-manage">
 				Activer un pack dans les Paramètres
 			</a>
 		</div>
@@ -173,17 +175,16 @@
 			<div class="collections-tabs">
 				<button
 					type="button"
-					class="tab-btn"
-					class:active={selectedSetId === 'all'}
+					class={['tab-btn', { active: selectedSetId === 'all' }]}
 					onclick={() => (selectedSetId = 'all')}
 				>
 					Tous ({allEmojis.length})
 				</button>
+
 				{#each activeEmojiSets as set (set.id)}
 					<button
 						type="button"
-						class="tab-btn"
-						class:active={selectedSetId === set.id}
+						class={['tab-btn', { active: selectedSetId === set.id }]}
 						onclick={() => (selectedSetId = set.id)}
 					>
 						{set.name}

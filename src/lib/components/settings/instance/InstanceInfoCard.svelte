@@ -1,15 +1,7 @@
-<!--
-  @component InstanceInfoCard
-  @domain settings/instance
-  @description Affiche les informations générales de l'instance (ouverture public/privé, état de la fédération, instances amies et instances bannies).
-  @responsibilities
-    - Présenter le nom, domaine, description et statut d'ouverture de l'instance
-    - Lister de manière transparente les instances amies et les instances bannies par l'administration
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import type { InstanceSettingsData } from '$lib/types';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import type { InstanceSettingsData } from '#lib/types/index.ts';
 
 	interface InstanceSummaryItem {
 		domain: string;
@@ -38,6 +30,15 @@
 	let hasInstanceRules = $derived(Boolean(instanceSettings.generalSettings?.instanceRules?.trim()));
 </script>
 
+<!--
+  @component InstanceInfoCard
+  @domain settings/instance
+  @description Affiche les informations générales de l'instance (ouverture public/privé, état de la fédération, instances amies et instances bannies).
+  @responsibilities
+    - Présenter le nom, domaine, description et statut d'ouverture de l'instance
+    - Lister de manière transparente les instances amies et les instances bannies par l'administration
+-->
+
 <SettingsCard title="Informations sur cette instance">
 	<div class="instance-header">
 		<div class="instance-brand">
@@ -51,16 +52,12 @@
 		</div>
 		<div class="status-pills">
 			<span
-				class="pill"
-				class:pill-public={isPublicInstance}
-				class:pill-private={!isPublicInstance}
+				class={['pill', { 'pill-public': isPublicInstance, 'pill-private': !isPublicInstance }]}
 			>
 				{isPublicInstance ? 'Instance publique' : 'Instance privée'}
 			</span>
 			<span
-				class="pill"
-				class:pill-fed={federationEnabled}
-				class:pill-isolated={!federationEnabled}
+				class={['pill', { 'pill-fed': federationEnabled, 'pill-isolated': !federationEnabled }]}
 			>
 				{federationEnabled ? 'Fédération active' : 'Instance isolée'}
 			</span>
@@ -73,7 +70,7 @@
 
 	{#if hasInstanceRules}
 		<div class="rules-action">
-			<a href={resolve('/regles')} class="btn-rules">Règles de l'instance</a>
+			<a href={resolve('regles')} class="btn-rules">Règles de l'instance</a>
 		</div>
 	{/if}
 

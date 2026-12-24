@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { extractMediaFilenames } from '$lib/server/media';
-import { canSeePost } from '$lib/server/posts';
-import { publishPost } from '$lib/server/posts/publish';
-import { createUserGroup, updateUserGroup } from '$lib/server/groups';
+import { extractMediaFilenames } from '#lib/server/media/index.ts';
+import { canSeePost } from '#lib/server/posts/index.ts';
+import { publishPost } from '#lib/server/posts/publish.ts';
+import { createUserGroup, updateUserGroup } from '#lib/server/groups.ts';
 
 describe('Security & Authorization Validation', () => {
 	describe('Media & Filename Sanitization', () => {

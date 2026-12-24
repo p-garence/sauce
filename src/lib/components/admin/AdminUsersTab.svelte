@@ -11,10 +11,10 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
-	import type { MenuAction } from '$lib/types';
-	import { formatUserHandle } from '$lib/utils/handle';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
+	import type { MenuAction } from '#lib/types/index.ts';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	export interface AdminUserItem {
 		id: string;
@@ -180,7 +180,7 @@
 		bind:this={hiddenActionForm}
 		method="POST"
 		action={targetActionUrl}
-		use:enhance={() => {
+		{@attach enhance(() => {
 			return async ({ result, update }) => {
 				if (result.type === 'success') {
 					const resData = result.data as { message?: string } | undefined;
@@ -193,7 +193,7 @@
 				}
 				await update();
 			};
-		}}
+		})}
 		class="hidden-form"
 	>
 		<input type="hidden" name="userId" value={selectedUserId} />
@@ -222,9 +222,9 @@
 			</thead>
 			<tbody>
 				{#each filteredUsers as u (u.id)}
-					<tr class:is-banned={u.isBanned}>
+					<tr class={{ 'is-banned': u.isBanned }}>
 						<td>
-							<form method="POST" action="?/updateName" use:enhance class="inline-form">
+							<form method="POST" action="?/updateName" {@attach enhance()} class="inline-form">
 								<input type="hidden" name="userId" value={u.id} />
 								<input type="hidden" name="newName" value="" />
 								<button
@@ -256,7 +256,7 @@
 							{/if}
 						</td>
 						<td>
-							<form method="POST" action="?/updateQuota" use:enhance class="inline-form">
+							<form method="POST" action="?/updateQuota" {@attach enhance()} class="inline-form">
 								<input type="hidden" name="userId" value={u.id} />
 								<input type="hidden" name="quotaGB" value="" />
 								<button

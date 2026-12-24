@@ -3,12 +3,12 @@
  * @description Gestion des réactions emojis sur les messages de chat (ajout, suppression, groupement, diffusion en temps réel).
  */
 
-import { db, client } from '$lib/server/db';
-import { messages, chatParticipants, messageReactions } from '$lib/server/db/schema';
+import { db, client } from '#lib/server/db/index.ts';
+import { messages, chatParticipants, messageReactions } from '#lib/server/db/schema/index.ts';
 import { eq, and, asc } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
-import type { MessageReactionGroup, MessageReactionUser } from '$lib/types';
-import { isValidUuid } from '$lib/utils/validation';
+import type { MessageReactionGroup, MessageReactionUser } from '#lib/types/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 
 export interface RawReactionWithUser {
 	id: string;

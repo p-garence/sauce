@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { getStoriesFeed, createStory } from '$lib/server/stories';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getStoriesFeed, createStory } from '#lib/server/stories/index.ts';
 import type { RequestHandler } from './$types';
-import type { PostVisibility } from '$lib/types';
+import type { PostVisibility } from '#lib/types/index.ts';
 
 export const GET: RequestHandler = async ({ request }) => {
 	const session = await requireApiSession(request);

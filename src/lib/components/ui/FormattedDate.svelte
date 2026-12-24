@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { formatRelativeDate, formatFullDate, formatDateISO } from '$lib/dates';
+	import { formatRelativeDate, formatFullDate, formatDateISO } from '#lib/dates.ts';
 
 	interface Props {
 		/** La date à formater (Date, ISO string, timestamp) */

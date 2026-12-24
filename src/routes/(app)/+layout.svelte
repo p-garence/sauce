@@ -4,10 +4,10 @@
 	import { goto } from '$app/navigation';
 	import { onMount, onDestroy, untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import GlobalToastContainer from '$lib/components/ui/GlobalToastContainer.svelte';
-	import { iconTheme } from '$lib/client/iconTheme.svelte';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import GlobalToastContainer from '#lib/components/ui/GlobalToastContainer.svelte';
+	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
 	let { data, children } = $props();
 
 	$effect(() => {
@@ -81,9 +81,8 @@
 	<nav class="bottom-nav">
 		{#if data.sessionUser}
 			<a
-				href={resolve('/flux')}
-				class="nav-item"
-				class:active={page.url.pathname === '/flux'}
+				href={resolve('flux')}
+				class={['nav-item', { active: page.url.pathname === '/flux' }]}
 				data-sveltekit-noscroll
 				onclick={(e) => {
 					if (page.url.pathname === '/flux' || page.url.pathname === '/flux/') {
@@ -101,17 +100,15 @@
 				<span class="label">Flux</span>
 			</a>
 			<a
-				href={resolve('/publier')}
-				class="nav-item"
-				class:active={page.url.pathname === '/publier'}
+				href={resolve('publier')}
+				class={['nav-item', { active: page.url.pathname === '/publier' }]}
 			>
 				<span class="icon"><Icon name="nav.publish" size={24} /></span>
 				<span class="label">Publier</span>
 			</a>
 			<a
-				href={resolve('/chat')}
-				class="nav-item"
-				class:active={page.url.pathname.startsWith('/chat')}
+				href={resolve('chat')}
+				class={['nav-item', { active: page.url.pathname.startsWith('/chat') }]}
 			>
 				<div class="icon-container">
 					<span class="icon"><Icon name="nav.chat" size={24} /></span>
@@ -122,27 +119,25 @@
 				<span class="label">Messages</span>
 			</a>
 			<a
-				href={resolve('/explorer')}
-				class="nav-item"
-				class:active={page.url.pathname === '/explorer'}
+				href={resolve('explorer')}
+				class={['nav-item', { active: page.url.pathname === '/explorer' }]}
 			>
 				<span class="icon"><Icon name="nav.explore" size={24} /></span>
 				<span class="label">Explorer</span>
 			</a>
 			<a
-				href={resolve('/parametres')}
-				class="nav-item"
-				class:active={page.url.pathname === '/parametres'}
+				href={resolve('parametres')}
+				class={['nav-item', { active: page.url.pathname === '/parametres' }]}
 			>
 				<span class="icon"><Icon name="nav.settings" size={24} /></span>
 				<span class="label">Réglages</span>
 			</a>
 		{:else}
-			<a href={resolve('/public')} class="nav-item" class:active={page.url.pathname === '/public'}>
+			<a href={resolve('public')} class={['nav-item', { active: page.url.pathname === '/public' }]}>
 				<span class="icon"><Icon name="nav.feed" size={22} /></span>
 				<span class="label">Flux public</span>
 			</a>
-			<a href={resolve('/login')} class="nav-item">
+			<a href={resolve('login')} class="nav-item">
 				<span class="icon"><Icon name="status.lock" size={22} /></span>
 				<span class="label">Connexion</span>
 			</a>

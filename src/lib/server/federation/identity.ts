@@ -4,11 +4,11 @@
  */
 
 import { eq } from 'drizzle-orm';
-import { env } from '$env/dynamic/private';
-import { db } from '$lib/server/db';
-import { instanceIdentity } from '$lib/server/db/schema';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getCurrentVersionInfo } from '$lib/server/updates';
+import { PUBLIC_ORIGIN, BETTER_AUTH_URL, ORIGIN } from '$app/env/private';
+import { db } from '#lib/server/db/index.ts';
+import { instanceIdentity } from '#lib/server/db/schema/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getCurrentVersionInfo } from '#lib/server/updates.ts';
 import { computeKeyFingerprint, generateInstanceKeyPair, type Ed25519KeyPair } from './crypto';
 import { normalizeInstanceDomain } from './network';
 import {
@@ -23,8 +23,8 @@ let cachedIdentity: (Ed25519KeyPair & { fingerprint: string }) | null = null;
  * Résout le domaine canonique de l'instance locale depuis les variables d'environnement ou l'URL courante.
  */
 export function getLocalInstanceDomain(fallbackOrigin?: string): string {
-	const raw =
-		env.PUBLIC_ORIGIN || env.BETTER_AUTH_URL || env.ORIGIN || fallbackOrigin || 'localhost:5173';
+	const raw = PUBLIC_ORIGIN || BETTER_AUTH_URL || ORIGIN || fallbackOrigin || 'localhost:5173';
+
 	try {
 		return normalizeInstanceDomain(raw);
 	} catch {

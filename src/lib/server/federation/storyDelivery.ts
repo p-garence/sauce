@@ -5,7 +5,7 @@
  */
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	assetPacks,
 	federatedStoryRecipients,
@@ -13,9 +13,9 @@ import {
 	storyLikes,
 	user as userTable,
 	userAssetPacks
-} from '$lib/server/db/schema';
-import { sendNotification } from '$lib/server/notifications';
-import type { PostVisibility } from '$lib/types';
+} from '#lib/server/db/schema/index.ts';
+import { sendNotification } from '#lib/server/notifications.ts';
+import type { PostVisibility } from '#lib/types/index.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,

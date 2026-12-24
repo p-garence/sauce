@@ -6,8 +6,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import { UPLOAD_DIR } from '$lib/server/media/config';
-import { invalidateStorageUsageCache } from '$lib/server/media/instanceQuota';
+import { UPLOAD_DIR } from '#lib/server/media/config.ts';
+import { invalidateStorageUsageCache } from '#lib/server/media/instanceQuota.ts';
 
 export const INSTANCE_ICON_FILES = [
 	'instance-icon-512.png',

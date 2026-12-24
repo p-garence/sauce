@@ -1,13 +1,16 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { requireAdmin } from '$lib/server/auth';
-import { getInstanceSettings, updateInstanceSettingsSection } from '$lib/server/instanceSettings';
+import { requireAdmin } from '#lib/server/auth.ts';
+import {
+	getInstanceSettings,
+	updateInstanceSettingsSection
+} from '#lib/server/instanceSettings.ts';
 import {
 	getInstanceStorageQuotaConfig,
 	getCachedDataDiskUsage,
 	invalidateStorageUsageCache,
 	formatBytes
-} from '$lib/server/media';
+} from '#lib/server/media/index.ts';
 import {
 	acceptIncomingFriendRequest,
 	blockFederatedInstance,
@@ -27,7 +30,7 @@ import {
 	sendFriendRequest,
 	syncAllFriendDirectories,
 	unblockFederatedInstance
-} from '$lib/server/federation';
+} from '#lib/server/federation/index.ts';
 
 export const load: PageServerLoad = async ({ url }) => {
 	const [settings, manifest, instances, cacheConfig, mediaCacheStats, outboxStats] =

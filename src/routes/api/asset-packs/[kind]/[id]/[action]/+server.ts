@@ -13,7 +13,7 @@ import {
 	toggleDefaultPackDisabled,
 	toggleLikeAssetPack,
 	toggleSaveAssetPack
-} from '$lib/server/assetPacks';
+} from '#lib/server/assetPacks/index.ts';
 
 export const POST: RequestHandler = async ({ locals, params, request }) => {
 	if (!locals.user) {

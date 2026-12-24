@@ -4,7 +4,7 @@
  */
 
 import { SvelteMap } from 'svelte/reactivity';
-import type { PostData } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
 
 // Un Map réactif : si on ajoute un statut ici, Svelte met à jour tous les composants qui le lisent !
 export const globalPostState = {

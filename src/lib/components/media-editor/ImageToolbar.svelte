@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import type { ImageOverlayItem } from './types';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		activeImage: ImageOverlayItem;

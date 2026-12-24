@@ -13,8 +13,8 @@
 		SetupPrivacyStep,
 		SetupFeedsStep,
 		SetupFinishStep
-	} from '$lib/components/setup';
-	import '$lib/styles/setup.css';
+	} from '#lib/components/setup/index.ts';
+	import '#lib/styles/setup.css';
 
 	let { data, form } = $props();
 	let user = $derived(data.sessionUser);
@@ -68,7 +68,7 @@
 </script>
 
 <div class="setup-layout">
-	<div class="setup-card" class:step-feeds={step === 3}>
+	<div class={['setup-card', { 'step-feeds': step === 3 }]}>
 		<div class="progress-bar">
 			<div class="progress-fill" style="width: {(step / TOTAL_STEPS) * 100}%"></div>
 		</div>

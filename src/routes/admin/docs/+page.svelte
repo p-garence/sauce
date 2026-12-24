@@ -4,7 +4,7 @@
   @description Page d'accès à la documentation technique d'administration et Wiki Dev.
 -->
 <script lang="ts">
-	import AdminDocsTab from '$lib/components/admin/AdminDocsTab.svelte';
+	import AdminDocsTab from '#lib/components/admin/AdminDocsTab.svelte';
 </script>
 
 <div class="admin-page">

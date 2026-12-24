@@ -1,12 +1,12 @@
 import { json } from '@sveltejs/kit';
-import { getOptionalSession } from '$lib/server/auth';
-import { getProfilePosts, getLikedPosts } from '$lib/server/posts';
-import { getUserByUsername } from '$lib/server/users';
-import { decodeCursor, encodeCursor } from '$lib/server/cursor';
+import { getOptionalSession } from '#lib/server/auth.ts';
+import { getProfilePosts, getLikedPosts } from '#lib/server/posts/index.ts';
+import { getUserByUsername } from '#lib/server/users.ts';
+import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
 import type { RequestHandler } from './$types';
-import type { PostSortMode } from '$lib/types';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { clampLimit } from '$lib/constants';
+import type { PostSortMode } from '#lib/types/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { clampLimit } from '#lib/constants.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const session = await getOptionalSession(request);

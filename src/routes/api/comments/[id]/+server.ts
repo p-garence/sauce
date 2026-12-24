@@ -1,7 +1,7 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { updateComment, deleteComment } from '$lib/server/comments';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { updateComment, deleteComment } from '#lib/server/comments.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { RequestHandler } from './$types';
 
 export const PATCH: RequestHandler = async ({ params, request }) => {

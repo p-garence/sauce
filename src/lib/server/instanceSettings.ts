@@ -3,11 +3,11 @@
  * @description Service de gestion et de mise en cache des constantes et paramètres dynamiques de l'instance.
  */
 
-import { db } from '$lib/server/db';
-import { instanceSettings, user as userTable, notifications } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { instanceSettings, user as userTable, notifications } from '#lib/server/db/schema/index.ts';
 import { eq } from 'drizzle-orm';
-import type { InstanceSettingsData } from '$lib/types';
-import { getOrSetCached, deleteCached } from '$lib/server/cache';
+import type { InstanceSettingsData } from '#lib/types/index.ts';
+import { getOrSetCached, deleteCached } from '#lib/server/cache.ts';
 
 export type { InstanceSettingsData };
 

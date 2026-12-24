@@ -5,7 +5,7 @@
 	 * @description Carte d'importation (glisser-déposer ou sélection dossier/archive), inspection et restauration intégrale.
 	 */
 
-	import { formatBytes } from '$lib/utils/format';
+	import { formatBytes } from '#lib/utils/format.ts';
 	import { formatBackupDate, type BackupInspectResult, type RestoreStatusState } from './types';
 
 	interface Props {

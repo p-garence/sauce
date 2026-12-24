@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
-import { isBlockedBidirectional } from '$lib/server/permissions';
-import { getProfilePosts } from '$lib/server/posts';
-import { encodeCursor } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { findOrResolveUserByUsername } from '$lib/server/federation';
+import { requireSession } from '#lib/server/auth.ts';
+import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
+import { getProfilePosts } from '#lib/server/posts/index.ts';
+import { encodeCursor } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { findOrResolveUserByUsername } from '#lib/server/federation/index.ts';
 import type { PageServerLoad } from './$types';
-import type { PostSortMode } from '$lib/types';
+import type { PostSortMode } from '#lib/types/index.ts';
 
 export const load: PageServerLoad = async ({ request, params, url }) => {
 	const session = await requireSession(request);

@@ -113,12 +113,12 @@
 						<form
 							method="POST"
 							action="?/triggerBackup"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								onTriggerBackup(cfg.id);
 								return async ({ update }) => {
 									await update();
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="id" value={cfg.id} />
 							<button
@@ -136,14 +136,14 @@
 						<form
 							method="POST"
 							action="?/testConnection"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								loadingAction = `test_${cfg.id}`;
 								onClearTestFeedback();
 								return async ({ update }) => {
 									loadingAction = null;
 									await update();
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="id" value={cfg.id} />
 							<button
@@ -161,13 +161,13 @@
 						<form
 							method="POST"
 							action="?/toggleEnabled"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								loadingAction = `toggle_${cfg.id}`;
 								return async ({ update }) => {
 									loadingAction = null;
 									await update();
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="id" value={cfg.id} />
 							<input type="hidden" name="enabled" value={cfg.enabled ? 'false' : 'true'} />
@@ -194,7 +194,7 @@
 						<form
 							method="POST"
 							action="?/deleteConfig"
-							use:enhance={({ cancel }) => {
+							{@attach enhance(({ cancel }) => {
 								if (!confirm(`Supprimer définitivement la configuration "${cfg.name}" ?`)) {
 									cancel();
 									return;
@@ -202,7 +202,7 @@
 								return async ({ update }) => {
 									await update();
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="id" value={cfg.id} />
 							<button

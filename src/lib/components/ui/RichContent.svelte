@@ -1,13 +1,8 @@
-<!--
-  @component RichContent
-  @domain ui
-  @description Afficheur de texte enrichi (mentions, tags cliquables, liens et émojis personnalisés).
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { mentionPermissions } from '$lib/client/mentionPermissions.svelte';
-	import { emojiStore } from '$lib/client/emojiStore.svelte';
-	import Emoji from '$lib/components/ui/Emoji.svelte';
+	import { mentionPermissions } from '#lib/client/mentionPermissions.svelte.ts';
+	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import Emoji from '#lib/components/ui/Emoji.svelte';
 
 	let {
 		content = '',
@@ -80,12 +75,18 @@
 	});
 </script>
 
+<!--
+  @component RichContent
+  @domain ui
+  @description Afficheur de texte enrichi (mentions, tags cliquables, liens et émojis personnalisés).
+-->
+
 <span class="rich-content">
 	{#each tokens as token, i (i)}
 		{#if token.type === 'mention'}
 			{#if clickable && mentionPermissions.isClickable(token.username)}
 				<a
-					href={resolve(`/profil/${encodeURIComponent(token.username)}`)}
+					href={resolve(`profil/${encodeURIComponent(token.username)}`)}
 					class="mention-link {token.isMe ? 'is-me' : ''}"
 					onclick={(e) => e.stopPropagation()}
 				>
@@ -99,7 +100,7 @@
 		{:else if token.type === 'tag'}
 			{#if clickable}
 				<a
-					href={resolve(`/tag/${encodeURIComponent(token.tag)}`)}
+					href={resolve(`tag/${encodeURIComponent(token.tag)}`)}
 					class="tag-link"
 					onclick={(e) => e.stopPropagation()}
 				>

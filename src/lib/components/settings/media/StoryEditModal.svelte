@@ -12,10 +12,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import { formatBytes } from '$lib/utils/format';
-	import type { UserMediaStoryItem } from '$lib/types';
-	import type { PostVisibility, UserGroup } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import { formatBytes } from '#lib/utils/format.ts';
+	import type { UserMediaStoryItem } from '#lib/types/index.ts';
+	import type { PostVisibility, UserGroup } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant StoryEditModal

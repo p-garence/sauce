@@ -67,7 +67,7 @@ export type RssItemData = {
 	publishedAt: Date;
 };
 
-import type { AssetPackSummary } from '$lib/assets/types';
+import type { AssetPackSummary } from '#lib/assets/types.ts';
 
 export type AttachedAssetPack = AssetPackSummary & {
 	isSaved?: boolean;

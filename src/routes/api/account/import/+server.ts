@@ -5,8 +5,8 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireApiSession } from '$lib/server/auth';
-import { importUserAccountArchive } from '$lib/server/accountMigration/archive';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { importUserAccountArchive } from '#lib/server/accountMigration/archive.ts';
 
 export const POST: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);

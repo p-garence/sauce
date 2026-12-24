@@ -7,7 +7,11 @@
     - Notifier le parent à chaque modification en conservant un dictionnaire typé `RecoParamsRecord`
 -->
 <script lang="ts">
-	import type { RecoAlgorithmParamField, RecoParamValue, RecoParamsRecord } from '$lib/types';
+	import type {
+		RecoAlgorithmParamField,
+		RecoParamValue,
+		RecoParamsRecord
+	} from '#lib/types/index.ts';
 
 	interface Props {
 		paramsSchema: RecoAlgorithmParamField[];
@@ -63,9 +67,9 @@
 {#if paramsSchema.length > 0}
 	<div class="algo-params-grid">
 		{#each paramsSchema as field (field.key)}
-			{@const inputId = `${idPrefix}_${field.key}`}
+			{const inputId = $derived(`${idPrefix}_${field.key}`)}
 			{#if field.type === 'range'}
-				{@const val = resolveRangeValue(field)}
+				{const val = $derived(resolveRangeValue(field))}
 				<div class="param-item">
 					<div class="param-header">
 						<label for={inputId} class="param-label">{field.label}</label>
@@ -89,7 +93,7 @@
 					{/if}
 				</div>
 			{:else if field.type === 'select'}
-				{@const val = resolveSelectValue(field)}
+				{const val = $derived(resolveSelectValue(field))}
 				<div class="param-item">
 					<label for={inputId} class="param-label">{field.label}</label>
 					<select
@@ -109,7 +113,7 @@
 					{/if}
 				</div>
 			{:else if field.type === 'boolean'}
-				{@const val = resolveBooleanValue(field)}
+				{const val = $derived(resolveBooleanValue(field))}
 				<div class="param-item param-bool">
 					<label for={inputId} class="bool-row">
 						<input

@@ -3,18 +3,18 @@
  * @description Création et administration des conversations de groupe (membres, rôles admin, départ).
  */
 
-import { db } from '$lib/server/db';
-import { chats, chatParticipants, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { chats, chatParticipants, user as userTable } from '#lib/server/db/schema/index.ts';
 import { eq, and, inArray } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
-import { isBlockedBidirectional } from '$lib/server/permissions';
+import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import {
 	broadcastGroupChatSync,
 	buildUserFederationHandle,
 	isRemotelyHostedGroupChat,
 	sendFederatedGroupAdminAction,
 	sendFederatedGroupLeave
-} from '$lib/server/federation/groupChat';
+} from '#lib/server/federation/groupChat.ts';
 import { getMessagePermission } from './conversations';
 
 async function assertGroupAdmin(chatId: string, callerId: string): Promise<void> {

@@ -14,10 +14,10 @@
 
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { CommentData, EmojiItem } from '$lib/types';
-	import { apiPostComment } from '$lib/client/api';
-	import EmojiButton from '$lib/components/ui/EmojiButton.svelte';
-	import MentionSuggestions from '$lib/components/ui/MentionSuggestions.svelte';
+	import type { CommentData, EmojiItem } from '#lib/types/index.ts';
+	import { apiPostComment } from '#lib/client/api.ts';
+	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
 
 	interface Props {
 		/** Identifiant de la publication ciblée */
@@ -238,7 +238,8 @@
 		</form>
 	{:else}
 		<div class="login-to-comment">
-			<a href={resolve('/login')} class="login-comment-link">Connectez-vous</a> pour laisser un commentaire.
+			<a href={resolve('login')} class="login-comment-link">Connectez-vous</a>
+			pour laisser un commentaire.
 		</div>
 	{/if}
 </div>

@@ -11,11 +11,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { emojiStore } from '$lib/client/emojiStore.svelte';
-	import { EDITOR_FONTS, type EditorFont } from '$lib/constants';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import RichTextInput from '$lib/components/ui/RichTextInput.svelte';
-	import type { EmojiItem, EmojiSet } from '$lib/types';
+	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { EDITOR_FONTS, type EditorFont } from '#lib/constants.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
+	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 	import type { TextItem } from './types';
 	import TextStyleControls from './TextStyleControls.svelte';
 
@@ -216,8 +216,7 @@
 			<!-- Bouton Émojis -->
 			<button
 				type="button"
-				class="btn-picker"
-				class:active={showEmojiPicker}
+				class={['btn-picker', { active: showEmojiPicker }]}
 				onpointerdown={(e) => e.preventDefault()}
 				onclick={() => {
 					showEmojiPicker = !showEmojiPicker;
@@ -309,8 +308,7 @@
 					<div class="collections-tabs">
 						<button
 							type="button"
-							class="tab-btn"
-							class:active={selectedSetId === 'all'}
+							class={['tab-btn', { active: selectedSetId === 'all' }]}
 							onpointerdown={(e) => e.preventDefault()}
 							onclick={() => (selectedSetId = 'all')}
 						>
@@ -319,8 +317,7 @@
 						{#each activeEmojiSets as set (set.id)}
 							<button
 								type="button"
-								class="tab-btn"
-								class:active={selectedSetId === set.id}
+								class={['tab-btn', { active: selectedSetId === set.id }]}
 								onpointerdown={(e) => e.preventDefault()}
 								onclick={() => (selectedSetId = set.id)}
 							>
@@ -369,8 +366,7 @@
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
-			class="available-box"
-			class:has-bg={activeText.hasBackground}
+			class={['available-box', { 'has-bg': activeText.hasBackground }]}
 			onclick={(e) => {
 				e.stopPropagation();
 				showEmojiPicker = false;

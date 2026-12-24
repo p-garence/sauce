@@ -6,9 +6,9 @@
 import crypto from 'node:crypto';
 import { fetchRssXml } from './fetcher';
 import { parseRssOrAtomXml, type ParsedRssFeed, type ParsedRssItem } from './parser';
-import { getOrSetCached, deleteCached } from '$lib/server/cache';
-import type { CursorData } from '$lib/server/cursor';
-import type { PostData, UserFeed } from '$lib/types';
+import { getOrSetCached, deleteCached } from '#lib/server/cache.ts';
+import type { CursorData } from '#lib/server/cursor.ts';
+import type { PostData, UserFeed } from '#lib/types/index.ts';
 
 /**
  * Extrait un nom de domaine propre à partir d'une URL.

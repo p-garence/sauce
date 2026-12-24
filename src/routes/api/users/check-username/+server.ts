@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { isUsernameAvailableForUser } from '$lib/server/users';
-import { isValidUsername } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { isUsernameAvailableForUser } from '#lib/server/users.ts';
+import { isValidUsername } from '#lib/utils/validation.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, request }) => {

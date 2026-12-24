@@ -8,10 +8,10 @@
 	 * - Proposer deux variantes graphiques : 'profile' (grand split button) et 'small' (compact)
 	 * - Déclencher l'ouverture du popover de gestion des groupes (UserGroupAssignPopover)
 	 */
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
-	import { globalFollowState, type FollowStatus } from '$lib/client/followState.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import UserGroupAssignPopover from '$lib/components/profile/UserGroupAssignPopover.svelte';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import { globalFollowState, type FollowStatus } from '#lib/client/followState.svelte.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import UserGroupAssignPopover from '#lib/components/profile/UserGroupAssignPopover.svelte';
 
 	interface Props {
 		/** Identifiant de l'utilisateur cible */
@@ -149,11 +149,15 @@
 		<div class="split-btn-group">
 			<button
 				type="button"
-				class="btn-action"
-				class:follow={followStatus === 'none'}
-				class:unfollow={followStatus === 'following'}
-				class:pending={followStatus === 'pending'}
-				class:has-trigger={true}
+				class={[
+					'btn-action',
+					{
+						follow: followStatus === 'none',
+						unfollow: followStatus === 'following',
+						pending: followStatus === 'pending',
+						'has-trigger': true
+					}
+				]}
 				onclick={toggleFollow}
 				disabled={actionLoading || !isInitialized}
 			>
@@ -169,10 +173,14 @@
 			</button>
 			<button
 				type="button"
-				class="btn-action-trigger"
-				class:follow={followStatus === 'none'}
-				class:unfollow={followStatus === 'following'}
-				class:pending={followStatus === 'pending'}
+				class={[
+					'btn-action-trigger',
+					{
+						follow: followStatus === 'none',
+						unfollow: followStatus === 'following',
+						pending: followStatus === 'pending'
+					}
+				]}
 				onclick={toggleDropdown}
 				title="Gérer les groupes"
 				aria-label="Gérer les groupes"
@@ -184,9 +192,10 @@
 		<div class="small-split-group">
 			<button
 				type="button"
-				class="btn-follow-small"
-				class:following={followStatus === 'following'}
-				class:pending={followStatus === 'pending'}
+				class={[
+					'btn-follow-small',
+					{ following: followStatus === 'following', pending: followStatus === 'pending' }
+				]}
 				onclick={toggleFollow}
 				disabled={actionLoading || !isInitialized}
 			>
@@ -202,8 +211,7 @@
 			</button>
 			<button
 				type="button"
-				class="btn-small-trigger"
-				class:following={followStatus === 'following'}
+				class={['btn-small-trigger', { following: followStatus === 'following' }]}
 				onclick={toggleDropdown}
 				title="Gérer les groupes"
 				aria-label="Gérer les groupes"

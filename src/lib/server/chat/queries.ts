@@ -4,13 +4,19 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { chats, chatParticipants, messages, notifications, instances } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	chats,
+	chatParticipants,
+	messages,
+	notifications,
+	instances
+} from '#lib/server/db/schema/index.ts';
 import { eq, and, desc, lt, gt, sql } from 'drizzle-orm';
 import { formatMessageReactions } from './reactions';
 import { getPairedDirectChatId } from './conversations';
-import { computeRequestOriginPriority } from '$lib/server/federation/helpers';
-import { parseStoryReply } from '$lib/stories';
+import { computeRequestOriginPriority } from '#lib/server/federation/helpers.ts';
+import { parseStoryReply } from '#lib/stories.ts';
 
 /**
  * Récupère une tranche d'historique de messages antérieurs à `beforeDate` pour un participant.

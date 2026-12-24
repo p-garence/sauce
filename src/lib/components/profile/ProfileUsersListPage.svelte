@@ -1,17 +1,12 @@
-<!--
-  @component ProfileUsersListPage
-  @domain profile
-  @description Liste paginable d'utilisateurs rattachée à un profil (abonnés, abonnements, amis en commun).
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import PageHeader from '$lib/components/navigation/PageHeader.svelte';
-	import FollowButton from '$lib/components/profile/FollowButton.svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import EmptyState from '$lib/components/ui/EmptyState.svelte';
-	import type { IconId } from '$lib/icons/types';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
+	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import type { IconId } from '#lib/icons/types.ts';
 
 	interface ProfileListUser {
 		id: string;
@@ -37,6 +32,12 @@
 	} = $props();
 </script>
 
+<!--
+  @component ProfileUsersListPage
+  @domain profile
+  @description Liste paginable d'utilisateurs rattachée à un profil (abonnés, abonnements, amis en commun).
+-->
+
 <div class="page-container">
 	<PageHeader
 		{title}
@@ -51,7 +52,7 @@
 
 		{#each users as user (user.id)}
 			<div class="user-row">
-				<a href={resolve(`/profil/${user.username}`)} class="user-info">
+				<a href={resolve(`profil/${user.username}`)} class="user-info">
 					<Avatar
 						src={user.image}
 						name={user.name}

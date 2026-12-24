@@ -3,17 +3,17 @@
  * @description Mise à jour en masse de la visibilité des publications et stories.
  */
 
-import { db } from '$lib/server/db';
-import { posts, stories, userGroups } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { posts, stories, userGroups } from '#lib/server/db/schema/index.ts';
 import { eq, and, inArray, isNull } from 'drizzle-orm';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import {
 	deliverPostDeleteToRemoteFollowers,
 	deliverPostUpsertToRemoteFollowers,
 	isFederatablePostVisibility
-} from '$lib/server/federation/postDelivery';
-import { notifyRecoPostDelete, syncUserPublicPostsToReco } from '$lib/server/reco';
-import type { PostVisibility } from '$lib/types';
+} from '#lib/server/federation/postDelivery.ts';
+import { notifyRecoPostDelete, syncUserPublicPostsToReco } from '#lib/server/reco/index.ts';
+import type { PostVisibility } from '#lib/types/index.ts';
 
 export interface BulkVisibilityInput {
 	visibility: PostVisibility;

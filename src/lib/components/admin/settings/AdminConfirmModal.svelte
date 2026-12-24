@@ -7,7 +7,7 @@
     - Exiger une confirmation explicite de l'administrateur avant diffusion de la notification système.
 -->
 <script lang="ts">
-	import Modal from '$lib/components/ui/Modal.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
 
 	interface Props {
 		/** Indique si la modale est visible */

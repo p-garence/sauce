@@ -4,14 +4,24 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { stories, storyViews, storyLikes, user as userTable, follows } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	stories,
+	storyViews,
+	storyLikes,
+	user as userTable,
+	follows
+} from '#lib/server/db/schema/index.ts';
 import { eq, and, desc, sql } from 'drizzle-orm';
-import { assertCanSeeStory } from '$lib/server/permissions';
-import { sendNotification, removeUnreadNotification } from '$lib/server/notifications';
-import { sendFederatedStoryLikeEvent } from '$lib/server/federation/storyDelivery';
-import { getOrCreateDirectChat, sendChatMessage, assertCanSendChatMessage } from '$lib/server/chat';
-import { formatStoryReplyContent } from '$lib/stories';
+import { assertCanSeeStory } from '#lib/server/permissions/index.ts';
+import { sendNotification, removeUnreadNotification } from '#lib/server/notifications.ts';
+import { sendFederatedStoryLikeEvent } from '#lib/server/federation/storyDelivery.ts';
+import {
+	getOrCreateDirectChat,
+	sendChatMessage,
+	assertCanSendChatMessage
+} from '#lib/server/chat/index.ts';
+import { formatStoryReplyContent } from '#lib/stories.ts';
 
 /**
  * Enregistre la vue d'une story par un utilisateur (idempotent).

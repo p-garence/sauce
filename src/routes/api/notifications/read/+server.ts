@@ -1,6 +1,6 @@
-import { requireApiSession } from '$lib/server/auth';
-import { markNotificationsAsRead } from '$lib/server/notifications';
-import { isValidUuid } from '$lib/utils/validation';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { markNotificationsAsRead } from '#lib/server/notifications.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, url }) => {

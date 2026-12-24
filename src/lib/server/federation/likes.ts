@@ -3,11 +3,11 @@
  * @description Likes et unlikes inter-instances (`LikePost`, `UnlikePost`).
  */
 
-import { db } from '$lib/server/db';
-import { postLikes, posts, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { postLikes, posts, user as userTable } from '#lib/server/db/schema/index.ts';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { sendNotification, removeUnreadNotification } from '$lib/server/notifications';
-import { assertCanSeePost, isBlockedBidirectional } from '$lib/server/permissions';
+import { sendNotification, removeUnreadNotification } from '#lib/server/notifications.ts';
+import { assertCanSeePost, isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,

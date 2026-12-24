@@ -5,13 +5,19 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
-import { commentLikes, comments, follows, posts, user as userTable } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	commentLikes,
+	comments,
+	follows,
+	posts,
+	user as userTable
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
-import { sendNotification } from '$lib/server/notifications';
-import { assertCanSeePost, isBlockedBidirectional } from '$lib/server/permissions';
-import { isValidUuid } from '$lib/utils/validation';
-import type { CommentVisibility, PostVisibility } from '$lib/types';
+import { sendNotification } from '#lib/server/notifications.ts';
+import { assertCanSeePost, isBlockedBidirectional } from '#lib/server/permissions/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
+import type { CommentVisibility, PostVisibility } from '#lib/types/index.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,

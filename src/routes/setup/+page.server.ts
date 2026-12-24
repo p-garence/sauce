@@ -1,6 +1,6 @@
-import { requireSession } from '$lib/server/auth';
+import { requireSession } from '#lib/server/auth.ts';
 import { fail, redirect } from '@sveltejs/kit';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { Actions, PageServerLoad } from './$types';
 import {
 	getUserFeeds,
@@ -8,9 +8,13 @@ import {
 	updateUserFeed,
 	deleteUserFeed,
 	parseFeedFormData
-} from '$lib/server/flux';
-import { getTrendingTags } from '$lib/server/tags';
-import { getUserById, ensureDefaultUserGroupsAndList, completeUserSetup } from '$lib/server/users';
+} from '#lib/server/flux.ts';
+import { getTrendingTags } from '#lib/server/tags.ts';
+import {
+	getUserById,
+	ensureDefaultUserGroupsAndList,
+	completeUserSetup
+} from '#lib/server/users.ts';
 
 export const load: PageServerLoad = async ({ request }) => {
 	const session = await requireSession(request);

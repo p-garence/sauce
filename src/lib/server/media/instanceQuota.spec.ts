@@ -26,11 +26,25 @@ const { mockEnv, mockSettings, tmpState } = vi.hoisted(() => ({
 	tmpState: { dir: '' }
 }));
 
-vi.mock('$env/dynamic/private', () => ({
-	env: mockEnv
+vi.mock('$app/env/private', () => ({
+	get MANAGED_HOSTING() {
+		return mockEnv.MANAGED_HOSTING;
+	},
+	get MANAGED_STORAGE_QUOTA_BYTES() {
+		return mockEnv.MANAGED_STORAGE_QUOTA_BYTES;
+	},
+	get INSTANCE_STORAGE_QUOTA_GB() {
+		return mockEnv.INSTANCE_STORAGE_QUOTA_GB;
+	}
 }));
 
-vi.mock('$lib/server/instanceSettings', () => ({
+vi.mock('$app/env/public', () => ({
+	get PUBLIC_VITRINE_URL() {
+		return mockEnv.PUBLIC_VITRINE_URL;
+	}
+}));
+
+vi.mock('#lib/server/instanceSettings.ts', () => ({
 	getInstanceSettings: vi.fn(async () => mockSettings)
 }));
 

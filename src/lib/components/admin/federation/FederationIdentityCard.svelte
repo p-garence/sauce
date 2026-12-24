@@ -1,14 +1,6 @@
-<!--
-  @component FederationIdentityCard
-  @domain admin
-  @description Carte d'activation de la fédération et d'informations cryptographiques de l'instance locale.
-  @responsibilities
-  - Permettre d'activer ou désactiver la fédération (verrouillé si l'instance est privée).
-  - Afficher le domaine canonique, la version du protocole, l'empreinte de clé Ed25519 et le lien vers le manifeste public.
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { InstanceManifest } from '$lib/types';
+	import type { InstanceManifest } from '#lib/types/index.ts';
 
 	interface Props {
 		manifest: InstanceManifest;
@@ -33,6 +25,15 @@
 	}
 </script>
 
+<!--
+  @component FederationIdentityCard
+  @domain admin
+  @description Carte d'activation de la fédération et d'informations cryptographiques de l'instance locale.
+  @responsibilities
+  - Permettre d'activer ou désactiver la fédération (verrouillé si l'instance est privée).
+  - Afficher le domaine canonique, la version du protocole, l'empreinte de clé Ed25519 et le lien vers le manifeste public.
+-->
+
 <section class="fed-card">
 	<div class="card-header">
 		<div>
@@ -42,7 +43,7 @@
 				(Ed25519).
 			</p>
 		</div>
-		<span class="status-pill" class:active={isPublicInstance && federationEnabled}>
+		<span class={['status-pill', { active: isPublicInstance && federationEnabled }]}>
 			{isPublicInstance && federationEnabled ? 'Fédération active' : 'Instance privée (isolée)'}
 		</span>
 	</div>
@@ -51,7 +52,9 @@
 		<div class="notice-warning">
 			Votre instance est actuellement en <strong>mode privé</strong> : elle reste isolée et
 			n'échange aucune donnée avec les autres serveurs. Passez en mode public dans
-			<a href={resolve('/admin/settings')}>Paramètres du serveur</a> pour activer automatiquement la fédération.
+
+			<a href={resolve('admin/settings')}>Paramètres du serveur</a>
+			pour activer automatiquement la fédération.
 		</div>
 	{:else}
 		<div class="notice-info">
@@ -60,7 +63,7 @@
 			</strong>. Ajoutez des instances amies ci-dessous pour partager un flux fédéré commun, ou
 			bannissez un serveur indésirable. Pour isoler totalement cette instance, passez-la en mode
 			privé dans
-			<a href={resolve('/admin/settings')}>Paramètres du serveur</a>.
+			<a href={resolve('admin/settings')}>Paramètres du serveur</a>.
 		</div>
 	{/if}
 
@@ -93,7 +96,7 @@
 			<span class="meta-label">Manifeste public de découverte</span>
 			<div class="meta-value-row">
 				<a
-					href={resolve('/.well-known/sauce-instance.json')}
+					href={resolve('.well-known/sauce-instance.json')}
 					target="_blank"
 					rel="noopener noreferrer"
 					class="manifest-link"

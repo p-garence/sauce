@@ -9,7 +9,7 @@ import {
 	updatePublishedPost,
 	type PublishPostInput,
 	type UpdatePublishedPostInput
-} from '$lib/server/posts';
+} from '#lib/server/posts/index.ts';
 
 export type PublishJobStatus = 'processing' | 'done' | 'error';
 

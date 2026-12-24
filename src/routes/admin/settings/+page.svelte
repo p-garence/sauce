@@ -9,12 +9,12 @@
 -->
 <script lang="ts">
 	import type { PageData, ActionData } from './$types';
-	import AdminGeneralSettings from '$lib/components/admin/settings/AdminGeneralSettings.svelte';
-	import AdminPrivacySettings from '$lib/components/admin/settings/AdminPrivacySettings.svelte';
-	import AdminPerformanceSettings from '$lib/components/admin/settings/AdminPerformanceSettings.svelte';
-	import AdminMediaSettings from '$lib/components/admin/settings/AdminMediaSettings.svelte';
-	import AdminDefaultsSettings from '$lib/components/admin/settings/AdminDefaultsSettings.svelte';
-	import Alert from '$lib/components/ui/Alert.svelte';
+	import AdminGeneralSettings from '#lib/components/admin/settings/AdminGeneralSettings.svelte';
+	import AdminPrivacySettings from '#lib/components/admin/settings/AdminPrivacySettings.svelte';
+	import AdminPerformanceSettings from '#lib/components/admin/settings/AdminPerformanceSettings.svelte';
+	import AdminMediaSettings from '#lib/components/admin/settings/AdminMediaSettings.svelte';
+	import AdminDefaultsSettings from '#lib/components/admin/settings/AdminDefaultsSettings.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 
 	interface Props {
 		data: PageData;
@@ -51,8 +51,7 @@
 			type="button"
 			role="tab"
 			aria-selected={activeTab === 'general'}
-			class="tab-btn"
-			class:active={activeTab === 'general'}
+			class={['tab-btn', { active: activeTab === 'general' }]}
 			onclick={() => (activeTab = 'general')}
 		>
 			Identité
@@ -61,8 +60,7 @@
 			type="button"
 			role="tab"
 			aria-selected={activeTab === 'privacy'}
-			class="tab-btn"
-			class:active={activeTab === 'privacy'}
+			class={['tab-btn', { active: activeTab === 'privacy' }]}
 			onclick={() => (activeTab = 'privacy')}
 		>
 			Confidentialité et accès
@@ -71,8 +69,7 @@
 			type="button"
 			role="tab"
 			aria-selected={activeTab === 'performance'}
-			class="tab-btn"
-			class:active={activeTab === 'performance'}
+			class={['tab-btn', { active: activeTab === 'performance' }]}
 			onclick={() => (activeTab = 'performance')}
 		>
 			Performances et limites
@@ -81,8 +78,7 @@
 			type="button"
 			role="tab"
 			aria-selected={activeTab === 'media'}
-			class="tab-btn"
-			class:active={activeTab === 'media'}
+			class={['tab-btn', { active: activeTab === 'media' }]}
 			onclick={() => (activeTab = 'media')}
 		>
 			Médias et stockage
@@ -91,8 +87,7 @@
 			type="button"
 			role="tab"
 			aria-selected={activeTab === 'defaults'}
-			class="tab-btn"
-			class:active={activeTab === 'defaults'}
+			class={['tab-btn', { active: activeTab === 'defaults' }]}
 			onclick={() => (activeTab = 'defaults')}
 		>
 			Contenus par défaut

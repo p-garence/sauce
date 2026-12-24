@@ -1,13 +1,13 @@
 import { fail, redirect, isRedirect } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
-import { publishPost } from '$lib/server/posts';
-import { listUserDrafts } from '$lib/server/drafts';
-import type { PostVisibility, PublishLayoutItem } from '$lib/types';
+import { requireSession } from '#lib/server/auth.ts';
+import { publishPost } from '#lib/server/posts/index.ts';
+import { listUserDrafts } from '#lib/server/drafts.ts';
+import type { PostVisibility, PublishLayoutItem } from '#lib/types/index.ts';
 import type { Actions, PageServerLoad } from './$types';
-import { getTrendingTags } from '$lib/server/tags';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { getOwnedAssetPackById, listUserOwnedAssetPacks } from '$lib/server/assetPacks';
-import { parseTagsInput } from '$lib/utils/validation';
+import { getTrendingTags } from '#lib/server/tags.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getOwnedAssetPackById, listUserOwnedAssetPacks } from '#lib/server/assetPacks/index.ts';
+import { parseTagsInput } from '#lib/utils/validation.ts';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
 	const { sessionUser } = await parent();

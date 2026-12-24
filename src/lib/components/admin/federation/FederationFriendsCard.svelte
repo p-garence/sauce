@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { FederatedInstanceRecord } from '$lib/types';
+	import type { FederatedInstanceRecord } from '#lib/types/index.ts';
 
 	interface Props {
 		instances: FederatedInstanceRecord[];
@@ -63,7 +63,7 @@
 		method="POST"
 		action="?/addFriend"
 		class="add-friend-form"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			busyKey = 'add';
 			return async ({ update, result }) => {
 				await update();
@@ -72,7 +72,7 @@
 				}
 				busyKey = null;
 			};
-		}}
+		})}
 	>
 		<input
 			type="text"
@@ -111,13 +111,13 @@
 							<form
 								method="POST"
 								action="?/acceptFriend"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `accept-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button
@@ -131,13 +131,13 @@
 							<form
 								method="POST"
 								action="?/revokeFriend"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `reject-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Refuser</button>
@@ -145,13 +145,13 @@
 							<form
 								method="POST"
 								action="?/blockInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `block-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
@@ -189,13 +189,13 @@
 							<form
 								method="POST"
 								action="?/pingInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `ping-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
@@ -205,13 +205,13 @@
 							<form
 								method="POST"
 								action="?/revokeFriend"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `revoke-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Retirer</button>
@@ -219,13 +219,13 @@
 							<form
 								method="POST"
 								action="?/blockInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `block-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
@@ -254,13 +254,13 @@
 							<form
 								method="POST"
 								action="?/revokeFriend"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `cancel-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Annuler</button>
@@ -288,13 +288,13 @@
 							<form
 								method="POST"
 								action="?/pingInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `ping-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
@@ -304,13 +304,13 @@
 							<form
 								method="POST"
 								action="?/blockInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `block-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
@@ -339,13 +339,13 @@
 							<form
 								method="POST"
 								action="?/unblockInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `unblock-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Débloquer</button>
@@ -353,13 +353,13 @@
 							<form
 								method="POST"
 								action="?/deleteInstance"
-								use:enhance={() => {
+								{@attach enhance(() => {
 									busyKey = `del-${inst.id}`;
 									return async ({ update }) => {
 										await update();
 										busyKey = null;
 									};
-								}}
+								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>

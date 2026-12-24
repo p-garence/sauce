@@ -4,8 +4,8 @@
   @description Barre d'actions inférieure d'une publication (like, commentaires, partage).
 -->
 <script lang="ts">
-	import LikeButton from '$lib/components/post/LikeButton.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import LikeButton from '#lib/components/post/LikeButton.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	let {
 		postId,

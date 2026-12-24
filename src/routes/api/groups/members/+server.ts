@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
-import { getUserGroupMemberships, addGroupMember, removeGroupMember } from '$lib/server/groups';
+import { requireApiSession } from '#lib/server/auth.ts';
+import { getUserGroupMemberships, addGroupMember, removeGroupMember } from '#lib/server/groups.ts';
 import type { RequestHandler } from './$types';
 
 // 1. Lire les groupes dans lesquels se trouve l'utilisateur ciblé

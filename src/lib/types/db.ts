@@ -1,5 +1,5 @@
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
-import type { EmojiPackItem } from '$lib/assets/types';
+import type { EmojiPackItem } from '#lib/assets/types.ts';
 import { user, posts, messages, chats, chatParticipants, inviteKeys } from '../server/db/schema';
 
 export type User = InferSelectModel<typeof user>;

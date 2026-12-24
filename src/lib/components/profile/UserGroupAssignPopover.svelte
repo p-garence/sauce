@@ -11,8 +11,8 @@
 	import { page } from '$app/state';
 	import { fade } from 'svelte/transition';
 	import { resolve } from '$app/paths';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { IconId } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { IconId } from '#lib/types/index.ts';
 
 	interface Props {
 		/** Identifiant de l'utilisateur cible */
@@ -100,7 +100,7 @@
 		<div class="groups-empty-state">
 			<p class="empty-text">Vous n'avez pas de groupes d'utilisateurs</p>
 			<a
-				href={resolve('/parametres?tab=groups')}
+				href={resolve('parametres?tab=groups')}
 				class="btn-create-group"
 				onclick={() => onClose?.()}
 			>

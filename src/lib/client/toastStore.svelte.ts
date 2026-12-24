@@ -3,7 +3,7 @@
  * @description Store Svelte 5 global pour les notifications toast (info, succès, erreur, progression d'upload/encodage).
  */
 
-import { generateId } from '$lib/utils/id';
+import { generateId } from '#lib/utils/id.ts';
 
 export type ToastVariant = 'info' | 'success' | 'error' | 'progress';
 

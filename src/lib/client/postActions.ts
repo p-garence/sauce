@@ -4,7 +4,7 @@
  */
 
 import { globalPostState } from './postState.svelte';
-import type { PostData } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
 import { apiToggleHidePost } from './api';
 import { applyMaterializedPostId } from './federation';
 

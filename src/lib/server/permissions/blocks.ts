@@ -4,20 +4,20 @@
  */
 
 import { error } from '@sveltejs/kit';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import {
 	follows,
 	userBlocks,
 	chats,
 	chatParticipants,
 	user as userTable
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema/index.ts';
 import { and, eq, not, exists, or, sql, type SQL } from 'drizzle-orm';
 import { alias, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import {
 	sendFederatedFollowDecision,
 	sendFederatedFollowEvent
-} from '$lib/server/federation/follows';
+} from '#lib/server/federation/follows.ts';
 
 const blockCheckTable = alias(userBlocks, 'block_check');
 

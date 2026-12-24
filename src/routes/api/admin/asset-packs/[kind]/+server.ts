@@ -5,14 +5,14 @@
 
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertAdmin } from '$lib/server/admin';
+import { assertAdmin } from '#lib/server/admin.ts';
 import {
 	AssetPackError,
 	adminListPacksForKind,
 	adminPushPackToExistingUsers,
 	adminSetDefaultPacks,
 	assertAssetPackKind
-} from '$lib/server/assetPacks';
+} from '#lib/server/assetPacks/index.ts';
 
 export const GET: RequestHandler = async ({ locals, params }) => {
 	assertAdmin(locals.user);

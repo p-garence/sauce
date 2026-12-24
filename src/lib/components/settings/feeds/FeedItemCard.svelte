@@ -9,9 +9,9 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import type { StoreAlgorithmEntry, UserFeed, UserGroup } from '$lib/types';
-	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import type { StoreAlgorithmEntry, UserFeed, UserGroup } from '#lib/types/index.ts';
+	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
 
 	/**
 	 * Propriétés du composant FeedItemCard
@@ -83,9 +83,9 @@
 			{:else if feed.source === 'following'}
 				<span class="badge">Mes abonnements</span>
 			{:else if feed.source === 'groups'}
-				{@const selectedGroupNames = groups
-					.filter((g) => feed.groupIds?.includes(g.id))
-					.map((g) => g.name)}
+				{const selectedGroupNames = $derived(
+					groups.filter((g) => feed.groupIds?.includes(g.id)).map((g) => g.name)
+				)}
 				<span class="badge badge-group">
 					Groupes ({selectedGroupNames.length > 0 ? selectedGroupNames.join(', ') : 'Aucun groupe'})
 				</span>
@@ -108,7 +108,9 @@
 			{/if}
 
 			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'recommended' && (feed.tagFilterMode ? feed.tagFilterMode !== 'all' : true) && feed.includeTags && feed.includeTags.length > 0}
-				<span class="badge badge-tag" class:badge-excluded={feed.tagFilterMode === 'exclude'}>
+				<span
+					class={['badge', 'badge-tag', { 'badge-excluded': feed.tagFilterMode === 'exclude' }]}
+				>
 					{feed.tagFilterMode === 'exclude' ? 'Sans tags :' : 'Tags :'}
 					{feed.includeTags.map((t) => `#${t}`).join(' ')}
 				</span>
@@ -160,9 +162,9 @@
 			{/if}
 
 			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.excludedGroupIds && feed.excludedGroupIds.length > 0}
-				{@const excludedNames = groups
-					.filter((g) => feed.excludedGroupIds?.includes(g.id))
-					.map((g) => g.name)}
+				{const excludedNames = $derived(
+					groups.filter((g) => feed.excludedGroupIds?.includes(g.id)).map((g) => g.name)
+				)}
 				{#if excludedNames.length > 0}
 					<span class="badge badge-excluded">
 						Exclus : {excludedNames.join(', ')}
@@ -180,12 +182,12 @@
 			<form
 				method="POST"
 				action="?/deleteFeed"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					clearMainFeedState();
 					return async ({ update }) => {
 						await update();
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="feedId" value={feed.id} />
 				<button class="btn-icon danger" type="submit" aria-label="Supprimer">

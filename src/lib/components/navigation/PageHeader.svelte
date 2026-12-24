@@ -8,8 +8,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	let {
 		title,
@@ -34,7 +34,7 @@
 			window.history.back();
 		} else {
 			// @ts-expect-error no way to implement this with good types
-			goto(resolve(back_location), { replaceState: true });
+			goto(resolve(back_location), { replace: true });
 		}
 	}
 </script>
@@ -50,7 +50,7 @@
 	{/if}
 
 	<div class="header-titles">
-		<h1 class="header-title" class:single-line={!username && !subtitle}>{title}</h1>
+		<h1 class={['header-title', { 'single-line': !username && !subtitle }]}>{title}</h1>
 		{#if subtitle}
 			<span class="header-subtitle">{subtitle}</span>
 		{:else if username}

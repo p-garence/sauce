@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import type { PostVisibility, UserGroup } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import type { PostVisibility, UserGroup } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	let {
 		postId = null as string | null,

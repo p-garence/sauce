@@ -4,8 +4,8 @@
  * clé par identifiant utilisateur, avec stockage natif des objets File/Blob.
  */
 
-import { browser } from '$app/environment';
-import type { PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
+import { browser } from '$app/env';
+import type { PostVisibility, VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
 
 const DB_NAME = 'sauce_social_composer';
 const DB_VERSION = 1;

@@ -4,10 +4,10 @@
   @description Carte de rendu d'un article syndiqué issu d'un flux RSS/Atom externe.
 -->
 <script lang="ts">
-	import type { PostData, MenuAction } from '$lib/types';
-	import FormattedDate from '$lib/components/ui/FormattedDate.svelte';
-	import ActionMenu from '$lib/components/ui/ActionMenu.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import type { PostData, MenuAction } from '#lib/types/index.ts';
+	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	let { post }: { post: PostData } = $props();
 

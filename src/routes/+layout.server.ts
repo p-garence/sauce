@@ -1,8 +1,8 @@
 // src/routes/+layout.server.ts
 import { redirect } from '@sveltejs/kit';
-import { SYSTEM_USER_ID } from '$lib/server/admin';
-import { hasAnyRegisteredUser } from '$lib/server/users';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { SYSTEM_USER_ID } from '#lib/server/admin.ts';
+import { hasAnyRegisteredUser } from '#lib/server/users.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { LayoutServerLoad } from './$types';
 
 let hasRegisteredUser = false;

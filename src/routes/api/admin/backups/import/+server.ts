@@ -5,7 +5,7 @@
 
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertAdmin } from '$lib/server/admin';
+import { assertAdmin } from '#lib/server/admin.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -16,7 +16,7 @@ import {
 	getMasterEncryptionKey,
 	setGlobalRestoreStatus,
 	type UploadedPartFile
-} from '$lib/server/backup';
+} from '#lib/server/backup/index.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	try {

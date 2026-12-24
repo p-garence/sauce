@@ -9,13 +9,13 @@
     - Exécuter la mise à jour globale via l'action serveur SvelteKit
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import type { UserGroup } from '$lib/types';
+	import type { UserGroup } from '#lib/types/index.ts';
 
 	/**
 	 * Propriétés du composant PrivacyRetroactiveCard
@@ -135,14 +135,14 @@
 	bind:this={bulkFormRef}
 	method="POST"
 	action="?/bulkUpdateVisibility"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		isSubmittingBulk = true;
 		return async ({ update }) => {
 			isSubmittingBulk = false;
 			isConfirmModalOpen = false;
 			await update();
 		};
-	}}
+	})}
 >
 	<input type="hidden" name="visibility" value={selectedVisibility} />
 	<input type="hidden" name="updatePosts" value={String(updatePosts)} />

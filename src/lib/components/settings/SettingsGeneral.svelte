@@ -5,18 +5,18 @@
 	 * @description Onglet Général des paramètres : affichage protégé des identifiants (pseudo, e-mail de connexion) avec boutons d'édition dédiés, comportement de l'app, administration et déconnexion.
 	 */
 
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '#lib/auth-client.ts';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { env as publicEnv } from '$env/dynamic/public';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
-	import SettingsRow from '$lib/components/settings/ui/SettingsRow.svelte';
-	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
+	import { PUBLIC_VITRINE_URL } from '$app/env/public';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsRow from '#lib/components/settings/ui/SettingsRow.svelte';
+	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
 	import SettingsToggle from './ui/SettingsToggle.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
 
-	import type { User } from '$lib/types';
+	import type { User } from '#lib/types/index.ts';
 
 	let {
 		user,
@@ -137,14 +137,14 @@
 		formRef?.requestSubmit();
 	}
 
-	const vitrineCalendrierUrl = publicEnv.PUBLIC_VITRINE_URL
-		? `${publicEnv.PUBLIC_VITRINE_URL.replace(/\/+$/, '')}/feuille-de-route`
+	const vitrineCalendrierUrl = PUBLIC_VITRINE_URL
+		? `${PUBLIC_VITRINE_URL.replace(/\/+$/, '')}/feuille-de-route`
 		: '';
 
 	async function handleLogout() {
 		await authClient.signOut();
 		await invalidateAll();
-		await goto(resolve('/login'));
+		await goto(resolve('login'));
 	}
 </script>
 
@@ -210,7 +210,7 @@
 			<form
 				method="POST"
 				action="?/updateUsername"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					isSubmittingUsername = true;
 					return async ({ update, result }) => {
 						await update({ reset: false });
@@ -220,7 +220,7 @@
 							await invalidateAll();
 						}
 					};
-				}}
+				})}
 			>
 				<div class="edit-header">
 					<span class="edit-title">Modifier le nom d'utilisateur</span>
@@ -240,10 +240,15 @@
 					value={usernameInput}
 					oninput={handleUsernameInput}
 					placeholder="nouveau_pseudo"
-					class="text-input"
-					class:input-error={usernameStatus.available === false}
-					class:input-success={usernameStatus.available === true &&
-						usernameInput.toLowerCase() !== initialUsername.toLowerCase()}
+					class={[
+						'text-input',
+						{
+							'input-error': usernameStatus.available === false,
+							'input-success':
+								usernameStatus.available === true &&
+								usernameInput.toLowerCase() !== initialUsername.toLowerCase()
+						}
+					]}
 					required
 					autocomplete="off"
 				/>
@@ -303,7 +308,7 @@
 			<form
 				method="POST"
 				action="?/updateEmail"
-				use:enhance={() => {
+				{@attach enhance(() => {
 					isSubmittingEmail = true;
 					return async ({ update, result }) => {
 						await update({ reset: false });
@@ -313,7 +318,7 @@
 							await invalidateAll();
 						}
 					};
-				}}
+				})}
 			>
 				<div class="edit-header">
 					<span class="edit-title">Modifier l'adresse e-mail du compte</span>
@@ -374,14 +379,14 @@
 	bind:this={formRef}
 	method="POST"
 	action="?/updateBehaviorToggles"
-	use:enhance={({ formData }) => {
+	{@attach enhance(({ formData }) => {
 		formData.set('doubleTap', String(doubleTap));
 
 		return async ({ update }) => {
 			await update({ reset: false });
 			optDoubleTap = null;
 		};
-	}}
+	})}
 ></form>
 
 {#if user?.role === 'admin'}
@@ -389,7 +394,7 @@
 		title="Administration"
 		description="Accédez à l'interface de gestion de l'instance."
 	>
-		<SettingsButton href={resolve('/admin')} variant="info">
+		<SettingsButton href={resolve('admin')} variant="info">
 			Ouvrir le panneau d'administration
 		</SettingsButton>
 	</SettingsCard>

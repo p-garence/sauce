@@ -3,8 +3,8 @@
  * @description Création, mise à jour, suppression et nettoyage automatique des stories.
  */
 
-import { db } from '$lib/server/db';
-import { stories } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { stories } from '#lib/server/db/schema/index.ts';
 import { and, eq, lt } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import {
@@ -13,14 +13,14 @@ import {
 	getUserMediaUsage,
 	getMediaFileSize,
 	formatBytes
-} from '$lib/server/media';
-import { assertGroupOwner } from '$lib/server/permissions';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+} from '#lib/server/media/index.ts';
+import { assertGroupOwner } from '#lib/server/permissions/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import {
 	deliverStoryDeleteToRemoteFollowers,
 	deliverStoryUpsertToRemoteFollowers
-} from '$lib/server/federation/storyDelivery';
-import type { StoryItem, PostVisibility, VideoCropRect, VideoTrimRange } from '$lib/types';
+} from '#lib/server/federation/storyDelivery.ts';
+import type { StoryItem, PostVisibility, VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
 
 /**
  * Crée et enregistre une nouvelle story avec expiration paramétrable (24h, 48h, personnalisée, jamais).

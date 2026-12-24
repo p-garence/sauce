@@ -1,5 +1,5 @@
 import { redirect, fail } from '@sveltejs/kit';
-import { registerUserWithInviteKey } from '$lib/server/users';
+import { registerUserWithInviteKey } from '#lib/server/users.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const REGISTER_RATE_WINDOW_MS = 15 * 60 * 1000;

@@ -13,12 +13,12 @@
 	import { onMount, untrack, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { goto, afterNavigate, invalidateAll } from '$app/navigation';
-	import { globalStream } from '$lib/client/globalStreamState.svelte';
+	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
 	import {
 		apiUpdateChatMessage,
 		apiDeleteChatMessage,
 		apiToggleChatMessageReaction
-	} from '$lib/client/api';
+	} from '#lib/client/api.ts';
 	import {
 		getStoredChatKey,
 		setStoredChatKey,
@@ -27,18 +27,18 @@
 		encryptChatMessage,
 		decryptChatMessage,
 		getDeleteChatConfirmMessage
-	} from '$lib/client/chatEncryption';
+	} from '#lib/client/chatEncryption.ts';
 	import type { PageData } from './$types';
-	import type { MenuAction, StoryBundle, ChatMessage } from '$lib/types';
-	import type { StoryReplyData } from '$lib/stories';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import StoryViewerModal from '$lib/components/stories/StoryViewerModal.svelte';
-	import ChatHeader from '$lib/components/chat/ChatHeader.svelte';
-	import ChatEncryptionBanner from '$lib/components/chat/ChatEncryptionBanner.svelte';
-	import ChatMessageItem from '$lib/components/chat/ChatMessageItem.svelte';
-	import ChatAudioRecorder from '$lib/components/chat/ChatAudioRecorder.svelte';
-	import ChatMessageRequestsBanner from '$lib/components/chat/ChatMessageRequestsBanner.svelte';
-	import ChatInputBar from '$lib/components/chat/ChatInputBar.svelte';
+	import type { MenuAction, StoryBundle, ChatMessage } from '#lib/types/index.ts';
+	import type { StoryReplyData } from '#lib/stories.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
+	import ChatHeader from '#lib/components/chat/ChatHeader.svelte';
+	import ChatEncryptionBanner from '#lib/components/chat/ChatEncryptionBanner.svelte';
+	import ChatMessageItem from '#lib/components/chat/ChatMessageItem.svelte';
+	import ChatAudioRecorder from '#lib/components/chat/ChatAudioRecorder.svelte';
+	import ChatMessageRequestsBanner from '#lib/components/chat/ChatMessageRequestsBanner.svelte';
+	import ChatInputBar from '#lib/components/chat/ChatInputBar.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -319,7 +319,9 @@
 		}
 	}
 
-	afterNavigate(({ from }) => {
+	afterNavigate(({ from, shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		const fromPath = from?.url.pathname || '';
 		if (
 			from &&
@@ -343,7 +345,7 @@
 	async function navigateToPairedDirectChat(targetEncrypted: boolean) {
 		if (!data.otherUserUsername) {
 			if (data.pairedChatId) {
-				goto(resolve(`/chat/${data.pairedChatId}`));
+				goto(resolve(`chat/${data.pairedChatId}`));
 			}
 			return;
 		}
@@ -360,7 +362,7 @@
 					setStoredChatKey(d.chatId, newKey);
 				}
 				if (d.chatId) {
-					goto(resolve(`/chat/${d.chatId}`));
+					goto(resolve(`chat/${d.chatId}`));
 				}
 			}
 		} catch (e) {
@@ -388,10 +390,7 @@
 				globalStream.setChatMuted(data.chatId, !data.isMuted);
 				const formData = new FormData();
 				formData.set('mute', data.isMuted ? 'false' : 'true');
-				await fetch(resolve(`/chat/${data.chatId}?/toggleMute`), {
-					method: 'POST',
-					body: formData
-				});
+				await fetch(resolve(`chat/${data.chatId}?/toggleMute`), { method: 'POST', body: formData });
 				invalidateAll();
 			}
 		},
@@ -408,11 +407,8 @@
 				globalStream.markChatAsRead(data.chatId);
 				const formData = new FormData();
 				formData.set('chatId', data.chatId);
-				await fetch(resolve(`/chat/${data.chatId}?/clearChat`), {
-					method: 'POST',
-					body: formData
-				});
-				await goto(resolve('/chat'), { invalidateAll: true });
+				await fetch(resolve(`chat/${data.chatId}?/clearChat`), { method: 'POST', body: formData });
+				await goto(resolve('chat'), { invalidateAll: true });
 			}
 		},
 		...(isDirect
@@ -425,7 +421,8 @@
 							if (!confirm(`Voulez-vous vraiment ${actionText} cette personne ?`)) return;
 							const fd = new FormData();
 							const endpoint = amIBlocked || amIRefused ? 'unblockChat' : 'blockChat';
-							await fetch(resolve(`/chat/${data.chatId}?/${endpoint}`), {
+
+							await fetch(resolve(`chat/${data.chatId}?/${endpoint}`), {
 								method: 'POST',
 								body: fd
 							});
@@ -493,7 +490,10 @@
 		}
 	}
 
-	async function handleToggleReaction(msg: ChatMessage, emoji: import('$lib/types').EmojiItem) {
+	async function handleToggleReaction(
+		msg: ChatMessage,
+		emoji: import('#lib/types/index.ts').EmojiItem
+	) {
 		const currentReactions = msg.reactions || [];
 		const existingGroupIndex = currentReactions.findIndex((r) => r.emojiId === emoji.id);
 		let updatedReactions = [...currentReactions];
@@ -554,10 +554,8 @@
 					...r,
 					hasReacted: r.users.some((u) => u.id === data.currentUserId)
 				}));
-				messageOverrides[msg.id] = {
-					...(messageOverrides[msg.id] || {}),
-					reactions: localized
-				};
+
+				messageOverrides[msg.id] = { ...(messageOverrides[msg.id] || {}), reactions: localized };
 			}
 		} catch (e) {
 			console.error('Erreur bascule réaction:', e);
@@ -728,13 +726,18 @@
 		{/if}
 
 		{#each chatMessages as msg, idx (msg.id)}
-			{@const isMsgLocked = Boolean(
-				data.isEncrypted && msg.content !== '[deleted]' && (!encryptionKey || !decryptedMap[msg.id])
+			{const isMsgLocked = $derived(
+				Boolean(
+					data.isEncrypted &&
+					msg.content !== '[deleted]' &&
+					(!encryptionKey || !decryptedMap[msg.id])
+				)
 			)}
-			{@const displayMsg =
+			{const displayMsg = $derived(
 				data.isEncrypted && msg.content !== '[deleted]' && decryptedMap[msg.id]
 					? { ...msg, content: decryptedMap[msg.id]! }
-					: msg}
+					: msg
+			)}
 			<ChatMessageItem
 				message={displayMsg}
 				currentUserId={data.currentUserId}

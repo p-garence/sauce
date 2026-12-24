@@ -4,23 +4,23 @@
  * confidentialité, notifications et comportement UI).
  */
 
-import { db } from '$lib/server/db';
-import { inviteKeys, user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { inviteKeys, user } from '#lib/server/db/schema/index.ts';
 import { and, count, eq, ne, sql } from 'drizzle-orm';
-import { generateInviteCode } from '$lib/server/auth';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { isValidUsername } from '$lib/utils/validation';
+import { generateInviteCode } from '#lib/server/auth.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { isValidUsername } from '#lib/utils/validation.ts';
 import {
 	restoreExternalCommentsForPublicProfile,
 	revokeExternalCommentsForPrivateProfile,
 	sendFederatedActorUpdate
-} from '$lib/server/federation';
+} from '#lib/server/federation/index.ts';
 import {
 	notifyRecoAuthorUnlisted,
 	purgeUserFromAllRecoServers,
 	syncUserPublicPostsToReco
-} from '$lib/server/reco';
-import type { ConsentLevel } from '$lib/types';
+} from '#lib/server/reco/index.ts';
+import type { ConsentLevel } from '#lib/types/index.ts';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

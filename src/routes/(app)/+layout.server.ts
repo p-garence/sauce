@@ -1,11 +1,11 @@
 import { redirect } from '@sveltejs/kit';
-import { getUserById } from '$lib/server/users';
-import { getUserGroupsWithCounts } from '$lib/server/groups';
-import { getActivePacksForUser } from '$lib/server/assetPacks';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import type { EmojiPackPayload, IconPackPayload } from '$lib/assets/types';
+import { getUserById } from '#lib/server/users.ts';
+import { getUserGroupsWithCounts } from '#lib/server/groups.ts';
+import { getActivePacksForUser } from '#lib/server/assetPacks/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import type { EmojiPackPayload, IconPackPayload } from '#lib/assets/types.ts';
 import type { LayoutServerLoad } from './$types';
-import type { EmojiItem, EmojiSet, IconSet, User, UserGroup } from '$lib/types';
+import type { EmojiItem, EmojiSet, IconSet, User, UserGroup } from '#lib/types/index.ts';
 
 export const load: LayoutServerLoad = async ({ parent, url }) => {
 	// 1. On récupère la session de base fournie par le layout racine

@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import type { PageData } from './$types';
-	import AdminSystemPost from '$lib/components/admin/AdminSystemPost.svelte';
+	import AdminSystemPost from '#lib/components/admin/AdminSystemPost.svelte';
 
 	interface Props {
 		data: PageData;

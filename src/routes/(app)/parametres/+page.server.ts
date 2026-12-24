@@ -1,6 +1,6 @@
 import { redirect, fail } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
-import { getBlockedUsersList, unblockUserGlobal } from '$lib/server/permissions';
+import { requireSession } from '#lib/server/auth.ts';
+import { getBlockedUsersList, unblockUserGlobal } from '#lib/server/permissions/index.ts';
 import {
 	getUserFeeds,
 	createUserFeed,
@@ -9,14 +9,21 @@ import {
 	parseFeedFormData,
 	sanitizeRecoParams,
 	setActiveUserFeed
-} from '$lib/server/flux';
-import { listActiveStoreAlgorithms } from '$lib/server/reco';
-import { createUserGroup, updateUserGroup, deleteUserGroup } from '$lib/server/groups';
-import { bulkUpdateVisibility, makePostsConnections, makePostsPrivate } from '$lib/server/posts';
-import { getUserMediaUsage } from '$lib/server/media';
-import { getTrendingTags } from '$lib/server/tags';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { countRevokedExternalComments, getMemberInstanceOverview } from '$lib/server/federation';
+} from '#lib/server/flux.ts';
+import { listActiveStoreAlgorithms } from '#lib/server/reco/index.ts';
+import { createUserGroup, updateUserGroup, deleteUserGroup } from '#lib/server/groups.ts';
+import {
+	bulkUpdateVisibility,
+	makePostsConnections,
+	makePostsPrivate
+} from '#lib/server/posts/index.ts';
+import { getUserMediaUsage } from '#lib/server/media/index.ts';
+import { getTrendingTags } from '#lib/server/tags.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import {
+	countRevokedExternalComments,
+	getMemberInstanceOverview
+} from '#lib/server/federation/index.ts';
 import {
 	generateUserInviteKey,
 	getUserInviteKeys,
@@ -28,8 +35,8 @@ import {
 	updateUserNotificationToggles,
 	updateUserPrivacyToggles,
 	updateUserUsername
-} from '$lib/server/accountSettings';
-import type { ConsentLevel, PostVisibility } from '$lib/types';
+} from '#lib/server/accountSettings.ts';
+import type { ConsentLevel, PostVisibility } from '#lib/types/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, url }) => {

@@ -12,7 +12,7 @@
 	 */
 
 	import { onDestroy } from 'svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		/** Indique si l'enregistrement est en cours (bindable) */

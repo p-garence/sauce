@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit';
-import { requireApiSession } from '$lib/server/auth';
+import { requireApiSession } from '#lib/server/auth.ts';
 import type { RequestHandler } from './$types';
-import { searchOrGetNetworkUsers } from '$lib/server/users';
-import { decodeCursor, encodeCursor } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { searchOrGetNetworkUsers } from '#lib/server/users.ts';
+import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import {
 	parseFederatedHandle,
 	resolveRemoteActorByHandle,
 	syncAllFriendDirectories
-} from '$lib/server/federation';
-import { clampLimit } from '$lib/constants';
+} from '#lib/server/federation/index.ts';
+import { clampLimit } from '#lib/constants.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const session = await requireApiSession(request);

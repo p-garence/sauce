@@ -1,16 +1,11 @@
-<!--
-  @component MessageReactionsModal
-  @domain chat
-  @description Modale affichant la liste des utilisateurs ayant réagi à un message de chat avec filtres par émoji et action de retrait.
--->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { formatUserHandle } from '$lib/utils/handle';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import Emoji from '$lib/components/ui/Emoji.svelte';
-	import Modal from '$lib/components/ui/Modal.svelte';
-	import type { EmojiItem, MessageReactionGroup, MessageReactionUser } from '$lib/types';
+	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import Emoji from '#lib/components/ui/Emoji.svelte';
+	import Modal from '#lib/components/ui/Modal.svelte';
+	import type { EmojiItem, MessageReactionGroup, MessageReactionUser } from '#lib/types/index.ts';
 
 	interface Props {
 		isOpen: boolean;
@@ -72,6 +67,12 @@
 	});
 </script>
 
+<!--
+  @component MessageReactionsModal
+  @domain chat
+  @description Modale affichant la liste des utilisateurs ayant réagi à un message de chat avec filtres par émoji et action de retrait.
+-->
+
 <Modal {isOpen} maxWidth="420px" bodyPadding="0" onclose={onClose}>
 	{#snippet header()}
 		<div class="header-title-box">
@@ -86,17 +87,16 @@
 		<div class="tabs-bar">
 			<button
 				type="button"
-				class="tab-btn"
-				class:active={selectedEmojiId === 'all'}
+				class={['tab-btn', { active: selectedEmojiId === 'all' }]}
 				onclick={() => (selectedEmojiId = 'all')}
 			>
 				Tous <span class="tab-count">{totalCount}</span>
 			</button>
+
 			{#each reactions as g (g.emojiId)}
 				<button
 					type="button"
-					class="tab-btn"
-					class:active={selectedEmojiId === g.emojiId}
+					class={['tab-btn', { active: selectedEmojiId === g.emojiId }]}
 					onclick={() => (selectedEmojiId = g.emojiId)}
 				>
 					<Emoji src={g.emojiUrl} name={g.emojiName} size={16} class="tab-emoji-img" />
@@ -115,8 +115,9 @@
 			<ul class="users-list">
 				{#each displayedUsers as u (u.id + '_' + u.emojiId)}
 					<li class="user-row">
-						<a href={resolve(`/profil/${u.username || ''}`)} class="user-info" onclick={onClose}>
+						<a href={resolve(`profil/${u.username || ''}`)} class="user-info" onclick={onClose}>
 							<Avatar src={u.image} name={u.name} username={u.username} size={38} />
+
 							<div class="names">
 								<strong class="display-name">{u.name || u.username}</strong>
 								{#if u.username}
@@ -156,11 +157,12 @@
 			{#if favoriteEmojis && favoriteEmojis.length > 0}
 				<div class="quick-emojis-row">
 					{#each favoriteEmojis as emoji (emoji.id)}
-						{@const hasThisReaction = reactions.some((r) => r.emojiId === emoji.id && r.hasReacted)}
+						{const hasThisReaction = $derived(
+							reactions.some((r) => r.emojiId === emoji.id && r.hasReacted)
+						)}
 						<button
 							type="button"
-							class="quick-emoji-btn"
-							class:active={hasThisReaction}
+							class={['quick-emoji-btn', { active: hasThisReaction }]}
 							title={emoji.name}
 							onclick={() => onToggleReaction?.(emoji)}
 						>
@@ -169,7 +171,7 @@
 					{/each}
 				</div>
 			{:else}
-				<a href={resolve('/parametres?tab=emojis')} class="settings-emoji-link" onclick={onClose}>
+				<a href={resolve('parametres?tab=emojis')} class="settings-emoji-link" onclick={onClose}>
 					Configurer mes favoris
 				</a>
 			{/if}

@@ -1,6 +1,6 @@
 import { error, redirect, isHttpError } from '@sveltejs/kit';
-import { requireSession } from '$lib/server/auth';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { requireSession } from '#lib/server/auth.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { PageServerLoad, Actions } from './$types';
 import {
 	getChatPageData,
@@ -14,9 +14,9 @@ import {
 	deleteChatMessage,
 	updateChatMessage,
 	assertCanSendChatMessage
-} from '$lib/server/chat';
-import { saveChatFile, getUserMediaUsage, formatBytes } from '$lib/server/media';
-import { isValidUuid } from '$lib/utils/validation';
+} from '#lib/server/chat/index.ts';
+import { saveChatFile, getUserMediaUsage, formatBytes } from '#lib/server/media/index.ts';
+import { isValidUuid } from '#lib/utils/validation.ts';
 
 export const load: PageServerLoad = async ({ params, parent }) => {
 	if (!isValidUuid(params.chatId)) {

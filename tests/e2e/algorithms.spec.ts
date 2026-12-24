@@ -410,7 +410,9 @@ test.describe
 			.toBe(true);
 
 		// Et la suppression directe du post propage aussi PostDelete vers social_reco
-		const delRes = await creatorPage.request.delete(`/api/posts/${publicPostId}`);
+		const delRes = await creatorPage.request.delete(`/api/posts/${publicPostId}`, {
+			headers: { Origin: 'http://localhost:4173' }
+		});
 		expect(delRes.status()).toBe(200);
 		await expect.poll(() => deletedPostIds.includes(publicPostId)).toBe(true);
 

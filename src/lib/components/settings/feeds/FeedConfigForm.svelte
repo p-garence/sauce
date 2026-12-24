@@ -11,9 +11,9 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
-	import SettingsButton from '$lib/components/settings/ui/SettingsButton.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import AlgoParamsFields from '$lib/components/settings/AlgoParamsFields.svelte';
+	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import AlgoParamsFields from '#lib/components/settings/AlgoParamsFields.svelte';
 	import FeedBlendSection from './FeedBlendSection.svelte';
 	import FeedRssSection from './FeedRssSection.svelte';
 	import FeedTagsSection from './FeedTagsSection.svelte';
@@ -25,8 +25,8 @@
 		IconId,
 		RecoParamsRecord,
 		StoreAlgorithmEntry
-	} from '$lib/types';
-	import { clearMainFeedState } from '$lib/client/feedMemory.svelte';
+	} from '#lib/types/index.ts';
+	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
 
 	interface Props {
 		feed?: UserFeed | null;
@@ -175,7 +175,7 @@
 	method="POST"
 	action={isEditing ? '?/updateFeed' : '?/createFeed'}
 	class="feed-form"
-	use:enhance={() => {
+	{@attach enhance(() => {
 		feedActionLoading = true;
 		clearMainFeedState();
 		return async ({ update }) => {
@@ -183,7 +183,7 @@
 			feedActionLoading = false;
 			onSuccess();
 		};
-	}}
+	})}
 >
 	{#if isEditing && feed}
 		<input type="hidden" name="feedId" value={feed.id} />

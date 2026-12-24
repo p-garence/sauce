@@ -1,10 +1,10 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getUserByUsername } from '$lib/server/users';
-import { getLikedPosts } from '$lib/server/posts';
-import { encodeCursor } from '$lib/server/cursor';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
+import { getUserByUsername } from '#lib/server/users.ts';
+import { getLikedPosts } from '#lib/server/posts/index.ts';
+import { encodeCursor } from '#lib/server/cursor.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
 import type { PageServerLoad } from './$types';
-import type { PostSortMode } from '$lib/types';
+import type { PostSortMode } from '#lib/types/index.ts';
 
 export const load: PageServerLoad = async ({ params, parent, url }) => {
 	const { sessionUser } = await parent();

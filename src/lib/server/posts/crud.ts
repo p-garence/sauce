@@ -4,17 +4,23 @@
  */
 
 import { and, sql, eq } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { posts, postLikes, hiddenPosts, follows, userAssetPacks } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import {
+	posts,
+	postLikes,
+	hiddenPosts,
+	follows,
+	userAssetPacks
+} from '#lib/server/db/schema/index.ts';
 import type {
 	CarouselItem,
 	PostData,
 	PostType,
 	PostVisibility,
 	AttachedAssetPack
-} from '$lib/types';
-import { getTagsForPosts, attachTagsToPost, extractTags } from '$lib/server/tags';
-import { notifyMentions } from '$lib/server/mentions';
+} from '#lib/types/index.ts';
+import { getTagsForPosts, attachTagsToPost, extractTags } from '#lib/server/tags.ts';
+import { notifyMentions } from '#lib/server/mentions.ts';
 import { canSeePost } from './helpers';
 
 /**

@@ -5,10 +5,10 @@
 	 * @description Section d'édition des tags partagée entre la création (/publier) et la modification (/modifier_post/[id]).
 	 */
 
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import TrendingTagsBar from '$lib/components/post/TrendingTagsBar.svelte';
-	import { parseTagTokens } from '$lib/client/postEditor.svelte';
-	import type { TrendingTagItem } from '$lib/types';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import TrendingTagsBar from '#lib/components/post/TrendingTagsBar.svelte';
+	import { parseTagTokens } from '#lib/client/postEditor.svelte.ts';
+	import type { TrendingTagItem } from '#lib/types/index.ts';
 
 	interface Props {
 		customTags: string[];

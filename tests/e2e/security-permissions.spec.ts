@@ -52,11 +52,15 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 		request
 	}) => {
 		// Tentative d'upload sans session
-		const resUpload = await request.post('/api/upload');
+		const resUpload = await request.post('/api/upload', {
+			headers: { Origin: 'http://localhost:4173' }
+		});
 		expect(resUpload.status()).toBe(401);
 
 		// Tentative de suppression d'un post sans session
-		const resDelete = await request.delete('/api/posts/00000000-0000-0000-0000-000000000000');
+		const resDelete = await request.delete('/api/posts/00000000-0000-0000-0000-000000000000', {
+			headers: { Origin: 'http://localhost:4173' }
+		});
 		expect(resDelete.status()).toBe(401);
 
 		// Tentative de gestion de follow sans session
@@ -97,7 +101,9 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 		test.skip(!userAPostId, 'Post public non créé');
 
 		// Inès appelle directement l'API de suppression avec sa session légitime mais sur le post de Victor
-		const response = await pageB.request.delete(`/api/posts/${userAPostId}`);
+		const response = await pageB.request.delete(`/api/posts/${userAPostId}`, {
+			headers: { Origin: 'http://localhost:4173' }
+		});
 
 		// Le serveur doit rejeter l'opération (404 Not Found / non autorisé pour empêcher l'IDOR)
 		expect([403, 404]).toContain(response.status());

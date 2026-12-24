@@ -7,10 +7,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { and, eq, or, sql } from 'drizzle-orm';
-import { env } from '$env/dynamic/private';
-import { db } from '$lib/server/db';
-import { chatParticipants, instances, messages, posts, stories } from '$lib/server/db/schema';
-import { canSeePostSql, canSeeStorySql } from '$lib/server/permissions';
+import { HOST_DATA_PATH } from '$app/env/private';
+import { db } from '#lib/server/db/index.ts';
+import {
+	chatParticipants,
+	instances,
+	messages,
+	posts,
+	stories
+} from '#lib/server/db/schema/index.ts';
+import { canSeePostSql, canSeeStorySql } from '#lib/server/permissions/index.ts';
 import { getFederationCacheConfig } from './cacheConfig';
 import { signFederationRequest } from './crypto';
 import { getLocalInstanceDomain, getOrCreateInstanceIdentity } from './identity';
@@ -45,6 +51,7 @@ function isAllowedFederatedProxyContentType(rawContentType: string): boolean {
 
 function shouldForceAttachmentHeader(rawContentType: string): boolean {
 	const mime = rawContentType.split(';')[0]?.trim().toLowerCase() || '';
+
 	return (
 		!mime.startsWith('image/') &&
 		!mime.startsWith('video/') &&
@@ -57,7 +64,7 @@ function shouldForceAttachmentHeader(rawContentType: string): boolean {
  * Retourne le répertoire disque par défaut utilisé pour le cache des médias fédérés.
  */
 export function getDefaultFederationMediaCacheDir(): string {
-	const baseDataFolder = env.HOST_DATA_PATH || 'data';
+	const baseDataFolder = HOST_DATA_PATH || 'data';
 	return path.resolve(baseDataFolder, 'federation_cache');
 }
 
@@ -190,6 +197,7 @@ export async function getFederationMediaCacheStats(options?: {
 	const maxBytes = options?.maxBytes ?? (await getFederationCacheConfig()).mediaCacheMaxBytes;
 	const entries = await listCachedEntries(cacheDir);
 	const totalBytes = entries.reduce((acc, e) => acc + e.size, 0);
+
 	const usagePercent = maxBytes > 0 ? Math.min(100, Math.round((totalBytes / maxBytes) * 100)) : 0;
 
 	return {

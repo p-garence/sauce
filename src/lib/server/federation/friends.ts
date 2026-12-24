@@ -4,9 +4,9 @@
  */
 
 import { desc, eq } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { assetPacks, chats, instances, stories } from '$lib/server/db/schema';
-import type { TrustLevel } from '$lib/server/db/schema/enums';
+import { db } from '#lib/server/db/index.ts';
+import { assetPacks, chats, instances, stories } from '#lib/server/db/schema/index.ts';
+import type { TrustLevel } from '#lib/server/db/schema/enums.ts';
 import { assertLocalFederationEnabled } from './cacheConfig';
 import { verifyFederationSignature } from './crypto';
 import { purgeOrphanRemoteProfilesForDomain, purgeRemoteProfilesForDomain } from './directory';

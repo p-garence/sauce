@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Alert from '$lib/components/ui/Alert.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	interface Props {
@@ -82,13 +82,13 @@
 			method="POST"
 			action="?/addServer"
 			class="settings-form"
-			use:enhance={() => {
+			{@attach enhance(() => {
 				busyAction = 'addServer';
 				return async ({ update }) => {
 					await update();
 					busyAction = null;
 				};
-			}}
+			})}
 		>
 			<div class="form-grid">
 				<div class="form-group">
@@ -160,7 +160,7 @@
 					<div>
 						<div class="server-title-row">
 							<h2>{server.name}</h2>
-							<span class="status-pill" class:enabled={server.isEnabled}>
+							<span class={['status-pill', { enabled: server.isEnabled }]}>
 								{server.isEnabled ? 'Actif' : 'Désactivé'}
 							</span>
 						</div>
@@ -174,13 +174,13 @@
 						<form
 							method="POST"
 							action="?/syncServer"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								busyAction = `sync:${server.id}`;
 								return async ({ update }) => {
 									await update();
 									busyAction = null;
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="serverId" value={server.id} />
 							<button
@@ -195,13 +195,13 @@
 						<form
 							method="POST"
 							action="?/backfillPosts"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								busyAction = `backfill:${server.id}`;
 								return async ({ update }) => {
 									await update();
 									busyAction = null;
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="serverId" value={server.id} />
 							<button
@@ -215,7 +215,7 @@
 							</button>
 						</form>
 
-						<form method="POST" action="?/toggleServer" use:enhance>
+						<form method="POST" action="?/toggleServer" {@attach enhance()}>
 							<input type="hidden" name="serverId" value={server.id} />
 							<input type="hidden" name="isEnabled" value={server.isEnabled ? 'false' : 'true'} />
 							<button type="submit" class="btn-secondary btn-sm">
@@ -226,7 +226,7 @@
 						<form
 							method="POST"
 							action="?/deleteServer"
-							use:enhance={({ cancel }) => {
+							{@attach enhance(({ cancel }) => {
 								if (
 									typeof window !== 'undefined' &&
 									!window.confirm(`Supprimer le serveur "${server.name}" ?`)
@@ -237,7 +237,7 @@
 								return async ({ update }) => {
 									await update();
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="serverId" value={server.id} />
 							<button type="submit" class="btn-danger btn-sm">Supprimer</button>
@@ -264,19 +264,19 @@
 							method="POST"
 							action="?/updateAlgos"
 							class="algos-form"
-							use:enhance={() => {
+							{@attach enhance(() => {
 								busyAction = `algos:${server.id}`;
 								return async ({ update }) => {
 									await update();
 									busyAction = null;
 								};
-							}}
+							})}
 						>
 							<input type="hidden" name="serverId" value={server.id} />
 
 							<div class="algo-list">
 								{#each server.cachedAlgorithms as algo (algo.id)}
-									{@const isChecked = server.enabledAlgoIds.includes(algo.id)}
+									{const isChecked = $derived(server.enabledAlgoIds.includes(algo.id))}
 									<label class="algo-row">
 										<input
 											type="checkbox"

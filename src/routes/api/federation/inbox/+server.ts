@@ -8,7 +8,7 @@ import type { RequestHandler } from './$types';
 import {
 	ensureFederationInboxHandlersRegistered,
 	handleIncomingInboxEvent
-} from '$lib/server/federation';
+} from '#lib/server/federation/index.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	ensureFederationInboxHandlersRegistered();

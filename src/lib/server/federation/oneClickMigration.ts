@@ -5,16 +5,20 @@
 
 import fs from 'node:fs/promises';
 import { and, eq, isNull, or } from 'drizzle-orm';
-import { db } from '$lib/server/db';
-import { inviteKeys, user as userTable } from '$lib/server/db/schema';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { assertInstanceStorageAvailable, formatBytes, getUserMediaUsage } from '$lib/server/media';
+import { db } from '#lib/server/db/index.ts';
+import { inviteKeys, user as userTable } from '#lib/server/db/schema/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import {
+	assertInstanceStorageAvailable,
+	formatBytes,
+	getUserMediaUsage
+} from '#lib/server/media/index.ts';
 import {
 	exportUserAccountArchive,
 	importUserAccountArchive,
 	type AccountImportReport
-} from '$lib/server/accountMigration/archive';
-import { registerUserWithInviteKey } from '$lib/server/users';
+} from '#lib/server/accountMigration/archive.ts';
+import { registerUserWithInviteKey } from '#lib/server/users.ts';
 import { ensureKnownInstance } from './actorResolver';
 import {
 	createMoveTargetTokenForUser,

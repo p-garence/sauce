@@ -4,7 +4,7 @@
  */
 
 import { json } from '@sveltejs/kit';
-import { getCurrentVersionInfo } from '$lib/server/updates';
+import { getCurrentVersionInfo } from '#lib/server/updates.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async () => {

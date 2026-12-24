@@ -9,7 +9,7 @@
     - Afficher le bandeau de redirection active et permettre son annulation
 -->
 <script lang="ts">
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 
 	interface Props {
 		/** Indique si la fédération est activée sur cette instance */
@@ -394,7 +394,7 @@
 			</div>
 
 			{#if preflight}
-				<div class="preview-box" class:preview-warn={!preflight.ok}>
+				<div class={['preview-box', { 'preview-warn': !preflight.ok }]}>
 					{#if preflight.ok}
 						<strong>Compatible avec {preflight.targetDomain}</strong>
 						<p>

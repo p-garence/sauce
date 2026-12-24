@@ -9,10 +9,10 @@
     - Afficher la légende textuelle de la story
 -->
 <script lang="ts">
-	import type { StoryItem } from '$lib/types';
-	import { detectVideoHasAudio, videoSoundState } from '$lib/client/videoSoundState.svelte';
-	import Icon from '$lib/components/ui/Icon.svelte';
-	import DoubleTapDetector from '$lib/components/ui/DoubleTapDetector.svelte';
+	import type { StoryItem } from '#lib/types/index.ts';
+	import { detectVideoHasAudio, videoSoundState } from '#lib/client/videoSoundState.svelte.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import DoubleTapDetector from '#lib/components/ui/DoubleTapDetector.svelte';
 
 	interface Props {
 		currentStory: StoryItem;
@@ -202,8 +202,7 @@
 	<!-- Légende optionnelle -->
 	{#if currentStory.caption}
 		<div
-			class="story-caption"
-			class:with-footer={!isAuthor}
+			class={['story-caption', { 'with-footer': !isAuthor }]}
 			style={keyboardOffset > 0 ? `bottom: ${keyboardOffset + 74}px;` : ''}
 		>
 			<p>{currentStory.caption}</p>

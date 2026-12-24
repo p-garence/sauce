@@ -1,27 +1,17 @@
-<!--
-  @component AssetPackLibrary
-  @domain settings/assets
-  @description Bibliothèque générique d'un type de pack (icônes, émojis, polices, filtres) pilotée par le registre et l'API unifiée.
-  @responsibilities
-    - Charger la bibliothèque (créations, sauvegardés, défauts d'instance) via l'API unifiée
-    - Activer, désactiver, aimer, sauvegarder, publier et supprimer des packs
-    - Gérer l'activation locale des packs par défaut de l'instance
-    - Déléguer l'édition à un éditeur spécifique au type fourni via le snippet `editor`
--->
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import SettingsCard from '$lib/components/settings/ui/SettingsCard.svelte';
+	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import AssetLibraryTabs from './AssetLibraryTabs.svelte';
 	import AssetPackCard from './AssetPackCard.svelte';
-	import { getAssetPackConfig } from '$lib/assets/registry';
+	import { getAssetPackConfig } from '#lib/assets/registry.ts';
 	import type {
 		AssetPackKind,
 		AssetPackLibraryResponse,
 		AssetPackPayload,
 		AssetPackSummary
-	} from '$lib/assets/types';
+	} from '#lib/assets/types.ts';
 	import {
 		createPack,
 		deletePack,
@@ -31,7 +21,7 @@
 		toggleLikePack,
 		toggleSavePack,
 		updatePack
-	} from '$lib/client/assetPacksApi';
+	} from '#lib/client/assetPacksApi.ts';
 
 	/**
 	 * Propriétés du composant AssetPackLibrary
@@ -150,12 +140,27 @@
 	const isDefaultEnabled = (id: string) => !(library?.disabledDefaultIds.includes(id) ?? false);
 </script>
 
+<!--
+  @component AssetPackLibrary
+  @domain settings/assets
+  @description Bibliothèque générique d'un type de pack (icônes, émojis, polices, filtres) pilotée par le registre et l'API unifiée.
+  @responsibilities
+    - Charger la bibliothèque (créations, sauvegardés, défauts d'instance) via l'API unifiée
+    - Activer, désactiver, aimer, sauvegarder, publier et supprimer des packs
+    - Gérer l'activation locale des packs par défaut de l'instance
+    - Déléguer l'édition à un éditeur spécifique au type fourni via le snippet `editor`
+-->
+
 <div class="asset-library">
 	{#if errorMessage}
 		<p class="library-error" role="alert">{errorMessage}</p>
 	{/if}
 
-	{@render editor?.({ editingPack, onSave: handleSave, onCancel: () => (editingPack = null) })}
+	{@render editor?.({
+		editingPack,
+		onSave: handleSave,
+		onCancel: () => (editingPack = null)
+	})}
 
 	{#if library && library.instanceDefaults.length > 0}
 		<SettingsCard title={`${config.label} de l'instance`}>
@@ -217,7 +222,7 @@
 								onActivate={() => run(() => setPackActive(kind, pack.id, true))}
 								onDeactivate={() => run(() => setPackActive(kind, pack.id, false))}
 								onEdit={editor ? () => (editingPack = pack) : undefined}
-								onPublish={() => goto(resolve(`/publier?packId=${pack.id}`))}
+								onPublish={() => goto(resolve(`publier?packId=${pack.id}`))}
 								onDelete={() => handleDelete(pack)}
 							/>
 						{/each}

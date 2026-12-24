@@ -3,8 +3,8 @@
  * @description Normalisation, extraction, attachement, tendances et requêtes paginées par hashtags.
  */
 
-import { db } from '$lib/server/db';
-import { tags, postTags, posts } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { tags, postTags, posts } from '#lib/server/db/schema/index.ts';
 import {
 	eq,
 	inArray,
@@ -20,11 +20,11 @@ import {
 	gt,
 	type SQL
 } from 'drizzle-orm';
-import { queryPosts, canSeePost, notHidden } from '$lib/server/posts';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import type { PostData, PostSortMode } from '$lib/types';
-import type { CursorData } from '$lib/server/cursor';
-import { getOrSetCached, invalidateCachePrefix } from '$lib/server/cache';
+import { queryPosts, canSeePost, notHidden } from '#lib/server/posts/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import type { PostData, PostSortMode } from '#lib/types/index.ts';
+import type { CursorData } from '#lib/server/cursor.ts';
+import { getOrSetCached, invalidateCachePrefix } from '#lib/server/cache.ts';
 
 /**
  * Normalise un nom de tag (minuscule, sans '#', max 50 caractères).

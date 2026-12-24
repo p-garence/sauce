@@ -2,18 +2,25 @@
  * @module server/adminSetup
  * @description Services dédiés à l'initialisation de l'instance (/admin-setup) : annuaire vitrine, état des services système et application des réglages initiaux.
  */
+import {
+	VAPID_PRIVATE_KEY,
+	SMTP_HOST,
+	MANAGED_HOSTING,
+	MANAGED_RECO_URL,
+	MANAGED_RECO_TOKEN
+} from '$app/env/private';
 
-import { env } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import { PUBLIC_VAPID_KEY, PUBLIC_VITRINE_URL } from '$app/env/public';
+
 import {
 	getInstanceSettings,
 	setInstancePublicStatus,
 	updateInstanceSettingsSection
-} from '$lib/server/instanceSettings';
-import { saveInstanceIcon } from '$lib/server/instanceIcon';
-import { sendFriendRequest } from '$lib/server/federation';
-import { saveBackupConfigItem } from '$lib/server/backup';
-import { addRecoServer } from '$lib/server/reco';
+} from '#lib/server/instanceSettings.ts';
+import { saveInstanceIcon } from '#lib/server/instanceIcon.ts';
+import { sendFriendRequest } from '#lib/server/federation/index.ts';
+import { saveBackupConfigItem } from '#lib/server/backup/index.ts';
+import { addRecoServer } from '#lib/server/reco/index.ts';
 
 export interface DirectoryNetworkCandidate {
 	slug: string;
@@ -36,22 +43,17 @@ export interface AdminSetupEnvironmentStatus {
  */
 export function getAdminSetupEnvironmentStatus(): AdminSetupEnvironmentStatus {
 	const hasVapidPublic = Boolean(
-		(
-			publicEnv.PUBLIC_VAPID_KEY ||
-			env.PUBLIC_VAPID_KEY ||
-			process.env.PUBLIC_VAPID_KEY ||
-			''
-		).trim()
+		(PUBLIC_VAPID_KEY || PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '').trim()
 	);
 	const hasVapidPrivate = Boolean(
-		(env.VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '').trim()
+		(VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '').trim()
 	);
 	const pushConfigured = hasVapidPublic && hasVapidPrivate;
-	const smtpConfigured = Boolean((env.SMTP_HOST || process.env.SMTP_HOST || '').trim());
+	const smtpConfigured = Boolean((SMTP_HOST || process.env.SMTP_HOST || '').trim());
 
-	const isManagedHosting = (env.MANAGED_HOSTING || '').trim().toLowerCase() === 'true';
-	const managedRecoUrl = (env.MANAGED_RECO_URL || '').trim();
-	const managedRecoToken = (env.MANAGED_RECO_TOKEN || '').trim();
+	const isManagedHosting = (MANAGED_HOSTING || '').trim().toLowerCase() === 'true';
+	const managedRecoUrl = (MANAGED_RECO_URL || '').trim();
+	const managedRecoToken = (MANAGED_RECO_TOKEN || '').trim();
 	const managedRecoAvailable = Boolean(managedRecoUrl && managedRecoToken);
 
 	return {
@@ -69,7 +71,8 @@ export function getAdminSetupEnvironmentStatus(): AdminSetupEnvironmentStatus {
 export async function fetchVitrineDirectory(
 	localDomain: string
 ): Promise<DirectoryNetworkCandidate[]> {
-	const rawVitrineUrl = (env.PUBLIC_VITRINE_URL || publicEnv.PUBLIC_VITRINE_URL || '').trim();
+	const rawVitrineUrl = (PUBLIC_VITRINE_URL || PUBLIC_VITRINE_URL || '').trim();
+
 	if (!rawVitrineUrl) return [];
 
 	try {
@@ -190,8 +193,8 @@ export async function applyInitialInstanceConfig(
 	const recoEnabled = isPublicInstance && formData.get('recoEnabled') === 'true';
 	if (recoEnabled) {
 		const recoMode = ((formData.get('recoMode') as string) || 'custom').trim();
-		const managedUrl = (env.MANAGED_RECO_URL || '').trim();
-		const managedToken = (env.MANAGED_RECO_TOKEN || '').trim();
+		const managedUrl = (MANAGED_RECO_URL || '').trim();
+		const managedToken = (MANAGED_RECO_TOKEN || '').trim();
 
 		if (recoMode === 'managed' && managedUrl && managedToken) {
 			try {

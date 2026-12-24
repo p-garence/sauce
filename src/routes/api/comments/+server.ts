@@ -1,9 +1,12 @@
 import { json, isHttpError } from '@sveltejs/kit';
-import { requireApiSession, getOptionalSession } from '$lib/server/auth';
-import { getComments, createComment } from '$lib/server/comments';
-import { isEphemeralFederatedPostId, resolveLocalOrFederatedPostId } from '$lib/server/federation';
-import { getInstanceSettings } from '$lib/server/instanceSettings';
-import { clampLimit } from '$lib/constants';
+import { requireApiSession, getOptionalSession } from '#lib/server/auth.ts';
+import { getComments, createComment } from '#lib/server/comments.ts';
+import {
+	isEphemeralFederatedPostId,
+	resolveLocalOrFederatedPostId
+} from '#lib/server/federation/index.ts';
+import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { clampLimit } from '#lib/constants.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request, url }) => {

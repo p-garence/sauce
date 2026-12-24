@@ -16,7 +16,7 @@
 		FeedSource,
 		FeedSortMode,
 		FeedTimeWindow
-	} from '$lib/types';
+	} from '#lib/types/index.ts';
 
 	interface Props {
 		/** Paramètres par défaut actuels de l'instance */
@@ -155,13 +155,13 @@
 	<form
 		method="POST"
 		action="?/saveDefaults"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			isSaving = true;
 			return async ({ update }) => {
 				await update({ reset: false });
 				isSaving = false;
 			};
-		}}
+		})}
 		class="settings-form"
 	>
 		<input type="hidden" name="groupsJson" value={JSON.stringify(groups)} />

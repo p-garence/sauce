@@ -7,7 +7,7 @@
 	 * - Orchestrer la gestion des packs d'icônes intégrés (AdminIconsManager)
 	 * - Orchestrer la gestion unifiée des Asset Packs de l'instance (icônes personnalisées et émojis)
 	 */
-	import type { InstanceSettingsData } from '$lib/types';
+	import type { InstanceSettingsData } from '#lib/types/index.ts';
 	import AdminIconsManager from './AdminIconsManager.svelte';
 	import AdminAssetPacksManager from './AdminAssetPacksManager.svelte';
 

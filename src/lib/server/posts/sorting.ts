@@ -5,10 +5,10 @@
 
 import crypto from 'node:crypto';
 import { sql, lt, gt, eq, or, and, desc, asc, type SQL } from 'drizzle-orm';
-import { posts } from '$lib/server/db/schema';
-import type { FeedSortMode, PostData } from '$lib/types';
+import { posts } from '#lib/server/db/schema/index.ts';
+import type { FeedSortMode, PostData } from '#lib/types/index.ts';
 import type { CursorData } from '../cursor';
-import { isValidUuid } from '$lib/utils/validation';
+import { isValidUuid } from '#lib/utils/validation.ts';
 
 /**
  * Expression SQL calculant le score de tendance dynamique (likes, commentaires, décroissance temporelle exponentielle).

@@ -3,7 +3,7 @@
  * @description Cache mémoire LRU côté client pour les grilles de profils (publications et likes).
  */
 
-import type { PostData } from '$lib/types';
+import type { PostData } from '#lib/types/index.ts';
 
 export type ProfileCacheData = {
 	posts: PostData[];

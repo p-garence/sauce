@@ -6,8 +6,16 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { env } from '$env/dynamic/private';
-import { getAllBackupConfigs, executeBackupToCloud } from '$lib/server/backup';
+
+import {
+	UPDATE_SERVER_URL,
+	UPDATE_TOKEN,
+	UPDATER_API_URL,
+	DOCKER_IMAGE,
+	MANAGED_HOSTING
+} from '$app/env/private';
+
+import { getAllBackupConfigs, executeBackupToCloud } from '#lib/server/backup/index.ts';
 
 export interface VersionInfo {
 	version: string;
@@ -114,10 +122,10 @@ export function getCurrentVersionInfo(): VersionInfo {
  * Retourne l'état de la configuration des variables d'environnement liées aux mises à jour.
  */
 export function getUpdaterConfigStatus(): UpdaterConfigStatus {
-	const updateServerUrl = (env.UPDATE_SERVER_URL || '').trim().replace(/\/+$/, '') || null;
-	const updateToken = (env.UPDATE_TOKEN || '').trim();
-	const updaterApiUrl = (env.UPDATER_API_URL || 'http://updater:8080').trim().replace(/\/+$/, '');
-	const dockerImage = (env.DOCKER_IMAGE || '').trim() || null;
+	const updateServerUrl = (UPDATE_SERVER_URL || '').trim().replace(/\/+$/, '') || null;
+	const updateToken = (UPDATE_TOKEN || '').trim();
+	const updaterApiUrl = (UPDATER_API_URL || 'http://updater:8080').trim().replace(/\/+$/, '');
+	const dockerImage = (DOCKER_IMAGE || '').trim() || null;
 
 	return {
 		hasUpdateServerUrl: Boolean(updateServerUrl),
@@ -125,7 +133,7 @@ export function getUpdaterConfigStatus(): UpdaterConfigStatus {
 		hasUpdateToken: Boolean(updateToken),
 		updaterApiUrl,
 		dockerImage,
-		isManagedHosting: env.MANAGED_HOSTING === 'true'
+		isManagedHosting: MANAGED_HOSTING === 'true'
 	};
 }
 
@@ -133,7 +141,7 @@ export function getUpdaterConfigStatus(): UpdaterConfigStatus {
  * Extrait le nom du dépôt d'image (par défaut 'social') depuis DOCKER_IMAGE si défini.
  */
 function resolveRepositoryName(): string {
-	const dockerImage = (env.DOCKER_IMAGE || '').trim();
+	const dockerImage = (DOCKER_IMAGE || '').trim();
 	if (!dockerImage) return 'social';
 	const withoutTag = dockerImage.split(':')[0] || '';
 	const parts = withoutTag.split('/').filter(Boolean);
@@ -191,9 +199,7 @@ async function fetchRegistryVersionInfo(
 		});
 
 		if (manifestRes.ok) {
-			const manifest = (await manifestRes.json()) as {
-				config?: { digest?: string };
-			};
+			const manifest = (await manifestRes.json()) as { config?: { digest?: string } };
 			const configDigest = manifest.config?.digest;
 			if (configDigest) {
 				const blobUrl = `${baseUrl}/v2/${repoName}/blobs/${encodeURIComponent(configDigest)}`;
@@ -338,7 +344,7 @@ export async function triggerInstanceUpdate(options?: {
 	runBackupFirst?: boolean;
 }): Promise<{ success: boolean; message: string; backupExecuted: boolean }> {
 	const config = getUpdaterConfigStatus();
-	const updateToken = (env.UPDATE_TOKEN || '').trim();
+	const updateToken = (UPDATE_TOKEN || '').trim();
 
 	if (!updateToken) {
 		return {

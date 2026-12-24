@@ -21,7 +21,7 @@
 	} = $props();
 </script>
 
-<span class="badge badge-{variant} {className}" class:pill>
+<span class={['badge', `badge-${variant}`, className, { pill }]}>
 	{@render children()}
 </span>
 

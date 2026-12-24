@@ -4,8 +4,8 @@
   @description Menu contextuel déroulant (3 points) avec actions dynamiques et icônes.
 -->
 <script lang="ts">
-	import type { MenuAction } from '$lib/types';
-	import Icon from '$lib/components/ui/Icon.svelte';
+	import type { MenuAction } from '#lib/types/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		actions: MenuAction[];
@@ -83,8 +83,7 @@
 		<div class="menu-overlay" onclick={closeMenu}></div>
 
 		<div
-			class="dropdown-menu"
-			class:up={openUpwards}
+			class={['dropdown-menu', { up: openUpwards }]}
 			style={menuMaxHeight ? `max-height: ${menuMaxHeight}px;` : ''}
 		>
 			{#each actions as action, i (i)}
