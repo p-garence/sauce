@@ -14,28 +14,6 @@ Plus d'informations sur **[sauce-et-ail.org](https://sauce-et-ail.org/)** et dan
 
 ## Déployer sur un serveur (auto-hébergement)
 
-### Prérequis
-
-- [Docker](https://docs.docker.com/get-docker/) et [Docker Compose](https://docs.docker.com/compose/install/linux/#install-using-the-repository) installés sur le serveur.
-- Un reverse-proxy HTTPS (Nginx, Caddy ou Traefik) pointant vers le port de l'application (par défaut `4539`) — voir le **[guide Reverse proxy HTTPS sur le wiki](https://sauce-et-ail.org/wiki/auto-hebergement/reverse-proxy/)**.
-
-### Installation
-
-```bash
-git clone https://github.com/p-garence/sauce_et_ail.git
-cd sauce_et_ail
-cp .env.example .env
-```
-
-Configurez ensuite votre fichier `.env` selon votre serveur (voir la [référence du `.env`](#référence-du-env) ci-dessous), puis lancez la pile :
-
-```bash
-docker compose up -d --build
-```
-
-L'application démarre, exécute automatiquement les migrations PostgreSQL et devient accessible sur le port configuré (`4539` par défaut).  
-Lors de la première visite, le premier utilisateur pourra initialiser le compte administrateur et configurer l'instance (`/admin-setup`).
-
 > Consultez le [guide d'auto-hébergement sur le wiki](https://sauce-et-ail.org/wiki/auto-hebergement/installation/) pour l'installation et l'exploitation en production.
 
 ---
