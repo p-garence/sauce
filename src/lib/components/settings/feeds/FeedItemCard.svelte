@@ -201,7 +201,7 @@
 <style>
 	.feed-card {
 		border: 1px solid var(--border-subtle);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 16px;
 		display: flex;
 		justify-content: space-between;
@@ -226,7 +226,7 @@
 		background: var(--bg-hover);
 		color: var(--text-secondary);
 		padding: 4px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-weight: 500;
 		display: inline-flex;
 		align-items: center;
@@ -234,24 +234,24 @@
 	}
 
 	.badge-seen {
-		background: #fef08a;
-		color: #854d0e;
+		background: var(--warning-soft);
+		color: var(--warning-text);
 	}
 
 	.badge-group {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 
 	.badge-blend {
-		background: #f3e8ff;
-		color: #7e22ce;
+		background: var(--purple-soft);
+		color: var(--purple-text);
 		font-weight: 600;
 	}
 
 	.badge-rss {
-		background: #ffedd5;
-		color: #c2410c;
+		background: var(--warning-soft);
+		color: var(--warning-text);
 		font-weight: 600;
 		display: inline-flex;
 		align-items: center;
@@ -264,8 +264,8 @@
 	}
 
 	.badge-trending {
-		background: #ffedd5;
-		color: #c2410c;
+		background: var(--warning-soft);
+		color: var(--warning-text);
 		font-weight: 600;
 	}
 
@@ -276,8 +276,8 @@
 	}
 
 	.badge-random {
-		background: #fdf4ff;
-		color: #a21caf;
+		background: var(--purple-soft);
+		color: var(--purple-text);
 		font-weight: 600;
 	}
 
@@ -295,26 +295,26 @@
 	}
 
 	.badge-filter {
-		background: #e0e7ff;
-		color: #3730a3;
+		background: var(--info-soft);
+		color: var(--info-text);
 		font-weight: 600;
 	}
 
 	.badge-excluded {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-text);
 		font-weight: 600;
 	}
 
 	.badge-federation {
-		background: #eff6ff;
-		color: #1d4ed8;
+		background: var(--info-soft);
+		color: var(--accent-text);
 		font-weight: 600;
 	}
 
 	.badge-algo {
-		background: #ecfeff;
-		color: #0e7490;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 		font-weight: 600;
 	}
 
@@ -327,7 +327,7 @@
 	.btn-icon {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 8px;
 		cursor: pointer;
 		transition: background 0.2s;
@@ -338,7 +338,7 @@
 	}
 
 	.btn-icon.danger:hover {
-		background: #fee2e2;
-		border-color: #fca5a5;
+		background: var(--danger-soft);
+		border-color: var(--danger-border);
 	}
 </style>

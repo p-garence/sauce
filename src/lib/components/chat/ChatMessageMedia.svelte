@@ -76,7 +76,7 @@
 <style>
 	.message-media-container {
 		margin-bottom: 6px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		overflow: hidden;
 		max-width: 100%;
 	}
@@ -89,7 +89,7 @@
 	.message-media-img {
 		max-width: 100%;
 		max-height: 280px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		object-fit: cover;
 		display: block;
 		transition: opacity 0.15s;
@@ -102,7 +102,7 @@
 	.message-media-video {
 		max-width: 100%;
 		max-height: 280px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		display: block;
 		background: #000;
 	}
@@ -112,7 +112,7 @@
 		align-items: center;
 		gap: 10px;
 		padding: 8px 12px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		text-decoration: none;
 		margin-bottom: 6px;
 		transition: background-color 0.15s;
@@ -121,7 +121,7 @@
 
 	.message-file-card.sent {
 		background: rgba(255, 255, 255, 0.2);
-		color: #fff;
+		color: var(--text-on-accent);
 		border: 1px solid rgba(255, 255, 255, 0.3);
 	}
 

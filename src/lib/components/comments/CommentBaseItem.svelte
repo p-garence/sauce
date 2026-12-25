@@ -477,7 +477,7 @@
 		margin-top: 4px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 8px;
 	}
 
@@ -519,7 +519,7 @@
 		color: var(--text-muted);
 		cursor: pointer;
 		padding: 4px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.btn-cancel-edit:hover {
@@ -529,13 +529,13 @@
 
 	.btn-save-edit {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		transition: background 0.15s;
 	}
 

@@ -232,11 +232,11 @@
 		background: var(--accent-soft);
 		color: var(--accent-hover);
 		padding: 4px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-weight: 600;
 	}
 	.relation-badge.mutual {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 
@@ -251,7 +251,7 @@
 		color: var(--accent);
 		cursor: pointer;
 		transition: background 0.2s;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 	.load-more-btn:hover:not(:disabled) {
 		background: var(--bg-page);

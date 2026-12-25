@@ -626,15 +626,15 @@
 		will-change: transform;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.story-viewer-backdrop {
 			align-items: center;
 		}
 		.story-stage {
 			height: 92vh !important;
 			max-height: 860px;
-			border-radius: 16px;
-			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+			border-radius: var(--radius-xl);
+			box-shadow: var(--shadow-lg);
 			transform: none !important;
 		}
 	}

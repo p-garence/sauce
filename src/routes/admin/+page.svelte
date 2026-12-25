@@ -155,7 +155,7 @@
 	/* MÉTRIQUES */
 	.metric-card {
 		padding: 18px 20px;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.metric-value-row {
@@ -178,7 +178,7 @@
 		margin-top: 10px;
 		font-size: 0.82rem;
 		font-weight: 600;
-		color: #2563eb;
+		color: var(--accent-text);
 		text-decoration: none;
 		display: inline-block;
 	}
@@ -190,8 +190,8 @@
 	.alert-banner.warning {
 		background: var(--warning-soft);
 		border: 1px solid #fef3c7;
-		border-left: 4px solid #f59e0b;
-		border-radius: 8px;
+		border-left: 4px solid var(--warning);
+		border-radius: var(--radius-md);
 		padding: 16px 20px;
 		display: flex;
 		align-items: center;
@@ -203,7 +203,7 @@
 	.alert-content strong {
 		display: block;
 		font-size: 0.95rem;
-		color: #92400e;
+		color: var(--warning-text);
 		margin-bottom: 2px;
 	}
 
@@ -214,18 +214,18 @@
 	}
 
 	.alert-action-btn {
-		background: #f59e0b;
-		color: white;
+		background: var(--warning);
+		color: var(--text-on-accent);
 		text-decoration: none;
 		font-size: 0.85rem;
 		font-weight: 600;
 		padding: 8px 14px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		white-space: nowrap;
 		transition: background-color 0.15s ease;
 	}
 	.alert-action-btn:hover {
-		background: #d97706;
+		background: var(--warning);
 	}
 
 	/* QUICK ACCESS */
@@ -262,7 +262,7 @@
 
 	.quick-card:hover {
 		border-color: var(--border-strong);
-		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-sm);
 		transform: translateY(-1px);
 	}
 

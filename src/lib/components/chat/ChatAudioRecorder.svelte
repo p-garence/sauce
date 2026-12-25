@@ -308,7 +308,7 @@
 		width: 32px;
 		height: 32px;
 		border-radius: 50%;
-		border: 1px solid #fca5a5;
+		border: 1px solid var(--danger-border);
 		background: var(--bg-surface);
 		color: var(--danger);
 		display: flex;
@@ -319,7 +319,7 @@
 		padding: 0;
 	}
 	.btn-rec-cancel:hover {
-		background: #fee2e2;
+		background: var(--danger-soft);
 	}
 
 	.btn-rec-stop {
@@ -336,12 +336,12 @@
 		border-radius: 50%;
 		border: none;
 		background: var(--accent);
-		color: #fff;
+		color: var(--text-on-accent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		cursor: pointer;
-		box-shadow: 0 2px 6px rgba(14, 165, 233, 0.4);
+		box-shadow: var(--shadow-sm);
 		transition:
 			transform 0.15s,
 			background 0.15s;

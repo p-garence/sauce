@@ -172,8 +172,8 @@
 
 <style>
 	.rss-post-card {
-		background-color: var(--bg-surface, #ffffff);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		background-color: var(--bg-surface);
+		border-bottom: 1px solid var(--border-color);
 		padding: 16px 0;
 		max-width: 500px;
 		margin: 0 auto;
@@ -291,7 +291,7 @@
 	}
 
 	.rss-title a:hover {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		text-decoration: underline;
 	}
 
@@ -299,7 +299,7 @@
 		display: block;
 		width: 100%;
 		max-height: 380px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		overflow: hidden;
 		background: var(--bg-subtle);
 	}
@@ -341,7 +341,7 @@
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 		font-size: 0.8rem;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-weight: 500;
 	}
 
@@ -369,6 +369,6 @@
 	.rss-read-btn:hover {
 		background: var(--bg-subtle);
 		border-color: var(--border-strong);
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 	}
 </style>

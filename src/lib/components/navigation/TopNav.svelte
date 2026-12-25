@@ -187,18 +187,18 @@
 		align-items: center;
 		z-index: var(--z-nav, 100);
 
-		background: rgba(255, 255, 255, 0.9);
+		background: var(--bg-surface-glass);
 		backdrop-filter: blur(10px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.top-nav {
 			left: 50%;
 			transform: translateX(-50%);
 			max-width: var(--max-content-width, 600px);
-			border-left: 1px solid var(--border-color, #eaeaea);
-			border-right: 1px solid var(--border-color, #eaeaea);
+			border-left: 1px solid var(--border-color);
+			border-right: 1px solid var(--border-color);
 		}
 	}
 
@@ -212,7 +212,7 @@
 		align-items: center;
 		gap: 8px;
 		text-decoration: none;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		flex: 1; /* Prend l'espace disponible */
 		min-width: 0;
 	}
@@ -221,7 +221,7 @@
 		height: 32px;
 		border-radius: 50%;
 		overflow: hidden;
-		background: var(--border-color, #eee);
+		background: var(--border-color);
 		flex-shrink: 0;
 	}
 	.avatar-mini img {
@@ -236,7 +236,7 @@
 		align-items: center;
 		justify-content: center;
 		font-weight: bold;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 	.username {
@@ -260,7 +260,7 @@
 		margin: 0;
 		font-size: 1.1rem;
 		font-weight: 700;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -275,13 +275,13 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		background-color: var(--bg-default, #f0f0f0);
+		background-color: var(--bg-default);
 		border: 1px solid transparent;
 		padding: 6px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 700;
 		font-size: 0.9rem;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		cursor: pointer;
 		max-width: 100%;
 		transition:
@@ -290,7 +290,7 @@
 	}
 	.feed-selector:hover,
 	.feed-selector.open {
-		background-color: var(--border-color, #e5e7eb);
+		background-color: var(--border-color);
 	}
 	.feed-selector.loading {
 		opacity: 0.5;
@@ -318,10 +318,10 @@
 		transform: translateX(-50%);
 		min-width: 220px;
 		max-width: min(300px, calc(100vw - 24px));
-		background: var(--bg-surface, #ffffff);
-		border: 1px solid var(--border-color, #e2e8f0);
-		border-radius: 12px;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+		background: var(--bg-surface);
+		border: 1px solid var(--border-color);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg);
 		overflow: hidden;
 		z-index: calc(var(--z-nav, 100) + 10);
 	}
@@ -341,19 +341,19 @@
 		gap: 10px;
 		padding: 8px 10px;
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: transparent;
 		text-align: left;
 		cursor: pointer;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		transition: background-color 0.12s ease;
 	}
 	.feed-option:hover {
-		background: var(--bg-default, #f3f4f6);
+		background: var(--bg-default);
 	}
 	.feed-option.active {
 		background: rgba(14, 165, 233, 0.1);
-		color: var(--primary, #0284c7);
+		color: var(--primary);
 	}
 	.feed-option-main {
 		display: flex;
@@ -370,10 +370,10 @@
 	}
 	.feed-option-source {
 		font-size: 0.72rem;
-		color: var(--text-muted, #64748b);
+		color: var(--text-muted);
 	}
 	.feed-option.active .feed-option-source {
-		color: var(--primary, #0284c7);
+		color: var(--primary);
 		opacity: 0.85;
 	}
 	.feed-option-check {
@@ -382,7 +382,7 @@
 		flex-shrink: 0;
 	}
 	.feed-dropdown-footer {
-		border-top: 1px solid var(--border-color, #eaeaea);
+		border-top: 1px solid var(--border-color);
 		padding: 4px;
 	}
 	.feed-manage-link {
@@ -390,18 +390,18 @@
 		align-items: center;
 		gap: 8px;
 		padding: 8px 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		text-decoration: none;
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: var(--text-muted, #475569);
+		color: var(--text-muted);
 		transition:
 			background-color 0.12s ease,
 			color 0.12s ease;
 	}
 	.feed-manage-link:hover {
-		background: var(--bg-default, #f3f4f6);
-		color: var(--text-default, #1a1a1a);
+		background: var(--bg-default);
+		color: var(--text-default);
 	}
 
 	/* DROITE */

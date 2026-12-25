@@ -238,7 +238,7 @@
 		padding: 12px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		transition: background-color 0.15s;
 	}
 
@@ -250,7 +250,7 @@
 		position: relative;
 		width: 52px;
 		height: 52px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 		flex-shrink: 0;
 		background: var(--bg-hover);
@@ -274,7 +274,7 @@
 		align-items: center;
 		justify-content: center;
 		background: rgba(0, 0, 0, 0.35);
-		color: #fff;
+		color: var(--text-on-accent);
 		font-size: 0.8rem;
 	}
 
@@ -350,7 +350,7 @@
 
 	.btn-chat-action {
 		padding: 6px 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.78rem;
 		font-weight: 500;
 		text-decoration: none;
@@ -391,7 +391,7 @@
 	}
 
 	.btn-chat-delete:hover:not(:disabled) {
-		background: #fee2e2;
+		background: var(--danger-soft);
 	}
 
 	.btn-chat-delete:disabled {

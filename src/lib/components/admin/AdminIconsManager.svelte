@@ -136,7 +136,7 @@
 	.card-section {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 20px;
 		display: flex;
 		flex-direction: column;
@@ -160,7 +160,7 @@
 	.status-banner {
 		margin: 0;
 		padding: 10px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 	}
 
@@ -206,7 +206,7 @@
 
 	.default-select-row select {
 		padding: 7px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-base);
 		color: var(--text-primary);
@@ -220,10 +220,10 @@
 
 	.btn-save {
 		padding: 8px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: none;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		font-size: 0.88rem;
 		font-weight: 600;
 		cursor: pointer;

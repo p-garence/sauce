@@ -46,7 +46,7 @@
 		width: 100%;
 		text-align: center;
 		padding: 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 600;
 		text-decoration: none;
 		cursor: pointer;
@@ -60,8 +60,11 @@
 		cursor: not-allowed;
 	}
 	.primary {
-		background: #1a1a1a;
-		color: white;
+		background: var(--accent);
+		color: var(--text-on-accent);
+	}
+	.primary:hover:not(:disabled) {
+		background: var(--accent-hover);
 	}
 	.secondary {
 		background: var(--bg-surface);
@@ -74,14 +77,14 @@
 	.danger {
 		background: var(--bg-surface);
 		color: var(--danger-hover);
-		border-color: #dc2626;
+		border-color: var(--danger);
 	}
 	.danger:hover {
 		background: var(--danger-soft);
 	}
 	.info {
-		background: #eff6ff;
-		color: #2563eb;
-		border-color: #bfdbfe;
+		background: var(--info-soft);
+		color: var(--accent-text);
+		border-color: var(--info-border);
 	}
 </style>

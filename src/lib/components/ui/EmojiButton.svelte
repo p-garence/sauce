@@ -128,14 +128,14 @@
 		border-radius: 50%;
 	}
 	.btn-emoji-trigger.inline:hover:not(:disabled) {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 
 	/* Variant: toolbar (pour barre d'action du chat) */
 	.btn-emoji-trigger.toolbar {
 		width: 34px;
 		height: 34px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 	.btn-emoji-trigger.toolbar:hover:not(:disabled) {
 		background: var(--bg-subtle);
@@ -145,7 +145,7 @@
 	.btn-emoji-trigger.compact {
 		width: 26px;
 		height: 26px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 	.btn-emoji-trigger.compact:hover:not(:disabled) {
 		background: var(--bg-hover);
@@ -158,16 +158,16 @@
 		border-radius: 10px;
 		background: #252525;
 		border: 1px solid #444;
-		color: #fff;
+		color: var(--text-on-accent);
 	}
 	.btn-emoji-trigger.editor:hover:not(:disabled) {
 		background: #333;
-		border-color: #0095f6;
-		color: #fff;
+		border-color: var(--accent);
+		color: var(--text-on-accent);
 	}
 	.btn-emoji-trigger.editor.active {
 		background: #333;
-		border-color: #0095f6;
-		color: #0095f6;
+		border-color: var(--accent);
+		color: var(--accent-text);
 	}
 </style>

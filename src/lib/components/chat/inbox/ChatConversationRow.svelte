@@ -108,7 +108,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 8px 12px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		transition: background 0.2s;
 	}
 
@@ -152,11 +152,11 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		color: #333;
+		color: var(--text-heading);
 	}
 
 	.encrypted-badge {
-		color: #16a34a;
+		color: var(--success-text);
 		line-height: 1;
 		flex-shrink: 0;
 		display: flex;
@@ -175,7 +175,7 @@
 	:global(.contact-time) {
 		margin-left: auto;
 		font-size: 0.78rem;
-		color: var(--text-muted, #888);
+		color: var(--text-muted);
 		white-space: nowrap;
 		flex-shrink: 0;
 		line-height: 1;
@@ -196,7 +196,7 @@
 
 	.unread-text {
 		font-weight: 800;
-		color: #000;
+		color: var(--text-primary);
 	}
 
 	.unread-dot {

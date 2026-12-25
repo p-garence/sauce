@@ -88,7 +88,7 @@
 	:global(.edit-textarea) {
 		width: 100%;
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 6px 10px;
 		font-size: 0.9rem;
 		line-height: 1.4;
@@ -104,7 +104,7 @@
 
 	:global(.edit-textarea:focus) {
 		border-color: var(--accent);
-		box-shadow: 0 0 0 1px #0ea5e9;
+		box-shadow: var(--shadow-focus);
 	}
 
 	.edit-toolbar {
@@ -125,7 +125,7 @@
 	.btn-cancel-edit {
 		background: none;
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 4px 10px;
 		font-size: 0.78rem;
 		font-weight: 600;
@@ -142,11 +142,11 @@
 	.btn-save-edit {
 		background: var(--accent);
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 4px 10px;
 		font-size: 0.78rem;
 		font-weight: 600;
-		color: #ffffff;
+		color: var(--text-on-accent);
 		cursor: pointer;
 		transition: background 0.15s;
 	}
@@ -156,7 +156,7 @@
 	}
 
 	.btn-save-edit:disabled {
-		background: #cbd5e1;
+		background: var(--border-strong);
 		cursor: not-allowed;
 	}
 </style>

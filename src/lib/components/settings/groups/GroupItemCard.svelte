@@ -198,7 +198,7 @@
 		padding: 16px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 	.group-info {
 		display: flex;
@@ -208,7 +208,7 @@
 	.group-badge {
 		width: 48px;
 		height: 48px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -252,7 +252,7 @@
 		color: var(--accent);
 	}
 	.btn-delete {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger);
 		border: none;
 		width: 32px;
@@ -266,7 +266,7 @@
 	}
 	.btn-delete:hover {
 		background: #fca5a5;
-		color: white;
+		color: var(--text-on-accent);
 		transform: scale(1.05);
 	}
 	.edit-group-form {
@@ -345,7 +345,7 @@
 		padding: 6px 4px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		color: var(--text-secondary);
 		transition: all 0.15s ease;
@@ -353,10 +353,10 @@
 	}
 	.icon-option-btn:hover {
 		background: var(--bg-subtle);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 	}
 	.icon-option-btn.active {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		border-color: var(--accent);
 		color: var(--accent-hover);
 		font-weight: 600;
@@ -381,9 +381,9 @@
 	.btn-save-edit {
 		padding: 8px 16px;
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -399,7 +399,7 @@
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 600;
 		cursor: pointer;
 	}

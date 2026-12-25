@@ -57,12 +57,12 @@
 	.card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		padding: 32px 24px;
 		max-width: 420px;
 		width: 100%;
 		text-align: center;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-md);
 	}
 
 	.icon {
@@ -87,10 +87,10 @@
 
 	.btn-home {
 		display: inline-block;
-		background: #0f172a;
-		color: #ffffff;
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
 		padding: 10px 20px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 0.95rem;

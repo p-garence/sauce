@@ -258,7 +258,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 16px 20px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid transparent;
 		gap: 16px;
 	}
@@ -269,7 +269,7 @@
 	}
 
 	.status-public .status-indicator {
-		background: #16a34a;
+		background: var(--success);
 	}
 
 	.status-private {
@@ -278,7 +278,7 @@
 	}
 
 	.status-private .status-indicator {
-		background: #d97706;
+		background: var(--warning);
 	}
 
 	.status-info {
@@ -308,7 +308,7 @@
 
 	.btn-toggle-status {
 		padding: 8px 16px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		color: var(--text-primary);
@@ -366,7 +366,7 @@
 		padding: 14px 16px;
 		background: var(--bg-subtle);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		display: flex;
 		flex-direction: column;
 		gap: 4px;

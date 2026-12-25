@@ -276,9 +276,9 @@
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--bg-backdrop);
 		border: 1px solid rgba(255, 255, 255, 0.2);
-		color: #fff;
+		color: var(--text-on-accent);
 		font-size: 1.3rem;
 		display: none;
 		align-items: center;
@@ -304,7 +304,7 @@
 		right: 12px;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.nav-btn {
 			display: flex;
 		}
@@ -319,9 +319,9 @@
 		z-index: 25;
 		background: rgba(0, 0, 0, 0.65);
 		backdrop-filter: blur(8px);
-		color: #fff;
+		color: var(--text-on-accent);
 		padding: 8px 14px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-size: 0.92rem;
 		text-align: center;
 		max-height: 22%;
@@ -351,7 +351,7 @@
 		background: rgba(0, 0, 0, 0.52);
 		backdrop-filter: blur(6px);
 		-webkit-backdrop-filter: blur(6px);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;

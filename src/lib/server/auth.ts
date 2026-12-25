@@ -44,7 +44,8 @@ export const auth = betterAuth({
 			hasCompletedSetup: { type: 'boolean', required: false, defaultValue: false, input: false },
 			role: { type: 'string', required: false, defaultValue: 'user', input: false },
 			isBanned: { type: 'boolean', required: false, defaultValue: false, input: false },
-			doubleTap: { type: 'boolean', required: false, defaultValue: false, input: false }
+			doubleTap: { type: 'boolean', required: false, defaultValue: false, input: false },
+			theme: { type: 'string', required: false, defaultValue: 'system', input: false }
 		}
 	}
 });

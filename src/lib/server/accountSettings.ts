@@ -232,6 +232,34 @@ export async function updateUserBehaviorToggles(
 	return { ok: true };
 }
 
+const VALID_THEMES = new Set(['system', 'light', 'dark']);
+
+/**
+ * Met à jour le thème d'affichage préféré du compte (`system`, `light`, `dark`).
+ */
+export async function updateUserTheme(
+	userId: string,
+	rawTheme?: string
+): Promise<ServiceResult<{ theme: string }>> {
+	const theme = (rawTheme || '').trim().toLowerCase();
+	if (!VALID_THEMES.has(theme)) {
+		return { ok: false, status: 400, message: 'Thème invalide.' };
+	}
+
+	const [currentUser] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(eq(user.id, userId))
+		.limit(1);
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	await db.update(user).set({ theme }).where(eq(user.id, userId));
+	return { ok: true, theme };
+}
+
 /**
  * Met à jour les réglages de confidentialité du profil et propage les changements fédérés
  * (mise à jour d'acteur et révocation des commentaires externes en cas de passage en privé).

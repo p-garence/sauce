@@ -359,10 +359,10 @@
 		align-items: center;
 		gap: 3px;
 		padding: 2px 7px;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		background: var(--bg-surface);
 		border: 1px solid rgba(0, 0, 0, 0.1);
-		box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+		box-shadow: var(--shadow-sm);
 		cursor: pointer;
 		z-index: 5;
 		user-select: none;
@@ -380,7 +380,7 @@
 
 	.message.sent .message-reactions-badge:hover {
 		transform: scale(1.08);
-		box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+		box-shadow: var(--shadow-md);
 	}
 
 	.message.received .message-reactions-badge {
@@ -391,12 +391,12 @@
 
 	.message.received .message-reactions-badge:hover {
 		transform: scale(1.08);
-		box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+		box-shadow: var(--shadow-md);
 	}
 
 	.message-reactions-badge.has-user-reacted {
 		border-color: #38bdf8;
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 
 	.reactions-icons {
@@ -438,7 +438,7 @@
 	}
 
 	.message.sent .time {
-		color: #ffffff;
+		color: var(--text-on-accent);
 		text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
 	}
 
@@ -449,7 +449,7 @@
 	.message.sent {
 		align-self: flex-end;
 		background: var(--accent);
-		color: #fff;
+		color: var(--text-on-accent);
 		border-bottom-right-radius: 4px;
 	}
 
@@ -461,9 +461,7 @@
 	}
 
 	.message.mentioned {
-		box-shadow:
-			0 0 0 2px #38bdf8,
-			0 4px 12px rgba(14, 165, 233, 0.3);
+		box-shadow: var(--shadow-focus) 0 4px 12px rgba(14, 165, 233, 0.3);
 	}
 
 	.group-sender {
@@ -557,7 +555,7 @@
 	}
 
 	.message.sent .message-action-menu :global(.btn-more) {
-		color: #ffffff;
+		color: var(--text-on-accent);
 		opacity: 0.85;
 	}
 

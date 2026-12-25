@@ -239,9 +239,9 @@
 	.btn-select-pack {
 		padding: 6px 14px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;

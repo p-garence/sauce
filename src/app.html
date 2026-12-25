@@ -8,10 +8,25 @@
 		/>
 		<meta name="text-scale" content="scale" />
 		<link rel="manifest" href="/manifest.webmanifest" />
-		<meta name="theme-color" content="#121212" />
+		<meta name="theme-color" content="#f8fafc" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		<script>
+			(function () {
+				try {
+					var t = localStorage.getItem('sauce_theme') || 'system';
+					var dark =
+						t === 'dark' ||
+						(t === 'system' &&
+							window.matchMedia &&
+							window.matchMedia('(prefers-color-scheme: dark)').matches);
+					if (dark) {
+						document.documentElement.dataset.theme = 'dark';
+						var m = document.querySelector('meta[name="theme-color"]');
+						if (m) m.setAttribute('content', '#0b1220');
+					}
+				} catch (e) {}
+			})();
 			document.addEventListener('gesturestart', function (e) {
 				e.preventDefault();
 			});

@@ -400,7 +400,7 @@
 		display: flex;
 		flex-direction: column;
 		background: var(--bg-surface);
-		border-top: 1px solid #f0f0f0;
+		border-top: 1px solid var(--border-subtle);
 		flex-shrink: 0;
 	}
 
@@ -437,7 +437,7 @@
 	}
 
 	.mic-btn.recording-active {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger);
 		animation: pulse-mic 1.2s infinite ease-in-out;
 	}
@@ -469,7 +469,7 @@
 	.strip-thumb {
 		width: 36px;
 		height: 36px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		object-fit: cover;
 		flex-shrink: 0;
 		border: 1px solid var(--border-default);
@@ -478,7 +478,7 @@
 	.strip-icon {
 		width: 36px;
 		height: 36px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--bg-hover);
 		display: flex;
 		align-items: center;
@@ -591,7 +591,7 @@
 
 	.message-form button {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 0 20px;
 		border-radius: 24px;

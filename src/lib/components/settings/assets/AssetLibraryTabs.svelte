@@ -55,32 +55,6 @@
 		padding-bottom: 8px;
 	}
 
-	.tab-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		padding: 6px 14px;
-		border-radius: 20px;
-		border: 1px solid var(--border-default);
-		background: var(--bg-surface);
-		color: var(--text-secondary);
-		font-size: 0.85rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: all 0.15s ease;
-	}
-
-	.tab-btn:hover {
-		background: var(--bg-subtle);
-		color: var(--text-primary);
-	}
-
-	.tab-btn.active {
-		background: var(--accent);
-		color: #ffffff;
-		border-color: var(--accent);
-	}
-
 	.count-badge {
 		font-size: 0.75rem;
 		padding: 1px 6px;
@@ -91,6 +65,6 @@
 
 	.tab-btn.active .count-badge {
 		background: rgba(255, 255, 255, 0.25);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 </style>

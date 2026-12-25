@@ -522,7 +522,7 @@
 		width: 100%;
 		padding: 10px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		background: var(--bg-surface);
 	}
@@ -536,8 +536,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-		background: #f0f9ff;
-		border: 1px solid #bae6fd;
+		background: var(--accent-soft);
+		border: 1px solid var(--accent-border);
 		border-radius: 10px;
 		padding: 12px;
 	}
@@ -549,8 +549,8 @@
 	.carousel-subfilter-section {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-left: 3px solid var(--primary, #0ea5e9);
-		border-radius: 8px;
+		border-left: 3px solid var(--primary);
+		border-radius: var(--radius-md);
 		padding: 10px 14px;
 		margin-left: 24px;
 		margin-top: 4px;
@@ -570,7 +570,7 @@
 		width: 100%;
 		padding: 9px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.95rem;
 		background: var(--bg-surface);
 		color: var(--text-heading);
@@ -580,7 +580,7 @@
 	.groups-checkbox-section {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 12px;
 	}
 	.section-subtitle {

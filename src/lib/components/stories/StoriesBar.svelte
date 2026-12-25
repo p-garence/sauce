@@ -234,8 +234,8 @@
 <style>
 	.stories-bar-container {
 		width: 100%;
-		background: var(--bg-surface, #ffffff);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		background: var(--bg-surface);
+		border-bottom: 1px solid var(--border-color);
 		padding: 10px 0 8px;
 		user-select: none;
 	}
@@ -279,9 +279,9 @@
 		width: 24px;
 		height: 24px;
 		border-radius: 50%;
-		background: var(--primary, #0ea5e9);
-		color: #fff;
-		border: 2px solid var(--bg-surface, #fff);
+		background: var(--primary);
+		color: var(--text-on-accent);
+		border: 2px solid var(--bg-surface);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -289,7 +289,7 @@
 		font-weight: bold;
 		line-height: 1;
 		cursor: pointer;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+		box-shadow: var(--shadow-sm);
 		z-index: 2;
 	}
 
@@ -301,13 +301,13 @@
 		width: 18px;
 		height: 18px;
 		border-radius: 50%;
-		color: #fff;
-		border: 2px solid var(--bg-surface, #fff);
+		color: var(--text-on-accent);
+		border: 2px solid var(--bg-surface);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 0.65rem;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+		box-shadow: var(--shadow-sm);
 		z-index: 2;
 		pointer-events: none;
 	}
@@ -325,7 +325,7 @@
 
 	.bubble-domain {
 		font-size: 0.6rem;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 		max-width: 66px;
 		overflow: hidden;
 		text-overflow: ellipsis;

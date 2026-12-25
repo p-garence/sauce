@@ -203,7 +203,7 @@
 	}
 
 	.fav-slot-card {
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		min-height: 60px;
 		display: flex;
 		flex-direction: column;
@@ -214,12 +214,12 @@
 
 	.fav-slot-card.filled {
 		border: 1px solid var(--border-strong);
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.fav-slot-card.filled:hover {
 		border-color: var(--accent);
-		box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.15);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.fav-slot-btn {
@@ -234,7 +234,7 @@
 		justify-content: center;
 		cursor: pointer;
 		gap: 4px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.fav-slot-img {
@@ -277,9 +277,9 @@
 	}
 
 	.btn-remove-slot:hover {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
-		border-color: #fca5a5;
+		border-color: var(--danger-border);
 	}
 
 	.fav-slot-card.empty {
@@ -294,7 +294,7 @@
 
 	.fav-slot-card.empty:hover {
 		border-color: var(--accent);
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 
 	.empty-slot-plus {
@@ -372,7 +372,7 @@
 		font-size: 0.7rem;
 		padding: 2px 8px;
 		background: var(--bg-subtle);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		color: var(--text-secondary);
 		font-weight: 600;
 	}
@@ -424,11 +424,11 @@
 		top: 2px;
 		right: 2px;
 		background: #facc15;
-		color: #854d0e;
+		color: var(--warning-text);
 		font-size: 0.58rem;
 		font-weight: 700;
 		padding: 1px 4px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.btn-action-secondary {
@@ -436,7 +436,7 @@
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		cursor: pointer;
 	}

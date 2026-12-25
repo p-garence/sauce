@@ -146,7 +146,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 7px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-page);
 		color: var(--text-primary);
@@ -177,7 +177,7 @@
 		font-size: 0.76rem;
 		font-weight: 600;
 		padding: 4px 10px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		border: 1px solid var(--border-default);
 		background: var(--bg-page);
 		color: var(--text-secondary);

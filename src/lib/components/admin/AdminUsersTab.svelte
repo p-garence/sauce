@@ -332,7 +332,7 @@
 
 	.badge-admin {
 		background: #dbeafe;
-		color: #1e40af;
+		color: var(--accent-text);
 		margin-left: 6px;
 	}
 

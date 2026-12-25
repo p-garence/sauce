@@ -250,10 +250,10 @@
 		right: 0;
 		max-height: 220px;
 		overflow-y: auto;
-		background: var(--bg-surface, #ffffff);
-		border: 1px solid var(--border-color, #e2e8f0);
-		border-radius: 12px;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+		background: var(--bg-surface);
+		border: 1px solid var(--border-color);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg);
 		z-index: var(--z-modal);
 		display: flex;
 		flex-direction: column;
@@ -272,7 +272,7 @@
 		padding: 8px 10px;
 		border: none;
 		background: transparent;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		text-align: left;
 		width: 100%;
@@ -295,7 +295,7 @@
 
 	.avatar.placeholder {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -327,7 +327,7 @@
 		background: var(--accent-soft);
 		color: var(--accent-hover);
 		padding: 1px 6px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.user-handle {

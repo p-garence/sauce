@@ -249,7 +249,7 @@
 		padding: 10px 16px;
 		font-weight: bold;
 		font-size: 0.95rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		border: none;
 		transition:
@@ -264,7 +264,7 @@
 	}
 	.btn-action.follow {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 	}
 	.btn-action.unfollow {
 		background: var(--bg-subtle);
@@ -299,7 +299,7 @@
 	}
 	.btn-action-trigger.follow {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border-left: 1px solid rgba(255, 255, 255, 0.25);
 	}
 	.btn-action-trigger.follow:hover {
@@ -335,11 +335,11 @@
 		font-size: 0.9rem;
 		cursor: pointer;
 		padding: 12px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		transition: background-color 0.2s;
 	}
 	.btn-follow-small:hover {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 	.btn-follow-small.following {
 		color: var(--text-muted);
@@ -362,14 +362,14 @@
 		color: var(--accent);
 		cursor: pointer;
 		padding: 8px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		transition: background-color 0.2s;
 	}
 	.btn-small-trigger:hover {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 	.btn-small-trigger.following {
 		color: var(--text-muted);

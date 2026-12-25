@@ -230,7 +230,7 @@
 <style>
 	.chat-index-page {
 		width: 100%;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		flex: 1;
 	}
 
@@ -261,10 +261,10 @@
 
 	.pending-badge {
 		background: var(--danger);
-		color: white;
+		color: var(--text-on-accent);
 		font-size: 0.7rem;
 		padding: 2px 6px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		margin-left: 6px;
 	}
 
@@ -272,12 +272,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-	}
-
-	.empty-state {
-		text-align: center;
-		padding: 40px 16px;
-		color: var(--text-muted);
 	}
 
 	.pending-header {
@@ -323,8 +317,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-		background: var(--primary, #0ea5e9);
-		color: white;
+		background: var(--primary);
+		color: var(--text-on-accent);
 		padding: 6px 14px;
 		border-radius: 20px;
 		text-decoration: none;

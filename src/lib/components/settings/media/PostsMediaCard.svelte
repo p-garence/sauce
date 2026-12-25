@@ -219,7 +219,7 @@
 	}
 
 	.video-badge {
-		color: white;
+		color: var(--text-on-accent);
 		font-size: 0.65rem;
 		font-weight: 600;
 	}

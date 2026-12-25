@@ -110,7 +110,7 @@
 <style>
 	.tags-section {
 		padding: var(--space-4, 16px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 	}
 	.tags-section-header {
 		display: flex;
@@ -137,7 +137,9 @@
 		flex: 1;
 		padding: 8px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		font-size: 0.9rem;
 		outline: none;
 	}
@@ -147,7 +149,7 @@
 	.btn-add-tag {
 		padding: 8px 16px;
 		background: var(--accent-hover);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 20px;
 		font-size: 0.85rem;
@@ -161,7 +163,7 @@
 		cursor: not-allowed;
 	}
 	.btn-add-tag:not(:disabled):hover {
-		background: #0369a1;
+		background: var(--accent-hover);
 	}
 	.active-tags-list {
 		display: flex;

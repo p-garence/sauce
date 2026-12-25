@@ -135,8 +135,8 @@
 
 <style>
 	.blend-section {
-		background: #faf5ff;
-		border: 1px solid #e9d5ff;
+		background: var(--purple-soft);
+		border: 1px solid var(--purple-border);
 		border-radius: 10px;
 		padding: 14px;
 		display: flex;
@@ -149,14 +149,14 @@
 		gap: 8px;
 		font-weight: 700;
 		font-size: 0.95rem;
-		color: #6b21a8;
+		color: var(--purple-text);
 	}
 	.blend-warning {
 		background: var(--warning-soft);
 		border: 1px solid var(--warning-border);
-		color: #92400e;
+		color: var(--warning-text);
 		padding: 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 	}
 	.blend-selectors-grid {
@@ -175,7 +175,7 @@
 		width: 100%;
 		padding: 10px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		background: var(--bg-surface);
 	}
@@ -196,7 +196,7 @@
 	}
 	.ratio-indicator {
 		font-weight: 700;
-		color: #7e22ce;
+		color: var(--purple-text);
 	}
 	.ratio-presets {
 		display: flex;
@@ -205,26 +205,26 @@
 	}
 	.preset-chip {
 		background: var(--bg-surface);
-		border: 1px solid #d8b4fe;
-		border-radius: 12px;
+		border: 1px solid var(--purple-border);
+		border-radius: var(--radius-lg);
 		padding: 3px 10px;
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: #6b21a8;
+		color: var(--purple-text);
 		cursor: pointer;
 		transition: all 0.15s ease;
 	}
 	.preset-chip:hover {
-		background: #f3e8ff;
+		background: var(--purple-soft);
 	}
 	.preset-chip.active {
-		background: #9333ea;
-		color: white;
-		border-color: #9333ea;
+		background: var(--purple);
+		color: var(--text-on-accent);
+		border-color: var(--purple);
 	}
 	.ratio-slider {
 		width: 100%;
-		accent-color: #9333ea;
+		accent-color: var(--purple);
 		cursor: pointer;
 	}
 	.blend-visual-bar {
@@ -232,20 +232,20 @@
 		height: 22px;
 		border-radius: 11px;
 		overflow: hidden;
-		background: #e9d5ff;
+		background: var(--purple-border);
 		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
 	}
 	.bar-part {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: white;
+		color: var(--text-on-accent);
 		font-size: 0.75rem;
 		font-weight: 700;
 		transition: width 0.2s ease;
 	}
 	.bar-a {
-		background: #9333ea;
+		background: var(--purple);
 	}
 	.bar-b {
 		background: var(--accent);

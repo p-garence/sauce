@@ -257,7 +257,7 @@
 	.config-card {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 20px;
 		display: flex;
 		align-items: center;
@@ -308,13 +308,13 @@
 		font-size: 0.72rem;
 		font-weight: 600;
 		padding: 2px 8px;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
 	}
 
 	.badge-success {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 
@@ -341,7 +341,7 @@
 		background: var(--bg-surface);
 		padding: 4px 8px;
 		border: 1px solid var(--border-default);
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		word-break: break-all;
 	}
 
@@ -357,16 +357,16 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 1px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.status-ok {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 
 	.status-err {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-text);
 	}
 
@@ -378,7 +378,7 @@
 	.error-box {
 		background: var(--danger-soft);
 		border: 1px solid var(--danger-border);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 8px 12px;
 		font-size: 0.8rem;
 		color: var(--danger-text);
@@ -389,7 +389,7 @@
 
 	.test-feedback {
 		padding: 8px 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.82rem;
 		line-height: 1.4;
 	}
@@ -411,15 +411,6 @@
 		align-items: center;
 		gap: 8px;
 		flex-wrap: wrap;
-	}
-
-	.empty-state {
-		padding: 40px 16px;
-		text-align: center;
-		color: var(--text-muted);
-		background: var(--bg-page);
-		border: 1px dashed var(--border-strong);
-		border-radius: 8px;
 	}
 
 	.mt-12 {
@@ -447,7 +438,7 @@
 
 	.btn-icon-danger:hover {
 		color: var(--danger);
-		border-color: #fca5a5;
+		border-color: var(--danger-border);
 		background: var(--danger-soft);
 	}
 </style>

@@ -145,9 +145,9 @@
 		background: var(--bg-surface);
 		width: 100%;
 		max-width: 440px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--border-default);
-		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-sm);
 		overflow: hidden;
 		transition: max-width 0.25s ease;
 	}
@@ -165,9 +165,5 @@
 		height: 100%;
 		background: #111827;
 		transition: width 0.3s ease;
-	}
-
-	.alert-box {
-		margin: 16px;
 	}
 </style>

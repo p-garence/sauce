@@ -202,9 +202,7 @@
 		background: #0a0a0a;
 		border: 2px solid rgba(255, 255, 255, 0.92);
 		outline: 1px solid rgba(0, 0, 0, 0.75);
-		box-shadow:
-			0 0 0 1px rgba(255, 255, 255, 0.25),
-			0 0 24px rgba(0, 0, 0, 0.75);
+		box-shadow: var(--shadow-focus) 0 0 24px rgba(0, 0, 0, 0.75);
 		box-sizing: border-box;
 		user-select: none;
 		touch-action: none;

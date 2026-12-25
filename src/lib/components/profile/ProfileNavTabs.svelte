@@ -37,7 +37,7 @@
 <style>
 	.profile-tabs {
 		display: flex;
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 		margin-top: 8px;
 	}
 	.tab-btn {
@@ -47,17 +47,17 @@
 		padding: 14px;
 		font-size: 0.95rem;
 		font-weight: bold;
-		color: var(--text-muted, #94a3b8);
+		color: var(--text-muted);
 		cursor: pointer;
 		border-bottom: 2px solid transparent;
 		transition: all 0.2s;
 	}
 	.tab-btn.active {
-		color: var(--text-default, #1e293b);
-		border-bottom-color: var(--text-default, #1e293b);
+		color: var(--text-default);
+		border-bottom-color: var(--text-default);
 	}
 	.tab-btn:hover:not(.active) {
-		color: var(--text-muted, #64748b);
-		background: var(--bg-default, #f8fafc);
+		color: var(--text-muted);
+		background: var(--bg-default);
 	}
 </style>

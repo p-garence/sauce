@@ -125,7 +125,7 @@
 	}
 
 	.encrypted-missing-key-banner:hover {
-		background: #fef3c7;
+		background: var(--warning-soft);
 	}
 
 	.encrypted-share-key-banner {
@@ -147,9 +147,9 @@
 	.share-banner-icon {
 		width: 32px;
 		height: 32px;
-		border-radius: 8px;
-		background: #dcfce7;
-		color: #15803d;
+		border-radius: var(--radius-md);
+		background: var(--success-soft);
+		color: var(--success-text);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -181,19 +181,19 @@
 	.btn-banner-dismiss {
 		background: none;
 		border: none;
-		color: #15803d;
+		color: var(--success-text);
 		opacity: 0.65;
 		cursor: pointer;
 		padding: 2px 6px;
 		font-size: 0.9rem;
 		line-height: 1;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		flex-shrink: 0;
 	}
 
 	.btn-banner-dismiss:hover {
 		opacity: 1;
-		background: #dcfce7;
+		background: var(--success-soft);
 	}
 
 	.share-banner-actions {
@@ -209,10 +209,10 @@
 		align-items: center;
 		gap: 6px;
 		padding: 6px 12px;
-		background: #16a34a;
-		color: #ffffff;
+		background: var(--success);
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.8rem;
 		font-weight: 700;
 		cursor: pointer;
@@ -220,7 +220,7 @@
 	}
 
 	.btn-banner-copy-key:hover {
-		background: #15803d;
+		background: var(--success-hover);
 	}
 
 	.btn-banner-infos {
@@ -229,8 +229,8 @@
 		padding: 6px 10px;
 		background: var(--bg-surface);
 		color: var(--success-text);
-		border: 1px solid #86efac;
-		border-radius: 8px;
+		border: 1px solid var(--success-border);
+		border-radius: var(--radius-md);
 		font-size: 0.8rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -238,7 +238,7 @@
 	}
 
 	.btn-banner-infos:hover {
-		background: #dcfce7;
+		background: var(--success-soft);
 	}
 
 	@media (max-width: 480px) {

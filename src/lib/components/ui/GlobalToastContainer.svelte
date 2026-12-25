@@ -102,11 +102,11 @@
 
 	.toast-card {
 		pointer-events: auto;
-		background: #1a1a1a;
-		color: #ffffff;
-		border-radius: 12px;
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
+		border-radius: var(--radius-lg);
 		padding: 12px 14px;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+		box-shadow: var(--shadow-lg);
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -171,7 +171,7 @@
 		background: var(--bg-surface);
 		color: var(--text-primary);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 6px 12px;
 		font-size: 0.82rem;
 		font-weight: 700;
@@ -184,7 +184,7 @@
 
 	.toast-close-btn {
 		background: rgba(255, 255, 255, 0.14);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 7px;
 		width: 26px;
@@ -202,15 +202,15 @@
 	.toast-progress-track {
 		width: 100%;
 		height: 4px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: rgba(255, 255, 255, 0.2);
 		overflow: hidden;
 	}
 
 	.toast-progress-fill {
 		height: 100%;
-		background: var(--primary, #0ea5e9);
-		border-radius: 999px;
+		background: var(--primary);
+		border-radius: var(--radius-full);
 		transition: width 0.2s ease;
 	}
 

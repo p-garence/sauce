@@ -345,7 +345,7 @@
 		max-width: 400px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 16px 20px;
 		text-align: center;
 		display: flex;
@@ -365,7 +365,7 @@
 		justify-content: center;
 		width: 100%;
 		padding: 10px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-page);
 		color: var(--text-primary);
@@ -410,14 +410,18 @@
 	}
 	button[type='submit'] {
 		padding: 14px;
-		background-color: var(--text-primary);
-		color: #ffffff;
+		background-color: var(--accent);
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 1rem;
 		font-weight: bold;
 		cursor: pointer;
 		margin-top: 8px;
+		transition: background-color var(--transition-fast);
+	}
+	button[type='submit']:hover:not(:disabled) {
+		background-color: var(--accent-hover);
 	}
 	button:disabled {
 		opacity: 0.7;
@@ -448,7 +452,7 @@
 	.instance-login-logo {
 		width: 64px;
 		height: 64px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		object-fit: cover;
 		border: 1px solid var(--border-subtle);
 		margin: 0 auto 10px;
@@ -460,9 +464,9 @@
 		justify-content: center;
 		margin-top: 10px;
 		padding: 6px 14px;
-		border-radius: 999px;
-		border: 1px solid var(--border-strong, #ccc);
-		background: var(--bg-surface, #fff);
+		border-radius: var(--radius-full);
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
 		color: var(--text-primary);
 		font-size: 0.82rem;
 		font-weight: 600;

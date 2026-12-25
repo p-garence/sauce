@@ -333,7 +333,7 @@
 	.filter-group {
 		display: inline-flex;
 		background: var(--bg-subtle);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 2px;
 		gap: 2px;
 	}
@@ -345,7 +345,7 @@
 		font-size: 0.82rem;
 		font-weight: 500;
 		color: var(--text-secondary);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all 0.15s ease;
 	}
@@ -381,7 +381,7 @@
 	.story-thumb {
 		width: 38px;
 		height: 48px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		object-fit: cover;
 		border: 1px solid var(--border-default);
 		flex-shrink: 0;

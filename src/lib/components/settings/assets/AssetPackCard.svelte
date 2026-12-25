@@ -156,7 +156,7 @@
 	.pack-card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 14px 16px;
 		display: flex;
 		flex-direction: column;
@@ -168,12 +168,12 @@
 
 	.pack-card.is-active {
 		border-color: var(--accent);
-		background: #f0f9ff;
-		box-shadow: 0 2px 8px rgba(14, 165, 233, 0.1);
+		background: var(--accent-soft);
+		box-shadow: var(--shadow-md);
 	}
 
 	.pack-card.is-editing {
-		border-color: #f59e0b;
+		border-color: var(--warning);
 	}
 
 	.pack-card-header {
@@ -200,27 +200,27 @@
 		font-size: 0.7rem;
 		font-weight: 600;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		padding: 2px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.editing-badge {
 		font-size: 0.7rem;
 		font-weight: 600;
-		background: #f59e0b;
-		color: #ffffff;
+		background: var(--warning);
+		color: var(--text-on-accent);
 		padding: 2px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.published-badge {
 		font-size: 0.7rem;
 		font-weight: 600;
 		background: var(--success);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		padding: 2px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.pack-description {
@@ -266,7 +266,7 @@
 	.btn-pack-publish,
 	.btn-pack-delete {
 		padding: 5px 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -276,7 +276,7 @@
 
 	.btn-pack-like {
 		padding: 5px 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -291,7 +291,7 @@
 
 	.btn-pack-primary {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 	.btn-pack-primary:hover {
 		background: var(--accent-hover);
@@ -302,7 +302,7 @@
 		color: var(--text-secondary);
 	}
 	.btn-pack-secondary:hover {
-		background: #cbd5e1;
+		background: var(--border-strong);
 	}
 
 	.btn-pack-edit {
@@ -314,7 +314,7 @@
 		background: var(--bg-subtle);
 	}
 	.btn-pack-edit.editing {
-		border-color: #f59e0b;
+		border-color: var(--warning);
 		color: var(--warning-text);
 		background: var(--warning-soft);
 	}
@@ -334,6 +334,6 @@
 		color: var(--danger-hover);
 	}
 	.btn-pack-delete:hover {
-		background: #fee2e2;
+		background: var(--danger-soft);
 	}
 </style>

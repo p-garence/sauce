@@ -237,10 +237,8 @@
 		max-height: 350px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
-		box-shadow:
-			0 10px 25px -5px rgba(0, 0, 0, 0.15),
-			0 8px 10px -6px rgba(0, 0, 0, 0.1);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg) 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 		display: flex;
 		flex-direction: column;
 		z-index: var(--z-modal);
@@ -304,7 +302,7 @@
 		color: var(--text-faint);
 		cursor: pointer;
 		padding: 2px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		line-height: 1;
 	}
 
@@ -375,31 +373,6 @@
 
 	.collections-tabs::-webkit-scrollbar {
 		display: none;
-	}
-
-	.tab-btn {
-		background: none;
-		border: 1px solid transparent;
-		padding: 3px 8px;
-		border-radius: 6px;
-		font-size: 0.75rem;
-		font-weight: 600;
-		color: var(--text-muted);
-		cursor: pointer;
-		white-space: nowrap;
-		transition: all 0.15s;
-	}
-
-	.tab-btn:hover {
-		color: var(--text-heading);
-		background: var(--bg-hover);
-	}
-
-	.tab-btn.active {
-		background: var(--bg-surface);
-		border-color: var(--border-strong);
-		color: var(--accent);
-		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 	}
 
 	/* Full list */

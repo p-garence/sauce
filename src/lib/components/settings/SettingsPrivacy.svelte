@@ -232,23 +232,6 @@
 <PrivacyBlockedUsersCard {blockedUsers} />
 
 <style>
-	.alert-box {
-		padding: 12px;
-		border-radius: 6px;
-		margin-bottom: 16px;
-		font-size: 0.9rem;
-		border: 1px solid transparent;
-	}
-	.alert-box.success {
-		background: #dcfce7;
-		color: var(--success-text);
-		border-color: var(--success-border);
-	}
-	.alert-box.error {
-		background: #fee2e2;
-		color: var(--danger-hover);
-		border-color: var(--danger-border);
-	}
 	.restore-comments-form {
 		display: flex;
 		flex-direction: column;
@@ -262,10 +245,10 @@
 	.btn-restore-comments {
 		align-self: flex-start;
 		padding: 9px 14px;
-		border-radius: 8px;
-		border: 1px solid #0f172a;
-		background: #0f172a;
-		color: #ffffff;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--bg-inverted);
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
 		font-size: 0.88rem;
 		font-weight: 600;
 		cursor: pointer;

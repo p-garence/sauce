@@ -170,9 +170,9 @@
 	}
 
 	.add-member-box {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		padding: 16px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		margin-bottom: 16px;
 		border: 1px dashed #7dd3fc;
 	}
@@ -215,7 +215,7 @@
 		align-items: center;
 		padding: 12px;
 		background: var(--bg-page);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.member-info {
@@ -260,9 +260,9 @@
 	.badge.admin {
 		font-size: 0.7rem;
 		background: #e0245e;
-		color: white;
+		color: var(--text-on-accent);
 		padding: 2px 6px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		width: fit-content;
 		font-weight: bold;
 		margin-top: 4px;
@@ -279,7 +279,7 @@
 		border: 1px solid var(--border-strong);
 		color: var(--text-secondary);
 		padding: 4px 8px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: bold;
 		cursor: pointer;
@@ -291,7 +291,7 @@
 	}
 
 	.btn-remove {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger);
 		border: none;
 		width: 32px;
@@ -307,7 +307,7 @@
 
 	.btn-remove:hover {
 		background: #fca5a5;
-		color: white;
+		color: var(--text-on-accent);
 	}
 
 	.error-msg {

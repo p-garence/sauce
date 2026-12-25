@@ -68,14 +68,14 @@
 	.custom-select {
 		padding: 10px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.95rem;
-		background: #f8f9fa;
+		background: var(--bg-page);
 		cursor: pointer;
 		flex-shrink: 0;
 		min-width: 150px;
 	}
 	.custom-select:focus {
-		outline: 2px solid #1a1a1a;
+		outline: 2px solid var(--bg-inverted);
 	}
 </style>

@@ -334,7 +334,7 @@
 		align-items: center;
 		gap: 8px;
 		padding: 8px 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-default);
 		background: var(--bg-surface);
 		font-size: 0.84rem;
@@ -352,27 +352,6 @@
 		margin: 0;
 	}
 
-	.btn-primary,
-	.btn-secondary {
-		padding: 8px 14px;
-		border-radius: 8px;
-		font-size: 0.86rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.btn-primary {
-		background: var(--accent);
-		color: #ffffff;
-		border: none;
-	}
-
-	.btn-secondary {
-		background: var(--bg-page);
-		color: var(--text-primary);
-		border: 1px solid var(--border-strong);
-	}
-
 	button:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
@@ -388,7 +367,7 @@
 		width: 100%;
 		box-sizing: border-box;
 		padding: 12px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--bg-page);
 		border: 1px solid var(--border-strong);
 		font-size: 0.84rem;

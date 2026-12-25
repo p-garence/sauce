@@ -245,7 +245,7 @@
 	.encryption-card {
 		background: var(--bg-page);
 		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 16px;
 		display: flex;
 		flex-direction: column;
@@ -264,7 +264,7 @@
 		width: 38px;
 		height: 38px;
 		border-radius: 10px;
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 		display: flex;
 		align-items: center;
@@ -288,7 +288,7 @@
 
 	.alert {
 		padding: 10px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		font-weight: 600;
 	}
@@ -301,7 +301,7 @@
 
 	.alert-success {
 		background: var(--success-soft);
-		color: #15803d;
+		color: var(--success-text);
 		border: 1px solid var(--success-border);
 		display: flex;
 		flex-direction: column;
@@ -313,16 +313,16 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 6px 12px;
-		background: #16a34a;
-		color: #ffffff;
-		border-radius: 6px;
+		background: var(--success);
+		color: var(--text-on-accent);
+		border-radius: var(--radius-sm);
 		text-decoration: none;
 		font-size: 0.82rem;
 		font-weight: 700;
 	}
 
 	.btn-return-chat:hover {
-		background: #15803d;
+		background: var(--success-hover);
 	}
 
 	.key-active-box,
@@ -349,11 +349,11 @@
 	}
 
 	.status-dot.active {
-		background: #16a34a;
+		background: var(--success);
 	}
 
 	.status-dot.missing {
-		background: #f59e0b;
+		background: var(--warning);
 	}
 
 	.status-text {
@@ -368,7 +368,7 @@
 		gap: 8px;
 		background: var(--bg-subtle);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 8px 10px;
 	}
 
@@ -389,7 +389,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.btn-icon-small:hover {
@@ -420,9 +420,9 @@
 		gap: 6px;
 		padding: 10px 14px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 600;
 		font-size: 0.88rem;
 		cursor: pointer;
@@ -443,8 +443,8 @@
 		padding: 10px 14px;
 		background: var(--bg-surface);
 		color: var(--danger-hover);
-		border: 1px solid #fca5a5;
-		border-radius: 8px;
+		border: 1px solid var(--danger-border);
+		border-radius: var(--radius-md);
 		font-weight: 600;
 		font-size: 0.88rem;
 		cursor: pointer;
@@ -453,7 +453,7 @@
 
 	.btn-remove-key:hover {
 		background: var(--danger-soft);
-		border-color: #ef4444;
+		border-color: var(--danger);
 	}
 
 	.key-input-row {
@@ -467,7 +467,7 @@
 		min-width: 200px;
 		padding: 10px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		font-family: monospace;
 	}
@@ -475,9 +475,9 @@
 	.btn-add-key {
 		padding: 10px 16px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 700;
 		font-size: 0.88rem;
 		cursor: pointer;
@@ -514,8 +514,8 @@
 		padding: 10px 14px;
 		background: var(--bg-surface);
 		color: var(--warning-text);
-		border: 1px solid #fcd34d;
-		border-radius: 8px;
+		border: 1px solid var(--warning-border);
+		border-radius: var(--radius-md);
 		font-weight: 700;
 		font-size: 0.88rem;
 		cursor: pointer;
@@ -524,6 +524,6 @@
 
 	.btn-reset:hover {
 		background: var(--warning-soft);
-		border-color: #f59e0b;
+		border-color: var(--warning);
 	}
 </style>

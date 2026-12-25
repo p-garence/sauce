@@ -236,7 +236,7 @@
 <style>
 	.comment-section {
 		border-top: 1px solid var(--border-subtle);
-		background: #fdfdfd;
+		background: var(--bg-page);
 		display: flex;
 		flex-direction: column;
 	}
@@ -264,7 +264,7 @@
 
 	.sort-select {
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 4px 8px;
 		font-size: 0.8rem;
 		color: var(--text-heading);
@@ -288,7 +288,7 @@
 	.btn-load-more {
 		background: none;
 		border: 1px solid var(--border-default);
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		padding: 8px 16px;
 		font-size: 0.85rem;
 		color: var(--text-muted);

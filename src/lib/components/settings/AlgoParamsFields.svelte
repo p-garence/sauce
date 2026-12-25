@@ -169,14 +169,14 @@
 		font-size: 0.78rem;
 		font-weight: 700;
 		padding: 2px 8px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--accent-soft);
 		color: var(--accent-text);
 	}
 
 	.param-slider {
 		width: 100%;
-		accent-color: var(--accent, #0ea5e9);
+		accent-color: var(--accent);
 		cursor: pointer;
 	}
 
@@ -184,7 +184,7 @@
 		width: 100%;
 		padding: 8px 10px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		background: var(--bg-surface);
 		color: var(--text-primary);

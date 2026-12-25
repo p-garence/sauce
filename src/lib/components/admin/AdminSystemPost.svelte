@@ -569,13 +569,13 @@
 <style>
 	.system-post-card {
 		background: var(--bg-surface);
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		border: 1px solid var(--border-default);
 		padding: 24px;
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
-		box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.system-post-header {
@@ -622,7 +622,7 @@
 	.notif-msg-group {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 16px;
 	}
 
@@ -643,7 +643,7 @@
 		width: 100%;
 		padding: 12px 14px;
 		border: 1.5px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		color: var(--text-primary);
 		background: var(--bg-surface);
@@ -669,7 +669,7 @@
 	.post-editor-box {
 		position: relative;
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		background: var(--bg-page);
 	}
 
@@ -686,7 +686,7 @@
 		padding: 10px 14px;
 		background: var(--bg-subtle);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--text-secondary);
@@ -716,7 +716,7 @@
 		font-size: 0.95rem;
 		font-family: inherit;
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 10px 12px;
 		outline: none;
 		box-sizing: border-box;
@@ -763,7 +763,7 @@
 		flex: 1;
 		padding: 8px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		outline: none;
 	}
@@ -775,9 +775,9 @@
 	.btn-add-tag {
 		padding: 8px 16px;
 		background: var(--accent-hover);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -791,7 +791,7 @@
 	}
 
 	.btn-add-tag:not(:disabled):hover {
-		background: #0369a1;
+		background: var(--accent-hover);
 	}
 
 	.active-tags-list {
@@ -830,22 +830,6 @@
 		color: var(--danger);
 	}
 
-	.alert-box {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 12px 16px;
-		border-radius: 8px;
-		font-size: 0.9rem;
-		font-weight: 500;
-	}
-
-	.alert-box.error {
-		background: var(--danger-soft);
-		color: var(--danger-hover);
-		border: 1px solid var(--danger-border);
-	}
-
 	.form-actions {
 		display: flex;
 		justify-content: flex-end;
@@ -857,7 +841,7 @@
 		justify-content: center;
 		gap: 10px;
 		background: var(--accent-hover);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 14px 28px;
 		border-radius: 10px;
@@ -867,11 +851,11 @@
 		transition:
 			background 0.2s,
 			transform 0.1s;
-		box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.btn-submit:hover:not(:disabled) {
-		background: #0369a1;
+		background: var(--accent-hover);
 	}
 
 	.btn-submit:disabled {
@@ -884,8 +868,8 @@
 		flex-direction: column;
 		gap: 16px;
 		background: var(--success-soft);
-		border: 1.5px solid #86efac;
-		border-radius: 12px;
+		border: 1.5px solid var(--success-border);
+		border-radius: var(--radius-lg);
 		padding: 24px;
 	}
 
@@ -901,8 +885,8 @@
 		justify-content: center;
 		width: 36px;
 		height: 36px;
-		background: #22c55e;
-		color: #ffffff;
+		background: var(--success);
+		color: var(--text-on-accent);
 		border-radius: 50%;
 		font-size: 1.2rem;
 		font-weight: 700;
@@ -912,7 +896,7 @@
 	.success-content h3 {
 		margin: 0 0 4px 0;
 		font-size: 1.15rem;
-		color: #15803d;
+		color: var(--success-text);
 	}
 
 	.success-content p {
@@ -931,9 +915,9 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 8px 16px;
-		background: #16a34a;
-		color: #ffffff;
-		border-radius: 8px;
+		background: var(--success);
+		color: var(--text-on-accent);
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		font-weight: 600;
 		text-decoration: none;
@@ -941,7 +925,7 @@
 	}
 
 	.btn-view-post:hover {
-		background: #15803d;
+		background: var(--success-hover);
 	}
 
 	.btn-reset {
@@ -951,7 +935,7 @@
 		background: var(--bg-surface);
 		color: var(--text-secondary);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		font-weight: 600;
 		cursor: pointer;

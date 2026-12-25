@@ -70,7 +70,7 @@
 	.instance-logo {
 		width: 52px;
 		height: 52px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		object-fit: cover;
 		border: 1px solid var(--border-default);
 		flex-shrink: 0;
@@ -114,7 +114,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 8px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-page);
 		color: var(--text-primary);

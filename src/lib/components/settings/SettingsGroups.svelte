@@ -32,9 +32,6 @@
 		vos flux personnalisés.
 	</p>
 
-	<!-- FORMULAIRE DE CRÉATION -->
-	<GroupCreateCard />
-
 	<!-- LISTE DES GROUPES -->
 	<div class="groups-list">
 		<h3>Vos groupes existants ({groups.length})</h3>
@@ -52,6 +49,9 @@
 			/>
 		{/each}
 	</div>
+
+	<!-- FORMULAIRE DE CRÉATION -->
+	<GroupCreateCard />
 </div>
 
 <style>
@@ -80,12 +80,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-	}
-	.empty-state {
-		padding: 20px;
-		text-align: center;
-		color: var(--text-muted);
-		background: var(--bg-page);
-		border-radius: 12px;
 	}
 </style>

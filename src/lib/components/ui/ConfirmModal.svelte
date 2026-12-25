@@ -111,7 +111,7 @@
 		border: none;
 		font-weight: 600;
 		font-size: 0.88rem;
-		color: #ffffff;
+		color: var(--text-on-accent);
 		cursor: pointer;
 		transition:
 			opacity 0.15s,
@@ -123,7 +123,8 @@
 	}
 
 	.btn-confirm.primary {
-		background: #0f172a;
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
 	}
 
 	.btn-confirm:hover:not(:disabled) {

@@ -245,7 +245,7 @@
 		background: var(--bg-page);
 	}
 	.notif-item.unread {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 	.notif-item.unread::before {
 		content: '';
@@ -282,7 +282,7 @@
 		position: absolute;
 		bottom: 0;
 		left: 0;
-		border: 2px solid #fff;
+		border: 2px solid var(--bg-surface);
 		z-index: 2;
 	}
 
@@ -290,7 +290,7 @@
 		position: absolute;
 		top: 0;
 		right: 0;
-		border: 2px solid #fff;
+		border: 2px solid var(--bg-surface);
 		opacity: 0.85;
 		z-index: 1;
 	}
@@ -307,7 +307,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+		box-shadow: var(--shadow-sm);
 		z-index: 3;
 	}
 
@@ -336,7 +336,7 @@
 	}
 	.notif-actions button {
 		padding: 6px 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		font-weight: bold;
 		cursor: pointer;
@@ -344,7 +344,7 @@
 	}
 	.btn-accept {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 	}
 	.btn-accept:hover {
 		background: var(--accent-hover);
@@ -365,7 +365,7 @@
 		display: inline-block;
 	}
 	.status-feedback.accepted {
-		color: #10b981;
+		color: var(--success-text);
 	}
 	.status-feedback.refused {
 		color: var(--danger);

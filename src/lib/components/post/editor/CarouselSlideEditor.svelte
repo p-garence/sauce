@@ -310,8 +310,8 @@
 	.editor-container {
 		width: 100%;
 		position: relative;
-		border-bottom: 1px solid var(--border-color, #eaeaea);
-		background: var(--bg-default, #f9fafb);
+		border-bottom: 1px solid var(--border-color);
+		background: var(--bg-default);
 		display: flex;
 		flex-direction: column;
 	}
@@ -323,7 +323,7 @@
 		overflow: hidden;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.editor-container.is-carousel {
 			max-height: 65vh;
 			max-width: calc(65vh * 4 / 5);
@@ -356,14 +356,14 @@
 		outline: none;
 		font-family: inherit;
 		box-sizing: border-box;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		display: block;
 	}
 
 	:global(.is-carousel .text-slide-input) {
 		width: 100%;
 		min-height: auto;
-		color: #fff;
+		color: var(--text-on-accent);
 		display: block;
 		font-size: 1.5rem;
 		padding: 0;
@@ -418,9 +418,9 @@
 		width: 52px;
 		height: 52px;
 		border-radius: 50%;
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--bg-backdrop);
 		backdrop-filter: blur(6px);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -434,9 +434,9 @@
 		bottom: 12px;
 		left: 12px;
 		padding: 4px 10px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: rgba(37, 99, 235, 0.85);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		font-size: 0.75rem;
 		font-weight: 600;
 		backdrop-filter: blur(4px);
@@ -459,8 +459,8 @@
 		height: 34px;
 		border-radius: 50%;
 		border: 1px solid rgba(255, 255, 255, 0.2);
-		background: rgba(0, 0, 0, 0.6);
-		color: #ffffff;
+		background: var(--bg-backdrop);
+		color: var(--text-on-accent);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -480,8 +480,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		background: rgba(0, 0, 0, 0.5);
-		color: #fff;
+		background: var(--bg-backdrop);
+		color: var(--text-on-accent);
 		font-weight: bold;
 		z-index: 2;
 	}
@@ -490,8 +490,8 @@
 		position: absolute;
 		top: 12px;
 		right: 12px;
-		background: rgba(0, 0, 0, 0.5);
-		color: white;
+		background: var(--bg-backdrop);
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 50%;
 		width: 32px;
@@ -532,9 +532,9 @@
 	.is-carousel .text-slide-toolbar :global(.btn-emoji-trigger),
 	.is-carousel .text-slide-toolbar :global(.btn-align-trigger) {
 		color: rgba(255, 255, 255, 0.9);
-		background: rgba(0, 0, 0, 0.55);
+		background: var(--bg-backdrop);
 		border: 1px solid rgba(255, 255, 255, 0.25);
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		padding: 6px 10px;
 		height: 32px;
 		backdrop-filter: blur(4px);
@@ -542,7 +542,7 @@
 
 	.is-carousel .text-slide-toolbar :global(.btn-emoji-trigger:hover),
 	.is-carousel .text-slide-toolbar :global(.btn-align-trigger:hover) {
-		color: #ffffff;
+		color: var(--text-on-accent);
 		background: rgba(0, 0, 0, 0.8);
 	}
 
@@ -558,8 +558,8 @@
 	.btn-pill {
 		padding: 6px 12px;
 		border-radius: 20px;
-		background: rgba(0, 0, 0, 0.6);
-		color: #fff;
+		background: var(--bg-backdrop);
+		color: var(--text-on-accent);
 		border: 1px solid rgba(255, 255, 255, 0.2);
 		font-size: 0.85rem;
 		cursor: pointer;

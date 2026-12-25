@@ -146,7 +146,7 @@
 		width: 100%;
 		padding: 10px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		background: var(--bg-surface);
 	}
@@ -172,12 +172,12 @@
 		transition: border-color 0.15s;
 	}
 	.tag-input:focus {
-		border-color: var(--primary, #0ea5e9);
+		border-color: var(--primary);
 	}
 	.btn-add-tag {
 		padding: 9px 16px;
-		background: var(--primary, #0ea5e9);
-		color: #ffffff;
+		background: var(--primary);
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 20px;
 		font-size: 0.85rem;

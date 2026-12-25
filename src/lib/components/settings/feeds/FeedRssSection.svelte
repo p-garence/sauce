@@ -106,7 +106,7 @@
 		gap: 8px;
 		background: #fff7ed;
 		border: 1px solid #ffedd5;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 12px;
 	}
 	.rss-config-section label {
@@ -136,12 +136,12 @@
 		transition: border-color 0.15s;
 	}
 	.tag-input:focus {
-		border-color: var(--primary, #0ea5e9);
+		border-color: var(--primary);
 	}
 	.btn-add-tag {
 		padding: 9px 16px;
-		background: var(--primary, #0ea5e9);
-		color: #ffffff;
+		background: var(--primary);
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 20px;
 		font-size: 0.85rem;
@@ -174,7 +174,7 @@
 		gap: 8px;
 		background: var(--bg-surface);
 		border: 1px solid #fed7aa;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 6px 10px;
 		font-size: 0.85rem;
 	}
@@ -203,13 +203,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		transition:
 			color 0.15s,
 			background 0.15s;
 	}
 	.btn-remove-rss:hover {
 		color: var(--danger);
-		background: #fee2e2;
+		background: var(--danger-soft);
 	}
 </style>

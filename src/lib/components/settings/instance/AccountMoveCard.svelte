@@ -574,7 +574,7 @@
 	.text-input {
 		width: 100%;
 		padding: 9px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-page);
 		color: var(--text-primary);
@@ -631,7 +631,7 @@
 		flex-direction: column;
 		gap: 8px;
 		padding: 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--bg-card);
 		border: 1px solid var(--border-strong);
 	}
@@ -645,7 +645,7 @@
 	.preview-box,
 	.moved-banner {
 		padding: 12px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--bg-page);
 		border: 1px solid var(--border-strong);
 		font-size: 0.84rem;
@@ -673,28 +673,6 @@
 		border: none;
 		border-top: 1px solid var(--border-default);
 		margin: 10px 0;
-	}
-
-	.btn-primary,
-	.btn-secondary {
-		padding: 8px 14px;
-		border-radius: 8px;
-		font-size: 0.86rem;
-		font-weight: 600;
-		cursor: pointer;
-		align-self: flex-start;
-	}
-
-	.btn-primary {
-		background: var(--accent);
-		color: #ffffff;
-		border: none;
-	}
-
-	.btn-secondary {
-		background: var(--bg-page);
-		color: var(--text-primary);
-		border: 1px solid var(--border-strong);
 	}
 
 	button:disabled {

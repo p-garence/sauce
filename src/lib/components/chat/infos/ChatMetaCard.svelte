@@ -248,8 +248,8 @@
 		align-items: center;
 		gap: 4px;
 		padding: 3px 10px;
-		border-radius: 16px;
-		background: #dcfce7;
+		border-radius: var(--radius-xl);
+		background: var(--success-soft);
 		color: var(--success-text);
 		font-size: 0.78rem;
 		font-weight: 700;
@@ -300,9 +300,9 @@
 
 	.readonly-badge {
 		background: #fef08a;
-		color: #854d0e;
+		color: var(--warning-text);
 		padding: 6px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		font-weight: bold;
 		text-align: center;
@@ -336,7 +336,7 @@
 		gap: 12px;
 		background: var(--bg-page);
 		padding: 16px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--border-default);
 		box-sizing: border-box;
 	}
@@ -354,7 +354,7 @@
 	.edit-group-form textarea {
 		padding: 10px 14px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		font-family: inherit;
 	}
@@ -395,35 +395,14 @@
 		border: 1px solid var(--border-strong);
 		color: var(--text-secondary);
 		padding: 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: bold;
 		cursor: pointer;
-	}
-
-	.btn-primary {
-		flex: 2;
-		background: var(--accent);
-		color: white;
-		font-weight: bold;
-		padding: 12px;
-		border: none;
-		border-radius: 8px;
-		cursor: pointer;
-		transition: background 0.2s;
-	}
-
-	.btn-primary:hover {
-		background: var(--accent-hover);
-	}
-
-	.btn-primary:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
 	}
 
 	.mute-section {
 		background: var(--bg-page);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--border-default);
 		overflow: hidden;
 		width: 100%;
@@ -477,7 +456,7 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		padding: 4px 10px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		background: var(--bg-hover);
 		color: var(--text-secondary);
 		flex-shrink: 0;

@@ -92,10 +92,10 @@
 
 <style>
 	.error-box {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
 		padding: 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		margin-bottom: 16px;
 		font-size: 0.9rem;
 	}
@@ -109,7 +109,7 @@
 
 	.feed-card {
 		border: 1px solid var(--border-subtle);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 16px;
 		display: flex;
 		justify-content: space-between;
@@ -120,7 +120,7 @@
 	.feed-card.editing {
 		background: var(--bg-surface);
 		border-color: var(--accent);
-		box-shadow: 0 4px 12px rgba(14, 165, 233, 0.08);
+		box-shadow: var(--shadow-md);
 	}
 
 	.feed-card.new-feed {
@@ -139,10 +139,10 @@
 	.btn-create {
 		width: 100%;
 		padding: 16px;
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		color: var(--accent);
 		border: 2px dashed var(--accent-border);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-weight: bold;
 		font-size: 1rem;
 		cursor: pointer;

@@ -65,7 +65,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 8px 12px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		transition: background 0.2s;
 	}
 
@@ -98,7 +98,7 @@
 	}
 
 	.encrypted-badge {
-		color: #16a34a;
+		color: var(--success-text);
 		line-height: 1;
 		flex-shrink: 0;
 		display: flex;
@@ -111,12 +111,12 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		color: #333;
+		color: var(--text-heading);
 	}
 
 	.unread-text {
 		font-weight: 800;
-		color: #000;
+		color: var(--text-primary);
 	}
 
 	.last-message {
@@ -136,10 +136,10 @@
 
 	.btn-accept {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 6px 12px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		font-weight: bold;
 		cursor: pointer;
 		font-size: 0.8rem;
@@ -166,7 +166,7 @@
 	}
 
 	.btn-reject:hover {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
 	}
 </style>

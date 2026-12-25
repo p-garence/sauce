@@ -120,7 +120,7 @@
 		background: var(--accent-soft);
 		color: var(--accent-hover);
 		border: 1.5px dashed var(--accent-border);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: 600;
 		font-size: 0.9rem;
 		cursor: pointer;

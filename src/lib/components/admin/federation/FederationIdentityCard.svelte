@@ -109,33 +109,18 @@
 </section>
 
 <style>
-	.status-pill {
-		font-size: 0.78rem;
-		font-weight: 600;
-		padding: 4px 10px;
-		border-radius: 999px;
-		background: var(--bg-subtle);
-		color: var(--text-secondary);
-		white-space: nowrap;
-	}
-
-	.status-pill.active {
-		background: #dcfce7;
-		color: var(--success-text);
-	}
-
 	.notice-warning {
 		background: var(--warning-soft);
 		border: 1px solid var(--warning-border);
-		color: #92400e;
+		color: var(--warning-text);
 		padding: 12px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		line-height: 1.45;
 	}
 
 	.notice-warning a {
-		color: #92400e;
+		color: var(--warning-text);
 		font-weight: 600;
 	}
 
@@ -144,7 +129,7 @@
 		border: 1px solid var(--border-default);
 		color: var(--text-secondary);
 		padding: 12px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.86rem;
 		line-height: 1.45;
 	}
@@ -163,7 +148,7 @@
 	.identity-item {
 		background: var(--bg-page);
 		border: 1px solid var(--border-subtle);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 10px 12px;
 		display: flex;
 		flex-direction: column;
@@ -206,7 +191,7 @@
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		color: var(--text-secondary);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 4px 10px;
 		font-size: 0.78rem;
 		font-weight: 600;
@@ -219,7 +204,7 @@
 
 	.manifest-link {
 		font-size: 0.86rem;
-		color: #2563eb;
+		color: var(--accent-text);
 		text-decoration: none;
 		font-weight: 500;
 	}

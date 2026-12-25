@@ -435,8 +435,8 @@
 	}
 
 	.instance-row.pending {
-		border-color: #bfdbfe;
-		background: #eff6ff;
+		border-color: var(--info-border);
+		background: var(--info-soft);
 	}
 
 	.instance-row.blocked {
@@ -460,8 +460,8 @@
 		font-size: 0.72rem;
 		font-weight: 600;
 		padding: 2px 8px;
-		border-radius: 999px;
-		background: #dcfce7;
+		border-radius: var(--radius-full);
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 
@@ -501,14 +501,14 @@
 	}
 
 	.btn-sm.success {
-		background: #16a34a;
+		background: var(--success);
 		border-color: #16a34a;
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 
 	.btn-sm.danger {
 		background: var(--bg-surface);
-		border-color: #fca5a5;
+		border-color: var(--danger-border);
 		color: var(--danger-hover);
 	}
 

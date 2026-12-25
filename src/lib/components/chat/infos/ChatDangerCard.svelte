@@ -135,7 +135,7 @@
 	.danger-zone {
 		margin-top: auto;
 		padding-top: 24px;
-		border-top: 1px solid #fee2e2;
+		border-top: 1px solid var(--danger-soft);
 		width: 100%;
 		box-sizing: border-box;
 	}
@@ -153,7 +153,7 @@
 		padding: 13px;
 		font-weight: 700;
 		font-size: 0.96rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		transition: all 0.2s;
 	}
@@ -161,22 +161,22 @@
 	.btn-danger {
 		background: var(--bg-surface);
 		color: var(--danger);
-		border: 2px solid #ef4444;
+		border: 2px solid var(--danger);
 	}
 
 	.btn-danger:hover {
 		background: var(--danger);
-		color: white;
+		color: var(--text-on-accent);
 	}
 
 	.btn-danger-outline {
-		background: #fff1f2;
-		color: #be123c;
-		border: 1px solid #fecdd3;
+		background: var(--danger-soft);
+		color: var(--danger-text);
+		border: 1px solid var(--danger-border);
 	}
 
 	.btn-danger-outline:hover {
-		background: #ffe4e6;
+		background: var(--danger-border);
 	}
 
 	.btn-neutral {

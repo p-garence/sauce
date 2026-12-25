@@ -113,7 +113,8 @@
 
 <style>
 	.carousel-controls {
-		background: #222;
+		background: var(--bg-subtle);
+		border-top: 1px solid var(--border-default);
 		padding: var(--space-3, 12px);
 	}
 
@@ -128,7 +129,7 @@
 		position: relative;
 		width: 60px;
 		height: 60px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		overflow: hidden;
 		opacity: 0.5;
 		flex-shrink: 0;
@@ -136,14 +137,14 @@
 
 	.thumb-wrapper.active {
 		opacity: 1;
-		border: 2px solid #fff;
+		border: 2px solid var(--accent);
 	}
 
 	.thumb-content {
 		width: 100%;
 		height: 100%;
 		cursor: pointer;
-		background: #333;
+		background: var(--bg-surface);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -158,7 +159,7 @@
 	}
 
 	.thumb-text-icon {
-		color: white;
+		color: var(--text-primary);
 		font-weight: bold;
 		font-size: 1.2rem;
 	}
@@ -169,7 +170,7 @@
 		bottom: 0;
 		width: 20px;
 		background: rgba(0, 0, 0, 0.8);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
 		cursor: pointer;
 		display: flex;
@@ -196,10 +197,10 @@
 	.add-buttons-mini button {
 		width: 40px;
 		height: 28px;
-		background: #444;
-		color: white;
-		border: none;
-		border-radius: 4px;
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 		display: flex;
 		align-items: center;
@@ -209,6 +210,6 @@
 	}
 
 	.add-buttons-mini button:hover {
-		background: #555;
+		background: var(--bg-hover);
 	}
 </style>

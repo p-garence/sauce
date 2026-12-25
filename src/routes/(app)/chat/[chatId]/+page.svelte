@@ -805,25 +805,15 @@
 		cursor: pointer;
 	}
 
-	.empty-state {
-		text-align: center;
-		color: var(--text-faint);
-		margin-top: 20px;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 8px;
-	}
-
 	.empty-encrypted-pill {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
 		padding: 5px 12px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--success-soft);
 		border: 1px solid var(--success-border);
-		color: #15803d;
+		color: var(--success-text);
 		font-size: 0.78rem;
 		font-weight: 600;
 	}

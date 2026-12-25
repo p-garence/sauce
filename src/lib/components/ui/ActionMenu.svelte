@@ -145,8 +145,8 @@
 		margin-top: 4px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-radius: 8px;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
 		min-width: 170px;
 		overflow-y: auto;
 		overflow-x: hidden;

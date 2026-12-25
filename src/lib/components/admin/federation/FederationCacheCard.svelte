@@ -206,9 +206,9 @@
 		font-size: 0.78rem;
 		font-weight: 600;
 		padding: 4px 10px;
-		border-radius: 999px;
-		background: #eff6ff;
-		color: #1d4ed8;
+		border-radius: var(--radius-full);
+		background: var(--info-soft);
+		color: var(--accent-text);
 		white-space: nowrap;
 	}
 
@@ -241,14 +241,14 @@
 	.quota-bar {
 		height: 8px;
 		background: var(--bg-hover);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		overflow: hidden;
 	}
 
 	.quota-fill {
 		height: 100%;
-		background: #2563eb;
-		border-radius: 999px;
+		background: var(--accent);
+		border-radius: var(--radius-full);
 		transition: width 0.25s ease;
 	}
 
@@ -284,7 +284,7 @@
 	.field select {
 		padding: 9px 10px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		background: var(--bg-surface);
 		color: var(--text-primary);
@@ -304,8 +304,8 @@
 	}
 
 	.btn-danger-outline {
-		border: 1px solid #fca5a5;
-		border-radius: 8px;
+		border: 1px solid var(--danger-border);
+		border-radius: var(--radius-md);
 		padding: 8px 14px;
 		background: var(--bg-surface);
 		color: var(--danger-hover);

@@ -9,6 +9,7 @@
 	import GlobalToastContainer from '#lib/components/ui/GlobalToastContainer.svelte';
 	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
+	import { themeStore } from '#lib/client/stores/theme.svelte.ts';
 	let { data, children } = $props();
 
 	$effect(() => {
@@ -35,6 +36,15 @@
 			untrack(() => {
 				globalStream.init(userId);
 				void emojiStore.ensureLoaded();
+			});
+		}
+	});
+
+	$effect(() => {
+		const serverTheme = (data.sessionUser as { theme?: string } | null)?.theme;
+		if (serverTheme) {
+			untrack(() => {
+				themeStore.syncFromAccount(serverTheme);
 			});
 		}
 	});
@@ -175,7 +185,7 @@
 		/* Fallback de sécurité à 0px */
 		padding-bottom: env(safe-area-inset-bottom, 0px);
 		min-height: var(--nav-height);
-		background: rgba(255, 255, 255, 0.9);
+		background: var(--bg-surface-glass);
 		backdrop-filter: blur(10px);
 		border-top: 1px solid var(--border-color);
 		display: flex;
@@ -193,7 +203,7 @@
 	}
 
 	/* Comportement Desktop : La barre reste en bas, mais s'aligne avec le contenu */
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.bottom-nav {
 			left: 50%;
 			transform: translateX(-50%);
@@ -244,7 +254,7 @@
 		top: -4px;
 		right: -8px;
 		background: var(--danger);
-		color: white;
+		color: var(--text-on-accent);
 		border-radius: 50px;
 		padding: 2px 5px;
 		font-size: 0.65rem;

@@ -67,9 +67,10 @@ export async function searchOrGetNetworkUsers(
 		})
 		.from(userTable);
 
-	// On exclut toujours soi-même, les comptes bannis et les utilisateurs bloqués (bidirectionnel)
+	// On exclut toujours soi-même, le compte système ("Le serveur"), les comptes bannis et les utilisateurs bloqués (bidirectionnel)
 	const conditions: SQL[] = [
 		ne(userTable.id, currentUserId),
+		ne(userTable.id, 'server-system-user'),
 		eq(userTable.isBanned, false),
 		notBlockedSql(currentUserId, userTable.id)
 	];

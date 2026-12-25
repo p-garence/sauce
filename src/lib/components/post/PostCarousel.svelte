@@ -77,7 +77,7 @@
 		width: 100%;
 		background-color: #111;
 	}
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.carousel-wrapper {
 			max-width: min(100%, calc(70dvh * 4 / 5));
 			margin-inline: auto;
@@ -88,8 +88,8 @@
 		position: absolute;
 		top: 50%;
 		transform: translateY(-50%);
-		background: rgba(0, 0, 0, 0.6);
-		color: white;
+		background: var(--bg-backdrop);
+		color: var(--text-on-accent);
 		border: none;
 		width: 36px;
 		height: 36px;
@@ -125,7 +125,7 @@
 		z-index: 10;
 		background: rgba(0, 0, 0, 0.4);
 		padding: 6px 10px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		backdrop-filter: blur(4px);
 	}
 	.dot {
@@ -175,7 +175,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 24px;
-		color: #fff;
+		color: var(--text-on-accent);
 		font-size: 1.5rem;
 		box-sizing: border-box;
 	}

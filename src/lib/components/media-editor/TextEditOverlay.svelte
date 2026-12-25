@@ -423,7 +423,7 @@
 		padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
 		flex-shrink: 0;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--bg-backdrop);
 		backdrop-filter: blur(10px);
 		-webkit-backdrop-filter: blur(10px);
 	}
@@ -446,7 +446,7 @@
 		font-size: 0.95rem;
 		cursor: pointer;
 		padding: 6px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		transition: opacity 0.15s;
 	}
 	.btn-nav.cancel {
@@ -494,7 +494,7 @@
 		border: 1px solid #444;
 		color: #fff;
 		padding: 6px 10px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		font-size: 0.82rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -569,7 +569,7 @@
 		font-size: 24px;
 		line-height: 1.35;
 		padding: 14px 20px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		border: 1px dashed rgba(255, 255, 255, 0.3);
 		transition: border-color 0.15s;
 		box-sizing: border-box;
@@ -629,7 +629,7 @@
 		border: none;
 		cursor: pointer;
 		padding: 4px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -661,7 +661,7 @@
 		border: none;
 		color: #aeaeb2;
 		padding: 4px 10px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-size: 0.75rem;
 		font-weight: 500;
 		cursor: pointer;

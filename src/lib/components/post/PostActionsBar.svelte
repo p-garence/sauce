@@ -61,7 +61,7 @@
 		align-items: center;
 		gap: 6px;
 		font-size: 1rem;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 		cursor: pointer;
 		border-radius: 20px;
 		transition:

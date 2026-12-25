@@ -193,7 +193,7 @@
 		width: 100%;
 		padding: 10px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.95rem;
 		font-family: inherit;
 		outline: none;

@@ -149,10 +149,10 @@
 		margin: 0 0.1em;
 	}
 	.mention-link {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		font-weight: 600;
 		text-decoration: none;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		padding: 1px 3px;
 		transition: background 0.15s;
 	}
@@ -166,7 +166,7 @@
 		font-weight: 700;
 	}
 	.tag-link {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		font-weight: 600;
 		text-decoration: none;
 	}
@@ -174,7 +174,7 @@
 		text-decoration: underline;
 	}
 	.external-link {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		text-decoration: underline;
 		word-break: break-all;
 	}
@@ -186,6 +186,6 @@
 		background: rgba(14, 165, 233, 0.12);
 		color: var(--accent-hover);
 		padding: 1px 4px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 </style>

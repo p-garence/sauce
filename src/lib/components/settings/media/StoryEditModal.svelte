@@ -145,7 +145,7 @@
 >
 	<div class="story-edit-card" role="dialog" aria-modal="true" tabindex="-1">
 		<header class="story-edit-header">
-			<h3 class="story-edit-title">Paramètres de la story</h3>
+			<h3 class="story-edit-title">Modifier la story</h3>
 			<button
 				type="button"
 				class="btn-close-modal"
@@ -329,7 +329,7 @@
 	.story-edit-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--bg-backdrop);
 		z-index: var(--z-modal);
 		display: flex;
 		align-items: center;
@@ -343,22 +343,11 @@
 		border-radius: 14px;
 		max-width: 480px;
 		width: 100%;
-		box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+		box-shadow: var(--shadow-lg);
 		overflow: hidden;
-		animation: modalFadeIn 0.18s ease-out;
+		animation: ui-modal-appear 0.18s ease-out;
 		display: flex;
 		flex-direction: column;
-	}
-
-	@keyframes modalFadeIn {
-		from {
-			opacity: 0;
-			transform: scale(0.96);
-		}
-		to {
-			opacity: 1;
-			transform: scale(1);
-		}
 	}
 
 	.story-edit-header {
@@ -382,7 +371,7 @@
 		cursor: pointer;
 		color: var(--text-muted);
 		padding: 4px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -413,7 +402,7 @@
 	.mini-thumb {
 		width: 40px;
 		height: 52px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		object-fit: cover;
 		background: #000;
 		flex-shrink: 0;
@@ -454,7 +443,7 @@
 
 	.field-select {
 		padding: 9px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		font-size: 0.9rem;
@@ -465,7 +454,7 @@
 
 	.field-select:focus {
 		border-color: var(--accent);
-		box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+		box-shadow: var(--shadow-focus);
 	}
 
 	.field-help {
@@ -481,7 +470,7 @@
 		justify-content: space-between;
 		padding: 9px 12px;
 		background: var(--bg-page);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-default);
 	}
 
@@ -508,7 +497,7 @@
 		margin-top: 4px;
 		padding: 8px 12px;
 		background: var(--bg-subtle);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.field-sublabel {
@@ -526,7 +515,7 @@
 	.custom-hours-field {
 		width: 70px;
 		padding: 5px 8px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-strong);
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -564,7 +553,7 @@
 		width: 18px;
 		height: 18px;
 		margin-top: 2px;
-		accent-color: #0ea5e9;
+		accent-color: var(--accent);
 		cursor: pointer;
 		flex-shrink: 0;
 	}
@@ -589,7 +578,7 @@
 
 	.edit-error-box {
 		padding: 8px 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--danger-soft);
 		border: 1px solid var(--danger-border);
 		color: var(--danger-text);
@@ -607,7 +596,7 @@
 
 	.btn-modal-cancel {
 		padding: 8px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		color: var(--text-secondary);
@@ -622,10 +611,10 @@
 
 	.btn-modal-save {
 		padding: 8px 18px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: none;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;

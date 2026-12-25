@@ -198,7 +198,7 @@
 		gap: 14px;
 	}
 
-	@media (max-width: 600px) {
+	@media (max-width: 640px) {
 		.form-grid {
 			grid-template-columns: 1fr;
 		}
@@ -226,7 +226,7 @@
 		font-size: 0.875rem;
 		padding: 9px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--bg-surface);
 		color: var(--text-primary);
 	}
@@ -234,8 +234,8 @@
 	.input:focus,
 	.select:focus {
 		outline: none;
-		border-color: #0f172a;
-		box-shadow: 0 0 0 1px #0f172a;
+		border-color: var(--bg-inverted);
+		box-shadow: var(--shadow-focus);
 	}
 
 	.field-hint {
@@ -261,7 +261,7 @@
 		font-size: 0.875rem;
 		font-weight: 600;
 		padding: 9px 16px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		text-decoration: none;
 		transition: all 0.15s ease;
@@ -269,20 +269,8 @@
 		white-space: nowrap;
 	}
 
-	.btn-primary {
-		background: #0f172a;
-		color: #ffffff;
-		border-color: #0f172a;
-	}
-
 	.btn-primary:hover:not(:disabled) {
 		background: #1e293b;
-	}
-
-	.btn-secondary {
-		background: var(--bg-surface);
-		color: var(--text-secondary);
-		border-color: var(--border-strong);
 	}
 
 	.btn-secondary:hover:not(:disabled) {

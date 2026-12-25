@@ -191,7 +191,7 @@
 
 	.chip-option {
 		padding: 6px 14px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		background: rgba(255, 255, 255, 0.15);
 		border: 1px solid rgba(255, 255, 255, 0.25);
 		color: #ffffff;
@@ -228,7 +228,7 @@
 
 	.color-option-dot.selected {
 		border-color: #ffffff;
-		box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.8);
+		box-shadow: var(--shadow-focus);
 		transform: scale(1.1);
 	}
 </style>

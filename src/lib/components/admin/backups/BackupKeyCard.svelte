@@ -94,7 +94,7 @@
 	}
 
 	.security-warning {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		border: 1px solid var(--accent-border);
 		border-radius: var(--radius-sm);
 		padding: 14px 18px;
@@ -154,7 +154,7 @@
 	.btn-danger-outline {
 		background: var(--bg-surface);
 		color: var(--danger-hover);
-		border: 1px solid #fca5a5;
+		border: 1px solid var(--danger-border);
 	}
 
 	.btn-danger-outline:hover:not(:disabled) {

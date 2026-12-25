@@ -749,7 +749,7 @@
 <style>
 	.publish-wrapper {
 		width: 100%;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;
 		flex: 1;
@@ -757,8 +757,8 @@
 
 	.mode-tabs {
 		display: flex;
-		border-bottom: 1px solid var(--border-color, #eaeaea);
-		background: var(--bg-surface, #ffffff);
+		border-bottom: 1px solid var(--border-color);
+		background: var(--bg-surface);
 	}
 	.mode-tab {
 		flex: 1;
@@ -767,28 +767,14 @@
 		background: transparent;
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: var(--text-muted, #777);
+		color: var(--text-muted);
 		cursor: pointer;
 		border-bottom: 2px solid transparent;
 		transition: all 0.2s ease;
 	}
 	.mode-tab.active {
-		color: var(--primary, #0ea5e9);
-		border-bottom-color: var(--primary, #0ea5e9);
-	}
-
-	.alert-box {
-		margin: var(--space-4, 16px);
-		padding: var(--space-3, 12px);
-		border-radius: var(--space-2, 8px);
-		font-size: 0.95rem;
-		font-weight: 500;
-		text-align: center;
-	}
-	.alert-box.error {
-		background: #fee2e2;
-		color: var(--danger-hover);
-		border: 1px solid var(--danger-border);
+		color: var(--primary);
+		border-bottom-color: var(--primary);
 	}
 
 	.simple-actions {
@@ -799,13 +785,13 @@
 	.simple-actions button {
 		flex: 1;
 		padding: var(--space-3, 12px);
-		background: var(--bg-default, #f0f0f0);
+		background: var(--bg-default);
 		border: none;
 		border-radius: var(--space-2, 8px);
 		font-family: inherit;
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
@@ -836,7 +822,7 @@
 
 	.caption-section {
 		padding: var(--space-4, 16px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 		position: relative;
 	}
 	:global(.caption-rich-input) {
@@ -844,7 +830,7 @@
 		min-height: 44px;
 		font-size: 1rem;
 		font-family: inherit;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		border: none;
 		outline: none;
 		box-sizing: border-box;
@@ -859,7 +845,7 @@
 
 	.settings-section {
 		padding: var(--space-4, 16px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 	}
 	.setting-row {
 		display: flex;
@@ -881,8 +867,8 @@
 	.btn-publish {
 		width: 100%;
 		padding: var(--space-4, 16px);
-		background: var(--primary, #0ea5e9);
-		color: #fff;
+		background: var(--primary);
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 30px;
 		font-weight: bold;
@@ -898,15 +884,10 @@
 		color: #eab308;
 		line-height: 1.4;
 	}
-	.alert-box.success {
-		background: var(--success-soft);
-		color: #065f46;
-		border: 1px solid var(--success-border);
-	}
 	.confirm-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--bg-backdrop);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -919,7 +900,7 @@
 		padding: 20px;
 		width: 100%;
 		max-width: 360px;
-		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+		box-shadow: var(--shadow-lg);
 	}
 	.confirm-card h3 {
 		margin: 0 0 8px 0;
@@ -940,7 +921,7 @@
 	.btn-confirm-cancel,
 	.btn-confirm-delete {
 		padding: 8px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -952,7 +933,7 @@
 	}
 	.btn-confirm-delete {
 		background: var(--danger-hover);
-		color: #ffffff;
-		border: 1px solid #dc2626;
+		color: var(--text-on-accent);
+		border: 1px solid var(--danger);
 	}
 </style>

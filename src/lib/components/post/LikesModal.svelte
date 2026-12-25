@@ -116,13 +116,6 @@
 <style>
 	.loading-state,
 	.error-state,
-	.empty-state {
-		padding: var(--space-8) var(--space-5);
-		text-align: center;
-		color: var(--text-muted);
-		font-size: var(--text-base);
-	}
-
 	.spinner {
 		width: 24px;
 		height: 24px;

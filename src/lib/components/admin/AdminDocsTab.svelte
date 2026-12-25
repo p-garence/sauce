@@ -75,8 +75,8 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 16px;
-		background: #eff6ff;
-		border: 1px solid #bfdbfe;
+		background: var(--info-soft);
+		border: 1px solid var(--info-border);
 		border-radius: 10px;
 		padding: 20px;
 		margin-bottom: 24px;
@@ -85,7 +85,7 @@
 	.docs-banner h2 {
 		margin: 0 0 6px 0;
 		font-size: 1.25rem;
-		color: #1e40af;
+		color: var(--accent-text);
 	}
 
 	.action-desc {
@@ -134,18 +134,18 @@
 	.code-list code {
 		background: var(--bg-hover);
 		padding: 2px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		font-family: monospace;
 	}
 
 	.btn {
 		padding: 8px 14px;
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
-		color: white;
+		color: var(--text-on-accent);
 		text-decoration: none;
 		display: inline-flex;
 		align-items: center;
@@ -157,6 +157,6 @@
 	}
 
 	.btn-blue {
-		background: #2563eb;
+		background: var(--accent);
 	}
 </style>

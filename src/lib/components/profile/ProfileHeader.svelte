@@ -309,8 +309,8 @@
 		font-size: 0.65rem;
 		font-weight: bold;
 		padding: 2px 6px;
-		border-radius: 12px;
-		color: white;
+		border-radius: var(--radius-lg);
+		color: var(--text-on-accent);
 		border: 2px solid white;
 	}
 	.role-badge.admin {
@@ -324,12 +324,12 @@
 		height: 84px;
 		border-radius: 50%;
 		background: linear-gradient(135deg, #0284c7, #0369a1);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
-		border: 3px solid #ffffff;
+		box-shadow: var(--shadow-md);
+		border: 3px solid var(--bg-surface);
 	}
 	.action-group {
 		display: flex;
@@ -344,17 +344,17 @@
 		padding: 10px 16px;
 		font-weight: bold;
 		font-size: 0.95rem;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		text-decoration: none;
-		border: 1px solid var(--border-color, #ccc);
+		border: 1px solid var(--border-color);
 		background: transparent;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		display: block;
 		transition: background 0.2s;
 	}
 	.profile-actions .btn-action:hover {
-		background: var(--bg-default, #f5f5f5);
+		background: var(--bg-default);
 	}
 	.profile-actions .btn-action.edit {
 		width: auto;
@@ -369,11 +369,11 @@
 		font-size: 1.4rem;
 		font-weight: 800;
 		line-height: 1.2;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 	}
 	.handle {
 		font-size: 0.95rem;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 	}
 	.profile-demographics {
 		display: flex;
@@ -392,28 +392,28 @@
 	}
 	.demo-label {
 		font-weight: bold;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
 	}
 	.demo-value {
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		font-weight: 500;
 		display: flex;
 		align-items: center;
 	}
 	.profile-bio {
-		background: var(--bg-default, #f9fafb);
+		background: var(--bg-default);
 		padding: 12px 16px;
-		border-radius: 8px;
-		border: 1px solid var(--border-color, #eaeaea);
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border-color);
 	}
 	.profile-bio p {
 		margin: 0;
 		font-size: 0.95rem;
 		line-height: 1.5;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		word-wrap: break-word;
 		white-space: pre-line;
 	}
@@ -433,12 +433,12 @@
 		opacity: 0.8;
 	}
 	.link-item a {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		text-decoration: none;
 		font-weight: 500;
 	}
 	.link-item.text-muted {
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 	}
 	.private-icon {
 		display: inline-block;
@@ -452,8 +452,8 @@
 		justify-content: center;
 		gap: 32px;
 		padding: 16px;
-		border-top: 1px solid var(--border-color, #eaeaea);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-top: 1px solid var(--border-color);
+		border-bottom: 1px solid var(--border-color);
 	}
 	.stat-box {
 		display: flex;
@@ -476,14 +476,14 @@
 	.stat-number {
 		font-size: 1.2rem;
 		font-weight: bold;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 	}
 	.stat-label {
 		font-size: 0.8rem;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 	}
 	.stat-box.mutuals .stat-number {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 	}
 	.pending-box .pending-number {
 		color: var(--danger);

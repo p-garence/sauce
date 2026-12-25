@@ -30,7 +30,7 @@
 		width: 100%;
 		max-width: var(--max-content-width, 600px);
 		margin: 0 auto;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		flex: 1;
 
 		/* Espace en bas pour la navigation mobile */
@@ -66,10 +66,10 @@
 
 	.btn-home {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		text-decoration: none;
 		padding: 10px 20px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: bold;
 	}
 </style>

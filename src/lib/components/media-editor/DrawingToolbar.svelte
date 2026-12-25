@@ -107,59 +107,17 @@
 		<div class="tools-spacer"></div>
 
 		<button type="button" class="btn-validate" onclick={onFinish} title="Terminer le dessin">
-			<span class="validate-icon"><Icon name="action.check" size={16} color="white" /></span>
+			<span class="validate-icon"><Icon name="action.check" size={16} color="currentColor" /></span>
 			<span class="validate-label">Terminer</span>
 		</button>
 	</div>
 </div>
 
 <style>
-	input[type='range'] {
-		flex: 1;
-		min-width: 0;
-		-webkit-appearance: none;
-		appearance: none;
-		background: transparent;
-	}
-	input[type='range']:focus {
-		outline: none;
-	}
-	input[type='range']::-webkit-slider-runnable-track {
-		height: 2px;
-		background: #555;
-		border: none;
-		border-radius: 2px;
-	}
-	input[type='range']::-webkit-slider-thumb {
-		-webkit-appearance: none;
-		appearance: none;
-		width: 18px;
-		height: 18px;
-		background: var(--bg-surface);
-		border-radius: 50%;
-		margin-top: -8px;
-		cursor: pointer;
-		border: none;
-	}
-	input[type='range']::-moz-range-track {
-		height: 2px;
-		background: #555;
-		border: none;
-		border-radius: 2px;
-	}
-	input[type='range']::-moz-range-thumb {
-		width: 18px;
-		height: 18px;
-		background: var(--bg-surface);
-		border-radius: 50%;
-		border: none;
-		cursor: pointer;
-	}
-
 	.controls {
 		flex-shrink: 0;
-		background: #000;
-		border-top: 1px solid #222;
+		background: var(--bg-surface);
+		border-top: 1px solid var(--border-default);
 	}
 
 	.draw-toolbar {
@@ -169,7 +127,7 @@
 		gap: 10px;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.draw-toolbar {
 			padding: 10px 16px;
 		}
@@ -202,9 +160,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		background: #1c1c1c;
-		border: 1px solid #333;
-		color: #fff;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		color: var(--text-primary);
 		padding: 8px 12px;
 		border-radius: 18px;
 		font-size: 0.88rem;
@@ -215,8 +173,8 @@
 		white-space: nowrap;
 	}
 	.btn-tool:hover:not(:disabled) {
-		background: #282828;
-		border-color: #555;
+		background: var(--bg-hover);
+		border-color: var(--border-strong);
 	}
 	.btn-tool:disabled {
 		opacity: 0.35;
@@ -230,10 +188,10 @@
 	.btn-validate {
 		height: 40px;
 		padding: 0 14px;
-		border-radius: 8px;
-		background: #0095f6;
+		border-radius: var(--radius-md);
+		background: var(--accent);
 		border: none;
-		color: #fff;
+		color: var(--text-on-accent);
 		font-weight: 600;
 		font-size: 0.95rem;
 		display: flex;
@@ -253,14 +211,14 @@
 
 	.caret {
 		font-size: 0.75rem;
-		color: #888;
+		color: var(--text-muted);
 	}
 
 	.color-bullet {
 		width: 14px;
 		height: 14px;
 		border-radius: 50%;
-		border: 1.5px solid #fff;
+		border: 1.5px solid var(--accent);
 		display: inline-block;
 	}
 
@@ -268,10 +226,10 @@
 		position: absolute;
 		bottom: calc(100% + 8px);
 		left: 0;
-		background: #1c1c1c;
-		border: 1px solid #333;
-		border-radius: 12px;
-		box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg);
 		z-index: 100;
 		padding: 10px;
 	}
@@ -286,18 +244,18 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		border: 2px solid #222;
+		border: 2px solid var(--border-default);
 		cursor: pointer;
 		transition: transform 0.15s;
-		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+		box-shadow: var(--shadow-sm);
 	}
 	.palette-dot:hover {
 		transform: scale(1.15);
 	}
 	.palette-dot.selected {
 		transform: scale(1.2);
-		border-color: #0095f6;
-		box-shadow: 0 0 0 2px #0095f6;
+		border-color: var(--accent);
+		box-shadow: var(--shadow-focus);
 	}
 
 	@media (max-width: 540px) {

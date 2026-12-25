@@ -434,7 +434,7 @@
 
 	.header-save-btn {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 6px 14px;
 		border-radius: 20px;
@@ -462,7 +462,7 @@
 	}
 
 	.success-banner {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 		padding: 12px 16px;
 		font-size: 0.9rem;
@@ -471,7 +471,7 @@
 	}
 
 	.error-banner {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-text);
 		padding: 12px 16px;
 		font-size: 0.9rem;
@@ -488,13 +488,13 @@
 	.simple-actions button {
 		flex: 1;
 		padding: var(--space-3, 12px);
-		background: var(--bg-default, #f0f0f0);
+		background: var(--bg-default);
 		border: none;
 		border-radius: var(--space-2, 8px);
 		font-family: inherit;
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
@@ -528,7 +528,7 @@
 
 	.caption-section {
 		padding: var(--space-4, 16px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 		position: relative;
 	}
 
@@ -537,7 +537,7 @@
 		min-height: 44px;
 		font-size: 1rem;
 		font-family: inherit;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		border: none;
 		outline: none;
 		box-sizing: border-box;

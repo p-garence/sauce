@@ -113,7 +113,7 @@
 		align-items: center;
 		padding: 12px 16px;
 		background: var(--bg-surface);
-		border-bottom: 1px solid #f0f0f0;
+		border-bottom: 1px solid var(--border-subtle);
 		flex-shrink: 0;
 		gap: 12px;
 		z-index: 10;
@@ -169,7 +169,7 @@
 	}
 
 	.encrypted-header-badge {
-		color: #16a34a;
+		color: var(--success-text);
 		display: flex;
 		align-items: center;
 	}

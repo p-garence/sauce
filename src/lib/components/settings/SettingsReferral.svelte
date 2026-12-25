@@ -139,10 +139,10 @@
 		color: var(--text-primary);
 	}
 	.error-box {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
 		padding: 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		margin-bottom: 16px;
 		font-size: 0.9rem;
 	}
@@ -163,8 +163,8 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 10px 12px;
-		background: #f8f9fa;
-		border-radius: 8px;
+		background: var(--bg-page);
+		border-radius: var(--radius-md);
 		border: 1px dashed var(--border-strong);
 		transition:
 			background-color 0.15s ease,
@@ -172,7 +172,7 @@
 	}
 	.key-item:hover {
 		background: var(--bg-subtle);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 	}
 
 	.key-code-btn {
@@ -183,7 +183,7 @@
 		border: none;
 		padding: 4px 6px;
 		margin: -4px -6px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		color: inherit;
 		text-align: left;
@@ -213,18 +213,18 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 3px 8px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--bg-hover);
 		color: var(--text-secondary);
 		transition: all 0.2s ease;
 	}
 	.key-code-btn:hover .copy-badge:not(.copied) {
-		background: #cbd5e1;
+		background: var(--border-strong);
 		color: var(--text-heading);
 	}
 	.copy-badge.copied {
-		background: #dcfce7;
-		color: #15803d;
+		background: var(--success-soft);
+		color: var(--success-text);
 	}
 
 	.status {
@@ -235,7 +235,7 @@
 		flex-shrink: 0;
 	}
 	.status.active {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 	.status.used {

@@ -199,7 +199,7 @@
 		aspect-ratio: 1;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -212,9 +212,9 @@
 
 	.mosaic-tile:hover {
 		border-color: var(--accent);
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		transform: translateY(-2px);
-		box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.15);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.mosaic-tile.has-custom {
@@ -235,7 +235,7 @@
 	.save-set-box {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 16px;
 		display: flex;
 		flex-direction: column;
@@ -266,7 +266,7 @@
 		width: 100%;
 		padding: 10px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		outline: none;
 		background: var(--bg-surface);
@@ -286,9 +286,9 @@
 	.btn-save-pack {
 		padding: 10px 18px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		font-weight: 700;
 		cursor: pointer;
@@ -308,7 +308,7 @@
 		background: var(--bg-surface);
 		color: var(--text-secondary);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -316,18 +316,18 @@
 
 	.alert-error {
 		padding: 8px 12px;
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-text);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.82rem;
 		font-weight: 600;
 	}
 
 	.alert-success {
 		padding: 8px 12px;
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.82rem;
 		font-weight: 600;
 	}

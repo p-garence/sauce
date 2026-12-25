@@ -50,7 +50,7 @@
 			onclick={onValidate}
 			title="Valider la position de l'image"
 		>
-			<span class="validate-icon"><Icon name="action.check" size={16} color="white" /></span>
+			<span class="validate-icon"><Icon name="action.check" size={16} color="currentColor" /></span>
 			<span class="validate-label">Valider</span>
 		</button>
 	</div>
@@ -99,52 +99,10 @@
 </div>
 
 <style>
-	input[type='range'] {
-		flex: 1;
-		min-width: 0;
-		-webkit-appearance: none;
-		appearance: none;
-		background: transparent;
-	}
-	input[type='range']:focus {
-		outline: none;
-	}
-	input[type='range']::-webkit-slider-runnable-track {
-		height: 2px;
-		background: #555;
-		border: none;
-		border-radius: 2px;
-	}
-	input[type='range']::-webkit-slider-thumb {
-		-webkit-appearance: none;
-		appearance: none;
-		width: 18px;
-		height: 18px;
-		background: var(--bg-surface);
-		border-radius: 50%;
-		margin-top: -8px;
-		cursor: pointer;
-		border: none;
-	}
-	input[type='range']::-moz-range-track {
-		height: 2px;
-		background: #555;
-		border: none;
-		border-radius: 2px;
-	}
-	input[type='range']::-moz-range-thumb {
-		width: 18px;
-		height: 18px;
-		background: var(--bg-surface);
-		border-radius: 50%;
-		border: none;
-		cursor: pointer;
-	}
-
 	.controls {
 		flex-shrink: 0;
-		background: #000;
-		border-top: 1px solid #222;
+		background: var(--bg-surface);
+		border-top: 1px solid var(--border-default);
 	}
 
 	.image-toolbar {
@@ -152,11 +110,11 @@
 		flex-direction: column;
 		padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
 		gap: 10px;
-		background: #111;
+		background: var(--bg-surface);
 		position: relative;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.image-toolbar {
 			padding: 10px 14px;
 		}
@@ -186,9 +144,9 @@
 	}
 
 	.btn-tool {
-		background: #222;
-		border: 1px solid #333;
-		color: #fff;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		color: var(--text-primary);
 		padding: 6px 12px;
 		border-radius: 20px;
 		font-size: 0.8rem;
@@ -202,19 +160,19 @@
 			border-color 0.2s;
 	}
 	.btn-tool:hover {
-		background: #333;
-		border-color: #555;
+		background: var(--bg-hover);
+		border-color: var(--border-strong);
 	}
 
 	.shape-indicator {
 		width: 14px;
 		height: 14px;
-		border: 2px solid #fff;
+		border: 2px solid var(--accent);
 		display: inline-block;
 		box-sizing: border-box;
 	}
 	.shape-indicator.rounded {
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 	.shape-indicator.circle {
 		border-radius: 50%;
@@ -224,9 +182,9 @@
 	}
 
 	.btn-icon {
-		background: #222;
-		border: 1px solid #333;
-		color: #fff;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		color: var(--text-primary);
 		width: 34px;
 		height: 34px;
 		border-radius: 50%;
@@ -237,7 +195,7 @@
 		transition: background 0.2s;
 	}
 	.btn-icon:hover {
-		background: #333;
+		background: var(--bg-hover);
 	}
 	.btn-icon.danger {
 		color: var(--danger);
@@ -249,7 +207,7 @@
 	.btn-validate {
 		background: var(--success);
 		border: none;
-		color: #fff;
+		color: var(--text-on-accent);
 		padding: 6px 14px;
 		border-radius: 20px;
 		font-size: 0.8rem;
@@ -272,12 +230,12 @@
 		gap: 10px;
 		background: rgba(255, 255, 255, 0.05);
 		padding: 5px 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.slider-tag {
 		font-size: 0.75rem;
-		color: #888;
+		color: var(--text-muted);
 		width: 55px;
 		text-transform: uppercase;
 		font-weight: 600;
@@ -297,14 +255,14 @@
 		color: #ddd;
 		font-size: 0.75rem;
 		padding: 2px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 		width: 44px;
 		text-align: center;
 		font-variant-numeric: tabular-nums;
 	}
 	.btn-zero-reset:hover {
-		background: #333;
-		color: #fff;
+		background: var(--bg-hover);
+		color: var(--text-primary);
 	}
 </style>

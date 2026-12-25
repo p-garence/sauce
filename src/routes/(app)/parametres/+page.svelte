@@ -8,6 +8,7 @@
 	import '#lib/styles/settings.css';
 
 	const tabLoaders = {
+		personalization: () => import('#lib/components/settings/SettingsPersonalization.svelte'),
 		privacy: () => import('#lib/components/settings/SettingsPrivacy.svelte'),
 		feeds: () => import('#lib/components/settings/SettingsFeeds.svelte'),
 		algorithms: () => import('#lib/components/settings/SettingsAlgorithms.svelte'),
@@ -93,6 +94,7 @@
 
 	const tabs = $derived.by((): { id: string; label: string; iconId: IconId }[] => [
 		{ id: 'general', label: 'Général', iconId: 'nav.settings' },
+		{ id: 'personalization', label: 'Personnalisation', iconId: 'status.palette' },
 		{ id: 'privacy', label: 'Vie Privée', iconId: 'status.lock' },
 		{ id: 'groups', label: 'Groupes', iconId: 'status.users' },
 		{ id: 'feeds', label: 'Flux', iconId: 'nav.feed' },
@@ -141,6 +143,10 @@
 		<main class="tab-content">
 			{#if activeTab === 'general'}
 				<SettingsGeneral user={data.user} {form} />
+			{:else if activeTab === 'personalization'}
+				{#await loadTab('personalization') then { default: SettingsPersonalization }}
+					<SettingsPersonalization user={data.user} />
+				{/await}
 			{:else if activeTab === 'privacy'}
 				{#await loadTab('privacy') then { default: SettingsPrivacy }}
 					<SettingsPrivacy
@@ -225,7 +231,7 @@
 		z-index: 20;
 		margin: 0 calc(var(--space-4, 16px) * -1) 20px;
 		padding: 10px var(--space-4, 16px);
-		background: var(--bg-page, #ffffff);
+		background: var(--bg-page);
 		border-bottom: 1px solid var(--border-default);
 	}
 
@@ -244,12 +250,12 @@
 
 	.tabs-nav-wrapper::before {
 		left: 0;
-		background: linear-gradient(to right, var(--bg-page, #ffffff) 25%, transparent);
+		background: linear-gradient(to right, var(--bg-page) 25%, transparent);
 	}
 
 	.tabs-nav-wrapper::after {
 		right: 0;
-		background: linear-gradient(to left, var(--bg-page, #ffffff) 25%, transparent);
+		background: linear-gradient(to left, var(--bg-page) 25%, transparent);
 	}
 
 	.tabs-nav-wrapper.can-scroll-left::before {
@@ -285,7 +291,7 @@
 		padding: 9px 14px;
 		border: 1px solid var(--border-default);
 		background: var(--bg-page);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		font-weight: 600;
 		font-size: 0.9rem;
 		color: var(--text-secondary);
@@ -300,10 +306,10 @@
 	}
 
 	.tab-btn.active {
-		background: #1a1a1a;
-		border-color: #1a1a1a;
-		color: white;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+		background: var(--bg-inverted);
+		border-color: var(--bg-inverted);
+		color: var(--text-on-inverted);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.tab-icon {
@@ -334,9 +340,9 @@
 		.tabs-nav {
 			flex-wrap: wrap;
 			overflow-x: visible;
-			background: #f8f9fa;
+			background: var(--bg-page);
 			padding: 8px;
-			border-radius: 12px;
+			border-radius: var(--radius-lg);
 		}
 
 		.tab-btn {
@@ -344,14 +350,14 @@
 			border: none;
 			background: transparent;
 			padding: 10px 16px;
-			border-radius: 8px;
+			border-radius: var(--radius-md);
 			font-size: 0.95rem;
 		}
 
 		.tab-btn.active {
 			background: var(--bg-surface);
 			color: var(--text-primary);
-			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+			box-shadow: var(--shadow-sm);
 		}
 	}
 </style>

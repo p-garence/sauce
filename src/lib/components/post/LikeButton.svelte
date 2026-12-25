@@ -154,7 +154,7 @@
 		font-weight: 500;
 		color: var(--text-muted);
 		cursor: pointer;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		transition:
 			background-color 0.2s,
 			color 0.2s;

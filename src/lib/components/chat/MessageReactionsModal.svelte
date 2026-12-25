@@ -211,33 +211,6 @@
 		scrollbar-width: thin;
 	}
 
-	.tab-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-		background: var(--bg-page);
-		border: 1px solid var(--border-default);
-		border-radius: 20px;
-		padding: 4px 10px;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--text-secondary);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		white-space: nowrap;
-	}
-
-	.tab-btn:hover {
-		background: var(--bg-subtle);
-		color: var(--text-primary);
-	}
-
-	.tab-btn.active {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #ffffff;
-	}
-
 	.tab-count {
 		font-size: var(--text-xs);
 		opacity: 0.85;
@@ -246,13 +219,6 @@
 	.reactions-body {
 		padding: var(--space-3) var(--space-4);
 		min-height: 140px;
-	}
-
-	.empty-state {
-		text-align: center;
-		padding: 30px 10px;
-		color: var(--text-muted);
-		font-size: 0.9rem;
 	}
 
 	.users-list {

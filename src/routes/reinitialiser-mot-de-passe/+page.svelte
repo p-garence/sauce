@@ -157,16 +157,20 @@
 	.submit-btn {
 		display: block;
 		padding: 14px;
-		background-color: var(--text-primary);
-		color: #ffffff;
+		background-color: var(--accent);
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 1rem;
 		font-weight: bold;
 		cursor: pointer;
 		margin-top: 8px;
 		text-decoration: none;
 		box-sizing: border-box;
+		transition: background-color var(--transition-fast);
+	}
+	.submit-btn:hover:not(:disabled) {
+		background-color: var(--accent-hover);
 	}
 	.submit-btn:disabled {
 		opacity: 0.7;

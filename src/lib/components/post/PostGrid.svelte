@@ -197,15 +197,15 @@
 		position: absolute;
 		top: 6px;
 		background: rgba(0, 0, 0, 0.65);
-		color: #ffffff;
-		border-radius: 6px;
+		color: var(--text-on-accent);
+		border-radius: var(--radius-sm);
 		padding: 3px 5px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		z-index: 2;
 		backdrop-filter: blur(4px);
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+		box-shadow: var(--shadow-sm);
 		line-height: 1;
 	}
 	.carousel-icon {
@@ -216,11 +216,6 @@
 	}
 	.media-icon.shifted {
 		right: 32px;
-	}
-	.empty-state {
-		padding: 40px 16px;
-		text-align: center;
-		color: #999;
 	}
 	.hidden-grid-item {
 		background: #111;
@@ -233,16 +228,16 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 8px;
-		color: #fff;
+		color: var(--text-on-accent);
 		font-weight: bold;
 		font-size: 0.9rem;
 	}
 	.btn-undo-grid {
 		background: rgba(255, 255, 255, 0.2);
 		border: none;
-		color: white;
+		color: var(--text-on-accent);
 		padding: 4px 12px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-size: 0.75rem;
 		cursor: pointer;
 		transition: background 0.2s;
@@ -258,7 +253,7 @@
 		border: none;
 		padding: 16px;
 		font-weight: 600;
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		cursor: pointer;
 		transition: color 0.2s;
 		margin-top: 8px;

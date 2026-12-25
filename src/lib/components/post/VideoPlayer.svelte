@@ -119,7 +119,7 @@
 		width: 100%;
 		padding: 20px;
 		background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-		color: white;
+		color: var(--text-on-accent);
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;

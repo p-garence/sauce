@@ -49,7 +49,7 @@
 		gap: 10px;
 		background: rgba(0, 0, 0, 0.12);
 		border: 1px solid rgba(255, 255, 255, 0.25);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 6px 10px;
 		margin-bottom: 8px;
 		cursor: pointer;
@@ -65,7 +65,7 @@
 	.story-reply-preview.sent {
 		background: rgba(255, 255, 255, 0.2);
 		border-color: rgba(255, 255, 255, 0.35);
-		color: #fff;
+		color: var(--text-on-accent);
 	}
 
 	.story-reply-preview.received {
@@ -83,7 +83,7 @@
 		position: relative;
 		width: 44px;
 		height: 60px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 		flex-shrink: 0;
 		background: #000;
@@ -104,7 +104,7 @@
 		align-items: center;
 		justify-content: center;
 		font-size: 0.75rem;
-		color: #fff;
+		color: var(--text-on-accent);
 		background: rgba(0, 0, 0, 0.35);
 	}
 

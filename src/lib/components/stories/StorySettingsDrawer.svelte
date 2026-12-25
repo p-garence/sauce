@@ -113,8 +113,8 @@
 		<div class="settings-drawer" role="dialog" aria-modal="true" tabindex="-1">
 			<header class="drawer-header">
 				<h3 class="drawer-title">
-					<Icon name="action.edit" size={16} color="#38bdf8" />
-					Paramètres de la story
+					<Icon name="action.edit" size={16} />
+					Modifier la story
 				</h3>
 				<button
 					type="button"
@@ -123,7 +123,7 @@
 					disabled={isSaving}
 					aria-label="Fermer"
 				>
-					<Icon name="action.close" size={18} color="white" />
+					<Icon name="action.close" size={18} color="currentColor" />
 				</button>
 			</header>
 
@@ -186,7 +186,7 @@
 					<div class="drawer-expiration-box">
 						<span class="drawer-expiration-label">État d'expiration :</span>
 						<strong class="drawer-expiration-value">
-							<Icon name="status.time" size={14} color="#38bdf8" />
+							<Icon name="status.time" size={14} color="var(--accent-text)" />
 							{getStoryExpirationText(currentStory.expiresAt)}
 						</strong>
 					</div>
@@ -284,7 +284,7 @@
 	.settings-drawer-backdrop {
 		position: absolute;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.7);
+		background: var(--bg-backdrop);
 		z-index: 60;
 		display: flex;
 		align-items: flex-end;
@@ -292,16 +292,16 @@
 	}
 
 	.settings-drawer {
-		background: #0f172a;
-		color: #fff;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		width: 100%;
 		border-radius: 20px 20px 0 0;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
 		animation: ui-drawer-slide-up 0.22s ease-out;
-		border-top: 1px solid rgba(255, 255, 255, 0.15);
-		box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5);
+		border-top: 1px solid var(--border-default);
+		box-shadow: var(--shadow-lg);
 	}
 
 	.drawer-header {
@@ -309,14 +309,14 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 14px 16px;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	.drawer-title {
 		margin: 0;
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #fff;
+		color: var(--text-primary);
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -325,11 +325,11 @@
 	.btn-close-drawer {
 		background: none;
 		border: none;
-		color: rgba(255, 255, 255, 0.7);
+		color: var(--text-muted);
 		font-size: 1.1rem;
 		cursor: pointer;
 		padding: 4px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.drawer-form {
@@ -350,7 +350,7 @@
 	.form-label {
 		font-size: 0.88rem;
 		font-weight: 600;
-		color: #e2e8f0;
+		color: var(--text-heading);
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -360,28 +360,28 @@
 		width: 100%;
 		padding: 10px 14px;
 		border-radius: 10px;
-		background: #1e293b;
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		color: #fff;
+		background: var(--bg-page);
+		border: 1px solid var(--border-default);
+		color: var(--text-primary);
 		font-size: 0.92rem;
 		outline: none;
 		cursor: pointer;
 	}
 
 	.drawer-select:focus {
-		border-color: #38bdf8;
+		border-color: var(--accent);
 	}
 
 	.drawer-select option,
 	.drawer-select optgroup {
-		background: #0f172a;
-		color: #fff;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 	}
 
 	.form-help {
 		margin: 0;
 		font-size: 0.78rem;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--text-muted);
 		line-height: 1.4;
 	}
 
@@ -390,14 +390,14 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 10px 14px;
-		background: rgba(255, 255, 255, 0.05);
+		background: var(--bg-subtle);
 		border-radius: 10px;
-		border: 1px solid rgba(255, 255, 255, 0.1);
+		border: 1px solid var(--border-default);
 	}
 
 	.drawer-expiration-label {
 		font-size: 0.82rem;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--text-secondary);
 		font-weight: 500;
 	}
 
@@ -407,7 +407,7 @@
 		gap: 6px;
 		font-size: 0.88rem;
 		font-weight: 600;
-		color: #38bdf8;
+		color: var(--accent-text);
 	}
 
 	.drawer-custom-hours {
@@ -417,58 +417,58 @@
 		gap: 12px;
 		margin-top: 4px;
 		padding: 8px 12px;
-		background: rgba(255, 255, 255, 0.05);
-		border-radius: 8px;
+		background: var(--bg-subtle);
+		border-radius: var(--radius-md);
 	}
 
 	.custom-hours-label {
 		font-size: 0.82rem;
 		font-weight: 500;
-		color: rgba(255, 255, 255, 0.8);
+		color: var(--text-secondary);
 	}
 
 	.drawer-custom-hours-input {
 		width: 70px;
 		padding: 6px 8px;
-		border-radius: 6px;
-		border: 1px solid rgba(255, 255, 255, 0.2);
-		background: #0f172a;
-		color: #fff;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		font-size: 0.88rem;
 		font-weight: 600;
 		outline: none;
 	}
 
 	.drawer-custom-hours-input:focus {
-		border-color: #38bdf8;
+		border-color: var(--accent);
 	}
 
 	.custom-hours-hint {
 		font-size: 0.8rem;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--text-muted);
 	}
 
 	.archive-toggle-card {
 		display: flex;
 		align-items: flex-start;
 		gap: 12px;
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
 		padding: 12px 14px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		cursor: pointer;
 		user-select: none;
 	}
 
 	.archive-toggle-card:hover {
-		background: rgba(255, 255, 255, 0.07);
+		background: var(--bg-hover);
 	}
 
 	.archive-checkbox {
 		width: 18px;
 		height: 18px;
 		margin-top: 2px;
-		accent-color: #0ea5e9;
+		accent-color: var(--accent);
 		cursor: pointer;
 		flex-shrink: 0;
 	}
@@ -482,12 +482,12 @@
 	.archive-toggle-title {
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #fff;
+		color: var(--text-primary);
 	}
 
 	.archive-toggle-desc {
 		font-size: 0.78rem;
-		color: rgba(255, 255, 255, 0.65);
+		color: var(--text-muted);
 		line-height: 1.35;
 	}
 
@@ -501,9 +501,9 @@
 	.btn-drawer-cancel {
 		padding: 9px 16px;
 		border-radius: 10px;
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		border: 1px solid var(--border-strong);
 		background: transparent;
-		color: #e2e8f0;
+		color: var(--text-secondary);
 		font-size: 0.88rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -511,7 +511,7 @@
 	}
 
 	.btn-drawer-cancel:hover:not(:disabled) {
-		background: rgba(255, 255, 255, 0.1);
+		background: var(--bg-subtle);
 	}
 
 	.btn-drawer-save {
@@ -519,7 +519,7 @@
 		border-radius: 10px;
 		border: none;
 		background: var(--accent);
-		color: #fff;
+		color: var(--text-on-accent);
 		font-size: 0.88rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -540,10 +540,10 @@
 
 	.drawer-error-box {
 		padding: 8px 12px;
-		border-radius: 8px;
-		background: rgba(239, 68, 68, 0.15);
-		border: 1px solid rgba(239, 68, 68, 0.3);
-		color: #fca5a5;
+		border-radius: var(--radius-md);
+		background: var(--danger-soft);
+		border: 1px solid var(--danger-border);
+		color: var(--danger-text);
 		font-size: 0.82rem;
 	}
 </style>

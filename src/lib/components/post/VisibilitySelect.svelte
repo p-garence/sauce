@@ -157,9 +157,9 @@
 	}
 	.visibility-select {
 		padding: 6px 10px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-default);
-		background-color: var(--bg-surface, #ffffff);
+		background-color: var(--bg-surface);
 		font-size: 0.85rem;
 		color: var(--text-secondary);
 		cursor: pointer;

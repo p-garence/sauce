@@ -12,7 +12,6 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsRow from '#lib/components/settings/ui/SettingsRow.svelte';
 	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
-	import SettingsToggle from './ui/SettingsToggle.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
 
@@ -126,17 +125,6 @@
 		}, 300);
 	}
 
-	// Comportement
-	let serverDoubleTap = $derived(user.doubleTap ?? false);
-	let optDoubleTap = $state<boolean | null>(null);
-	let doubleTap = $derived(optDoubleTap !== null ? optDoubleTap : serverDoubleTap);
-
-	let formRef = $state<HTMLFormElement | undefined>();
-
-	function handleChange() {
-		formRef?.requestSubmit();
-	}
-
 	const vitrineCalendrierUrl = PUBLIC_VITRINE_URL
 		? `${PUBLIC_VITRINE_URL.replace(/\/+$/, '')}/feuille-de-route`
 		: '';
@@ -147,17 +135,6 @@
 		await goto(resolve('login'));
 	}
 </script>
-
-<SettingsCard title="Comportement de l'app" description="Comportements spécifiques">
-	<SettingsToggle
-		title="Activer la double touche pour aimer"
-		checked={doubleTap}
-		onchange={(e: Event) => {
-			optDoubleTap = (e.target as HTMLInputElement).checked;
-			handleChange();
-		}}
-	/>
-</SettingsCard>
 
 <SettingsCard title="Compte" description="Modifier son pseudo ou adresse de connexion">
 	{#if form?.usernameSuccess}
@@ -375,20 +352,6 @@
 	</SettingsCard>
 {/if}
 
-<form
-	bind:this={formRef}
-	method="POST"
-	action="?/updateBehaviorToggles"
-	{@attach enhance(({ formData }) => {
-		formData.set('doubleTap', String(doubleTap));
-
-		return async ({ update }) => {
-			await update({ reset: false });
-			optDoubleTap = null;
-		};
-	})}
-></form>
-
 {#if user?.role === 'admin'}
 	<SettingsCard
 		title="Administration"
@@ -414,7 +377,7 @@
 		justify-content: center;
 		width: 34px;
 		height: 34px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
 		color: var(--text-secondary);
@@ -448,25 +411,25 @@
 		font-size: 0.75rem;
 		font-weight: 500;
 		padding: 2px 8px;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 	}
 	.status-badge.checking {
 		background: var(--bg-hover);
 		color: var(--text-muted);
 	}
 	.status-badge.available {
-		background: #dcfce7;
-		color: #15803d;
+		background: var(--success-soft);
+		color: var(--success-text);
 	}
 	.status-badge.unavailable {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
 	}
 	.text-input {
 		width: 100%;
 		padding: 9px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.95rem;
 		background: var(--bg-surface);
 		box-sizing: border-box;
@@ -476,11 +439,11 @@
 	}
 	.text-input:focus {
 		outline: none;
-		border-color: #0f172a;
-		box-shadow: 0 0 0 1px #0f172a;
+		border-color: var(--bg-inverted);
+		box-shadow: var(--shadow-focus);
 	}
 	.text-input.input-error {
-		border-color: #ef4444;
+		border-color: var(--danger);
 	}
 	.text-input.input-success {
 		border-color: #22c55e;
@@ -502,7 +465,7 @@
 		border: 1px solid var(--border-strong);
 		color: var(--text-secondary);
 		padding: 7px 14px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -513,11 +476,11 @@
 		color: var(--text-primary);
 	}
 	.save-btn {
-		background: #0f172a;
-		border: 1px solid #0f172a;
-		color: white;
+		background: var(--bg-inverted);
+		border: 1px solid var(--bg-inverted);
+		color: var(--text-on-inverted);
 		padding: 7px 16px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -529,7 +492,7 @@
 	}
 	.feedback-banner {
 		padding: 10px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.875rem;
 		line-height: 1.4;
 		margin-bottom: 12px;

@@ -280,7 +280,7 @@
 		padding: 16px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
@@ -304,7 +304,7 @@
 		align-items: center;
 		gap: 5px;
 		padding: 3px 9px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		font-size: 0.75rem;
 		font-weight: 700;
 	}
@@ -349,7 +349,7 @@
 		gap: 8px;
 		padding: 10px;
 		background: var(--bg-surface);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-default);
 	}
 
@@ -376,7 +376,7 @@
 
 	.btn-asset-like {
 		padding: 7px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -394,7 +394,7 @@
 	.btn-asset-activate,
 	.btn-asset-deactivate {
 		padding: 7px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -414,7 +414,7 @@
 
 	.btn-asset-activate {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 
 	.btn-asset-deactivate {

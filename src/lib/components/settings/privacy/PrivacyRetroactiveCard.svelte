@@ -237,7 +237,7 @@
 	.bulk-select {
 		width: 100%;
 		padding: 10px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		font-size: 0.95rem;
@@ -271,7 +271,7 @@
 		padding: 10px 14px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		user-select: none;
 	}
@@ -302,9 +302,9 @@
 		gap: 12px;
 		background: var(--warning-soft);
 		border: 1px solid #fef3c7;
-		border-left: 4px solid #f59e0b;
+		border-left: 4px solid var(--warning);
 		padding: 12px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 	.warning-icon-wrap {
 		color: #f59e0b;
@@ -315,7 +315,7 @@
 	.warning-body strong {
 		display: block;
 		font-size: 0.95rem;
-		color: #92400e;
+		color: var(--warning-text);
 		margin-bottom: 2px;
 	}
 	.warning-body p {
@@ -327,7 +327,7 @@
 	.confirm-detail {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 12px;
 		display: flex;
 		flex-direction: column;
@@ -360,7 +360,7 @@
 	}
 	.btn-modal-back {
 		padding: 8px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		color: var(--text-secondary);
@@ -373,16 +373,16 @@
 	}
 	.btn-modal-execute {
 		padding: 8px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: none;
 		background: var(--danger-hover);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		font-weight: 600;
 		font-size: 0.9rem;
 		cursor: pointer;
 	}
 	.btn-modal-execute:hover:not(:disabled) {
-		background: #b91c1c;
+		background: var(--danger-hover);
 	}
 	.btn-modal-execute:disabled,
 	.btn-modal-back:disabled {

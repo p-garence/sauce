@@ -281,7 +281,7 @@
 		width: 100%;
 		padding: 10px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		outline: none;
 		background: var(--bg-surface);
@@ -323,9 +323,9 @@
 	.btn-add-emoji {
 		padding: 8px 14px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -402,9 +402,9 @@
 	.btn-save-collection {
 		padding: 10px 18px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		font-weight: 700;
 		cursor: pointer;
@@ -424,7 +424,7 @@
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		font-weight: 600;
 		cursor: pointer;
@@ -432,9 +432,9 @@
 
 	.alert-error {
 		padding: 8px 12px;
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-text);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.82rem;
 		font-weight: 600;
 		margin-bottom: 12px;
@@ -442,9 +442,9 @@
 
 	.alert-success {
 		padding: 8px 12px;
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.82rem;
 		font-weight: 600;
 		margin-bottom: 12px;

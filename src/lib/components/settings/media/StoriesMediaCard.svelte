@@ -273,7 +273,7 @@
 		padding: 10px 12px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		transition: background-color 0.15s ease;
 	}
 
@@ -285,7 +285,7 @@
 		width: 48px;
 		height: 64px;
 		flex-shrink: 0;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		overflow: hidden;
 		background: #000;
 		position: relative;
@@ -304,7 +304,7 @@
 		bottom: 3px;
 		right: 3px;
 		background: rgba(0, 0, 0, 0.7);
-		color: #fff;
+		color: var(--text-on-accent);
 		font-size: 0.6rem;
 		padding: 1px 4px;
 		border-radius: 3px;
@@ -344,22 +344,22 @@
 
 	.meta-size {
 		font-weight: 600;
-		color: #2563eb;
-		background: #eff6ff;
+		color: var(--accent-text);
+		background: var(--info-soft);
 		padding: 2px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.status-chip {
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 2px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.status-chip.active-chip {
 		background: var(--success-soft);
-		color: #059669;
+		color: var(--success-text);
 		border: 1px solid var(--success-border);
 	}
 
@@ -382,7 +382,7 @@
 		font-size: 0.75rem;
 		font-weight: 500;
 		padding: 2px 8px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 		border: 1px solid var(--border-default);

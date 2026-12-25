@@ -220,42 +220,22 @@
 	.btn-secondary,
 	.btn-danger-outline {
 		padding: 7px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.82rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
 
-	.btn-primary {
-		background: #1a1a1a;
-		color: #ffffff;
-		border: 1px solid #1a1a1a;
-	}
-
 	.btn-danger-outline {
 		background: var(--bg-surface);
 		color: var(--danger-hover);
-		border: 1px solid #fca5a5;
-	}
-
-	.btn-secondary {
-		background: var(--bg-surface);
-		color: var(--text-secondary);
-		border: 1px solid var(--border-strong);
+		border: 1px solid var(--danger-border);
 	}
 
 	.drafts-body {
 		padding: 12px 16px 16px;
 		overflow-y: auto;
 		flex: 1;
-	}
-
-	.empty-state {
-		text-align: center;
-		color: var(--text-muted);
-		font-size: 0.9rem;
-		padding: 28px 12px;
-		margin: 0;
 	}
 
 	.drafts-list {
@@ -278,14 +258,14 @@
 	}
 
 	.draft-item.is-active {
-		border-color: #1a1a1a;
+		border-color: var(--bg-inverted);
 		background: var(--bg-page);
 	}
 
 	.draft-thumb {
 		width: 48px;
 		height: 48px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 		flex-shrink: 0;
 		background: var(--bg-subtle);
@@ -349,15 +329,15 @@
 	}
 
 	.btn-small.primary {
-		background: #1a1a1a;
-		color: #ffffff;
-		border-color: #1a1a1a;
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
+		border-color: var(--bg-inverted);
 	}
 
 	.btn-small.danger {
 		background: var(--danger-hover);
-		color: #ffffff;
-		border-color: #dc2626;
+		color: var(--text-on-accent);
+		border-color: var(--danger);
 	}
 
 	.btn-icon-delete {
@@ -375,7 +355,7 @@
 
 	.btn-icon-delete:hover {
 		color: var(--danger-hover);
-		border-color: #fca5a5;
+		border-color: var(--danger-border);
 		background: var(--danger-soft);
 	}
 </style>

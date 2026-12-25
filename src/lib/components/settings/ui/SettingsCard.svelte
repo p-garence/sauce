@@ -31,7 +31,7 @@
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
 		padding: 16px; /* Padding optimisé mobile */
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		margin-bottom: 24px;
 	}
 	@media (min-width: 640px) {

@@ -79,7 +79,7 @@
 	input:focus {
 		border-color: var(--accent);
 		background: var(--bg-surface);
-		box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+		box-shadow: var(--shadow-focus);
 	}
 
 	.clear-btn {

@@ -162,12 +162,12 @@
 		align-items: center;
 		justify-content: center;
 		font-weight: bold;
-		color: #fff;
-		background-color: #3b82f6;
+		color: var(--text-on-accent);
+		background-color: var(--accent);
 		overflow: hidden;
 	}
 	.avatar-server {
-		background-color: #0f172a;
+		background-color: var(--bg-inverted);
 		color: #38bdf8;
 		border: 1px solid #1e293b;
 	}
@@ -192,7 +192,7 @@
 	}
 	.author-info :global(.date) {
 		font-size: 0.8rem;
-		color: var(--text-muted, #888);
+		color: var(--text-muted);
 	}
 	.date-container {
 		display: inline-flex;
@@ -210,10 +210,10 @@
 		font-size: 0.72rem;
 		font-weight: 600;
 		padding: 1px 7px;
-		border-radius: 999px;
-		background: #eff6ff;
-		color: #1d4ed8;
-		border: 1px solid #bfdbfe;
+		border-radius: var(--radius-full);
+		background: var(--info-soft);
+		color: var(--accent-text);
+		border: 1px solid var(--info-border);
 	}
 	.header-actions {
 		display: flex;

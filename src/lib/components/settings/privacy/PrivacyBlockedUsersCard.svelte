@@ -148,7 +148,7 @@
 	}
 	.btn-unblock {
 		padding: 6px 14px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-surface);
 		color: var(--text-primary);
@@ -160,7 +160,7 @@
 	}
 	.btn-unblock:hover:not(:disabled) {
 		background: var(--bg-subtle);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 	}
 	.btn-unblock:disabled {
 		opacity: 0.5;

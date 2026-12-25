@@ -181,23 +181,23 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 7px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.84rem;
 		animation: feedback-pop 0.2s ease-out;
 	}
 
 	.reply-feedback.success {
 		background: rgba(16, 185, 129, 0.85);
-		color: #fff;
+		color: var(--text-on-accent);
 	}
 
 	.reply-feedback.error {
 		background: rgba(239, 68, 68, 0.85);
-		color: #fff;
+		color: var(--text-on-accent);
 	}
 
 	.feedback-chat-link {
-		color: #fff;
+		color: var(--text-on-accent);
 		font-weight: 700;
 		text-decoration: underline;
 		margin-left: 8px;
@@ -218,7 +218,7 @@
 		background: rgba(255, 255, 255, 0.15);
 		backdrop-filter: blur(6px);
 		border: 1px solid rgba(255, 255, 255, 0.2);
-		color: #fff;
+		color: var(--text-on-accent);
 		padding: 5px 14px;
 		border-radius: 20px;
 		font-size: 0.85rem;
@@ -226,9 +226,9 @@
 	}
 
 	.stat-pill.clickable {
-		background: rgba(0, 0, 0, 0.55);
+		background: var(--bg-backdrop);
 		border: 1px solid rgba(255, 255, 255, 0.25);
-		color: #fff;
+		color: var(--text-on-accent);
 		cursor: pointer;
 		padding: 6px 14px;
 		border-radius: 20px;
@@ -266,7 +266,7 @@
 		background: rgba(255, 255, 255, 0.18);
 		border: 1px solid rgba(255, 255, 255, 0.3);
 		border-radius: 24px;
-		color: #fff;
+		color: var(--text-on-accent);
 		font-size: 0.88rem;
 		outline: none;
 		backdrop-filter: blur(8px);
@@ -313,7 +313,7 @@
 	:global(.story-emoji-btn .btn-emoji-trigger:hover),
 	:global(.story-emoji-btn .btn-emoji-trigger.compact:hover),
 	:global(.story-emoji-btn .btn-emoji-trigger.compact:hover:not(:disabled)) {
-		color: #ffffff !important;
+		color: var(--text-on-accent) !important;
 		background: rgba(255, 255, 255, 0.25) !important;
 		border-radius: 50% !important;
 	}
@@ -327,7 +327,7 @@
 
 	.btn-send {
 		background: var(--accent);
-		color: #fff;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 5px 12px;
 		border-radius: 20px;
@@ -353,7 +353,7 @@
 	.btn-message {
 		background: rgba(255, 255, 255, 0.18);
 		border: 1px solid rgba(255, 255, 255, 0.3);
-		color: #fff;
+		color: var(--text-on-accent);
 		height: 38px;
 		width: 38px;
 		min-width: 38px;

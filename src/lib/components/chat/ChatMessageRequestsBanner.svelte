@@ -201,7 +201,7 @@
 
 	.intro-banner {
 		padding: 12px 16px;
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		color: var(--accent-text);
 		font-size: 0.85rem;
 		border-top: 1px solid var(--accent-border);
@@ -217,7 +217,7 @@
 		gap: 8px;
 		padding: 12px 16px;
 		background: var(--bg-surface);
-		border-top: 1px solid #f0f0f0;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.message-form input {
@@ -235,7 +235,7 @@
 
 	.message-form button {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 0 20px;
 		border-radius: 20px;
@@ -277,7 +277,7 @@
 
 	.btn-accept-large {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
 		padding: 8px 24px;
 		border-radius: 20px;
@@ -294,7 +294,7 @@
 	.btn-reject-large {
 		background: var(--bg-surface);
 		color: var(--danger-hover);
-		border: 1px solid #fca5a5;
+		border: 1px solid var(--danger-border);
 		padding: 8px 24px;
 		border-radius: 20px;
 		font-weight: 600;

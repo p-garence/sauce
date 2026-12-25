@@ -255,7 +255,7 @@
 	.card-section {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		padding: 20px;
 		display: flex;
 		flex-direction: column;
@@ -279,7 +279,7 @@
 	.status-banner {
 		margin: 0;
 		padding: 10px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 	}
 
@@ -299,20 +299,11 @@
 		width: 100%;
 		box-sizing: border-box;
 		padding: 9px 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-input, var(--bg-base));
 		color: var(--text-primary);
 		font-size: 0.9rem;
-	}
-
-	.empty-state {
-		padding: 24px;
-		text-align: center;
-		color: var(--text-muted);
-		font-size: 0.9rem;
-		border: 1px dashed var(--border-default);
-		border-radius: 10px;
 	}
 
 	.empty-state p {
@@ -369,12 +360,12 @@
 		font-size: 0.72rem;
 		font-weight: 600;
 		padding: 2px 8px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 	}
 
 	.badge-default {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 
 	.badge-published {
@@ -425,13 +416,13 @@
 
 	.btn-action {
 		padding: 6px 11px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		font-weight: 600;
 		cursor: pointer;
 		border: 1px solid var(--accent);
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 
 	.btn-action.btn-active,

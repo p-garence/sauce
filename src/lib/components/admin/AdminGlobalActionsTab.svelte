@@ -168,11 +168,11 @@
 	.btn {
 		padding: 8px 14px;
 		border: none;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		cursor: pointer;
-		color: white;
+		color: var(--text-on-accent);
 		display: inline-flex;
 		align-items: center;
 		transition: opacity 0.15s ease;
@@ -183,7 +183,7 @@
 	}
 
 	.btn-green {
-		background: #16a34a;
+		background: var(--success);
 	}
 
 	.btn-purple {
@@ -191,6 +191,6 @@
 	}
 
 	.btn-blue {
-		background: #2563eb;
+		background: var(--accent);
 	}
 </style>

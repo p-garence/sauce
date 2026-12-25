@@ -170,7 +170,7 @@
 
 	.btn-open-attach-modal:hover {
 		background: var(--bg-subtle);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 		color: var(--text-primary);
 	}
 
@@ -183,7 +183,7 @@
 
 	.attached-card {
 		padding: 14px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--border-default);
 		background: var(--bg-surface);
 		display: flex;
@@ -217,7 +217,7 @@
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 		padding: 3px 8px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.attached-card.icon-theme .attached-badge {
@@ -226,7 +226,7 @@
 	}
 
 	.attached-card.emoji-theme .attached-badge {
-		background: #fef3c7;
+		background: var(--warning-soft);
 		color: var(--warning-text);
 	}
 
@@ -240,14 +240,14 @@
 		font-size: 0.78rem;
 		font-weight: 600;
 		padding: 3px 8px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all 0.15s ease;
 	}
 
 	.btn-detach:hover {
-		background: #fee2e2;
-		border-color: #fca5a5;
+		background: var(--danger-soft);
+		border-color: var(--danger-border);
 	}
 
 	.attached-body {

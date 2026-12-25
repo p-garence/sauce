@@ -225,7 +225,7 @@
 
 	.voice-player:not(.is-sent) .btn-play-pause {
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 
 	.btn-play-pause:hover {

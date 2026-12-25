@@ -50,7 +50,7 @@
 			onclick={onValidate}
 			title="Valider le texte sur l'image"
 		>
-			<span class="validate-icon"><Icon name="action.check" size={16} color="white" /></span>
+			<span class="validate-icon"><Icon name="action.check" size={16} color="currentColor" /></span>
 			<span class="validate-label">Valider</span>
 		</button>
 	</div>
@@ -115,52 +115,10 @@
 </div>
 
 <style>
-	input[type='range'] {
-		flex: 1;
-		min-width: 0;
-		-webkit-appearance: none;
-		appearance: none;
-		background: transparent;
-	}
-	input[type='range']:focus {
-		outline: none;
-	}
-	input[type='range']::-webkit-slider-runnable-track {
-		height: 2px;
-		background: #555;
-		border: none;
-		border-radius: 2px;
-	}
-	input[type='range']::-webkit-slider-thumb {
-		-webkit-appearance: none;
-		appearance: none;
-		width: 18px;
-		height: 18px;
-		background: var(--bg-surface);
-		border-radius: 50%;
-		margin-top: -8px;
-		cursor: pointer;
-		border: none;
-	}
-	input[type='range']::-moz-range-track {
-		height: 2px;
-		background: #555;
-		border: none;
-		border-radius: 2px;
-	}
-	input[type='range']::-moz-range-thumb {
-		width: 18px;
-		height: 18px;
-		background: var(--bg-surface);
-		border-radius: 50%;
-		border: none;
-		cursor: pointer;
-	}
-
 	.controls {
 		flex-shrink: 0;
-		background: #000;
-		border-top: 1px solid #222;
+		background: var(--bg-surface);
+		border-top: 1px solid var(--border-default);
 	}
 
 	.text-toolbar {
@@ -168,11 +126,11 @@
 		flex-direction: column;
 		padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
 		gap: 10px;
-		background: #111;
+		background: var(--bg-surface);
 		position: relative;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.text-toolbar {
 			padding: 10px 14px;
 		}
@@ -205,9 +163,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		background: #1c1c1c;
-		border: 1px solid #333;
-		color: #fff;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		color: var(--text-primary);
 		padding: 8px 12px;
 		border-radius: 18px;
 		font-size: 0.88rem;
@@ -218,8 +176,8 @@
 		white-space: nowrap;
 	}
 	.btn-tool:hover {
-		background: #282828;
-		border-color: #555;
+		background: var(--bg-hover);
+		border-color: var(--border-strong);
 	}
 
 	.tool-icon {
@@ -229,10 +187,10 @@
 	.btn-icon {
 		width: 40px;
 		height: 40px;
-		border-radius: 8px;
-		background: #222;
-		border: 1px solid #383838;
-		color: #fff;
+		border-radius: var(--radius-md);
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-default);
+		color: var(--text-primary);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -242,28 +200,28 @@
 		transition: all 0.2s;
 	}
 	.btn-icon:hover {
-		background: #2c2c2c;
-		border-color: #555;
+		background: var(--bg-hover);
+		border-color: var(--border-strong);
 	}
 	.btn-icon.active {
-		background: #2c2c2c;
-		border-color: #0095f6;
+		background: var(--bg-hover);
+		border-color: var(--accent);
 	}
 	.btn-icon.danger {
 		color: var(--danger);
 	}
 	.btn-icon.danger:hover {
 		background: rgba(239, 68, 68, 0.15);
-		border-color: #ef4444;
+		border-color: var(--danger);
 	}
 
 	.btn-validate {
 		height: 40px;
 		padding: 0 14px;
-		border-radius: 8px;
-		background: #0095f6;
+		border-radius: var(--radius-md);
+		background: var(--accent);
 		border: none;
-		color: #fff;
+		color: var(--text-on-accent);
 		font-weight: 600;
 		font-size: 0.95rem;
 		display: flex;
@@ -274,7 +232,7 @@
 		transition: background 0.2s;
 	}
 	.btn-validate:hover {
-		background: #1877f2;
+		background: var(--accent);
 	}
 
 	.slider-box {
@@ -283,15 +241,15 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		background: #1c1c1c;
+		background: var(--bg-subtle);
 		padding: 6px 10px;
-		border-radius: 8px;
-		border: 1px solid #2a2a2a;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border-default);
 	}
 
 	.slider-tag {
 		font-size: 0.8rem;
-		color: #aaa;
+		color: var(--text-muted);
 		font-weight: 500;
 		user-select: none;
 		flex-shrink: 0;
@@ -299,19 +257,19 @@
 	}
 
 	.btn-zero-reset {
-		background: #2a2a2a;
-		border: 1px solid #444;
-		color: #ccc;
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-strong);
+		color: var(--text-secondary);
 		font-size: 0.72rem;
 		padding: 2px 5px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 		white-space: nowrap;
 		flex-shrink: 0;
 	}
 	.btn-zero-reset:hover {
-		color: #fff;
-		border-color: #666;
+		color: var(--text-primary);
+		border-color: var(--border-strong);
 	}
 	.square-icon-box {
 		display: inline-block;
@@ -322,7 +280,7 @@
 	}
 
 	.slider-val {
-		color: #bbb;
+		color: var(--text-muted);
 		font-size: 0.72rem;
 		min-width: 38px;
 		text-align: right;

@@ -319,7 +319,7 @@
 		gap: 8px;
 		padding: 14px 16px;
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		background: var(--bg-page);
 		cursor: pointer;
 		transition:
@@ -328,9 +328,9 @@
 	}
 
 	.consent-card.selected {
-		border-color: var(--accent, #0ea5e9);
+		border-color: var(--accent);
 		background: var(--bg-surface);
-		box-shadow: 0 2px 10px rgba(14, 165, 233, 0.08);
+		box-shadow: var(--shadow-md);
 	}
 
 	.consent-top {
@@ -357,7 +357,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 3px 9px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 	}
@@ -425,7 +425,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 2px 8px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--bg-subtle);
 		color: var(--text-muted);
 	}
@@ -434,8 +434,8 @@
 		font-size: 0.75rem;
 		font-weight: 700;
 		padding: 2px 8px;
-		border-radius: 999px;
-		background: #dcfce7;
+		border-radius: var(--radius-full);
+		background: var(--success-soft);
 		color: var(--success-text);
 	}
 
@@ -480,7 +480,7 @@
 	.feed-name-field input {
 		padding: 9px 12px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.92rem;
 		background: var(--bg-page);
 		color: var(--text-primary);

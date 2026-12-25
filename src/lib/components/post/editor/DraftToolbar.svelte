@@ -53,8 +53,8 @@
 <style>
 	.draft-toolbar {
 		padding: var(--space-3, 12px) var(--space-4, 16px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
-		background: var(--bg-surface, #ffffff);
+		border-bottom: 1px solid var(--border-color);
+		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
@@ -69,13 +69,13 @@
 	.btn-draft-save {
 		flex: 1;
 		padding: var(--space-3, 12px);
-		background: var(--bg-default, #f0f0f0);
+		background: var(--bg-default);
 		border: none;
 		border-radius: var(--space-2, 8px);
 		font-family: inherit;
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
@@ -89,7 +89,7 @@
 
 	.btn-draft-open:hover,
 	.btn-draft-save:hover:not(:disabled) {
-		background: var(--bg-hover, #e5e5e5);
+		background: var(--bg-hover);
 	}
 
 	.btn-draft-save:disabled {
@@ -118,9 +118,9 @@
 		min-width: 18px;
 		height: 18px;
 		padding: 0 5px;
-		border-radius: 999px;
-		background: var(--primary, #0ea5e9);
-		color: #ffffff;
+		border-radius: var(--radius-full);
+		background: var(--primary);
+		color: var(--text-on-accent);
 		font-size: 0.72rem;
 		font-weight: 700;
 		line-height: 1;
@@ -134,9 +134,9 @@
 	.active-draft-badge {
 		font-size: 0.78rem;
 		font-weight: 600;
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		background: rgba(14, 165, 233, 0.1);
 		padding: 4px 10px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 	}
 </style>

@@ -194,16 +194,16 @@
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		padding: 3px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		align-self: flex-start;
 	}
 	.role-badge.admin {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-text);
 	}
 	.role-badge.moderator {
-		background: #fef3c7;
-		color: #92400e;
+		background: var(--warning-soft);
+		color: var(--warning-text);
 	}
 	.role-badge.user {
 		background: var(--bg-subtle);
@@ -255,7 +255,7 @@
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.table-container {
@@ -303,7 +303,7 @@
 	}
 
 	.check-allowed {
-		color: #16a34a;
+		color: var(--success-text);
 		font-weight: bold;
 		font-size: 1.1rem;
 	}

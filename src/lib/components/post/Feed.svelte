@@ -28,7 +28,7 @@
 		padding-top: 8px;
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.feed-container {
 			padding: 0 0 20px 0;
 		}

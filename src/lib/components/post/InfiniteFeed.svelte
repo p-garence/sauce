@@ -62,7 +62,7 @@
 
 {#if onRefresh && showFabUp}
 	<button class="fab-up" onclick={onRefresh} aria-label="Remonter et rafraîchir">
-		<Icon name="action.up" size={22} color="white" />
+		<Icon name="action.up" size={22} color="currentColor" />
 	</button>
 {/if}
 
@@ -72,8 +72,8 @@
 		padding: 8px 12px;
 		display: flex;
 		justify-content: center;
-		background: #fdfdfd;
-		border-bottom: 1px solid #f1f1f1;
+		background: var(--bg-page);
+		border-bottom: 1px solid var(--border-subtle);
 	}
 	.refresh-btn {
 		background: var(--bg-subtle);
@@ -110,11 +110,11 @@
 		font-size: 0.95rem;
 		cursor: pointer;
 		transition: all 0.2s;
-		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+		box-shadow: var(--shadow-sm);
 	}
 	.load-more-btn:hover:not(:disabled) {
 		background: var(--bg-page);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 	}
 	.load-more-btn:disabled {
 		opacity: 0.6;
@@ -136,13 +136,13 @@
 		right: 20px;
 		width: 48px;
 		height: 48px;
-		background-color: #1a1a1a;
-		color: white;
+		background-color: var(--bg-inverted);
+		color: var(--text-on-inverted);
 		border: none;
 		border-radius: 50%;
 		font-size: 1.2rem;
 		cursor: pointer;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+		box-shadow: var(--shadow-md);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -152,7 +152,7 @@
 	.fab-up:active {
 		transform: scale(0.9);
 	}
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.fab-up {
 			right: calc(50% - 280px);
 		}

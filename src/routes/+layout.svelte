@@ -2,6 +2,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import '../app.css';
+	import '#lib/client/stores/theme.svelte.ts';
 	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
 	import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
 

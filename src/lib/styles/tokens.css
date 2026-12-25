@@ -1,57 +1,80 @@
 /**
- * Design Tokens globaux de Sauce et Ail.
- * Palette sémantique basée sur Slate + Sky, espacements, rayons, ombres et z-index.
- * Les anciens alias (--bg-default, --border-color, --text-default, --primary) sont conservés pour compatibilité.
+ * Design Tokens globaux de Sauce et Ail — source unique de la palette.
+ * Palette sémantique unifiée (Slate + Sky accessible WCAG AA >= 4.5:1),
+ * espacements, rayons, ombres et z-index.
+ *
+ * Basculer `data-theme="dark"` sur `<html>` activera automatiquement
+ * le thème bleu-ardoise sombre sur toute l'application.
  */
 
 :root {
+	color-scheme: light;
+
 	/* --- Surfaces --- */
 	--bg-page: #f8fafc;
 	--bg-surface: #ffffff;
+	--bg-surface-glass: rgba(255, 255, 255, 0.92);
 	--bg-subtle: #f1f5f9;
 	--bg-hover: #e2e8f0;
+	--bg-inverted: #0f172a;
+	--bg-backdrop: rgba(15, 23, 42, 0.55);
+	--bg-media-canvas: #0f172a;
 
-	/* --- Textes --- */
+	/* --- Textes (tous >= 4.5:1 sur --bg-surface et --bg-page) --- */
 	--text-primary: #0f172a;
 	--text-heading: #1e293b;
 	--text-secondary: #475569;
-	--text-muted: #64748b;
-	--text-faint: #94a3b8;
+	--text-muted: #5b697d;
+	--text-faint: #64748b;
+	--text-on-accent: #ffffff;
+	--text-on-inverted: #f8fafc;
 
 	/* --- Bordures --- */
 	--border-subtle: #f1f5f9;
 	--border-default: #e2e8f0;
 	--border-strong: #cbd5e1;
 
-	/* --- Accents & états sémantiques --- */
-	--accent: #0ea5e9;
-	--accent-hover: #0284c7;
+	/* --- Accent principal (bleu unifié, ratio >= 5.0:1 sur blanc) --- */
+	--accent: #0273b5;
+	--accent-hover: #035c91;
 	--accent-soft: #e0f2fe;
 	--accent-border: #bae6fd;
 	--accent-text: #0369a1;
 
-	--danger: #ef4444;
-	--danger-hover: #dc2626;
-	--danger-soft: #fef2f2;
-	--danger-border: #fecaca;
+	/* --- États sémantiques --- */
+	--danger: #dc2626;
+	--danger-hover: #b91c1c;
+	--danger-soft: #fee2e2;
+	--danger-border: #fca5a5;
 	--danger-text: #b91c1c;
 
-	--success: #10b981;
-	--success-hover: #059669;
-	--success-soft: #ecfdf5;
-	--success-border: #a7f3d0;
-	--success-text: #047857;
+	--success: #15803d;
+	--success-hover: #166534;
+	--success-soft: #dcfce7;
+	--success-border: #86efac;
+	--success-text: #15803d;
 
-	--warning: #f59e0b;
-	--warning-soft: #fffbeb;
+	--warning: #d97706;
+	--warning-hover: #b45309;
+	--warning-soft: #fef3c7;
 	--warning-border: #fde68a;
-	--warning-text: #b45309;
+	--warning-text: #92400e;
 
-	/* --- Alias historiques (rétrocompatibilité) --- */
+	--info-soft: #eff6ff;
+	--info-border: #bfdbfe;
+	--info-text: #1d4ed8;
+
+	--purple: #7e22ce;
+	--purple-soft: #f3e8ff;
+	--purple-border: #d8b4fe;
+	--purple-text: #6b21a8;
+
+	/* --- Alias historiques (pointent tous vers les tokens unifiés) --- */
 	--bg-default: var(--bg-page);
-	--border-color: var(--border-subtle);
+	--border-color: var(--border-default);
 	--text-default: var(--text-primary);
-	--primary: #007bff;
+	--primary: var(--accent);
+	--primary-hover: var(--accent-hover);
 
 	/* --- Espacements (base 4px) --- */
 	--space-1: 4px;
@@ -75,6 +98,7 @@
 	--shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
 	--shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
 	--shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+	--shadow-focus: 0 0 0 3px var(--accent-soft);
 
 	/* --- Typographie --- */
 	--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -97,4 +121,69 @@
 	--z-dropdown: 200;
 	--z-modal: 1000;
 	--z-toast: 1100;
+}
+
+/* --- Thème sombre bleu-ardoise (prêt pour activation future via data-theme="dark") --- */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--bg-page: #0b1220;
+	--bg-surface: #0f172a;
+	--bg-surface-glass: rgba(15, 23, 42, 0.92);
+	--bg-subtle: #1e293b;
+	--bg-hover: #334155;
+	--bg-inverted: #f8fafc;
+	--bg-backdrop: rgba(2, 6, 23, 0.75);
+	--bg-media-canvas: #020617;
+
+	--text-primary: #f8fafc;
+	--text-heading: #f1f5f9;
+	--text-secondary: #cbd5e1;
+	--text-muted: #94a3b8;
+	--text-faint: #94a3b8;
+	--text-on-accent: #ffffff;
+	--text-on-inverted: #0f172a;
+
+	--border-subtle: #1e293b;
+	--border-default: #334155;
+	--border-strong: #475569;
+
+	--accent: #38bdf8;
+	--accent-hover: #0ea5e9;
+	--accent-soft: rgba(56, 189, 248, 0.15);
+	--accent-border: rgba(56, 189, 248, 0.35);
+	--accent-text: #7dd3fc;
+
+	--danger: #f87171;
+	--danger-hover: #ef4444;
+	--danger-soft: rgba(239, 68, 68, 0.15);
+	--danger-border: rgba(248, 113, 113, 0.35);
+	--danger-text: #fca5a5;
+
+	--success: #34d399;
+	--success-hover: #10b981;
+	--success-soft: rgba(16, 185, 129, 0.15);
+	--success-border: rgba(52, 211, 153, 0.35);
+	--success-text: #6ee7b7;
+
+	--warning: #fbbf24;
+	--warning-hover: #f59e0b;
+	--warning-soft: rgba(245, 158, 11, 0.15);
+	--warning-border: rgba(251, 191, 36, 0.35);
+	--warning-text: #fde68a;
+
+	--info-soft: rgba(59, 130, 246, 0.15);
+	--info-border: rgba(96, 165, 250, 0.35);
+	--info-text: #93c5fd;
+
+	--purple: #a855f7;
+	--purple-soft: rgba(168, 85, 247, 0.16);
+	--purple-border: rgba(192, 132, 252, 0.35);
+	--purple-text: #d8b4fe;
+
+	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+	--shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+	--shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+	--shadow-focus: 0 0 0 3px var(--accent-soft);
 }

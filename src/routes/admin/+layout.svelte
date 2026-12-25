@@ -326,7 +326,7 @@
 		display: flex;
 		align-items: center;
 		padding: 6px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 	.burger-btn:hover {
 		background: var(--bg-subtle);
@@ -345,7 +345,7 @@
 		color: var(--text-muted);
 		text-decoration: none;
 		padding: 6px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-default);
 	}
 
@@ -392,7 +392,7 @@
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		padding: 2px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		background: var(--bg-subtle);
 		color: var(--text-secondary);
 	}
@@ -439,7 +439,7 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 8px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		color: var(--text-secondary);
 		text-decoration: none;
 		font-size: 0.88rem;
@@ -453,8 +453,8 @@
 	}
 
 	.nav-link.active {
-		background: #eff6ff;
-		color: #1d4ed8;
+		background: var(--info-soft);
+		color: var(--accent-text);
 		font-weight: 600;
 	}
 
@@ -476,7 +476,7 @@
 		color: var(--text-secondary);
 		text-decoration: none;
 		padding: 8px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-default);
 		background: var(--bg-surface);
 		transition: all 0.15s ease;
@@ -592,9 +592,7 @@
 
 		.admin-sidebar.open {
 			transform: translateX(0);
-			box-shadow:
-				0 20px 25px -5px rgb(0 0 0 / 0.1),
-				0 8px 10px -6px rgb(0 0 0 / 0.1);
+			box-shadow: var(--shadow-lg) 0 8px 10px -6px rgb(0 0 0 / 0.1);
 		}
 
 		.sidebar-close-btn {

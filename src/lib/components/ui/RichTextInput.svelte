@@ -336,7 +336,7 @@
 
 	.rich-text-input:empty::before {
 		content: attr(data-placeholder);
-		color: var(--text-muted, #94a3b8);
+		color: var(--text-muted);
 		pointer-events: none;
 		display: block;
 	}

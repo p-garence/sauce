@@ -382,7 +382,7 @@
 
 	.feedback-banner {
 		padding: 12px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		font-weight: 600;
 	}
@@ -406,7 +406,7 @@
 	}
 
 	.card {
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.card-header-row {
@@ -436,30 +436,13 @@
 		font-size: 0.9rem;
 		font-weight: 700;
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.version-badge.current {
-		background: #eff6ff;
-		color: #1d4ed8;
-		border: 1px solid #bfdbfe;
-	}
-
-	.status-pill {
-		font-size: 0.78rem;
-		font-weight: 700;
-		padding: 4px 10px;
-		border-radius: 999px;
-	}
-
-	.status-pill.ok {
-		background: #dcfce7;
-		color: var(--success-text);
-	}
-
-	.status-pill.warn {
-		background: #fef3c7;
-		color: #92400e;
+		background: var(--info-soft);
+		color: var(--accent-text);
+		border: 1px solid var(--info-border);
 	}
 
 	.info-list {
@@ -514,7 +497,7 @@
 	}
 
 	.text-ok {
-		color: #16a34a;
+		color: var(--success-text);
 	}
 
 	.text-err {
@@ -524,7 +507,7 @@
 	.changelog-box {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 8px 10px;
 		font-weight: 400 !important;
 		color: var(--text-secondary) !important;
@@ -535,7 +518,7 @@
 
 	.inline-alert {
 		padding: 12px 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		display: flex;
 		flex-direction: column;
@@ -545,13 +528,13 @@
 	.inline-alert.warning {
 		background: var(--warning-soft);
 		border: 1px solid var(--warning-border);
-		color: #92400e;
+		color: var(--warning-text);
 	}
 
 	.update-comparison-box {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 16px;
 		display: flex;
 		flex-direction: column;
@@ -559,8 +542,8 @@
 	}
 
 	.update-comparison-box.has-update {
-		background: #eff6ff;
-		border-color: #93c5fd;
+		background: var(--info-soft);
+		border-color: var(--info-border);
 	}
 
 	.comparison-status {
@@ -582,31 +565,31 @@
 	}
 
 	.badge-update-available {
-		background: #2563eb;
-		color: #ffffff;
+		background: var(--accent);
+		color: var(--text-on-accent);
 		font-size: 0.75rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 		padding: 3px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.badge-up-to-date {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 		font-size: 0.75rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 		padding: 3px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.release-notes {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		padding: 12px;
 		display: flex;
 		flex-direction: column;
@@ -651,16 +634,16 @@
 		font-family: monospace;
 		font-size: 0.78rem;
 		padding: 2px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
 		color: var(--text-secondary);
 	}
 
 	.tag-chip.active {
-		background: #0f172a;
-		color: #ffffff;
-		border-color: #0f172a;
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
+		border-color: var(--bg-inverted);
 		font-weight: 700;
 	}
 
@@ -673,7 +656,7 @@
 	.backup-option-box {
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 12px 14px;
 		display: flex;
 		flex-direction: column;
@@ -697,11 +680,11 @@
 	}
 
 	.backup-hint.ok {
-		color: #15803d;
+		color: var(--success-text);
 	}
 
 	.backup-hint a {
-		color: #2563eb;
+		color: var(--accent-text);
 		text-decoration: underline;
 		margin-left: 4px;
 	}
@@ -723,16 +706,16 @@
 		align-items: center;
 		gap: 14px;
 		padding: 16px;
-		border-radius: 8px;
-		background: #eff6ff;
-		border: 1px solid #bfdbfe;
+		border-radius: var(--radius-md);
+		background: var(--info-soft);
+		border: 1px solid var(--info-border);
 		color: #1e3a8a;
 	}
 
 	.spinner {
 		width: 22px;
 		height: 22px;
-		border: 3px solid #93c5fd;
+		border: 3px solid var(--info-border);
 		border-top-color: #1d4ed8;
 		border-radius: 50%;
 		animation: ui-spin 0.9s linear infinite;
@@ -748,6 +731,6 @@
 	.polling-text p {
 		margin: 0;
 		font-size: 0.85rem;
-		color: #1d4ed8;
+		color: var(--accent-text);
 	}
 </style>

@@ -89,10 +89,10 @@
 
 :where(.settings-container) .meta-size {
 	font-weight: 600;
-	color: #2563eb;
-	background: #eff6ff;
+	color: var(--accent-text);
+	background: var(--info-soft);
 	padding: 2px 6px;
-	border-radius: 4px;
+	border-radius: var(--radius-xs);
 }
 
 /* --- Boutons d'action de listes --- */
@@ -120,7 +120,7 @@
 }
 
 :where(.settings-container) .btn-delete {
-	background: #fee2e2;
+	background: var(--danger-soft);
 	color: var(--danger-text);
 }
 
@@ -190,5 +190,5 @@
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
 	font-weight: 700;
-	color: #16a34a;
+	color: var(--success-text);
 }

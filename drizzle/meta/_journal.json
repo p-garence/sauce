@@ -232,6 +232,13 @@
       "when": 1797867695996,
       "tag": "0032_stiff_argent",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798217621706,
+      "tag": "0033_sloppy_sabretooth",
+      "breakpoints": true
     }
   ]
 }

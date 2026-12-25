@@ -86,8 +86,8 @@
 <style>
 	.btn-retry {
 		padding: 8px 14px;
-		border-radius: 8px;
-		border: 1px solid #dc2626;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--danger);
 		background: var(--danger-soft);
 		color: var(--danger-text);
 		font-weight: 600;
@@ -154,7 +154,7 @@
 	.failures-list li {
 		background: var(--danger-soft);
 		border: 1px solid var(--danger-border);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 10px 12px;
 		font-size: 0.85rem;
 	}

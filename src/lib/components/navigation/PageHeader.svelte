@@ -89,19 +89,19 @@
 		align-items: center;
 		gap: 8px;
 
-		background: rgba(255, 255, 255, 0.9);
+		background: var(--bg-surface-glass);
 		backdrop-filter: blur(10px);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 		z-index: var(--z-nav, 100);
 	}
 
-	@media (min-width: 600px) {
+	@media (min-width: 640px) {
 		.page-header {
 			left: 50%;
 			transform: translateX(-50%);
 			max-width: var(--max-content-width, 600px);
-			border-left: 1px solid var(--border-color, #eaeaea);
-			border-right: 1px solid var(--border-color, #eaeaea);
+			border-left: 1px solid var(--border-color);
+			border-right: 1px solid var(--border-color);
 		}
 	}
 
@@ -115,7 +115,7 @@
 		padding: 8px;
 		margin-left: -8px;
 		border-radius: 50%;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 	}
 
 	.header-titles {
@@ -132,7 +132,7 @@
 		font-size: 1.1rem;
 		font-weight: bold;
 		margin: 0;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
@@ -146,7 +146,7 @@
 
 	.header-subtitle {
 		font-size: 0.8rem;
-		color: var(--text-muted, #666);
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

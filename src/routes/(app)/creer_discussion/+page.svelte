@@ -146,13 +146,13 @@
 <style>
 	.new-chat-page {
 		width: 100%;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		flex: 1;
 	}
 
 	.mode-tabs {
 		display: flex;
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 	}
 	.mode-tabs button {
 		flex: 1;
@@ -160,20 +160,20 @@
 		background: none;
 		border: none;
 		font-weight: 600;
-		color: var(--text-muted, #64748b);
+		color: var(--text-muted);
 		cursor: pointer;
 		border-bottom: 2px solid transparent;
 		transition: all 0.2s;
 	}
 	.mode-tabs button.active {
-		color: var(--primary, #0ea5e9);
-		border-bottom-color: var(--primary, #0ea5e9);
+		color: var(--primary);
+		border-bottom-color: var(--primary);
 	}
 
 	.encryption-option-bar {
 		padding: 12px 16px;
 		background: var(--bg-page);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		border-bottom: 1px solid var(--border-color);
 	}
 
 	.encryption-toggle-label {
@@ -196,20 +196,20 @@
 
 	.group-setup {
 		padding: 16px;
-		background: var(--bg-default, #f8fafc);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		background: var(--bg-default);
+		border-bottom: 1px solid var(--border-color);
 	}
 	.group-name-input {
 		width: 100%;
 		padding: 12px 16px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		margin-bottom: 12px;
 		outline: none;
 	}
 	.group-name-input:focus {
-		border-color: var(--primary, #0ea5e9);
+		border-color: var(--primary);
 	}
 
 	.selected-users {
@@ -247,10 +247,10 @@
 	.create-group-btn {
 		width: 100%;
 		padding: 12px;
-		background: var(--primary, #0ea5e9);
-		color: white;
+		background: var(--primary);
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-weight: bold;
 		font-size: 1rem;
 		cursor: pointer;

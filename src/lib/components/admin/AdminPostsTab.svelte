@@ -247,8 +247,8 @@
 	}
 
 	.badge-system {
-		background: #fef3c7;
-		color: #92400e;
+		background: var(--warning-soft);
+		color: var(--warning-text);
 		border: 1px solid var(--warning-border);
 		display: inline-flex;
 		align-items: center;

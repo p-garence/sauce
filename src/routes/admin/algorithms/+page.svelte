@@ -332,22 +332,6 @@
 		flex-wrap: wrap;
 	}
 
-	.status-pill {
-		font-size: 0.75rem;
-		font-weight: 600;
-		padding: 3px 9px;
-		border-radius: 999px;
-		background: var(--bg-subtle);
-		color: var(--text-muted);
-		border: 1px solid var(--border-default);
-	}
-
-	.status-pill.enabled {
-		background: #dcfce7;
-		color: var(--success-text);
-		border-color: var(--success-border);
-	}
-
 	.server-toolbar {
 		display: flex;
 		align-items: center;
@@ -380,7 +364,7 @@
 		gap: 12px;
 		padding: 12px 14px;
 		border: 1px solid var(--border-default);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--bg-page);
 		cursor: pointer;
 	}
@@ -415,7 +399,7 @@
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
 		padding: 1px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		color: var(--text-secondary);
 	}
 

@@ -251,7 +251,7 @@
 		width: 100%;
 		max-width: var(--max-content-width, 600px);
 		margin: 0 auto;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		flex: 1;
 		/* Espace pour éviter que le clavier ou la barre iOS ne cache le bas du formulaire */
 		padding-bottom: calc(env(safe-area-inset-bottom) + 80px);
@@ -259,7 +259,7 @@
 
 	.header-save-btn {
 		background: transparent;
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		border: none;
 		font-size: 1rem;
 		font-weight: bold;
@@ -289,7 +289,7 @@
 		width: 100px;
 		height: 100px;
 		border-radius: 50%;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		box-shadow: var(--shadow-md);
 	}
 	.avatar-img,
 	.avatar-placeholder {
@@ -297,7 +297,7 @@
 		height: 100%;
 		border-radius: 50%;
 		object-fit: cover;
-		border: 2px solid var(--border-color, #eaeaea);
+		border: 2px solid var(--border-color);
 		background: var(--bg-hover);
 		display: flex;
 		align-items: center;
@@ -311,15 +311,15 @@
 		bottom: -10px;
 		left: 50%;
 		transform: translateX(-50%);
-		background: var(--text-default, #1a1a1a);
-		color: var(--bg-surface, #ffffff);
+		background: var(--text-default);
+		color: var(--bg-surface);
 		border: none;
 		border-radius: 20px;
 		padding: 4px 12px;
 		font-size: 0.75rem;
 		font-weight: bold;
 		cursor: pointer;
-		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+		box-shadow: var(--shadow-sm);
 		white-space: nowrap;
 		transition: background 0.2s;
 		display: inline-flex;
@@ -358,20 +358,20 @@
 
 	/* Couleurs sémantiques gardées en dur car elles ne dépendent pas du thème principal */
 	.success-banner {
-		background: #dcfce7;
+		background: var(--success-soft);
 		color: var(--success-text);
 		padding: 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		text-align: center;
 		font-weight: bold;
 		margin-bottom: 24px;
 		border: 1px solid var(--success-border);
 	}
 	.error-banner {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
 		padding: 12px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		text-align: center;
 		font-weight: bold;
 		margin-bottom: 24px;
@@ -392,7 +392,7 @@
 	.input-group label {
 		font-weight: bold;
 		font-size: 0.9rem;
-		color: var(--text-default, #1a1a1a);
+		color: var(--text-default);
 	}
 
 	.input-group input,
@@ -400,25 +400,25 @@
 		width: 100%; /* Important pour le mobile */
 		min-width: 0;
 		padding: 12px;
-		border: 1px solid var(--border-color, #ccc);
-		border-radius: 8px;
+		border: 1px solid var(--border-color);
+		border-radius: var(--radius-md);
 		font-size: 1rem;
 		font-family: inherit;
-		background: var(--bg-surface, #ffffff);
-		color: var(--text-default, #1a1a1a);
+		background: var(--bg-surface);
+		color: var(--text-default);
 		resize: vertical;
 	}
 
 	.input-group input:focus,
 	.input-group textarea:focus {
 		outline: none;
-		border-color: var(--primary, #0ea5e9);
+		border-color: var(--primary);
 	}
 
 	.disabled-input {
-		background: var(--bg-default, #f9fafb) !important;
-		color: var(--text-muted, #9ca3af) !important;
-		border-color: var(--border-color, #eaeaea) !important;
+		background: var(--bg-default) !important;
+		color: var(--text-muted) !important;
+		border-color: var(--border-color) !important;
 	}
 
 	.label-row {
@@ -432,7 +432,7 @@
 		gap: 6px;
 		font-weight: normal !important;
 		font-size: 0.75rem !important;
-		color: var(--text-muted, #666) !important;
+		color: var(--text-muted) !important;
 		cursor: pointer;
 		/* Sécurité tactile pour ne pas cliquer à côté */
 		padding: 4px;
@@ -442,7 +442,7 @@
 		margin: 0;
 		width: auto;
 		cursor: pointer;
-		accent-color: var(--primary, #0ea5e9);
+		accent-color: var(--primary);
 	}
 
 	/* Gestion intelligente de la rangée Âge/Genre */
@@ -463,7 +463,7 @@
 
 	.info-text {
 		font-size: 0.85rem;
-		color: var(--text-muted, #888);
+		color: var(--text-muted);
 		text-align: center;
 		margin-top: 8px;
 	}

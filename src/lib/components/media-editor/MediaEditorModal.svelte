@@ -30,6 +30,7 @@
 	import DrawingToolbar from './DrawingToolbar.svelte';
 	import CropToolbar from './CropToolbar.svelte';
 	import MediaCanvasViewport from './MediaCanvasViewport.svelte';
+	import './media-editor-toolbar.css';
 
 	let file = $derived(mediaEditor.currentFile);
 	let ratio = $derived(mediaEditor.ratio);
@@ -416,7 +417,7 @@
 
 {#if file}
 	<div class="overlay">
-		<div class="modal">
+		<div class="modal media-editor-controls">
 			<header>
 				{#if activeMode === 'text'}
 					<button type="button" class="btn cancel" onclick={cancelTextEdit}>Annuler</button>
@@ -535,7 +536,7 @@
 		inset: 0;
 		width: 100%;
 		height: 100dvh;
-		background: rgba(0, 0, 0, 0.95);
+		background: var(--bg-backdrop);
 		z-index: var(--z-modal);
 		display: flex;
 		align-items: center;
@@ -545,14 +546,15 @@
 	}
 
 	.modal {
-		background: #000;
-		color: #fff;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		width: 100%;
 		height: 100dvh;
 		max-height: 100dvh;
 		display: flex;
 		flex-direction: column;
 		position: relative;
+		box-shadow: var(--shadow-lg);
 	}
 
 	@media (min-width: 640px) {
@@ -561,7 +563,8 @@
 			height: 90vh;
 			max-width: 600px;
 			max-height: 850px;
-			border-radius: 12px;
+			border-radius: var(--radius-lg);
+			border: 1px solid var(--border-default);
 			overflow: hidden;
 		}
 	}
@@ -571,8 +574,8 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
-		background: #000;
-		border-bottom: 1px solid #222;
+		background: var(--bg-surface);
+		border-bottom: 1px solid var(--border-default);
 		flex-shrink: 0;
 	}
 
@@ -586,20 +589,21 @@
 		margin: 0;
 		font-size: 1rem;
 		font-weight: 600;
+		color: var(--text-primary);
 	}
 
 	.btn {
 		background: none;
 		border: none;
-		color: #fff;
+		color: var(--text-secondary);
 		font-size: 0.95rem;
 		cursor: pointer;
 		padding: 4px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.btn.save {
-		color: #0095f6;
+		color: var(--accent-text);
 		font-weight: 600;
 	}
 
@@ -610,17 +614,17 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: #111;
+		background: var(--bg-media-canvas);
 		overflow: hidden;
 	}
 
 	.controls {
 		padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-		background: #000;
+		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		border-top: 1px solid #222;
+		border-top: 1px solid var(--border-default);
 		flex-shrink: 0;
 	}
 
@@ -632,7 +636,7 @@
 
 	.video-info {
 		text-align: center;
-		color: #888;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 	}
 </style>

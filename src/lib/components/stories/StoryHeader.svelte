@@ -132,7 +132,7 @@
 		justify-content: space-between;
 		align-items: center;
 		z-index: 30;
-		color: #fff;
+		color: var(--text-on-accent);
 		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
 	}
 
@@ -156,7 +156,7 @@
 		height: 38px;
 		border-radius: 50%;
 		overflow: hidden;
-		border: 2px solid #fff;
+		border: 2px solid var(--bg-surface);
 		flex-shrink: 0;
 		background: #222;
 		text-shadow: none;
@@ -206,7 +206,7 @@
 	.group-badge {
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: #fff;
+		color: var(--text-on-accent);
 		padding: 2px 7px;
 		border-radius: 10px;
 		display: inline-flex;
@@ -227,31 +227,31 @@
 		align-items: center;
 	}
 	:global(.story-follow-wrapper .btn-follow-small) {
-		color: #ffffff !important;
+		color: var(--text-on-accent) !important;
 		background: rgba(0, 0, 0, 0.4) !important;
 		backdrop-filter: blur(4px);
 		padding: 6px 12px !important;
 		border-radius: 20px !important;
 	}
 	:global(.story-follow-wrapper .btn-follow-small:hover) {
-		background: rgba(0, 0, 0, 0.6) !important;
+		background: var(--bg-backdrop) !important;
 	}
 	:global(.story-follow-wrapper .btn-small-trigger) {
-		color: #ffffff !important;
+		color: var(--text-on-accent) !important;
 		background: rgba(0, 0, 0, 0.4) !important;
 		backdrop-filter: blur(4px);
 		padding: 6px 8px !important;
 		border-radius: 20px !important;
 	}
 	:global(.story-follow-wrapper .btn-small-trigger:hover) {
-		background: rgba(0, 0, 0, 0.6) !important;
+		background: var(--bg-backdrop) !important;
 	}
 
 	.btn-icon,
 	.btn-close {
 		background: rgba(0, 0, 0, 0.4);
 		border: none;
-		color: #fff;
+		color: var(--text-on-accent);
 		width: 34px;
 		height: 34px;
 		border-radius: 50%;

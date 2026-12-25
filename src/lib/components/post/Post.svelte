@@ -330,8 +330,8 @@
 
 <style>
 	.post {
-		background-color: var(--bg-surface, #ffffff);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
+		background-color: var(--bg-surface);
+		border-bottom: 1px solid var(--border-color);
 		padding: 16px 0;
 		max-width: 500px;
 		margin: 0 auto;
@@ -375,13 +375,13 @@
 		left: 0;
 		right: 0;
 		height: 60px;
-		background: linear-gradient(to bottom, transparent, var(--bg-surface, #ffffff));
+		background: linear-gradient(to bottom, transparent, var(--bg-surface));
 		pointer-events: none;
 	}
 	.see-more-btn {
 		background: none;
 		border: none;
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		font-weight: 600;
 		cursor: pointer;
 		padding: 6px 0;
@@ -394,15 +394,15 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 24px 16px;
-		background: var(--bg-default, #f9fafb);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
-		color: var(--text-muted, #666);
+		background: var(--bg-default);
+		border-bottom: 1px solid var(--border-color);
+		color: var(--text-muted);
 	}
 	.btn-undo {
 		background: none;
-		border: 1px solid #ccc;
+		border: 1px solid var(--border-strong);
 		padding: 6px 12px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		cursor: pointer;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -413,9 +413,9 @@
 		align-items: center;
 		justify-content: center;
 		padding: 32px 16px;
-		background-color: var(--bg-surface, #ffffff);
-		border-bottom: 1px solid var(--border-color, #eaeaea);
-		color: var(--text-muted, #888);
+		background-color: var(--bg-surface);
+		border-bottom: 1px solid var(--border-color);
+		color: var(--text-muted);
 		gap: 8px;
 	}
 	.deleted-message .icon {
@@ -444,11 +444,11 @@
 		flex-shrink: 0;
 		font-size: 0.85rem;
 		font-weight: 600;
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 		text-decoration: none;
 		padding: 2px 8px;
-		border-radius: 12px;
-		background: #f0f9ff;
+		border-radius: var(--radius-lg);
+		background: var(--accent-soft);
 		transition:
 			background 0.15s,
 			color 0.15s;
@@ -464,11 +464,11 @@
 		gap: 10px;
 		padding: 10px 14px;
 		font-size: 0.84rem;
-		color: var(--text-muted, #6b7280);
-		border-top: 1px solid var(--border-color, #f1f5f9);
+		color: var(--text-muted);
+		border-top: 1px solid var(--border-color);
 	}
 	.remote-origin-link {
-		color: #1d4ed8;
+		color: var(--accent-text);
 		font-weight: 600;
 		text-decoration: none;
 	}

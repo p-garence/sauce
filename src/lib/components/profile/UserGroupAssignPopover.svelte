@@ -119,8 +119,8 @@
 		width: 240px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
-		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-md);
 		z-index: var(--z-dropdown);
 		padding: 8px;
 		display: flex;
@@ -206,9 +206,9 @@
 		justify-content: center;
 		gap: 6px;
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		padding: 7px 12px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-size: 0.85rem;
 		font-weight: 600;
 		text-decoration: none;

@@ -48,13 +48,13 @@
 }
 
 :where(.setup-card) .btn-primary {
-	background: var(--text-primary);
-	color: #ffffff;
-	border: 1px solid var(--text-primary);
+	background: var(--bg-inverted);
+	color: var(--text-on-inverted);
+	border: 1px solid var(--bg-inverted);
 }
 
 :where(.setup-card) .btn-primary:hover:not(:disabled) {
-	background: var(--text-secondary);
+	opacity: 0.88;
 }
 
 :where(.setup-card) .btn-secondary {
@@ -71,37 +71,4 @@
 :where(.setup-card) .btn-secondary:disabled {
 	opacity: 0.5;
 	cursor: wait;
-}
-
-:where(.setup-card) .alert-box {
-	padding: 12px;
-	border-radius: var(--radius-sm);
-	margin-bottom: 16px;
-	font-size: 0.85rem;
-	text-align: center;
-	border: 1px solid transparent;
-}
-
-:where(.setup-card) .alert-box.error {
-	background: var(--danger-soft);
-	color: var(--danger-text);
-	border-color: var(--danger-border);
-}
-
-:where(.setup-card) .alert-box.success {
-	background: var(--success-soft);
-	color: var(--success-text);
-	border-color: var(--success-border);
-}
-
-:where(.setup-card) .alert-box.info {
-	background: var(--accent-soft);
-	color: var(--accent-text);
-	border-color: var(--accent-border);
-}
-
-:where(.setup-card) .alert-box.mini {
-	padding: 8px 12px;
-	margin-bottom: 12px;
-	font-size: 0.8rem;
 }

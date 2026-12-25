@@ -237,35 +237,11 @@
 </form>
 
 <style>
-	.alert-box {
-		padding: 12px;
-		border-radius: 8px;
-		margin-bottom: 16px;
-		font-size: 0.9rem;
-		border: 1px solid transparent;
-		line-height: 1.4;
-	}
-	.alert-box.success {
-		background: #dcfce7;
-		color: var(--success-text);
-		border-color: var(--success-border);
-	}
-	.alert-box.error {
-		background: #fee2e2;
-		color: var(--danger-hover);
-		border-color: var(--danger-border);
-	}
-	.alert-box.info {
-		background: #eff6ff;
-		color: #1e40af;
-		border-color: #bfdbfe;
-	}
-
 	.ios-install-box {
 		display: flex;
 		gap: 12px;
 		padding: 14px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
 		color: var(--text-secondary);

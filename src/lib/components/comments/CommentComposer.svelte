@@ -247,7 +247,7 @@
 <style>
 	.comment-footer {
 		padding: 12px 16px;
-		border-top: 1px solid #f0f0f0;
+		border-top: 1px solid var(--border-subtle);
 		background: var(--bg-surface);
 		display: flex;
 		flex-direction: column;
@@ -262,7 +262,7 @@
 		color: var(--text-muted);
 		background: var(--bg-subtle);
 		padding: 4px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.cancel-reply {
@@ -335,12 +335,12 @@
 		font-size: 0.9rem;
 		cursor: pointer;
 		padding: 6px 12px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		transition: background 0.15s ease;
 	}
 
 	.btn-submit:hover:not(:disabled) {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 
 	.btn-submit:disabled {

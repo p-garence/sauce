@@ -106,8 +106,8 @@
 	}
 
 	.trending-tags-list::-webkit-scrollbar-thumb {
-		background: #cbd5e1;
-		border-radius: 4px;
+		background: var(--border-strong);
+		border-radius: var(--radius-xs);
 	}
 
 	.trending-tags-list::-webkit-scrollbar-thumb:hover {
@@ -132,15 +132,15 @@
 	}
 
 	.trending-tag-chip:hover {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		border-color: #7dd3fc;
 		color: var(--accent-text);
 	}
 
 	.trending-tag-chip.selected {
-		background: var(--primary, #0ea5e9);
-		border-color: var(--primary, #0ea5e9);
-		color: #ffffff;
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--text-on-accent);
 		font-weight: 600;
 	}
 
@@ -148,12 +148,12 @@
 		font-size: 0.72rem;
 		background: rgba(0, 0, 0, 0.08);
 		padding: 1px 5px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		margin-left: 2px;
 	}
 
 	.trending-tag-chip.selected .tag-count {
 		background: rgba(255, 255, 255, 0.25);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 </style>

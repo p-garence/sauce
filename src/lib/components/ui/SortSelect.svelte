@@ -33,7 +33,7 @@
 <style>
 	.sort-select {
 		padding: 6px 12px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		border: 1px solid var(--border-default);
 		background: var(--bg-page);
 		font-size: 0.85rem;
@@ -44,7 +44,7 @@
 		transition: border-color 0.2s;
 	}
 	.sort-select:focus {
-		border-color: var(--primary, #0ea5e9);
+		border-color: var(--primary);
 		background: var(--bg-surface);
 	}
 </style>

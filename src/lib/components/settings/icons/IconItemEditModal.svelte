@@ -129,12 +129,12 @@
 		font-size: 0.78rem;
 		font-weight: 600;
 		padding: 3px 10px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 	}
 
 	.status-pill.custom {
-		background: #dcfce7;
-		color: #15803d;
+		background: var(--success-soft);
+		color: var(--success-text);
 	}
 
 	.status-pill.in-memory {
@@ -159,7 +159,7 @@
 		width: 100%;
 		padding: 12px;
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		border: none;
 		border-radius: 10px;
 		font-size: 0.9rem;
@@ -181,7 +181,7 @@
 		width: 100%;
 		padding: 10px;
 		background: var(--success-soft);
-		color: #16a34a;
+		color: var(--success-text);
 		border: 1px solid var(--success-border);
 		border-radius: 10px;
 		font-size: 0.85rem;
@@ -191,7 +191,7 @@
 	}
 
 	.btn-action-switch-custom:hover {
-		background: #dcfce7;
+		background: var(--success-soft);
 	}
 
 	.btn-action-secondary {
@@ -208,6 +208,6 @@
 	}
 
 	.btn-action-secondary:hover {
-		background: #fee2e2;
+		background: var(--danger-soft);
 	}
 </style>

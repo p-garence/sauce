@@ -41,3 +41,8 @@ video {
 	max-width: 100%;
 	height: auto;
 }
+
+input[type='checkbox'],
+input[type='radio'] {
+	accent-color: var(--accent);
+}

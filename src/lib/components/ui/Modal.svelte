@@ -93,7 +93,7 @@
 	.modal-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--bg-backdrop);
 		backdrop-filter: blur(4px);
 		display: flex;
 		align-items: center;
@@ -106,9 +106,7 @@
 		background: var(--bg-surface);
 		border-radius: var(--radius-xl);
 		width: 100%;
-		box-shadow:
-			0 20px 25px -5px rgba(0, 0, 0, 0.1),
-			0 8px 10px -6px rgba(0, 0, 0, 0.1);
+		box-shadow: var(--shadow-lg) 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 		display: flex;
 		flex-direction: column;
 		max-height: 90vh;

@@ -111,23 +111,23 @@
 	}
 
 	.btn-align-trigger.inline:hover {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 
 	/* Variant: editor (pour TextToolbar) */
 	.btn-align-trigger.editor {
 		width: 40px;
 		height: 40px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		background: #222;
 		border: 1px solid #383838;
-		color: #fff;
+		color: var(--text-on-accent);
 	}
 
 	.btn-align-trigger.editor:hover {
 		background: #2c2c2c;
 		border-color: #555;
-		color: #fff;
+		color: var(--text-on-accent);
 	}
 
 	@media (max-width: 540px) {

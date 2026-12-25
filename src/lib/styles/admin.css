@@ -176,7 +176,7 @@
 
 :where(.admin-main) .btn-danger:hover:not(:disabled),
 :where(.admin-main) .admin-btn-danger:hover:not(:disabled) {
-	background: #fee2e2;
+	background: var(--danger-soft);
 }
 
 :where(.admin-main) .btn-sm,
@@ -370,7 +370,7 @@
 }
 
 :where(.admin-main) .btn-save:hover:not(:disabled) {
-	background: #0369a1;
+	background: var(--accent-hover);
 }
 
 :where(.admin-main) .btn-save:disabled {
@@ -448,17 +448,17 @@
 :where(.admin-main) .admin-table .badge {
 	font-size: 0.72rem;
 	padding: 3px 8px;
-	border-radius: 12px;
+	border-radius: var(--radius-lg);
 	font-weight: 600;
 }
 
 :where(.admin-main) .badge-active {
-	background: #dcfce7;
+	background: var(--success-soft);
 	color: var(--success-text);
 }
 
 :where(.admin-main) .badge-banned {
-	background: #fee2e2;
+	background: var(--danger-soft);
 	color: var(--danger-text);
 }
 

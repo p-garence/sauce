@@ -99,14 +99,12 @@
 		align-items: center;
 		gap: 6px;
 		padding: 4px 8px;
-		background: rgba(255, 255, 255, 0.96);
+		background: var(--bg-surface-glass);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		border: 1px solid rgba(0, 0, 0, 0.1);
-		border-radius: 9999px;
-		box-shadow:
-			0 4px 16px rgba(0, 0, 0, 0.12),
-			0 1px 4px rgba(0, 0, 0, 0.06);
+		border-radius: var(--radius-full);
+		box-shadow: var(--shadow-md) 0 1px 4px rgba(0, 0, 0, 0.06);
 		user-select: none;
 		width: max-content;
 		min-width: max-content;
@@ -227,7 +225,7 @@
 		font-weight: 500;
 		color: var(--accent-hover);
 		text-decoration: none;
-		border-radius: 9999px;
+		border-radius: var(--radius-full);
 		transition: background 0.15s ease;
 		white-space: nowrap;
 	}

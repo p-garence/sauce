@@ -173,7 +173,7 @@
 	.icon-placeholder {
 		width: 60px;
 		height: 60px;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		border: 1px solid var(--border-strong);
 		flex-shrink: 0;
 	}
@@ -201,7 +201,7 @@
 	.btn-remove-icon {
 		align-self: flex-start;
 		padding: 5px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-strong);
 		background: var(--bg-page);
 		color: var(--text-secondary);

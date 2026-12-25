@@ -362,7 +362,7 @@
 		padding: 10px 14px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		gap: 12px;
 	}
 
@@ -397,7 +397,7 @@
 		color: var(--accent-text);
 		font-size: 0.76rem;
 		font-weight: 600;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 	}
 
 	.feed-meta {
@@ -418,7 +418,7 @@
 		color: var(--danger-hover);
 		font-size: 0.8rem;
 		font-weight: 500;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		cursor: pointer;
 	}
 
@@ -430,7 +430,7 @@
 		padding: 14px;
 		background: var(--bg-surface);
 		border: 1px dashed var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
@@ -460,7 +460,7 @@
 		height: 38px;
 		padding: 2px;
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		background: var(--bg-surface);
 	}

@@ -82,7 +82,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		background-color: #cbd5e1;
+		background-color: var(--border-strong);
 		transition: 0.4s;
 		border-radius: 24px;
 	}
@@ -98,7 +98,7 @@
 		border-radius: 50%;
 	}
 	input:checked + .slider {
-		background-color: var(--success);
+		background-color: var(--accent);
 	}
 	input:checked + .slider:before {
 		transform: translateX(20px);

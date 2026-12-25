@@ -122,31 +122,6 @@
 		padding-bottom: 2px;
 	}
 
-	.tab-btn {
-		background: none;
-		border: none;
-		padding: 10px 16px;
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--text-muted);
-		cursor: pointer;
-		border-bottom: 2px solid transparent;
-		margin-bottom: -4px;
-		white-space: nowrap;
-		transition:
-			color 0.15s ease,
-			border-color 0.15s ease;
-	}
-
-	.tab-btn:hover {
-		color: var(--text-primary);
-	}
-
-	.tab-btn.active {
-		color: var(--accent-hover);
-		border-bottom-color: var(--accent-hover);
-	}
-
 	.tab-content {
 		padding-top: 4px;
 	}

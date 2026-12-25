@@ -223,7 +223,7 @@
 		font-size: 0.85rem;
 		font-weight: 500;
 		padding: 6px 12px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		cursor: pointer;
 		transition:
 			background-color 0.15s,
@@ -233,7 +233,7 @@
 	.btn-trigger-instance:hover,
 	.btn-open-instance:hover {
 		background: var(--bg-subtle);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 	}
 
 	.btn-change-instance {
@@ -262,14 +262,14 @@
 		min-width: 190px;
 		padding: 7px 11px;
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.88rem;
 		background: var(--bg-surface);
 		color: var(--text-primary);
 	}
 
 	.instance-input:focus {
-		outline: 2px solid #0f172a;
+		outline: 2px solid var(--bg-inverted);
 		outline-offset: 1px;
 		border-color: transparent;
 	}
@@ -281,10 +281,10 @@
 	}
 
 	.btn-confirm {
-		background: #0f172a;
-		color: #ffffff;
+		background: var(--bg-inverted);
+		color: var(--text-on-inverted);
 		border: none;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 7px 13px;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -299,7 +299,7 @@
 		background: transparent;
 		color: var(--text-secondary);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 7px 11px;
 		font-size: 0.85rem;
 		cursor: pointer;

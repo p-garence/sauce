@@ -171,13 +171,13 @@
 		width: 100%;
 		height: 10px;
 		background: var(--bg-hover);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		overflow: hidden;
 	}
 
 	.progress-bar-fill {
 		height: 100%;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		transition:
 			width 0.3s ease,
 			background-color 0.3s ease;
@@ -204,7 +204,7 @@
 	.device-storage-section {
 		margin-top: 6px;
 		padding-top: 14px;
-		border-top: 1px solid #f3f4f6;
+		border-top: 1px solid var(--border-subtle);
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
@@ -263,7 +263,7 @@
 		font-size: 0.8rem;
 		font-weight: 500;
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		transition: all 0.2s;
 	}

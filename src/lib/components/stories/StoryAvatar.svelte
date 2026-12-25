@@ -175,7 +175,7 @@
 		height: 100%;
 		border-radius: 50%;
 		overflow: hidden;
-		background: var(--bg-surface, #fff);
+		background: var(--bg-surface);
 		box-sizing: border-box;
 		display: flex;
 		align-items: center;
@@ -184,12 +184,12 @@
 
 	/* Si a une story, bordure de séparation avec l'anneau */
 	.has-story .avatar-inner {
-		border: 2px solid var(--bg-surface, #fff);
+		border: 2px solid var(--bg-surface);
 	}
 
 	/* Si pas de story, bordure standard */
 	:not(.has-story) .avatar-inner {
-		border: 2px solid var(--border-color, #eaeaea);
+		border: 2px solid var(--border-color);
 	}
 
 	.avatar-inner img {

@@ -108,7 +108,7 @@
 		padding: 14px;
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
@@ -161,7 +161,7 @@
 		padding: 6px 10px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.asset-row-info {

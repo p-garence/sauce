@@ -315,7 +315,7 @@
 	}
 
 	.image-overlay-element.selected {
-		outline: 2px dashed #0095f6;
+		outline: 2px dashed var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -348,14 +348,14 @@
 		line-height: 1.25;
 		word-break: break-word;
 		padding: 4px 8px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		transition: outline 0.15s ease;
 		touch-action: none;
 		box-sizing: border-box;
 	}
 
 	.text-element.selected {
-		outline: 2px dashed #0095f6;
+		outline: 2px dashed var(--accent);
 		outline-offset: 2px;
 	}
 
@@ -364,7 +364,7 @@
 	}
 
 	.text-element.has-bg {
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 	}
 
 	.text-display {

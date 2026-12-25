@@ -105,8 +105,8 @@
 	}
 
 	.interactions-drawer {
-		background: #0f172a;
-		color: #fff;
+		background: var(--bg-surface);
+		color: var(--text-primary);
 		width: 100%;
 		max-height: 70%;
 		border-radius: 20px 20px 0 0;
@@ -114,7 +114,8 @@
 		flex-direction: column;
 		overflow: hidden;
 		animation: ui-drawer-slide-up 0.22s ease-out;
-		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		border-top: 1px solid var(--border-default);
+		box-shadow: var(--shadow-lg);
 	}
 
 	.drawer-header {
@@ -122,14 +123,14 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 14px 16px;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		border-bottom: 1px solid var(--border-default);
 	}
 
 	.drawer-title {
 		margin: 0;
 		font-size: 1.05rem;
 		font-weight: 700;
-		color: #fff;
+		color: var(--text-primary);
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -138,11 +139,11 @@
 	.btn-close-drawer {
 		background: none;
 		border: none;
-		color: rgba(255, 255, 255, 0.7);
+		color: var(--text-muted);
 		font-size: 1.1rem;
 		cursor: pointer;
 		padding: 4px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 	}
 
 	.drawer-body {
@@ -155,7 +156,7 @@
 	.drawer-empty {
 		text-align: center;
 		padding: 32px 10px;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--text-muted);
 		font-size: 0.95rem;
 	}
 
@@ -167,7 +168,7 @@
 
 	.drawer-user-row {
 		padding: 10px 0;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		border-bottom: 1px solid var(--border-subtle);
 	}
 
 	.drawer-user-info {
@@ -175,7 +176,7 @@
 		align-items: center;
 		gap: 12px;
 		text-decoration: none;
-		color: #fff;
+		color: var(--text-primary);
 	}
 
 	.avatar-small,
@@ -188,7 +189,8 @@
 	}
 
 	.avatar-small-placeholder {
-		background: #3b82f6;
+		background: var(--accent);
+		color: var(--text-on-accent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -203,11 +205,11 @@
 
 	.drawer-user-names strong {
 		font-size: 0.92rem;
-		color: #f8fafc;
+		color: var(--text-primary);
 	}
 
 	.drawer-user-names span {
 		font-size: 0.8rem;
-		color: rgba(255, 255, 255, 0.6);
+		color: var(--text-muted);
 	}
 </style>

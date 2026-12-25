@@ -118,7 +118,7 @@
 		width: 100%;
 		max-width: var(--max-content-width, 600px);
 		margin: 0 auto;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -130,8 +130,8 @@
 		align-items: center;
 		gap: 16px;
 		padding: 20px 16px;
-		background: linear-gradient(to bottom, #f8fafc, #ffffff);
-		border-bottom: 1px solid var(--border-color, #f1f5f9);
+		background: var(--bg-surface);
+		border-bottom: 1px solid var(--border-color);
 	}
 
 	.tag-icon-circle {
@@ -139,13 +139,13 @@
 		height: 54px;
 		border-radius: 50%;
 		background: linear-gradient(135deg, #0ea5e9, #0284c7);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 1.8rem;
 		font-weight: 800;
-		box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+		box-shadow: var(--shadow-md);
 		flex-shrink: 0;
 	}
 
@@ -172,7 +172,7 @@
 
 	.tag-tabs {
 		display: flex;
-		border-bottom: 1px solid var(--border-color, #e2e8f0);
+		border-bottom: 1px solid var(--border-color);
 		background: var(--bg-surface);
 		position: sticky;
 		top: 52px;
@@ -198,7 +198,7 @@
 	}
 
 	.tab-btn.active {
-		color: var(--primary, #0ea5e9);
+		color: var(--primary);
 	}
 
 	.tab-btn.active::after {
@@ -208,7 +208,7 @@
 		left: 20%;
 		right: 20%;
 		height: 3px;
-		background: var(--primary, #0ea5e9);
+		background: var(--primary);
 		border-radius: 3px 3px 0 0;
 	}
 

@@ -90,12 +90,12 @@
 	.banned-card {
 		background-color: var(--bg-surface);
 		border: 1px solid var(--border-color);
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 		padding: var(--space-8) var(--space-6);
 		width: 100%;
 		max-width: 440px;
 		text-align: center;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+		box-shadow: var(--shadow-lg);
 	}
 
 	.icon-wrapper {
@@ -105,7 +105,7 @@
 		width: 80px;
 		height: 80px;
 		border-radius: 50%;
-		background-color: #fee2e2;
+		background-color: var(--danger-soft);
 		color: var(--danger-hover);
 		margin-bottom: var(--space-4);
 	}
@@ -129,7 +129,7 @@
 		color: var(--text-default);
 		border: 1px solid var(--border-color);
 		padding: var(--space-3);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.85rem;
 		line-height: 1.4;
 		margin-bottom: var(--space-4);
@@ -144,27 +144,12 @@
 	.btn {
 		width: 100%;
 		padding: 12px 16px;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		font-size: 0.95rem;
 		font-weight: 600;
 		cursor: pointer;
 		transition: all 0.2s ease;
 		border: none;
-	}
-
-	.btn-primary {
-		background-color: #1a1a1a;
-		color: white;
-	}
-
-	.btn-primary:hover {
-		background-color: #333333;
-	}
-
-	.btn-secondary {
-		background-color: transparent;
-		color: var(--text-muted);
-		border: 1px solid var(--border-color);
 	}
 
 	.btn-secondary:hover:not(:disabled) {

@@ -124,7 +124,7 @@
 		background: var(--bg-page);
 		border: 1px solid var(--border-default);
 		padding: 20px;
-		border-radius: 16px;
+		border-radius: var(--radius-xl);
 	}
 	h3 {
 		margin: 0 0 16px 0;
@@ -141,7 +141,7 @@
 		width: 100%;
 		padding: 12px 16px;
 		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-size: 1rem;
 		outline: none;
 		box-sizing: border-box;
@@ -164,7 +164,7 @@
 		padding: 8px 4px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		cursor: pointer;
 		color: var(--text-secondary);
 		transition: all 0.15s ease;
@@ -172,10 +172,10 @@
 	}
 	.icon-option-btn:hover {
 		background: var(--bg-subtle);
-		border-color: #94a3b8;
+		border-color: var(--border-strong);
 	}
 	.icon-option-btn.active {
-		background: #f0f9ff;
+		background: var(--accent-soft);
 		border-color: var(--accent);
 		color: var(--accent-hover);
 		font-weight: 600;
@@ -210,7 +210,7 @@
 		padding: 8px 12px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		width: fit-content;
 	}
 	.color-input {
@@ -241,9 +241,9 @@
 		width: 100%;
 		padding: 14px;
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 		border: none;
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		font-weight: bold;
 		font-size: 1rem;
 		cursor: pointer;

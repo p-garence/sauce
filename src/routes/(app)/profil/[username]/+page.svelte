@@ -282,7 +282,7 @@
 		width: 100%;
 		max-width: var(--max-content-width, 600px);
 		margin: 0 auto;
-		background: var(--bg-surface, #ffffff);
+		background: var(--bg-surface);
 		flex: 1;
 		padding-bottom: calc(var(--nav-height, 60px) + env(safe-area-inset-bottom) + 20px);
 	}
@@ -309,18 +309,18 @@
 		text-align: center;
 		padding: 56px 24px;
 		gap: 10px;
-		color: var(--text-default, #111827);
+		color: var(--text-default);
 	}
 	.private-profile-gate.compact {
 		padding: 40px 24px;
-		border-top: 1px solid var(--border-color, #eaeaea);
+		border-top: 1px solid var(--border-color);
 	}
 	.private-lock-icon {
 		width: 56px;
 		height: 56px;
 		border-radius: 50%;
-		background: var(--bg-default, #f3f4f6);
-		color: var(--text-muted, #4b5563);
+		background: var(--bg-default);
+		color: var(--text-muted);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -334,7 +334,7 @@
 	.private-profile-gate p {
 		margin: 0;
 		font-size: 0.92rem;
-		color: var(--text-muted, #6b7280);
+		color: var(--text-muted);
 		max-width: 340px;
 		line-height: 1.45;
 	}
@@ -344,9 +344,9 @@
 		align-items: center;
 		justify-content: center;
 		padding: 10px 20px;
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 		text-decoration: none;
 		font-weight: 600;
 		font-size: 0.9rem;

@@ -140,7 +140,7 @@
 	}
 	.btn.accept {
 		background: var(--accent);
-		color: white;
+		color: var(--text-on-accent);
 	}
 	.btn.refuse {
 		background: var(--bg-subtle);

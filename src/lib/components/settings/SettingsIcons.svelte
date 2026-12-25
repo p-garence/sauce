@@ -576,7 +576,7 @@
 		padding: 6px 12px;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-strong);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		color: var(--text-secondary);
 		font-size: 0.8rem;
 		font-weight: 600;
@@ -585,9 +585,9 @@
 	}
 
 	.btn-deactivate-banner:hover {
-		background: #fee2e2;
+		background: var(--danger-soft);
 		color: var(--danger-hover);
-		border-color: #fca5a5;
+		border-color: var(--danger-border);
 	}
 
 	.theme-options-column {
@@ -616,7 +616,7 @@
 
 	.theme-option.active {
 		border-color: var(--accent);
-		background: #f0f9ff;
+		background: var(--accent-soft);
 	}
 
 	.radio-indicator {
@@ -655,7 +655,7 @@
 	.community-pill {
 		font-size: 0.68rem;
 		padding: 2px 6px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		background: var(--accent-soft);
 		color: var(--accent-text);
 		font-weight: 700;
@@ -691,7 +691,7 @@
 
 	.fallback-btn {
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-default);
 		background: var(--bg-surface);
 		color: var(--text-secondary);
@@ -703,7 +703,7 @@
 	.fallback-btn.active {
 		border-color: var(--accent);
 		background: var(--accent);
-		color: #ffffff;
+		color: var(--text-on-accent);
 	}
 
 	.packs-list {

@@ -211,7 +211,7 @@
 		align-items: center;
 		justify-content: center;
 		border-radius: 50%;
-		color: var(--text-default, #1e293b);
+		color: var(--text-default);
 		transition:
 			background-color 0.2s ease,
 			transform 0.1s ease;
@@ -227,7 +227,7 @@
 		top: 3px;
 		right: 3px;
 		background: var(--danger);
-		color: white;
+		color: var(--text-on-accent);
 		border-radius: 50px;
 		padding: 2px 5px;
 		font-size: 0.68rem;
@@ -249,8 +249,8 @@
 		max-width: 90vw;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-radius: 12px;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg);
 		z-index: var(--z-dropdown);
 		overflow: hidden;
 		display: flex;
@@ -289,12 +289,12 @@
 		font-size: 0.8rem;
 		cursor: pointer;
 		padding: 4px 8px;
-		border-radius: 4px;
+		border-radius: var(--radius-xs);
 		transition: all 0.2s;
 	}
 	.clear-btn:hover {
 		color: var(--danger);
-		background: #fee2e2;
+		background: var(--danger-soft);
 	}
 	.notif-list {
 		overflow-y: auto;
