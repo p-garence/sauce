@@ -5,19 +5,20 @@
 
 import { error } from '@sveltejs/kit';
 import { db, client } from '#lib/server/db/index.ts';
-import {
-	user,
-	posts,
-	comments,
-	instances,
-	stories,
-	messages
-} from '#lib/server/db/schema/index.ts';
-import { eq, or, sql, count, lt, and, type SQL } from 'drizzle-orm';
+import { user, posts, comments, instances, stories } from '#lib/server/db/schema/index.ts';
+import { eq, ne, or, sql, count, lt, and, asc, type SQL } from 'drizzle-orm';
 import { deleteMediaFiles } from '#lib/server/media/index.ts';
 import { canSeePost } from '#lib/server/posts/index.ts';
 import { canSeeStory } from '#lib/server/stories/index.ts';
 import { auth } from '#lib/server/auth.ts';
+import {
+	canAccessAdminConsole,
+	canChangeUserRole,
+	canManageCriticalAdmin,
+	canManageTargetUser,
+	isOwner,
+	type RoleSubject
+} from '#lib/permissions/roles.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	notifyRecoAuthorUnlisted,
@@ -25,7 +26,6 @@ import {
 	syncUserPublicPostsToReco
 } from '#lib/server/reco/index.ts';
 import type { CursorData } from '#lib/server/cursor.ts';
-import type { CarouselItem } from '#lib/types/index.ts';
 
 export const SYSTEM_USER_ID = 'server-system-user';
 export const SYSTEM_USER_USERNAME = 'serveur';
@@ -46,18 +46,27 @@ export async function ensureSystemUser() {
 				name: 'Le serveur',
 				username: SYSTEM_USER_USERNAME,
 				email: 'server@system.local',
-				role: 'admin',
+				role: 'system',
 				bio: 'Compte officiel des annonces et informations système du serveur.'
 			})
 			.onConflictDoUpdate({
 				target: user.id,
 				set: {
 					name: 'Le serveur',
-					username: SYSTEM_USER_USERNAME
+					username: SYSTEM_USER_USERNAME,
+					role: 'system'
 				}
 			})
 			.returning();
 		systemUser = created;
+	} else if (systemUser.role !== 'system') {
+		// Migration automatique des instances existantes où @serveur avait role='admin'
+		const [updated] = await db
+			.update(user)
+			.set({ role: 'system' })
+			.where(eq(user.id, systemUser.id))
+			.returning();
+		systemUser = updated ?? systemUser;
 	}
 
 	// Aligner les posts système existants avec le compte serveur
@@ -71,22 +80,58 @@ export async function ensureSystemUser() {
 }
 
 /**
- * Ensure the requesting user has the admin role.
+ * Migration douce : sur une instance existante sans `owner`, promeut automatiquement
+ * le plus ancien compte `admin` humain en `owner`.
+ */
+export async function ensureOwnerExists(): Promise<void> {
+	const [existingOwner] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(and(eq(user.role, 'owner'), eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID)))
+		.limit(1);
+
+	if (existingOwner) return;
+
+	const [oldestAdmin] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(and(eq(user.role, 'admin'), eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID)))
+		.orderBy(asc(user.createdAt))
+		.limit(1);
+
+	if (oldestAdmin) {
+		await db.update(user).set({ role: 'owner' }).where(eq(user.id, oldestAdmin.id));
+	}
+}
+
+/**
+ * Vérifie que l'utilisateur dispose d'un accès à la console d'administration (`owner` ou `admin`).
  */
 export function assertAdmin(
 	currentUser?: { id: string; role?: string | null; isBanned?: boolean | null } | null
-): asserts currentUser is { id: string; role: 'admin'; isBanned?: false | null } {
-	if (!currentUser || currentUser.role !== 'admin' || currentUser.isBanned) {
+): asserts currentUser is { id: string; role: 'owner' | 'admin'; isBanned?: false | null } {
+	if (!canAccessAdminConsole(currentUser)) {
 		throw error(403, 'Accès interdit : privilèges administrateur requis.');
 	}
 }
 
 /**
- * Fetch all users with their inviter details for the admin console.
+ * Vérifie que l'utilisateur est propriétaire (`owner`) de l'instance pour les opérations critiques.
+ */
+export function assertOwner(
+	currentUser?: { id: string; role?: string | null; isBanned?: boolean | null } | null
+): asserts currentUser is { id: string; role: 'owner'; isBanned?: false | null } {
+	if (!canManageCriticalAdmin(currentUser)) {
+		throw error(403, 'Accès interdit : privilèges propriétaire requis.');
+	}
+}
+
+/**
+ * Fetch all human local users with their inviter details for the admin console.
  */
 export async function getAdminUsers() {
 	return db.query.user.findMany({
-		where: eq(user.isRemote, false),
+		where: and(eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID), ne(user.role, 'system')),
 		with: {
 			inviter: {
 				columns: { username: true }
@@ -97,10 +142,10 @@ export async function getAdminUsers() {
 }
 
 /**
- * Toggle or set ban status of a user.
+ * Toggle or set ban status of a user, enforcing role hierarchy.
  */
-export async function toggleUserBan(adminUserId: string, targetUserId: string, isBanned?: boolean) {
-	if (adminUserId === targetUserId) {
+export async function toggleUserBan(actor: RoleSubject, targetUserId: string, isBanned?: boolean) {
+	if (actor.id === targetUserId) {
 		throw new Error('Impossible de modifier le statut de ban de son propre compte.');
 	}
 
@@ -109,6 +154,9 @@ export async function toggleUserBan(adminUserId: string, targetUserId: string, i
 	});
 
 	if (!targetUser) throw new Error('Utilisateur introuvable.');
+	if (!canManageTargetUser(actor, targetUser)) {
+		throw error(403, 'Permissions insuffisantes pour modifier ce compte.');
+	}
 
 	const newBanStatus = typeof isBanned === 'boolean' ? isBanned : !targetUser.isBanned;
 
@@ -134,11 +182,21 @@ export async function toggleUserBan(adminUserId: string, targetUserId: string, i
 }
 
 /**
- * Update user role (e.g. promote to admin).
+ * Update user role (owner only: promote to co-admin or revoke to user).
  */
-export async function updateUserRole(adminUserId: string, targetUserId: string, role: string) {
+export async function updateUserRole(actor: RoleSubject, targetUserId: string, role: string) {
+	assertOwner(actor);
 	if (role !== 'admin' && role !== 'user') {
 		throw new Error('Rôle non valide.');
+	}
+
+	const targetUser = await db.query.user.findFirst({
+		where: eq(user.id, targetUserId),
+		columns: { id: true, role: true }
+	});
+	if (!targetUser) throw new Error('Utilisateur introuvable.');
+	if (!canChangeUserRole(actor, targetUser)) {
+		throw error(403, 'Impossible de modifier le rôle de ce compte.');
 	}
 
 	await db.update(user).set({ role }).where(eq(user.id, targetUserId));
@@ -146,86 +204,30 @@ export async function updateUserRole(adminUserId: string, targetUserId: string, 
 }
 
 /**
- * Delete a user and cascade all their data including disk media.
- */
-export async function deleteUserByAdmin(adminUserId: string, targetUserId: string) {
-	if (adminUserId === targetUserId) {
-		throw new Error('Impossible de supprimer son propre compte depuis le panneau admin.');
-	}
-
-	const mediaToDelete: Array<CarouselItem | { type: string; content: string }> = [];
-
-	// 1. Collecte des fichiers médias du disque associés aux posts de l'utilisateur
-	const userPosts = await db.query.posts.findMany({
-		where: eq(posts.authorId, targetUserId),
-		columns: { mediaUrls: true }
-	});
-	for (const p of userPosts) {
-		const items = (p.mediaUrls as CarouselItem[] | null) || [];
-		mediaToDelete.push(...items);
-	}
-
-	// 2. Collecte des fichiers médias des stories de l'utilisateur
-	const userStories = await db.query.stories.findMany({
-		where: eq(stories.authorId, targetUserId),
-		columns: { mediaUrl: true, mediaType: true }
-	});
-	for (const s of userStories) {
-		if (s.mediaUrl) {
-			mediaToDelete.push({ type: s.mediaType as 'image' | 'video', content: s.mediaUrl });
-		}
-	}
-
-	// 3. Collecte des fichiers médias des messages de l'utilisateur
-	const userMessages = await db.query.messages.findMany({
-		where: eq(messages.senderId, targetUserId),
-		columns: { mediaUrl: true, mediaType: true }
-	});
-	for (const m of userMessages) {
-		if (m.mediaUrl) {
-			mediaToDelete.push({ type: m.mediaType || 'file', content: m.mediaUrl });
-		}
-	}
-
-	// 4. Collecte de l'avatar si stocké localement
-	const targetUser = await db.query.user.findFirst({
-		where: eq(user.id, targetUserId),
-		columns: { image: true, username: true, isRemote: true }
-	});
-	if (targetUser?.image && targetUser.image.startsWith('/media/')) {
-		mediaToDelete.push({ type: 'image', content: targetUser.image });
-	}
-
-	// 5. Suppression transactionnelle en base de données d'abord
-	await db.transaction(async (tx) => {
-		await tx.delete(posts).where(eq(posts.authorId, targetUserId));
-		await tx.delete(user).where(eq(user.id, targetUserId));
-	});
-
-	// 6. Nettoyage physique sur le disque uniquement après validation de la transaction DB
-	if (mediaToDelete.length > 0) {
-		await deleteMediaFiles(mediaToDelete);
-	}
-
-	// 7. Purge asynchrone sur les moteurs de recommandation
-	if (!targetUser?.isRemote && targetUser?.username) {
-		void notifyRecoAuthorUnlisted(targetUser.username).catch(() => {});
-	}
-	void purgeUserFromAllRecoServers(targetUserId).catch(() => {});
-
-	return { success: true, deletedUserId: targetUserId };
-}
-
-/**
- * Update user storage quota in bytes.
+ * Update user storage quota in bytes, enforcing role hierarchy.
  */
 export async function updateUserQuota(
-	adminUserId: string,
+	actor: RoleSubject,
 	targetUserId: string,
 	quotaBytes: number
 ) {
-	if (quotaBytes < 0) {
+	if (!Number.isFinite(quotaBytes) || quotaBytes < 0) {
 		throw new Error('Le quota de stockage ne peut pas être négatif.');
+	}
+
+	if (actor.id === targetUserId) {
+		if (!isOwner(actor.role)) {
+			throw error(403, 'Seul le propriétaire peut modifier son propre quota.');
+		}
+	} else {
+		const targetUser = await db.query.user.findFirst({
+			where: eq(user.id, targetUserId),
+			columns: { id: true, role: true }
+		});
+		if (!targetUser) throw new Error('Utilisateur introuvable.');
+		if (!canManageTargetUser(actor, targetUser)) {
+			throw error(403, 'Permissions insuffisantes pour modifier le quota de ce compte.');
+		}
 	}
 
 	await db.update(user).set({ storageQuotaBytes: quotaBytes }).where(eq(user.id, targetUserId));
@@ -233,34 +235,65 @@ export async function updateUserQuota(
 }
 
 /**
- * Update a user's display name.
+ * Update a user's display name, enforcing role hierarchy.
  */
 export async function updateUserNameByAdmin(
-	adminUserId: string,
+	actor: RoleSubject,
 	targetUserId: string,
 	newName: string
 ) {
 	const cleanName = newName.trim();
 	if (!cleanName) throw new Error('Le nom ne peut pas être vide.');
 
+	if (actor.id !== targetUserId) {
+		const targetUser = await db.query.user.findFirst({
+			where: eq(user.id, targetUserId),
+			columns: { id: true, role: true }
+		});
+		if (!targetUser) throw new Error('Utilisateur introuvable.');
+		if (!canManageTargetUser(actor, targetUser)) {
+			throw error(403, 'Permissions insuffisantes pour modifier ce compte.');
+		}
+	}
+
 	await db.update(user).set({ name: cleanName }).where(eq(user.id, targetUserId));
 	return { success: true, userId: targetUserId, name: cleanName };
 }
 
 /**
- * Add invitation keys quota to a user.
+ * Add invitation keys quota to a user, enforcing role hierarchy.
  */
 export async function addInvitesToUser(
-	adminUserId: string,
+	actor: RoleSubject,
 	targetUserId: string,
 	amount: number = 5
 ) {
+	const safeAmount = Math.trunc(amount);
+	if (!Number.isFinite(safeAmount) || safeAmount < 1 || safeAmount > 100) {
+		throw new Error("Le nombre de clés d'invitation doit être compris entre 1 et 100.");
+	}
+
+	if (actor.id === targetUserId) {
+		if (!isOwner(actor.role)) {
+			throw error(403, "Seul le propriétaire peut modifier son propre quota d'invitations.");
+		}
+	} else {
+		const targetUser = await db.query.user.findFirst({
+			where: eq(user.id, targetUserId),
+			columns: { id: true, role: true }
+		});
+		if (!targetUser) throw new Error('Utilisateur introuvable.');
+		if (!canManageTargetUser(actor, targetUser)) {
+			throw error(403, 'Permissions insuffisantes pour modifier les invitations de ce compte.');
+		}
+	}
+
 	await db
 		.update(user)
-		.set({ maxInvites: sql`${user.maxInvites} + ${amount}` })
+		.set({ maxInvites: sql`${user.maxInvites} + ${safeAmount}` })
 		.where(eq(user.id, targetUserId));
 
-	return { success: true, userId: targetUserId, added: amount };
+	return { success: true, userId: targetUserId, added: safeAmount };
 }
 
 /**
@@ -270,7 +303,7 @@ export async function getAdminStats() {
 	const [usersCount] = await db
 		.select({ count: count() })
 		.from(user)
-		.where(eq(user.isRemote, false));
+		.where(and(eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID), ne(user.role, 'system')));
 	const [postsCount] = await db.select({ count: count() }).from(posts);
 	const [commentsCount] = await db
 		.select({ count: count() })
@@ -496,27 +529,31 @@ export async function archiveStoryByAdmin(adminUserId: string, storyId: string) 
 }
 
 /**
- * Retourne la répartition des rôles (admin / user) parmi les comptes locaux de l'instance.
+ * Retourne la répartition des rôles (owner / admin / user) parmi les comptes locaux humains de l'instance.
  */
 export async function getAdminRoleDistribution(): Promise<{
+	owner: number;
 	admin: number;
-	moderator: number;
 	user: number;
 }> {
-	const [adminCountRes, userCountRes] = await Promise.all([
+	const [ownerCountRes, adminCountRes, userCountRes] = await Promise.all([
 		db
 			.select({ count: count() })
 			.from(user)
-			.where(and(eq(user.role, 'admin'), eq(user.isRemote, false))),
+			.where(and(eq(user.role, 'owner'), eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID))),
 		db
 			.select({ count: count() })
 			.from(user)
-			.where(and(eq(user.role, 'user'), eq(user.isRemote, false)))
+			.where(and(eq(user.role, 'admin'), eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID))),
+		db
+			.select({ count: count() })
+			.from(user)
+			.where(and(eq(user.role, 'user'), eq(user.isRemote, false), ne(user.id, SYSTEM_USER_ID)))
 	]);
 
 	return {
+		owner: ownerCountRes[0]?.count ?? 0,
 		admin: adminCountRes[0]?.count ?? 0,
-		moderator: 0,
 		user: userCountRes[0]?.count ?? 0
 	};
 }
@@ -562,7 +599,7 @@ export async function createInitialAdminUser(params: {
 	await db
 		.update(user)
 		.set({
-			role: 'admin',
+			role: 'owner',
 			username,
 			maxInvites: settings.contentDefaults.defaultMaxInvites,
 			storageQuotaBytes: settings.mediaSettings.defaultStorageQuotaBytes,

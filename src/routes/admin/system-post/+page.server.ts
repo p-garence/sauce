@@ -37,7 +37,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	createSystemPost: async ({ request, locals }) => {
-		if (!locals.user || locals.user.role !== 'admin') return fail(403);
+		assertAdmin(locals.user);
 
 		try {
 			const formData = await request.formData();

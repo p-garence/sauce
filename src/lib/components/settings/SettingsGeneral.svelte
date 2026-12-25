@@ -15,6 +15,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
 	import { t } from '#lib/i18n/index.ts';
+	import { isAdminOrOwner } from '#lib/permissions/roles.ts';
 
 	import type { User } from '#lib/types/index.ts';
 
@@ -370,7 +371,7 @@
 	</SettingsCard>
 {/if}
 
-{#if user?.role === 'admin'}
+{#if isAdminOrOwner(user?.role)}
 	<SettingsCard
 		title={t('settings.general.adminTitle')}
 		description={t('settings.general.adminDesc')}

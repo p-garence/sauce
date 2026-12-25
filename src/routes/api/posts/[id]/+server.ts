@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { requireApiSession, getOptionalSession } from '#lib/server/auth.ts';
 import { getPostById, deletePostById } from '#lib/server/posts/index.ts';
+import { isAdminOrOwner } from '#lib/permissions/roles.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ params, request }) => {
@@ -31,7 +32,7 @@ export const DELETE: RequestHandler = async ({ params, request }) => {
 		const res = await deletePostById({
 			postId,
 			actorId: session.user.id,
-			isAdmin: session.user.role === 'admin'
+			isAdmin: isAdminOrOwner(session.user.role)
 		});
 
 		if (!res.ok) {

@@ -3,6 +3,7 @@ import type { LayoutServerLoad } from './$types';
 import { getUserById } from '#lib/server/users.ts';
 import { DEFAULT_LOCALE } from '#lib/i18n/config.ts';
 import { getServerAdminMessages } from '#lib/server/i18nContext.ts';
+import { canAccessAdminConsole } from '#lib/permissions/roles.ts';
 import type { User } from '#lib/types/index.ts';
 
 export const load: LayoutServerLoad = async ({ parent, locals }) => {
@@ -20,7 +21,7 @@ export const load: LayoutServerLoad = async ({ parent, locals }) => {
 		throw redirect(302, '/login');
 	}
 
-	if ((dbUser as User).role !== 'admin') {
+	if (!canAccessAdminConsole(dbUser as User)) {
 		throw redirect(302, '/flux');
 	}
 

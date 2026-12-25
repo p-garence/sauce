@@ -5,7 +5,7 @@
 
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
-import { assertAdmin, getDatabaseSizeBytes } from '#lib/server/admin.ts';
+import { assertOwner, getDatabaseSizeBytes } from '#lib/server/admin.ts';
 import { getServerAppStorageStats } from '#lib/server/media/index.ts';
 import {
 	getAllBackupConfigs,
@@ -21,7 +21,7 @@ import {
 } from '#lib/server/backup/index.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	assertAdmin(locals.user);
+	assertOwner(locals.user);
 
 	const [dbSizeBytes, serverStorage, rawConfigs, masterKey, restoreStatus] = await Promise.all([
 		getDatabaseSizeBytes(),
@@ -51,7 +51,7 @@ export const actions: Actions = {
 	 * Crée ou modifie une configuration de sauvegarde.
 	 */
 	saveConfig: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const formData = await request.formData();
 
 		const id = String(formData.get('id') || '').trim();
@@ -98,7 +98,7 @@ export const actions: Actions = {
 	 * Active ou désactive rapidement une configuration.
 	 */
 	toggleEnabled: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const formData = await request.formData();
 		const id = String(formData.get('id') || '').trim();
 		const enabled = formData.get('enabled') === 'true';
@@ -119,7 +119,7 @@ export const actions: Actions = {
 	 * Teste la connexion WebDAV d'une configuration.
 	 */
 	testConnection: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const formData = await request.formData();
 
 		const id = String(formData.get('id') || '').trim();
@@ -167,7 +167,7 @@ export const actions: Actions = {
 	 * Déclenche manuellement la sauvegarde immédiate pour une configuration donnée.
 	 */
 	triggerBackup: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const formData = await request.formData();
 		const id = String(formData.get('id') || '').trim();
 
@@ -207,7 +207,7 @@ export const actions: Actions = {
 	 * Supprime une configuration de sauvegarde.
 	 */
 	deleteConfig: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const formData = await request.formData();
 		const id = String(formData.get('id') || '').trim();
 
@@ -226,7 +226,7 @@ export const actions: Actions = {
 	 * Recycle / régénère la clé maîtresse.
 	 */
 	rotateKey: async ({ locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		await rotateMasterEncryptionKey();
 
 		return {

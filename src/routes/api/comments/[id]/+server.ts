@@ -1,5 +1,6 @@
 import { json, isHttpError } from '@sveltejs/kit';
 import { requireApiSession } from '#lib/server/auth.ts';
+import { isAdminOrOwner } from '#lib/permissions/roles.ts';
 import { updateComment, deleteComment } from '#lib/server/comments.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { RequestHandler } from './$types';
@@ -56,7 +57,7 @@ export const DELETE: RequestHandler = async ({ params, request }) => {
 		const result = await deleteComment({
 			commentId,
 			userId: session.user.id,
-			isAdmin: session.user.role === 'admin'
+			isAdmin: isAdminOrOwner(session.user.role)
 		});
 
 		return json(result);

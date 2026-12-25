@@ -26,7 +26,11 @@
 	</header>
 
 	<div class="page-body">
-		<AdminUsersTab users={data.users} currentUserId={data.currentUserId} />
+		<AdminUsersTab
+			users={data.users}
+			currentUserId={data.currentUserId}
+			currentUserRole={data.currentUserRole}
+		/>
 	</div>
 </div>
 

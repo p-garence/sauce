@@ -5,7 +5,7 @@
 
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { assertAdmin } from '#lib/server/admin.ts';
+import { assertAdmin, assertOwner } from '#lib/server/admin.ts';
 import {
 	getInstanceSettings,
 	updateInstanceSettingsSection,
@@ -87,7 +87,7 @@ export const actions: Actions = {
 	},
 
 	savePrivacy: async ({ request, locals, url }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const form = await request.formData();
 
 		try {
@@ -132,7 +132,7 @@ export const actions: Actions = {
 	},
 
 	savePerformance: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const form = await request.formData();
 
 		try {
@@ -174,7 +174,7 @@ export const actions: Actions = {
 	},
 
 	saveMedia: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const form = await request.formData();
 
 		try {
@@ -316,7 +316,7 @@ export const actions: Actions = {
 	},
 
 	toggleInstanceMode: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const form = await request.formData();
 
 		try {

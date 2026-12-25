@@ -6,7 +6,7 @@
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import {
-	assertAdmin,
+	assertOwner,
 	getAdminStats,
 	seedTestPosts,
 	seedTestUsers,
@@ -18,7 +18,7 @@ function getErrorMessage(err: unknown): string {
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	assertAdmin(locals.user);
+	assertOwner(locals.user);
 	const stats = await getAdminStats();
 	return {
 		stats
@@ -27,7 +27,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	generatePosts: async ({ locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		try {
 			const count = await seedTestPosts(locals.user!.id, 30);
 			return { success: true, message: `${count} posts générés avec succès !` };
@@ -38,7 +38,7 @@ export const actions: Actions = {
 	},
 
 	generateKeys: async ({ locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		try {
 			const keys = await seedInviteKeys(locals.user!.id, 10);
 			return { success: true, message: `${keys.length} clés d'invitation générées !` };
@@ -48,7 +48,7 @@ export const actions: Actions = {
 	},
 
 	generateUsers: async ({ locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		try {
 			const count = await seedTestUsers(30);
 			return { success: true, message: `${count} utilisateurs de test créés avec succès !` };

@@ -16,6 +16,7 @@
 	import type { MenuAction } from '#lib/types/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { canChangeUserRole, canManageTargetUser, isOwner } from '#lib/permissions/roles.ts';
 
 	export interface AdminUserItem {
 		id: string;
@@ -34,14 +35,19 @@
 		users: AdminUserItem[];
 		/** Identifiant de l'administrateur connecté */
 		currentUserId?: string;
+		/** Rôle de l'administrateur connecté ('owner' | 'admin') */
+		currentUserRole?: string | null;
 	}
 
-	let { users = [], currentUserId = '' }: Props = $props();
+	let { users = [], currentUserId = '', currentUserRole = null }: Props = $props();
+
+	let currentActor = $derived({ id: currentUserId, role: currentUserRole });
 
 	let userSearch = $state('');
 	let hiddenActionForm = $state<HTMLFormElement>();
 	let targetActionUrl = $state('?/toggleBan');
 	let selectedUserId = $state('');
+	let selectedRole = $state('admin');
 	let feedbackMessage = $state<string | null>(null);
 	let feedbackType = $state<'success' | 'error'>('success');
 
@@ -57,46 +63,87 @@
 		})
 	);
 
-	function submitAction(actionName: string, userId: string, confirmMessage?: string) {
+	function submitAction(
+		actionName: string,
+		userId: string,
+		confirmMessage?: string,
+		roleValue?: string
+	) {
 		if (confirmMessage && !confirm(confirmMessage)) return;
 		selectedUserId = userId;
+		if (roleValue) selectedRole = roleValue;
 		targetActionUrl = `?/${actionName}`;
 		tick().then(() => {
 			hiddenActionForm?.requestSubmit();
 		});
 	}
 
+	function canEditUserMeta(u: AdminUserItem): boolean {
+		return (
+			(currentUserId === u.id && isOwner(currentUserRole)) || canManageTargetUser(currentActor, u)
+		);
+	}
+
 	function getUserActions(u: AdminUserItem): MenuAction[] {
 		const userLabel = u.username || u.name || t('admin.users.fallbackUser');
-		const list: MenuAction[] = [
-			{
-				label: t('admin.users.actionResetMail'),
-				onClick: () => {
-					submitAction(
-						'sendResetPassword',
-						u.id,
-						t('admin.users.confirmResetMail', { user: userLabel, email: u.email })
-					);
+		const list: MenuAction[] = [];
+
+		if (canManageTargetUser(currentActor, u)) {
+			list.push(
+				{
+					label: t('admin.users.actionResetMail'),
+					onClick: () => {
+						submitAction(
+							'sendResetPassword',
+							u.id,
+							t('admin.users.confirmResetMail', { user: userLabel, email: u.email })
+						);
+					}
+				},
+				{
+					label: t('admin.users.actionAddInvites'),
+					onClick: () => {
+						submitAction(
+							'addInvites',
+							u.id,
+							t('admin.users.confirmAddInvites', { user: userLabel })
+						);
+					}
 				}
-			},
-			{
+			);
+		} else if (currentUserId === u.id && isOwner(currentUserRole)) {
+			list.push({
 				label: t('admin.users.actionAddInvites'),
 				onClick: () => {
 					submitAction('addInvites', u.id, t('admin.users.confirmAddInvites', { user: userLabel }));
 				}
-			}
-		];
-
-		if (u.role !== 'admin') {
-			list.push({
-				label: t('admin.users.actionMakeAdmin'),
-				onClick: () => {
-					submitAction('makeAdmin', u.id, t('admin.users.confirmMakeAdmin', { user: userLabel }));
-				}
 			});
 		}
 
-		if (!currentUserId || currentUserId !== u.id) {
+		if (canChangeUserRole(currentActor, u)) {
+			if (u.role !== 'admin') {
+				list.push({
+					label: t('admin.users.actionMakeAdmin'),
+					onClick: () => {
+						submitAction('makeAdmin', u.id, t('admin.users.confirmMakeAdmin', { user: userLabel }));
+					}
+				});
+			} else {
+				list.push({
+					label: t('admin.users.actionRevokeAdmin'),
+					onClick: () => {
+						submitAction(
+							'updateRole',
+							u.id,
+							t('admin.users.confirmRevokeAdmin', { user: userLabel }),
+							'user'
+						);
+					}
+				});
+			}
+		}
+
+		if (canManageTargetUser(currentActor, u)) {
 			list.push({
 				label: u.isBanned ? t('admin.users.actionUnban') : t('admin.users.actionBan'),
 				variant: u.isBanned ? 'default' : 'danger',
@@ -191,6 +238,7 @@
 		class="hidden-form"
 	>
 		<input type="hidden" name="userId" value={selectedUserId} />
+		<input type="hidden" name="role" value={selectedRole} />
 	</form>
 
 	<div class="section-toolbar">
@@ -218,29 +266,37 @@
 			</thead>
 			<tbody>
 				{#each filteredUsers as u (u.id)}
+					{const rowActions = $derived(getUserActions(u))}
+					{const canEditMeta = $derived(canEditUserMeta(u))}
 					<tr class={{ 'is-banned': u.isBanned }}>
 						<td>
-							<form method="POST" action="?/updateName" {@attach enhance()} class="inline-form">
-								<input type="hidden" name="userId" value={u.id} />
-								<input type="hidden" name="newName" value="" />
-								<button
-									type="button"
-									class="link-btn"
-									onclick={(e) =>
-										promptRename(
-											e,
-											u.username || '',
-											u.name || '',
-											e.currentTarget.closest('form')!
-										)}
-									title={t('admin.users.editNameTitle')}
-								>
-									<strong>{u.username} ({u.name})</strong>
-								</button>
-							</form>
+							{#if canEditMeta}
+								<form method="POST" action="?/updateName" {@attach enhance()} class="inline-form">
+									<input type="hidden" name="userId" value={u.id} />
+									<input type="hidden" name="newName" value="" />
+									<button
+										type="button"
+										class="link-btn"
+										onclick={(e) =>
+											promptRename(
+												e,
+												u.username || '',
+												u.name || '',
+												e.currentTarget.closest('form')!
+											)}
+										title={t('admin.users.editNameTitle')}
+									>
+										<strong>{u.username} ({u.name})</strong>
+									</button>
+								</form>
+							{:else}
+								<strong>{u.username} ({u.name})</strong>
+							{/if}
 							<br />
 							<span class="sub-text">{u.email}</span>
-							{#if u.role === 'admin'}
+							{#if u.role === 'owner'}
+								<span class="badge badge-owner">{t('admin.users.badgeOwner')}</span>
+							{:else if u.role === 'admin'}
 								<span class="badge badge-admin">{t('admin.users.badgeAdmin')}</span>
 							{/if}
 						</td>
@@ -252,28 +308,36 @@
 							{/if}
 						</td>
 						<td>
-							<form method="POST" action="?/updateQuota" {@attach enhance()} class="inline-form">
-								<input type="hidden" name="userId" value={u.id} />
-								<input type="hidden" name="quotaGB" value="" />
-								<button
-									type="button"
-									class="link-btn"
-									onclick={(e) =>
-										promptQuota(
-											e,
-											u.username || '',
-											u.storageQuotaBytes ?? 2147483648,
-											e.currentTarget.closest('form')!
-										)}
-									title={t('admin.users.editQuotaTitle')}
-								>
-									<strong>
-										{t('admin.users.quotaGbValue', {
-											gb: ((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)
-										})}
-									</strong>
-								</button>
-							</form>
+							{#if canEditMeta}
+								<form method="POST" action="?/updateQuota" {@attach enhance()} class="inline-form">
+									<input type="hidden" name="userId" value={u.id} />
+									<input type="hidden" name="quotaGB" value="" />
+									<button
+										type="button"
+										class="link-btn"
+										onclick={(e) =>
+											promptQuota(
+												e,
+												u.username || '',
+												u.storageQuotaBytes ?? 2147483648,
+												e.currentTarget.closest('form')!
+											)}
+										title={t('admin.users.editQuotaTitle')}
+									>
+										<strong>
+											{t('admin.users.quotaGbValue', {
+												gb: ((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)
+											})}
+										</strong>
+									</button>
+								</form>
+							{:else}
+								<strong>
+									{t('admin.users.quotaGbValue', {
+										gb: ((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)
+									})}
+								</strong>
+							{/if}
 						</td>
 						<td>
 							{#if u.inviter}
@@ -283,9 +347,13 @@
 							{/if}
 						</td>
 						<td class="actions-cell">
-							<div class="actions-wrapper">
-								<ActionMenu actions={getUserActions(u)} />
-							</div>
+							{#if rowActions.length > 0}
+								<div class="actions-wrapper">
+									<ActionMenu actions={rowActions} />
+								</div>
+							{:else}
+								<span class="sub-text">—</span>
+							{/if}
 						</td>
 					</tr>
 				{/each}
@@ -328,8 +396,14 @@
 		text-decoration: underline;
 	}
 
+	.badge-owner {
+		background: var(--danger-soft);
+		color: var(--danger-text);
+		margin-left: 6px;
+	}
+
 	.badge-admin {
-		background: #dbeafe;
+		background: var(--info-soft);
 		color: var(--accent-text);
 		margin-left: 6px;
 	}

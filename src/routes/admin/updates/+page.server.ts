@@ -5,7 +5,7 @@
 
 import type { Actions, PageServerLoad } from './$types';
 import { fail } from '@sveltejs/kit';
-import { assertAdmin } from '#lib/server/admin.ts';
+import { assertOwner } from '#lib/server/admin.ts';
 import { getAllBackupConfigs } from '#lib/server/backup/index.ts';
 import {
 	checkRemoteUpdate,
@@ -14,7 +14,7 @@ import {
 } from '#lib/server/instance/updates.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	assertAdmin(locals.user);
+	assertOwner(locals.user);
 
 	const [updateCheck, configStatus, backupConfigs] = await Promise.all([
 		checkRemoteUpdate(),
@@ -38,7 +38,7 @@ export const actions: Actions = {
 	 * Vérifie manuellement la présence d'une nouvelle version sur le serveur de mise à jour.
 	 */
 	checkUpdate: async ({ locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const updateCheck = await checkRemoteUpdate();
 
 		if (updateCheck.error) {
@@ -66,7 +66,7 @@ export const actions: Actions = {
 	 * Déclenche la mise à jour de l'instance via le service Watchtower.
 	 */
 	applyUpdate: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const formData = await request.formData();
 		const runBackupFirst = formData.get('runBackupFirst') === 'true';
 

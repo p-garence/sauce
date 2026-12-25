@@ -5,7 +5,7 @@
 
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertAdmin } from '#lib/server/admin.ts';
+import { assertOwner } from '#lib/server/admin.ts';
 import { createBackupArchive } from '#lib/server/backup/index.ts';
 import { createReadStream } from 'node:fs';
 import { Readable } from 'node:stream';
@@ -13,9 +13,9 @@ import { Readable } from 'node:stream';
 export const GET: RequestHandler = async ({ locals }) => {
 	// 1. Contrôle d'accès administrateur strict
 	try {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 	} catch {
-		throw error(403, 'Accès réservé aux administrateurs de l’instance.');
+		throw error(403, 'Accès réservé au propriétaire de l’instance.');
 	}
 
 	try {

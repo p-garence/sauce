@@ -3,23 +3,29 @@
  * @description Contrôleur serveur de gestion des utilisateurs de l'instance.
  */
 
-import { fail } from '@sveltejs/kit';
+import { fail, isHttpError } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import {
 	assertAdmin,
+	assertOwner,
 	getAdminUsers,
 	toggleUserBan,
 	updateUserRole,
-	deleteUserByAdmin,
 	updateUserNameByAdmin,
 	addInvitesToUser,
 	updateUserQuota
 } from '#lib/server/admin.ts';
 import { auth } from '#lib/server/auth.ts';
 import { getUserById } from '#lib/server/users.ts';
+import { canManageTargetUser } from '#lib/permissions/roles.ts';
 
 function getErrorMessage(err: unknown): string {
+	if (isHttpError(err)) return err.body.message;
 	return err instanceof Error ? err.message : 'Une erreur est survenue';
+}
+
+function getErrorStatus(err: unknown): number {
+	return isHttpError(err) ? err.status : 400;
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -27,7 +33,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const allUsers = await getAdminUsers();
 	return {
 		users: allUsers,
-		currentUserId: locals.user?.id
+		currentUserId: locals.user?.id,
+		currentUserRole: locals.user?.role
 	};
 };
 
@@ -44,6 +51,9 @@ export const actions: Actions = {
 
 		if (!targetUser || !targetUser.email) {
 			return fail(404, { message: 'Utilisateur ou adresse email introuvable.' });
+		}
+		if (!canManageTargetUser(locals.user, targetUser)) {
+			return fail(403, { message: 'Permissions insuffisantes pour modifier ce compte.' });
 		}
 
 		try {
@@ -69,7 +79,7 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const userId = form.get('userId') as string;
 		try {
-			const res = await toggleUserBan(locals.user!.id, userId);
+			const res = await toggleUserBan(locals.user!, userId);
 			return {
 				success: true,
 				message: res.isBanned
@@ -77,44 +87,32 @@ export const actions: Actions = {
 					: 'Compte utilisateur débanni avec succès.'
 			};
 		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
+			return fail(getErrorStatus(err), { message: getErrorMessage(err) });
 		}
 	},
 
 	makeAdmin: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const form = await request.formData();
 		const userId = form.get('userId') as string;
 		try {
-			await updateUserRole(locals.user!.id, userId, 'admin');
+			await updateUserRole(locals.user!, userId, 'admin');
 			return { success: true, message: 'Utilisateur promu administrateur avec succès.' };
 		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
+			return fail(getErrorStatus(err), { message: getErrorMessage(err) });
 		}
 	},
 
 	updateRole: async ({ request, locals }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const form = await request.formData();
 		const userId = form.get('userId') as string;
 		const role = (form.get('role') as string) || 'admin';
 		try {
-			await updateUserRole(locals.user!.id, userId, role);
+			await updateUserRole(locals.user!, userId, role);
 			return { success: true, message: `Rôle mis à jour vers "${role}".` };
 		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
-		}
-	},
-
-	deleteUser: async ({ request, locals }) => {
-		assertAdmin(locals.user);
-		const form = await request.formData();
-		const userId = form.get('userId') as string;
-		try {
-			await deleteUserByAdmin(locals.user!.id, userId);
-			return { success: true, message: 'Utilisateur supprimé avec succès.' };
-		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
+			return fail(getErrorStatus(err), { message: getErrorMessage(err) });
 		}
 	},
 
@@ -124,10 +122,10 @@ export const actions: Actions = {
 		const userId = form.get('userId') as string;
 		const newName = form.get('newName') as string;
 		try {
-			await updateUserNameByAdmin(locals.user!.id, userId, newName);
+			await updateUserNameByAdmin(locals.user!, userId, newName);
 			return { success: true, message: 'Nom mis à jour avec succès.' };
 		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
+			return fail(getErrorStatus(err), { message: getErrorMessage(err) });
 		}
 	},
 
@@ -139,13 +137,13 @@ export const actions: Actions = {
 		const count = countRaw ? parseInt(countRaw as string, 10) : 5;
 		const finalCount = Number.isNaN(count) ? 5 : count;
 		try {
-			await addInvitesToUser(locals.user!.id, userId, finalCount);
+			await addInvitesToUser(locals.user!, userId, finalCount);
 			return {
 				success: true,
 				message: `${finalCount} clés d'invitation ajoutées avec succès.`
 			};
 		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
+			return fail(getErrorStatus(err), { message: getErrorMessage(err) });
 		}
 	},
 
@@ -166,10 +164,10 @@ export const actions: Actions = {
 			quotaBytes = parseInt(quotaBytesRaw as string, 10);
 		}
 		try {
-			await updateUserQuota(locals.user!.id, userId, quotaBytes);
+			await updateUserQuota(locals.user!, userId, quotaBytes);
 			return { success: true };
 		} catch (err) {
-			return fail(400, { message: getErrorMessage(err) });
+			return fail(getErrorStatus(err), { message: getErrorMessage(err) });
 		}
 	}
 };

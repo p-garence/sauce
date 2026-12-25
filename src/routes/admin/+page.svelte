@@ -3,12 +3,14 @@
 	import { resolve } from '$app/paths';
 	import { formatBytes } from '#lib/utils/format.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { isOwner } from '#lib/permissions/roles.ts';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+	let userIsOwner = $derived(isOwner(data.sessionUser?.role));
 </script>
 
 <!--
@@ -144,20 +146,22 @@
 				<p>{t('admin.dashboard.cardAppearanceDesc')}</p>
 			</a>
 
-			<a href={resolve('admin/backups')} class="quick-card">
-				<h3>{t('admin.layout.navBackups')}</h3>
-				<p>{t('admin.dashboard.cardBackupsDesc')}</p>
-			</a>
+			{#if userIsOwner}
+				<a href={resolve('admin/backups')} class="quick-card">
+					<h3>{t('admin.layout.navBackups')}</h3>
+					<p>{t('admin.dashboard.cardBackupsDesc')}</p>
+				</a>
 
-			<a href={resolve('admin/updates')} class="quick-card">
-				<h3>{t('admin.layout.navUpdates')}</h3>
-				<p>{t('admin.dashboard.cardUpdatesDesc')}</p>
-			</a>
+				<a href={resolve('admin/updates')} class="quick-card">
+					<h3>{t('admin.layout.navUpdates')}</h3>
+					<p>{t('admin.dashboard.cardUpdatesDesc')}</p>
+				</a>
 
-			<a href={resolve('admin/actions')} class="quick-card">
-				<h3>{t('admin.layout.navActions')}</h3>
-				<p>{t('admin.dashboard.cardActionsDesc')}</p>
-			</a>
+				<a href={resolve('admin/actions')} class="quick-card">
+					<h3>{t('admin.layout.navActions')}</h3>
+					<p>{t('admin.dashboard.cardActionsDesc')}</p>
+				</a>
+			{/if}
 		</div>
 	</div>
 </div>

@@ -21,6 +21,7 @@
 	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { t } from '#lib/i18n/index.ts';
+	import { isAdminOrOwner } from '#lib/permissions/roles.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	import { togglePostHide } from '#lib/client/api/postActions.ts';
@@ -60,7 +61,7 @@
 	});
 
 	let isLoggedIn = $derived(Boolean(page.data.sessionUser));
-	let isAdmin = $derived(page.data.sessionUser?.role === 'admin');
+	let isAdmin = $derived(isAdminOrOwner(page.data.sessionUser?.role));
 	let isEphemeralRemote = $derived(isEphemeralFederatedPost(post.id));
 	let isOwnPost = $derived(
 		page.data.sessionUser?.id === post.author.id && !post.isSystem && !post.remoteDomain

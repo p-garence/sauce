@@ -7,7 +7,7 @@ import { svelteKitHandler } from 'better-auth/svelte-kit';
 
 import { cleanupExpiredStories } from '#lib/server/stories/index.ts';
 import { ensureOptimizationIndexes } from '#lib/server/db/indexes.ts';
-import { ensureSystemUser } from '#lib/server/admin.ts';
+import { ensureOwnerExists, ensureSystemUser } from '#lib/server/admin.ts';
 import { initBackupScheduler } from '#lib/server/backup/index.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { startOutboxWorker } from '#lib/server/federation/index.ts';
@@ -33,6 +33,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		await ensureSystemUser().catch((e) => console.error('Erreur ensureSystemUser:', e));
 		if (!hasInitBackupScheduler) {
 			hasInitBackupScheduler = true;
+			await ensureOwnerExists().catch((e) => console.error('Erreur ensureOwnerExists:', e));
 			initBackupScheduler();
 			startOutboxWorker();
 		}
@@ -63,7 +64,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const session = await auth.api.getSession({ headers: event.request.headers });
 	const authDuration = performance.now() - authStartTime;
 
-	if (session) {
+	if (session && session.user.role !== 'system') {
 		// SÉCURITÉ : Si l'utilisateur est banni, bloquer l'accès à l'application et rediriger vers /banned
 		if (session.user.isBanned) {
 			if (event.url.pathname !== '/banned' && !event.url.pathname.startsWith('/api/auth/')) {

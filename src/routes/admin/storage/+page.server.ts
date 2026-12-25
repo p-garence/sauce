@@ -5,7 +5,8 @@
 
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { assertAdmin } from '#lib/server/admin.ts';
+import { assertAdmin, assertOwner } from '#lib/server/admin.ts';
+import { isOwner } from '#lib/permissions/roles.ts';
 import {
 	getServerAppStorageStats,
 	getOrphanMedia,
@@ -34,7 +35,10 @@ export const load: PageServerLoad = async ({ locals }) => {
 	]);
 
 	return {
-		serverStorage,
+		serverStorage: {
+			...serverStorage,
+			canEditQuota: serverStorage.canEditQuota && isOwner(locals.user?.role)
+		},
 		orphans: orphanStats
 	};
 };
@@ -51,7 +55,7 @@ export const actions: Actions = {
 	},
 
 	updateInstanceQuota: async ({ locals, request }) => {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 		const quotaConfig = await getInstanceStorageQuotaConfig();
 		if (!quotaConfig.canEditQuota) {
 			return fail(403, {

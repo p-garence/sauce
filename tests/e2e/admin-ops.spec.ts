@@ -149,4 +149,71 @@ test.describe
 		await adminPage.click('button[type="submit"][value="unlimited"]');
 		await expect(adminPage.locator('.badge-source')).toContainText('Illimité');
 	});
+
+	test('5. Hiérarchie des rôles : un co-admin accède à la gestion courante mais est bloqué sur les fonctions critiques (owner)', async () => {
+		// Récupère l'ID de l'utilisateur standard via l'API admin (en tant qu'owner)
+		const usersRes = await adminPage.request.get('/api/admin/users');
+		expect(usersRes.status()).toBe(200);
+		const usersList = (await usersRes.json()) as Array<{
+			id: string;
+			name: string | null;
+			role: string;
+		}>;
+		const stdUser = usersList.find((u) => u.name === 'Utilisateur Standard Ops');
+		const ownerUser = usersList.find((u) => u.role === 'owner');
+		expect(stdUser).toBeTruthy();
+		expect(ownerUser).toBeTruthy();
+
+		// L'owner nomme cet utilisateur co-admin
+		const promoteRes = await adminPage.request.patch(`/api/admin/users/${stdUser!.id}`, {
+			data: { role: 'admin' }
+		});
+		expect(promoteRes.status()).toBe(200);
+
+		try {
+			// Le co-admin peut accéder au dashboard, à /admin/federation et à /admin/settings (Général + Défauts uniquement)
+			await userPage.goto('/admin');
+			await expect(userPage).toHaveURL(/.*\/admin$/);
+			await expect(userPage.locator('a[href="/admin/backups"]')).toHaveCount(0);
+			await expect(userPage.locator('a[href="/admin/updates"]')).toHaveCount(0);
+			await expect(userPage.locator('a[href="/admin/actions"]')).toHaveCount(0);
+
+			await userPage.goto('/admin/settings');
+			await expect(userPage.locator('button[role="tab"]:has-text("Confidentialité")')).toHaveCount(
+				0
+			);
+			await expect(
+				userPage.locator('button[role="tab"]:has-text("Médias et stockage")')
+			).toHaveCount(0);
+
+			// Les API critiques sont refusées en 403 au co-admin
+			const backupExportRes = await userPage.request.get('/api/admin/backups/export');
+			expect(backupExportRes.status()).toBe(403);
+
+			const backupStatusRes = await userPage.request.get('/api/admin/backups/status');
+			expect(backupStatusRes.status()).toBe(403);
+
+			// Le co-admin ne peut ni bannir l'owner ni nommer quelqu'un admin
+			const banOwnerRes = await userPage.request.patch(`/api/admin/users/${ownerUser!.id}`, {
+				data: { isBanned: true }
+			});
+			expect(banOwnerRes.status()).toBe(403);
+
+			const escalateRes = await userPage.request.patch(`/api/admin/users/${ownerUser!.id}`, {
+				data: { role: 'user' }
+			});
+			expect(escalateRes.status()).toBe(403);
+
+			// La suppression définitive de compte côté admin n'existe plus (405 Method Not Allowed)
+			const deleteRes = await adminPage.request.delete(`/api/admin/users/${stdUser!.id}`, {
+				headers: { Origin: new URL(adminPage.url()).origin }
+			});
+			expect(deleteRes.status()).toBe(405);
+		} finally {
+			// L'owner révoque le rôle admin pour laisser l'état propre
+			await adminPage.request.patch(`/api/admin/users/${stdUser!.id}`, {
+				data: { role: 'user' }
+			});
+		}
+	});
 });

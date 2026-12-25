@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import { i18nStore, t, type MessageTree } from '#lib/i18n/index.ts';
+	import { isOwner } from '#lib/permissions/roles.ts';
 	import type { Snippet } from 'svelte';
 	import '#lib/styles/admin.css';
 
@@ -12,6 +13,7 @@
 			sessionUser: {
 				name: string;
 				username: string;
+				role?: string | null;
 				image?: string | null;
 			};
 			i18nAdminMessages?: MessageTree;
@@ -62,6 +64,7 @@
 		href: AdminPath;
 		label: string;
 		exact?: boolean;
+		ownerOnly?: boolean;
 	}
 	interface AdminNavGroup {
 		id: string;
@@ -69,7 +72,9 @@
 		items: AdminNavItem[];
 	}
 
-	const navGroups = $derived<AdminNavGroup[]>([
+	let userIsOwner = $derived(isOwner(data.sessionUser?.role));
+
+	const allNavGroups = $derived<AdminNavGroup[]>([
 		{
 			id: 'overview',
 			title: t('admin.layout.groupOverview'),
@@ -141,7 +146,8 @@
 			items: [
 				{
 					href: '/admin/updates',
-					label: t('admin.layout.navUpdates')
+					label: t('admin.layout.navUpdates'),
+					ownerOnly: true
 				},
 				{
 					href: '/admin/storage',
@@ -149,11 +155,13 @@
 				},
 				{
 					href: '/admin/backups',
-					label: t('admin.layout.navBackups')
+					label: t('admin.layout.navBackups'),
+					ownerOnly: true
 				},
 				{
 					href: '/admin/actions',
-					label: t('admin.layout.navActions')
+					label: t('admin.layout.navActions'),
+					ownerOnly: true
 				}
 			]
 		},
@@ -168,6 +176,15 @@
 			]
 		}
 	]);
+
+	const navGroups = $derived<AdminNavGroup[]>(
+		allNavGroups
+			.map((group) => ({
+				...group,
+				items: group.items.filter((item) => !item.ownerOnly || userIsOwner)
+			}))
+			.filter((group) => group.items.length > 0)
+	);
 
 	function isItemActive(itemHref: string, exact?: boolean): boolean {
 		const currentPath = page.url.pathname;
@@ -236,7 +253,9 @@
 		<div class="sidebar-header">
 			<div class="brand-badge-group">
 				<span class="brand-name">{t('admin.layout.sidebarBrand')}</span>
-				<span class="badge-role">{t('admin.layout.sidebarRole')}</span>
+				<span class="badge-role">
+					{userIsOwner ? t('admin.layout.sidebarRoleOwner') : t('admin.layout.sidebarRole')}
+				</span>
 			</div>
 			<button
 				type="button"

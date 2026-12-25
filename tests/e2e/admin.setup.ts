@@ -130,7 +130,7 @@ setup("Test de l'Admin-setup, Onboarding et génération des clés", async ({ pa
 		const postgres = postgresModule.default;
 		const testDbUrl = (process.env.DATABASE_URL || '').replace('/social', '/social_test');
 		const sql = postgres(testDbUrl);
-		const [adminUser] = await sql`SELECT id FROM "user" WHERE role = 'admin' LIMIT 1`;
+		const [adminUser] = await sql`SELECT id FROM "user" WHERE role IN ('owner', 'admin') LIMIT 1`;
 		if (adminUser) {
 			for (let j = 1; j <= 15; j++) {
 				const extraKey = `INV-EXT${j}-${Date.now().toString(36).toUpperCase()}`;

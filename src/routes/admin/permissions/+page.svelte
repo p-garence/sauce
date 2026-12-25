@@ -21,97 +21,97 @@
 				{
 					id: 'deletePosts',
 					name: t('admin.permissions.permDeletePosts'),
+					owner: true,
 					admin: true,
-					moderator: true,
 					user: false
 				},
 				{
 					id: 'deleteStories',
 					name: t('admin.permissions.permDeleteStories'),
+					owner: true,
 					admin: true,
-					moderator: true,
 					user: false
 				},
 				{
-					id: 'deleteComments',
-					name: t('admin.permissions.permDeleteComments'),
+					id: 'banMembers',
+					name: t('admin.permissions.permBanMembers'),
+					owner: true,
 					admin: true,
-					moderator: true,
 					user: false
 				},
-				{
-					id: 'banAccounts',
-					name: t('admin.permissions.permBanAccounts'),
-					admin: true,
-					moderator: true,
-					user: false
-				}
-			]
-		},
-		{
-			id: 'members',
-			category: t('admin.permissions.catMembers'),
-			permissions: [
-				{
-					id: 'changeRole',
-					name: t('admin.permissions.permChangeRole'),
-					admin: true,
-					moderator: false,
-					user: false
-				},
-				{
-					id: 'changeQuotas',
-					name: t('admin.permissions.permChangeQuotas'),
-					admin: true,
-					moderator: false,
-					user: false
-				},
-				{
-					id: 'generateInvites',
-					name: t('admin.permissions.permGenerateInvites'),
-					admin: true,
-					moderator: false,
-					user: false
-				},
-				{
-					id: 'deleteAccount',
-					name: t('admin.permissions.permDeleteAccount'),
-					admin: true,
-					moderator: false,
-					user: false
-				}
-			]
-		},
-		{
-			id: 'system',
-			category: t('admin.permissions.catSystem'),
-			permissions: [
 				{
 					id: 'systemPost',
 					name: t('admin.permissions.permSystemPost'),
+					owner: true,
 					admin: true,
-					moderator: false,
+					user: false
+				}
+			]
+		},
+		{
+			id: 'management',
+			category: t('admin.permissions.catManagement'),
+			permissions: [
+				{
+					id: 'generalAndDefaults',
+					name: t('admin.permissions.permGeneralAndDefaults'),
+					owner: true,
+					admin: true,
 					user: false
 				},
 				{
-					id: 'instancePacks',
-					name: t('admin.permissions.permInstancePacks'),
+					id: 'federationAndAlgo',
+					name: t('admin.permissions.permFederationAndAlgo'),
+					owner: true,
 					admin: true,
-					moderator: false,
 					user: false
 				},
 				{
-					id: 'purgeStorage',
-					name: t('admin.permissions.permPurgeStorage'),
+					id: 'appearanceAndStorage',
+					name: t('admin.permissions.permAppearanceAndStorage'),
+					owner: true,
 					admin: true,
-					moderator: false,
 					user: false
 				},
 				{
-					id: 'manageBackups',
-					name: t('admin.permissions.permManageBackups'),
+					id: 'memberQuotas',
+					name: t('admin.permissions.permMemberQuotas'),
+					owner: true,
 					admin: true,
-					moderator: false,
+					user: false
+				}
+			]
+		},
+		{
+			id: 'critical',
+			category: t('admin.permissions.catCritical'),
+			permissions: [
+				{
+					id: 'manageAdmins',
+					name: t('admin.permissions.permManageAdmins'),
+					owner: true,
+					admin: false,
+					user: false
+				},
+				{
+					id: 'privacyAndLimits',
+					name: t('admin.permissions.permPrivacyAndLimits'),
+					owner: true,
+					admin: false,
+					user: false
+				},
+				{
+					id: 'backups',
+					name: t('admin.permissions.permBackups'),
+					owner: true,
+					admin: false,
+					user: false
+				},
+				{
+					id: 'updatesAndActions',
+					name: t('admin.permissions.permUpdatesAndActions'),
+					owner: true,
+					admin: false,
 					user: false
 				}
 			]
@@ -132,22 +132,22 @@
 	<!-- RÉPARTITION DES RÔLES -->
 	<div class="roles-summary-grid">
 		<div class="role-card">
+			<div class="role-badge owner">{t('admin.permissions.roleOwner')}</div>
+			<div class="role-count">
+				{t('admin.permissions.accountCount', { count: data.roleDistribution.owner })}
+			</div>
+			<p class="role-desc">
+				{t('admin.permissions.roleOwnerDesc')}
+			</p>
+		</div>
+
+		<div class="role-card">
 			<div class="role-badge admin">{t('admin.permissions.roleAdmin')}</div>
 			<div class="role-count">
 				{t('admin.permissions.accountCount', { count: data.roleDistribution.admin })}
 			</div>
 			<p class="role-desc">
 				{t('admin.permissions.roleAdminDesc')}
-			</p>
-		</div>
-
-		<div class="role-card">
-			<div class="role-badge moderator">{t('admin.permissions.roleModerator')}</div>
-			<div class="role-count">
-				{t('admin.permissions.accountCount', { count: data.roleDistribution.moderator })}
-			</div>
-			<p class="role-desc">
-				{t('admin.permissions.roleModDesc')}
 			</p>
 		</div>
 
@@ -174,8 +174,8 @@
 				<thead>
 					<tr>
 						<th>{t('admin.permissions.colCapability')}</th>
+						<th class="col-center">{t('admin.permissions.colOwner')}</th>
 						<th class="col-center">{t('admin.permissions.colAdmin')}</th>
-						<th class="col-center">{t('admin.permissions.colModerator')}</th>
 						<th class="col-center">{t('admin.permissions.colMember')}</th>
 					</tr>
 				</thead>
@@ -188,14 +188,14 @@
 							<tr>
 								<td class="perm-name">{perm.name}</td>
 								<td class="col-center">
-									{#if perm.admin}
+									{#if perm.owner}
 										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
 									{:else}
 										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
 									{/if}
 								</td>
 								<td class="col-center">
-									{#if perm.moderator}
+									{#if perm.admin}
 										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
 									{:else}
 										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
@@ -248,13 +248,13 @@
 		border-radius: var(--radius-xs);
 		align-self: flex-start;
 	}
-	.role-badge.admin {
+	.role-badge.owner {
 		background: var(--danger-soft);
 		color: var(--danger-text);
 	}
-	.role-badge.moderator {
-		background: var(--warning-soft);
-		color: var(--warning-text);
+	.role-badge.admin {
+		background: var(--info-soft);
+		color: var(--accent-text);
 	}
 	.role-badge.user {
 		background: var(--bg-subtle);

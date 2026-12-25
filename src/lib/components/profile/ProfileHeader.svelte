@@ -17,6 +17,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatFullDate } from '#lib/dates.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { isAdminOrOwner } from '#lib/permissions/roles.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import type { StoryBundle } from '#lib/types/index.ts';
 
@@ -113,7 +114,7 @@
 						? t('feed.profile.viewStoryTitle', { name: profile.name || profile.username || '' })
 						: t('feed.profile.avatarTitle', { name: profile.name || profile.username || '' })}
 				/>
-				{#if profile.role === 'admin'}
+				{#if isAdminOrOwner(profile.role)}
 					<span class="role-badge admin">{t('feed.profile.badgeAdmin')}</span>
 				{/if}
 			{/if}

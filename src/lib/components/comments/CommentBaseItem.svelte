@@ -24,6 +24,7 @@
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import { formatFullDate } from '#lib/dates.ts';
 	import { t } from '#lib/i18n/index.ts';
+	import { isAdminOrOwner } from '#lib/permissions/roles.ts';
 	import { apiToggleCommentLike, apiDeleteComment, apiUpdateComment } from '#lib/client/api/api.ts';
 
 	interface Props {
@@ -57,7 +58,7 @@
 	let isDeleting = $state(false);
 
 	let currentUserId = $derived(page.data.sessionUser?.id);
-	let isAdmin = $derived(page.data.sessionUser?.role === 'admin');
+	let isAdmin = $derived(isAdminOrOwner(page.data.sessionUser?.role));
 
 	let isDeleted = $derived(comment.content === '[deleted]');
 	let isPrivate = $derived(Boolean(comment.isPrivate));

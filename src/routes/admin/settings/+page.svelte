@@ -16,6 +16,7 @@
 	import AdminDefaultsSettings from '#lib/components/admin/settings/AdminDefaultsSettings.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import { t } from '#lib/i18n/index.ts';
+	import { isOwner } from '#lib/permissions/roles.ts';
 
 	interface Props {
 		data: PageData;
@@ -28,6 +29,7 @@
 	let activeTab = $state<SettingsTab>('general');
 
 	let instanceSettings = $derived(data.instanceSettings);
+	let userIsOwner = $derived(isOwner(data.sessionUser?.role));
 </script>
 
 <div class="admin-page admin-settings-container">
@@ -56,33 +58,35 @@
 		>
 			{t('admin.settings.tabGeneral')}
 		</button>
-		<button
-			type="button"
-			role="tab"
-			aria-selected={activeTab === 'privacy'}
-			class={['tab-btn', { active: activeTab === 'privacy' }]}
-			onclick={() => (activeTab = 'privacy')}
-		>
-			{t('admin.settings.tabPrivacy')}
-		</button>
-		<button
-			type="button"
-			role="tab"
-			aria-selected={activeTab === 'performance'}
-			class={['tab-btn', { active: activeTab === 'performance' }]}
-			onclick={() => (activeTab = 'performance')}
-		>
-			{t('admin.settings.tabPerformance')}
-		</button>
-		<button
-			type="button"
-			role="tab"
-			aria-selected={activeTab === 'media'}
-			class={['tab-btn', { active: activeTab === 'media' }]}
-			onclick={() => (activeTab = 'media')}
-		>
-			{t('admin.settings.tabMedia')}
-		</button>
+		{#if userIsOwner}
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'privacy'}
+				class={['tab-btn', { active: activeTab === 'privacy' }]}
+				onclick={() => (activeTab = 'privacy')}
+			>
+				{t('admin.settings.tabPrivacy')}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'performance'}
+				class={['tab-btn', { active: activeTab === 'performance' }]}
+				onclick={() => (activeTab = 'performance')}
+			>
+				{t('admin.settings.tabPerformance')}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={activeTab === 'media'}
+				class={['tab-btn', { active: activeTab === 'media' }]}
+				onclick={() => (activeTab = 'media')}
+			>
+				{t('admin.settings.tabMedia')}
+			</button>
+		{/if}
 		<button
 			type="button"
 			role="tab"
@@ -97,11 +101,11 @@
 	<div class="tab-content">
 		{#if activeTab === 'general'}
 			<AdminGeneralSettings generalSettings={instanceSettings.generalSettings} />
-		{:else if activeTab === 'privacy'}
+		{:else if activeTab === 'privacy' && userIsOwner}
 			<AdminPrivacySettings privacySettings={instanceSettings.privacySettings} />
-		{:else if activeTab === 'performance'}
+		{:else if activeTab === 'performance' && userIsOwner}
 			<AdminPerformanceSettings performanceSettings={instanceSettings.performanceSettings} />
-		{:else if activeTab === 'media'}
+		{:else if activeTab === 'media' && userIsOwner}
 			<AdminMediaSettings mediaSettings={instanceSettings.mediaSettings} />
 		{:else if activeTab === 'defaults'}
 			<AdminDefaultsSettings contentDefaults={instanceSettings.contentDefaults} />

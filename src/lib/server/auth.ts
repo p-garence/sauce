@@ -15,6 +15,7 @@ import * as schema from './db/schema';
 import { sendPasswordResetEmail } from '#lib/server/email.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { resolveRecipientLocale } from '#lib/server/i18nContext.ts';
+import { isAdminOrOwner, isOwner } from '#lib/permissions/roles.ts';
 
 export const auth = betterAuth({
 	baseURL: ORIGIN,
@@ -113,23 +114,45 @@ export async function requireApiSession(request?: Request): Promise<Session> {
 }
 
 /**
- * Exige une session administrateur pour une page (+page.server.ts / +layout.server.ts).
+ * Exige une session administrateur (`owner` ou `admin`) pour une page (+page.server.ts / +layout.server.ts).
  */
 export async function requireAdmin(request?: Request): Promise<Session> {
 	const session = await requireSession(request);
-	if (session.user.role !== 'admin') {
+	if (!isAdminOrOwner(session.user.role)) {
 		throw error(403, 'Accès refusé : droits administrateur requis.');
 	}
 	return session;
 }
 
 /**
- * Exige une session administrateur pour un endpoint API (+server.ts).
+ * Exige une session administrateur (`owner` ou `admin`) pour un endpoint API (+server.ts).
  */
 export async function requireApiAdmin(request?: Request): Promise<Session> {
 	const session = await requireApiSession(request);
-	if (session.user.role !== 'admin') {
+	if (!isAdminOrOwner(session.user.role)) {
 		throw error(403, 'Accès refusé : droits administrateur requis.');
+	}
+	return session;
+}
+
+/**
+ * Exige une session propriétaire (`owner`) pour une page critique (+page.server.ts).
+ */
+export async function requireOwner(request?: Request): Promise<Session> {
+	const session = await requireSession(request);
+	if (!isOwner(session.user.role)) {
+		throw error(403, 'Accès refusé : droits propriétaire requis.');
+	}
+	return session;
+}
+
+/**
+ * Exige une session propriétaire (`owner`) pour un endpoint API critique (+server.ts).
+ */
+export async function requireApiOwner(request?: Request): Promise<Session> {
+	const session = await requireApiSession(request);
+	if (!isOwner(session.user.role)) {
+		throw error(403, 'Accès refusé : droits propriétaire requis.');
 	}
 	return session;
 }

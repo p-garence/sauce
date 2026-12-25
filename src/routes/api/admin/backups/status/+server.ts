@@ -5,14 +5,14 @@
 
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { assertAdmin } from '#lib/server/admin.ts';
+import { assertOwner } from '#lib/server/admin.ts';
 import { getAllBackupConfigs, getGlobalRestoreStatus } from '#lib/server/backup/index.ts';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	try {
-		assertAdmin(locals.user);
+		assertOwner(locals.user);
 	} catch {
-		throw error(403, 'Accès réservé aux administrateurs.');
+		throw error(403, 'Accès réservé au propriétaire.');
 	}
 
 	const configs = await getAllBackupConfigs();

@@ -23,7 +23,7 @@ export const trustLevelEnum = pgEnum('trust_level', [
 	'banned'
 ]);
 export type TrustLevel = 'fusion' | 'ally' | 'known' | 'accessible' | 'banned';
-export const roleEnum = pgEnum('role', ['user', 'admin']);
+export const roleEnum = pgEnum('role', ['user', 'admin', 'owner', 'system']);
 export const notificationTypeEnum = pgEnum('notification_type', [
 	'follow',
 	'message',
