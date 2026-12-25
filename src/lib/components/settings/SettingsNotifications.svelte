@@ -13,7 +13,7 @@
 		getPushSubscriptionState,
 		subscribeToPush,
 		unsubscribeFromPush
-	} from '#lib/client/pushNotifications.ts';
+	} from '#lib/client/api/pushNotifications.ts';
 
 	type FormResult = { success?: boolean; message?: string } | null;
 	let {

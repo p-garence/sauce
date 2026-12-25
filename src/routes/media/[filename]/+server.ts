@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { UPLOAD_DIR, canAccessMediaFile } from '#lib/server/media/index.ts';
-import { isInstanceIconFilename } from '#lib/server/instanceIcon.ts';
+import { isInstanceIconFilename } from '#lib/server/instance/instanceIcon.ts';
 import { verifyIncomingSignedGetRequest } from '#lib/server/federation/index.ts';
 
 // Fonction utilitaire pour le type MIME

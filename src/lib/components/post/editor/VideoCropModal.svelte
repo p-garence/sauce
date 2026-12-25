@@ -12,6 +12,20 @@
 	import { untrack } from 'svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
+	import {
+		clamp,
+		computeCentered45Crop,
+		computeDraggedCropRect,
+		computeEvenOutputPixels,
+		computeFittedVideoBox,
+		formatVideoTime as formatTime,
+		FULL_CROP,
+		FULL_FRAME_EPSILON,
+		FULL_TRIM_EPSILON,
+		MIN_TRIM_DURATION,
+		type CropDragMode,
+		type TrimDragMode
+	} from './videoCropMath';
 
 	export interface VideoEditResult {
 		crop: VideoCropRect | null;
@@ -28,17 +42,6 @@
 		onCancel: () => void;
 		onApply: (result: VideoEditResult) => void;
 	}
-
-	type CropDragMode = 'move' | 'nw' | 'ne' | 'sw' | 'se';
-	type TrimDragMode = 'start' | 'end' | 'playhead';
-
-	const TARGET_ASPECT = 4 / 5;
-	const MIN_CROP_SIZE = 0.1;
-	const MIN_TRIM_DURATION = 0.5;
-	const STAGE_PADDING_PX = 32;
-	const FULL_FRAME_EPSILON = 0.002;
-	const FULL_TRIM_EPSILON = 0.05;
-	const FULL_CROP: VideoCropRect = { x: 0, y: 0, width: 1, height: 1 };
 
 	let {
 		open,
@@ -86,29 +89,8 @@
 	let effectiveMinTrim = $derived(duration > 0 ? Math.min(MIN_TRIM_DURATION, duration) : 0);
 
 	// Calcule la taille exacte en pixels de la vidéo dans la zone d'aperçu (hors padding, sans marges noires)
-	let fittedBox = $derived.by(() => {
-		const availW = Math.max(0, stageW - STAGE_PADDING_PX);
-		const availH = Math.max(0, stageH - STAGE_PADDING_PX);
-		if (availW <= 0 || availH <= 0) {
-			return { width: 0, height: 0 };
-		}
-		const stageAspect = availW / availH;
-		if (stageAspect > videoAspect) {
-			const height = availH;
-			const width = height * videoAspect;
-			return { width, height };
-		}
-		const width = availW;
-		const height = width / videoAspect;
-		return { width, height };
-	});
-
-	let outputPixels = $derived.by(() => {
-		if (naturalW <= 0 || naturalH <= 0) return null;
-		const w = Math.max(2, Math.floor((naturalW * crop.width) / 2) * 2);
-		const h = Math.max(2, Math.floor((naturalH * crop.height) / 2) * 2);
-		return { w, h };
-	});
+	let fittedBox = $derived(computeFittedVideoBox(stageW, stageH, videoAspect));
+	let outputPixels = $derived(computeEvenOutputPixels(naturalW, naturalH, crop));
 
 	let isFullFrame = $derived(
 		crop.x <= FULL_FRAME_EPSILON &&
@@ -128,30 +110,6 @@
 	let playheadPercent = $derived(
 		duration > 0 ? clamp((currentTime / duration) * 100, startPercent, endPercent) : 0
 	);
-
-	function clamp(value: number, min: number, max: number): number {
-		return Math.min(Math.max(value, min), max);
-	}
-
-	function computeCentered45Crop(aspect: number): VideoCropRect {
-		if (aspect >= TARGET_ASPECT) {
-			const width = clamp(TARGET_ASPECT / aspect, MIN_CROP_SIZE, 1);
-			return { x: (1 - width) / 2, y: 0, width, height: 1 };
-		}
-		const height = clamp(aspect / TARGET_ASPECT, MIN_CROP_SIZE, 1);
-		return { x: 0, y: (1 - height) / 2, width: 1, height };
-	}
-
-	function formatTime(seconds: number, withTenths = false): string {
-		if (!Number.isFinite(seconds) || seconds < 0) return withTenths ? '0:00.0' : '0:00';
-		const mins = Math.floor(seconds / 60);
-		const secs = Math.floor(seconds % 60);
-		if (withTenths) {
-			const tenths = Math.floor((seconds % 1) * 10);
-			return `${mins}:${secs.toString().padStart(2, '0')}.${tenths}`;
-		}
-		return `${mins}:${secs.toString().padStart(2, '0')}`;
-	}
 
 	// Réinitialise l'état local uniquement à l'ouverture ou au changement de vidéo
 	$effect(() => {
@@ -295,44 +253,7 @@
 
 		const dx = (e.clientX - cropDragState.startClientX) / fittedBox.width;
 		const dy = (e.clientY - cropDragState.startClientY) / fittedBox.height;
-		const start = cropDragState.startCrop;
-
-		if (cropDragState.mode === 'move') {
-			crop = {
-				x: clamp(start.x + dx, 0, 1 - start.width),
-				y: clamp(start.y + dy, 0, 1 - start.height),
-				width: start.width,
-				height: start.height
-			};
-			return;
-		}
-
-		// Redimensionnement verrouillé au ratio 4:5 par rapport au coin opposé fixe
-		const mode = cropDragState.mode;
-		const normRatio = TARGET_ASPECT / videoAspect;
-		const anchorX = mode.includes('e') ? start.x : start.x + start.width;
-		const anchorY = mode.includes('s') ? start.y : start.y + start.height;
-		const maxW = mode.includes('e') ? 1 - anchorX : anchorX;
-		const maxH = mode.includes('s') ? 1 - anchorY : anchorY;
-
-		const maxAllowedW = Math.min(maxW, maxH * normRatio);
-		const minAllowedW = Math.min(maxAllowedW, Math.max(MIN_CROP_SIZE, MIN_CROP_SIZE * normRatio));
-
-		const proposedW = mode.includes('e') ? start.width + dx : start.width - dx;
-		const proposedH = mode.includes('s') ? start.height + dy : start.height - dy;
-		const chosenW = Math.abs(dx) >= Math.abs(dy) ? proposedW : proposedH * normRatio;
-
-		const nextW = clamp(chosenW, minAllowedW, maxAllowedW);
-		const nextH = nextW / normRatio;
-		const nextX = mode.includes('e') ? anchorX : anchorX - nextW;
-		const nextY = mode.includes('s') ? anchorY : anchorY - nextH;
-
-		crop = {
-			x: clamp(nextX, 0, 1 - nextW),
-			y: clamp(nextY, 0, 1 - nextH),
-			width: nextW,
-			height: nextH
-		};
+		crop = computeDraggedCropRect(cropDragState.mode, cropDragState.startCrop, dx, dy, videoAspect);
 	}
 
 	function endCropDrag(e: PointerEvent) {

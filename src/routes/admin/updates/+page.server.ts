@@ -11,7 +11,7 @@ import {
 	checkRemoteUpdate,
 	getUpdaterConfigStatus,
 	triggerInstanceUpdate
-} from '#lib/server/updates.ts';
+} from '#lib/server/instance/updates.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	assertAdmin(locals.user);

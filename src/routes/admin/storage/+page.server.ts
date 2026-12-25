@@ -16,7 +16,7 @@ import {
 import {
 	getInstanceSettings,
 	updateInstanceSettingsSection
-} from '#lib/server/instanceSettings.ts';
+} from '#lib/server/instance/instanceSettings.ts';
 
 const GB = 1024 * 1024 * 1024;
 const MAX_SELF_HOSTED_QUOTA_GB = 100_000;

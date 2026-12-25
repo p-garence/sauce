@@ -8,7 +8,7 @@ import { db } from '#lib/server/db/index.ts';
 import { inviteKeys, user } from '#lib/server/db/schema/index.ts';
 import { and, count, eq, ne, sql } from 'drizzle-orm';
 import { generateInviteCode } from '#lib/server/auth.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { isValidUsername } from '#lib/utils/validation.ts';
 import {
 	restoreExternalCommentsForPublicProfile,

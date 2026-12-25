@@ -5,7 +5,7 @@ import {
 	updateMainFeedScroll,
 	removePostFromMainFeedMemory,
 	clearMainFeedState
-} from './feedMemory.svelte';
+} from './feedMemory.svelte.ts';
 import type { PostData } from '#lib/types/index.ts';
 
 describe('feedMemory', () => {

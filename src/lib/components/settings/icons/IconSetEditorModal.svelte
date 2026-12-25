@@ -13,7 +13,7 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { IconId } from '#lib/icons/types.ts';
-	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
+	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 
 	interface IconEntry {
 		id: IconId;

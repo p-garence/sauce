@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
 	import { untrack, onDestroy } from 'svelte';
-	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
 	import { EDITOR_FONTS } from '#lib/constants.ts';
 	import type {
 		TextItem,

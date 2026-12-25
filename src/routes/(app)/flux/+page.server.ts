@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { getFilteredPosts } from '#lib/server/posts/index.ts';
 import { getUserFeeds } from '#lib/server/flux.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { encodeCursor } from '#lib/server/cursor.ts';
 import type { PageServerLoad } from './$types';
 

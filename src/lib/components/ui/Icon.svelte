@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { IconId } from '#lib/icons/types.ts';
 	import { ORIGINAL_ICONS, LUCIDE_ICONS } from '#lib/icons/registry.ts';
-	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
+	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 
 	let {
 		name,

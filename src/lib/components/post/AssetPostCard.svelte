@@ -3,11 +3,11 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import { getAssetPackConfig } from '#lib/assets/registry.ts';
 	import type { AssetPackSummary } from '#lib/assets/types.ts';
-	import { setPackActive, toggleLikePack, toggleSavePack } from '#lib/client/assetPacksApi.ts';
+	import { setPackActive, toggleLikePack, toggleSavePack } from '#lib/client/api/assetPacksApi.ts';
 	import type { AttachedAssetPack } from '#lib/types/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 

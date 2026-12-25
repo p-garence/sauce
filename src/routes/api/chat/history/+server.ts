@@ -1,7 +1,7 @@
 import { requireApiSession } from '#lib/server/auth.ts';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { getChatMessageHistory } from '#lib/server/chat/index.ts';
 import { isValidUuid } from '#lib/utils/validation.ts';
 

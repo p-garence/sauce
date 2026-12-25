@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { requireApiSession } from '#lib/server/auth.ts';
 import { getUserNotifications } from '#lib/server/notifications.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ request, url }) => {

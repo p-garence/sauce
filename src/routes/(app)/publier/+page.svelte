@@ -26,18 +26,18 @@
 		PostVisibility,
 		TrendingTagItem
 	} from '#lib/types/index.ts';
-	import { publishComposer } from '#lib/client/publishComposerState.svelte.ts';
+	import { publishComposer } from '#lib/client/stores/publishComposerState.svelte.ts';
 	import {
 		computeActiveTags,
 		createPostEditorController,
 		extractHashtagsFromPost
-	} from '#lib/client/postEditor.svelte.ts';
+	} from '#lib/client/stores/postEditor.svelte.ts';
 	import {
 		shouldUseBackgroundPublish,
 		startBackgroundPublish
-	} from '#lib/client/backgroundPublish.svelte.ts';
-	import { clearProfileState } from '#lib/client/profileMemory.svelte.js';
-	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+	} from '#lib/client/stores/backgroundPublish.svelte.ts';
+	import { clearProfileState } from '#lib/client/stores/profileMemory.svelte.ts';
+	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
 	import TopNav from '#lib/components/navigation/TopNav.svelte';
 	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';

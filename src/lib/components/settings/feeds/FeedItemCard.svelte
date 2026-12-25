@@ -11,7 +11,7 @@
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { StoreAlgorithmEntry, UserFeed, UserGroup } from '#lib/types/index.ts';
-	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
 
 	/**
 	 * Propriétés du composant FeedItemCard

@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { getUserById } from '#lib/server/users.ts';
 import { getUserGroupsWithCounts } from '#lib/server/groups.ts';
 import { getActivePacksForUser } from '#lib/server/assetPacks/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { EmojiPackPayload, IconPackPayload } from '#lib/assets/types.ts';
 import type { LayoutServerLoad } from './$types';
 import type { EmojiItem, EmojiSet, IconSet, User, UserGroup } from '#lib/types/index.ts';

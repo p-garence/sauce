@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
-	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
+	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 	import { page } from '$app/state';
 	import type { IconId } from '#lib/icons/types.ts';
 	import type { AssetPackSummary, IconPackPayload } from '#lib/assets/types.ts';
@@ -16,7 +16,7 @@
 		toggleLikePack,
 		toggleSavePack,
 		updatePack
-	} from '#lib/client/assetPacksApi.ts';
+	} from '#lib/client/api/assetPacksApi.ts';
 	import AssetLibraryTabs from './assets/AssetLibraryTabs.svelte';
 	import AssetPackCard from './assets/AssetPackCard.svelte';
 	import IconItemEditModal from './icons/IconItemEditModal.svelte';

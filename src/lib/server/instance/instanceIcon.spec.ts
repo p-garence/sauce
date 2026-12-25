@@ -24,7 +24,7 @@ import {
 	isInstanceIconFilename,
 	removeInstanceIcon,
 	saveInstanceIcon
-} from './instanceIcon';
+} from './instanceIcon.ts';
 
 describe('instanceIcon — génération, suppression et résolution URLs', () => {
 	beforeAll(async () => {

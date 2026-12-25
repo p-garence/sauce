@@ -19,7 +19,7 @@ import {
 } from '#lib/server/db/schema/index.ts';
 import { sql, eq, and, or, inArray } from 'drizzle-orm';
 import { canSeePostSql, canSeeStorySql } from '#lib/server/permissions/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 
 /**
  * Résultat du contrôle d'accès à un fichier média.

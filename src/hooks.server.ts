@@ -9,7 +9,7 @@ import { cleanupExpiredStories } from '#lib/server/stories/index.ts';
 import { ensureOptimizationIndexes } from '#lib/server/db/indexes.ts';
 import { ensureSystemUser } from '#lib/server/admin.ts';
 import { initBackupScheduler } from '#lib/server/backup/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { startOutboxWorker } from '#lib/server/federation/index.ts';
 
 let lastStoryCleanup = 0;

@@ -8,9 +8,9 @@ const TEST_DATABASE_URL = (process.env.DATABASE_URL || '').replace('/social', '/
 export default defineConfig({
 	testDir: '../e2e',
 
-	// On limite le parallélisme à 4 workers en local pour ne pas saturer le serveur vite preview et le pool PG
+	// On limite le parallélisme à 2 workers en local pour éviter de saturer CPU/SSR/PG sur les machines 2 cœurs
 	fullyParallel: true,
-	workers: process.env.CI ? 1 : 4,
+	workers: process.env.CI ? 1 : 2,
 	retries: 1,
 
 	// On garde le nettoyage de la BDD au tout début

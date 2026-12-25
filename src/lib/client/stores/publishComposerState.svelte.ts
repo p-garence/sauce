@@ -17,7 +17,7 @@ import {
 	saveComposerSnapshot,
 	clearComposerSnapshot,
 	type PersistedComposerItem
-} from './composerIndexedDb';
+} from '../utils/composerIndexedDb.ts';
 
 function createEmptyTextItem(align: 'left' | 'center' | 'right' = 'left'): EditorCarouselItem {
 	return {

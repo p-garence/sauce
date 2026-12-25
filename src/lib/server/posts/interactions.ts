@@ -35,7 +35,7 @@ import {
 	notifyRecoPostUpsert,
 	notifyRecoUserInteraction
 } from '#lib/server/reco/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { isValidUuid } from '#lib/utils/validation.ts';
 import type { CarouselItem, PostVisibility } from '#lib/types/index.ts';
 

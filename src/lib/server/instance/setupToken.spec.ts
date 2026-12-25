@@ -19,7 +19,7 @@ import {
 	isSetupTokenRateLimited,
 	recordFailedSetupTokenAttempt,
 	clearSetupTokenRateLimits
-} from './setupToken';
+} from './setupToken.ts';
 
 describe('setupToken (protection /admin-setup)', () => {
 	beforeEach(() => {

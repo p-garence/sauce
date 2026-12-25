@@ -12,7 +12,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 
 	interface Props {

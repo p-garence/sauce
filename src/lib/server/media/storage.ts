@@ -17,7 +17,7 @@ import type {
 	ServerAppStorageStats,
 	UserMediaUsage
 } from '#lib/types/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { listUserAssetPacksForStorage } from '#lib/server/assetPacks/index.ts';
 import { getAssetPackConfig, isAssetPackKind } from '#lib/assets/registry.ts';
 import { computeServerAppStorageStats } from './instanceQuota';

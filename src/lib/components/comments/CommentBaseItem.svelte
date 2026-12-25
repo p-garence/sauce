@@ -23,7 +23,7 @@
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import { formatFullDate } from '#lib/dates.ts';
-	import { apiToggleCommentLike, apiDeleteComment, apiUpdateComment } from '#lib/client/api.ts';
+	import { apiToggleCommentLike, apiDeleteComment, apiUpdateComment } from '#lib/client/api/api.ts';
 
 	interface Props {
 		/** Données du commentaire (bindable) */

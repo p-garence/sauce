@@ -4,7 +4,7 @@ import {
 	isValidChatKeyFormat,
 	encryptChatMessage,
 	decryptChatMessage
-} from './chatEncryption';
+} from './chatEncryption.ts';
 
 describe('chatEncryption (AES-256-GCM Zero-Knowledge)', () => {
 	it('génère une clé aléatoire 256 bits valide de 64 caractères hexadécimaux', () => {

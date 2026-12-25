@@ -6,7 +6,7 @@
 import { db } from '#lib/server/db/index.ts';
 import { userFeeds, user as userTable } from '#lib/server/db/schema/index.ts';
 import { eq, count, and } from 'drizzle-orm';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { VALID_FEED_SORT_MODES, VALID_FEED_TIME_WINDOWS } from '#lib/constants.ts';
 import type {
 	FeedSource,

@@ -13,8 +13,11 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
-	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '#lib/client/chatEncryption.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
+	import {
+		removeStoredChatKey,
+		getDeleteChatConfirmMessage
+	} from '#lib/client/utils/chatEncryption.ts';
 	import type { PageData } from './$types';
 	import type { ChatContact, ChatMessage, MenuAction } from '#lib/types/index.ts';
 	import TopNav from '#lib/components/navigation/TopNav.svelte';

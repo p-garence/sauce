@@ -16,7 +16,7 @@
 		EmojiPackPayload
 	} from '#lib/assets/types.ts';
 	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import AssetPackLibrary from './assets/AssetPackLibrary.svelte';
 	import EmojiFavoritesCard from './emojis/EmojiFavoritesCard.svelte';
 	import EmojiSetEditorModal from './emojis/EmojiSetEditorModal.svelte';

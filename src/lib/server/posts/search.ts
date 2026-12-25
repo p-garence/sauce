@@ -7,7 +7,7 @@ import { and, sql, eq, or, desc, ilike, lt, type SQL } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { posts, postLikes, hiddenPosts, user, follows } from '#lib/server/db/schema/index.ts';
 import type { PostData } from '#lib/types/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { CursorData } from '../cursor';
 import { getTagsForPosts } from '#lib/server/tags.ts';
 import { canSeePost, notHidden, formatPosts } from './helpers';

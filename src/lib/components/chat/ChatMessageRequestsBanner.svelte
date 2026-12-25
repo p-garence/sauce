@@ -11,7 +11,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import { encryptChatMessage } from '#lib/client/chatEncryption.ts';
+	import { encryptChatMessage } from '#lib/client/utils/chatEncryption.ts';
 	import type { Message } from '#lib/types/index.ts';
 
 	type ChatMessage = Message & {

@@ -24,7 +24,7 @@ import type {
 	UserSearchResult
 } from '#lib/types/index.ts';
 import type { CursorData } from './cursor';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { notBlockedSql } from '#lib/server/permissions/index.ts';
 import { parseFederatedHandle } from '#lib/server/federation/helpers.ts';
 import { deleteMediaFiles } from '#lib/server/media/index.ts';

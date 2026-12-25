@@ -8,7 +8,7 @@ import { json } from '@sveltejs/kit';
 import { requireApiAdmin } from '#lib/server/auth.ts';
 import { getAdminPosts } from '#lib/server/admin.ts';
 import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { clampLimit } from '#lib/constants.ts';
 import type { RequestHandler } from './$types';
 

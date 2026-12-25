@@ -9,7 +9,7 @@
 		generateSecureChatKey,
 		getStoredChatKey,
 		setStoredChatKey
-	} from '#lib/client/chatEncryption.ts';
+	} from '#lib/client/utils/chatEncryption.ts';
 
 	let mode = $state<'direct' | 'group'>('direct');
 	let isEncrypted = $state(false);

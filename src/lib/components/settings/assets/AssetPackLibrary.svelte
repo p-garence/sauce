@@ -21,7 +21,7 @@
 		toggleLikePack,
 		toggleSavePack,
 		updatePack
-	} from '#lib/client/assetPacksApi.ts';
+	} from '#lib/client/api/assetPacksApi.ts';
 
 	/**
 	 * Propriétés du composant AssetPackLibrary

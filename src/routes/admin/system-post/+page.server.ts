@@ -15,7 +15,7 @@ import {
 } from '#lib/server/media/index.ts';
 import { broadcastSystemNotification } from '#lib/server/notifications.ts';
 import { getTrendingTags } from '#lib/server/tags.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { CarouselItem } from '#lib/types/index.ts';
 
 function getErrorMessage(err: unknown): string {

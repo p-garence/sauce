@@ -5,7 +5,7 @@ import { listUserDrafts } from '#lib/server/drafts.ts';
 import type { PostVisibility, PublishLayoutItem } from '#lib/types/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { getTrendingTags } from '#lib/server/tags.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { getOwnedAssetPackById, listUserOwnedAssetPacks } from '#lib/server/assetPacks/index.ts';
 import { parseTagsInput } from '#lib/utils/validation.ts';
 

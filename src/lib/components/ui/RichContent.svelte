@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { mentionPermissions } from '#lib/client/mentionPermissions.svelte.ts';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { mentionPermissions } from '#lib/client/stores/mentionPermissions.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import Emoji from '#lib/components/ui/Emoji.svelte';
 
 	let {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { PersistedComposerSnapshot } from './composerIndexedDb';
+import type { PersistedComposerSnapshot } from '../utils/composerIndexedDb.ts';
 
 const { mockLoadSnapshot, mockSaveSnapshot, mockClearSnapshot } = vi.hoisted(() => ({
 	mockLoadSnapshot: vi.fn(),
@@ -11,13 +11,13 @@ vi.mock('$app/environment', () => ({
 	browser: false
 }));
 
-vi.mock('./composerIndexedDb', () => ({
+vi.mock('../utils/composerIndexedDb.ts', () => ({
 	loadComposerSnapshot: (...args: unknown[]) => mockLoadSnapshot(...args),
 	saveComposerSnapshot: (...args: unknown[]) => mockSaveSnapshot(...args),
 	clearComposerSnapshot: (...args: unknown[]) => mockClearSnapshot(...args)
 }));
 
-import { PublishComposerState } from './publishComposerState.svelte';
+import { PublishComposerState } from './publishComposerState.svelte.ts';
 
 describe('PublishComposerState (store + IndexedDB)', () => {
 	beforeEach(() => {

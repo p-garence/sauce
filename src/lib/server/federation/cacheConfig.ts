@@ -4,7 +4,7 @@
  */
 
 import type { FederationFeedCacheStrategy, InstanceFederationSettings } from '#lib/types/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 
 export const FEDERATION_CACHE_LIMITS = {
 	minFeedTtlSeconds: 10,

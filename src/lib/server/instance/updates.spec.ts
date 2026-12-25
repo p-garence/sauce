@@ -36,7 +36,7 @@ import {
 	getUpdaterConfigStatus,
 	checkRemoteUpdate,
 	triggerInstanceUpdate
-} from './updates';
+} from './updates.ts';
 
 describe('Service Mises à jour & Registre Docker (updates.ts)', () => {
 	const originalFetch = globalThis.fetch;

@@ -4,11 +4,11 @@
 	import { goto } from '$app/navigation';
 	import { onMount, onDestroy, untrack } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import GlobalToastContainer from '#lib/components/ui/GlobalToastContainer.svelte';
-	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	let { data, children } = $props();
 
 	$effect(() => {

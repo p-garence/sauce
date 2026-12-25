@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { getOptionalSession } from '#lib/server/auth.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { checkFollowStatus } from '#lib/server/follows.ts';
 import {
 	isBlockedBidirectional,

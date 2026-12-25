@@ -3,10 +3,10 @@
  * @description Actions optimistes partagées sur les publications côté client (masquage/démasquage).
  */
 
-import { globalPostState } from './postState.svelte';
+import { globalPostState } from '../stores/postState.svelte.ts';
 import type { PostData } from '#lib/types/index.ts';
-import { apiToggleHidePost } from './api';
-import { applyMaterializedPostId } from './federation';
+import { apiToggleHidePost } from './api.ts';
+import { applyMaterializedPostId } from './federation.ts';
 
 /**
  * Masque ou démasque une publication de manière optimiste, synchronise l'état global et appelle l'API.

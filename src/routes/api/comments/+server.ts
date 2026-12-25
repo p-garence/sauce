@@ -5,7 +5,7 @@ import {
 	isEphemeralFederatedPostId,
 	resolveLocalOrFederatedPostId
 } from '#lib/server/federation/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { clampLimit } from '#lib/constants.ts';
 import type { RequestHandler } from './$types';
 

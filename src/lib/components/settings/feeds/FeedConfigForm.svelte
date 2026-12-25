@@ -26,7 +26,7 @@
 		RecoParamsRecord,
 		StoreAlgorithmEntry
 	} from '#lib/types/index.ts';
-	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
 
 	interface Props {
 		feed?: UserFeed | null;

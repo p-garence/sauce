@@ -17,7 +17,7 @@ import { findOrResolveUserByUsername } from '#lib/server/federation/index.ts';
 import type { PageServerLoad } from './$types';
 import type { PostData } from '#lib/types/index.ts';
 import type { CursorData } from '#lib/server/cursor.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { PostSortMode } from '#lib/types/index.ts';
 
 export const load: PageServerLoad = async ({ params, url, parent }) => {

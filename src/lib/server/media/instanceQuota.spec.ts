@@ -44,7 +44,7 @@ vi.mock('$app/env/public', () => ({
 	}
 }));
 
-vi.mock('#lib/server/instanceSettings.ts', () => ({
+vi.mock('#lib/server/instance/instanceSettings.ts', () => ({
 	getInstanceSettings: vi.fn(async () => mockSettings)
 }));
 

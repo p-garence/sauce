@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { searchMemory } from '#lib/client/searchMemory.svelte.ts';
+	import { searchMemory } from '#lib/client/stores/searchMemory.svelte.ts';
 	import type { PostData } from '#lib/types/index.ts';
 	import { page } from '$app/state';
 	import PostGrid from '#lib/components/post/PostGrid.svelte';

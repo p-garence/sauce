@@ -3,7 +3,7 @@
  * @description Action Svelte de suivi des vues de publications via IntersectionObserver avec envoi par batch.
  */
 
-import { apiRecordPostViews } from './api';
+import { apiRecordPostViews } from '../api/api.ts';
 
 // 1. Mémoire de session globale (empêche de re-tracker un post même si Svelte redessine le composant)
 const viewedInSession = new Set<string>();

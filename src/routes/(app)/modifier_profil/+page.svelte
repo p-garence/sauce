@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
 	import { formatFullDate } from '#lib/dates.ts';
 	let { data, form } = $props();
 	let isSaving = $state(false);

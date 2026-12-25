@@ -14,7 +14,7 @@ import {
 import { PUBLIC_VITRINE_URL } from '$app/env/public';
 
 import type { InstanceStorageQuotaSource, ServerAppStorageStats } from '#lib/types/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { formatBytes } from '#lib/utils/format.ts';
 import { BACKUPS_DIR, FEDERATION_CACHE_DIR, UPLOAD_DIR } from './config';
 

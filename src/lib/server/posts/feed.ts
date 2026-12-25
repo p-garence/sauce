@@ -31,7 +31,7 @@ import {
 	userAssetPacks
 } from '#lib/server/db/schema/index.ts';
 import type { PostData, FeedSortMode, PostType, UserFeed } from '#lib/types/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { CursorData } from '../cursor';
 import { getTagsForPosts } from '#lib/server/tags.ts';
 import { canSeePost, notHidden, notSeen, formatPosts } from './helpers';

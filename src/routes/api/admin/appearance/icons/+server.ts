@@ -7,7 +7,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { assertAdmin } from '#lib/server/admin.ts';
-import { updateInstanceIconSettings } from '#lib/server/instanceSettings.ts';
+import { updateInstanceIconSettings } from '#lib/server/instance/instanceSettings.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	assertAdmin(locals.user);

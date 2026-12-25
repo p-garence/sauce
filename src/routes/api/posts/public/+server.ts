@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { getPublicChronologicalPosts } from '#lib/server/posts/index.ts';
 import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
 import { clampLimit } from '#lib/constants.ts';

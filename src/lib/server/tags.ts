@@ -21,7 +21,7 @@ import {
 	type SQL
 } from 'drizzle-orm';
 import { queryPosts, canSeePost, notHidden } from '#lib/server/posts/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { PostData, PostSortMode } from '#lib/types/index.ts';
 import type { CursorData } from '#lib/server/cursor.ts';
 import { getOrSetCached, invalidateCachePrefix } from '#lib/server/cache.ts';

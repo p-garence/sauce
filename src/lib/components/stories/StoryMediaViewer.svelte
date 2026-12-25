@@ -10,7 +10,10 @@
 -->
 <script lang="ts">
 	import type { StoryItem } from '#lib/types/index.ts';
-	import { detectVideoHasAudio, videoSoundState } from '#lib/client/videoSoundState.svelte.ts';
+	import {
+		detectVideoHasAudio,
+		videoSoundState
+	} from '#lib/client/stores/videoSoundState.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import DoubleTapDetector from '#lib/components/ui/DoubleTapDetector.svelte';
 

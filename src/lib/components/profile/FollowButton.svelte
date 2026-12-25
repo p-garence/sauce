@@ -8,8 +8,8 @@
 	 * - Proposer deux variantes graphiques : 'profile' (grand split button) et 'small' (compact)
 	 * - Déclencher l'ouverture du popover de gestion des groupes (UserGroupAssignPopover)
 	 */
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
-	import { globalFollowState, type FollowStatus } from '#lib/client/followState.svelte.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
+	import { globalFollowState, type FollowStatus } from '#lib/client/stores/followState.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import UserGroupAssignPopover from '#lib/components/profile/UserGroupAssignPopover.svelte';
 

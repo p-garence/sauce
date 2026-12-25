@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { getPostsByTag } from '#lib/server/tags.ts';
 import { encodeCursor } from '#lib/server/cursor.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { PageServerLoad } from './$types';
 import type { PostSortMode } from '#lib/types/index.ts';
 

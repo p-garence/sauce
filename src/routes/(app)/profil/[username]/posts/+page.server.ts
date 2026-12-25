@@ -3,7 +3,7 @@ import { requireSession } from '#lib/server/auth.ts';
 import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import { getProfilePosts } from '#lib/server/posts/index.ts';
 import { encodeCursor } from '#lib/server/cursor.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { findOrResolveUserByUsername } from '#lib/server/federation/index.ts';
 import type { PageServerLoad } from './$types';
 import type { PostSortMode } from '#lib/types/index.ts';

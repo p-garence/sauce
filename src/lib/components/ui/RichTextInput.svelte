@@ -6,7 +6,7 @@
 <script lang="ts">
 	/* eslint-disable svelte/no-dom-manipulating */
 	import { onMount } from 'svelte';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import type { EmojiItem } from '#lib/types/index.ts';
 
 	let {

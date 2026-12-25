@@ -16,8 +16,8 @@ import {
 	getInstanceSettings,
 	setInstancePublicStatus,
 	updateInstanceSettingsSection
-} from '#lib/server/instanceSettings.ts';
-import { saveInstanceIcon } from '#lib/server/instanceIcon.ts';
+} from '#lib/server/instance/instanceSettings.ts';
+import { saveInstanceIcon } from '#lib/server/instance/instanceIcon.ts';
 import { sendFriendRequest } from '#lib/server/federation/index.ts';
 import { saveBackupConfigItem } from '#lib/server/backup/index.ts';
 import { addRecoServer } from '#lib/server/reco/index.ts';

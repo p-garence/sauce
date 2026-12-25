@@ -12,7 +12,7 @@ import {
 	deleteStoryByAdmin,
 	archiveStoryByAdmin
 } from '#lib/server/admin.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { encodeCursor } from '#lib/server/cursor.ts';
 
 function getErrorMessage(err: unknown): string {

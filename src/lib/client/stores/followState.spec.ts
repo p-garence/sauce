@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { globalFollowState } from './followState.svelte';
+import { globalFollowState } from './followState.svelte.ts';
 
 describe('globalFollowState', () => {
 	beforeEach(() => {

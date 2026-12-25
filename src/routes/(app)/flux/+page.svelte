@@ -8,12 +8,12 @@
 	} from '$app/navigation';
 	import InfiniteFeed from '#lib/components/post/InfiniteFeed.svelte';
 	import StoriesBar from '#lib/components/stories/StoriesBar.svelte';
-	import { useFeed } from '#lib/client/useFeed.svelte.ts';
+	import { useFeed } from '#lib/client/stores/useFeed.svelte.ts';
 	import {
 		getMainFeedState,
 		updateMainFeedScroll,
 		clearMainFeedState
-	} from '#lib/client/feedMemory.svelte.ts';
+	} from '#lib/client/stores/feedMemory.svelte.ts';
 	import type { PageData } from './$types';
 	import type { SerializedPost } from '#lib/types/index.ts';
 	import { onMount, tick } from 'svelte';

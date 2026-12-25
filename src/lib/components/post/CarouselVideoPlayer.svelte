@@ -8,7 +8,10 @@
   - Rester compatible avec DoubleTapDetector (ne bloque pas le double-tap sur la zone vidéo).
 -->
 <script lang="ts">
-	import { detectVideoHasAudio, videoSoundState } from '#lib/client/videoSoundState.svelte.ts';
+	import {
+		detectVideoHasAudio,
+		videoSoundState
+	} from '#lib/client/stores/videoSoundState.svelte.ts';
 
 	interface Props {
 		src: string;

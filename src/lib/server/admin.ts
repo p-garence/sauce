@@ -18,7 +18,7 @@ import { deleteMediaFiles } from '#lib/server/media/index.ts';
 import { canSeePost } from '#lib/server/posts/index.ts';
 import { canSeeStory } from '#lib/server/stories/index.ts';
 import { auth } from '#lib/server/auth.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	notifyRecoAuthorUnlisted,
 	purgeUserFromAllRecoServers,

@@ -12,7 +12,7 @@
 	import { fade, slide } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { SvelteMap } from 'svelte/reactivity';
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 	import type { AppNotification } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import NotificationItem, {

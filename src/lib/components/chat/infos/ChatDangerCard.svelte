@@ -11,8 +11,11 @@
 	 */
 
 	import { enhance } from '$app/forms';
-	import { removeStoredChatKey, getDeleteChatConfirmMessage } from '#lib/client/chatEncryption.ts';
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import {
+		removeStoredChatKey,
+		getDeleteChatConfirmMessage
+	} from '#lib/client/utils/chatEncryption.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */

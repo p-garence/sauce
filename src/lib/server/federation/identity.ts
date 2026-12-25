@@ -7,8 +7,8 @@ import { eq } from 'drizzle-orm';
 import { PUBLIC_ORIGIN, BETTER_AUTH_URL, ORIGIN } from '$app/env/private';
 import { db } from '#lib/server/db/index.ts';
 import { instanceIdentity } from '#lib/server/db/schema/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
-import { getCurrentVersionInfo } from '#lib/server/updates.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { getCurrentVersionInfo } from '#lib/server/instance/updates.ts';
 import { computeKeyFingerprint, generateInstanceKeyPair, type Ed25519KeyPair } from './crypto';
 import { normalizeInstanceDomain } from './network';
 import {

@@ -4,7 +4,7 @@ import { requireAdmin } from '#lib/server/auth.ts';
 import {
 	getInstanceSettings,
 	updateInstanceSettingsSection
-} from '#lib/server/instanceSettings.ts';
+} from '#lib/server/instance/instanceSettings.ts';
 import {
 	getInstanceStorageQuotaConfig,
 	getCachedDataDiskUsage,

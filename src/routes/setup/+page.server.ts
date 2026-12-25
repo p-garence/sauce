@@ -1,6 +1,6 @@
 import { requireSession } from '#lib/server/auth.ts';
 import { fail, redirect } from '@sveltejs/kit';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { Actions, PageServerLoad } from './$types';
 import {
 	getUserFeeds,

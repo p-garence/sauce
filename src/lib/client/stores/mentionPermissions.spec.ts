@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mentionPermissions } from './mentionPermissions.svelte';
+import { mentionPermissions } from './mentionPermissions.svelte.ts';
 
 describe('mentionPermissions', () => {
 	it('returns true by default when user is not yet in cache', () => {

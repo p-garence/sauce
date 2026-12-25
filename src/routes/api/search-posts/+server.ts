@@ -3,7 +3,7 @@ import { requireApiSession } from '#lib/server/auth.ts';
 import type { RequestHandler } from './$types';
 import { searchPosts } from '#lib/server/posts/index.ts';
 import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { clampLimit } from '#lib/constants.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {

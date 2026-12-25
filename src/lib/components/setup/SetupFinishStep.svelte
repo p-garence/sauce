@@ -8,7 +8,7 @@
 		getPushSubscriptionState,
 		subscribeToPush,
 		unsubscribeFromPush
-	} from '#lib/client/pushNotifications.ts';
+	} from '#lib/client/api/pushNotifications.ts';
 
 	/**
 	 * Propriétés du composant SetupFinishStep

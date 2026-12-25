@@ -11,7 +11,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
+	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import { EDITOR_FONTS, type EditorFont } from '#lib/constants.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';

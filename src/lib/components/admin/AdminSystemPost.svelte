@@ -16,7 +16,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { EditorCarouselItem, EmojiItem } from '#lib/types/index.ts';
-	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
+	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
 	import { generateId } from '#lib/utils/id.ts';
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
@@ -25,9 +25,14 @@
 	import TrendingTagsBar from '#lib/components/post/TrendingTagsBar.svelte';
 	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
-	import VideoCropModal, {
-		type VideoEditResult
-	} from '#lib/components/post/editor/VideoCropModal.svelte';
+	import type { VideoEditResult } from '#lib/components/post/editor/VideoCropModal.svelte';
+
+	let videoCropModalPromise: Promise<
+		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
+	> | null = null;
+	function loadVideoCropModal() {
+		return (videoCropModalPromise ??= import('#lib/components/post/editor/VideoCropModal.svelte'));
+	}
 
 	interface TrendingTagItem {
 		name: string;
@@ -547,15 +552,19 @@
 	{/if}
 </div>
 
-<VideoCropModal
-	open={videoCropIndex !== null && videoCropItem?.type === 'video'}
-	videoUrl={videoCropItem?.url || ''}
-	initialCrop={videoCropItem?.videoCrop ?? null}
-	initialTrim={videoCropItem?.videoTrim ?? null}
-	initialMuted={Boolean(videoCropItem?.videoMuted)}
-	onCancel={() => (videoCropIndex = null)}
-	onApply={handleApplyVideoEdit}
-/>
+{#if videoCropIndex !== null && videoCropItem?.type === 'video'}
+	{#await loadVideoCropModal() then { default: VideoCropModal }}
+		<VideoCropModal
+			open={true}
+			videoUrl={videoCropItem?.url || ''}
+			initialCrop={videoCropItem?.videoCrop ?? null}
+			initialTrim={videoCropItem?.videoTrim ?? null}
+			initialMuted={Boolean(videoCropItem?.videoMuted)}
+			onCancel={() => (videoCropIndex = null)}
+			onApply={handleApplyVideoEdit}
+		/>
+	{/await}
+{/if}
 
 <style>
 	.system-post-card {

@@ -15,15 +15,20 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
-	import { startBackgroundStoryPublish } from '#lib/client/backgroundPublish.svelte.ts';
+	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
+	import { startBackgroundStoryPublish } from '#lib/client/stores/backgroundPublish.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
-	import VideoCropModal, {
-		type VideoEditResult
-	} from '#lib/components/post/editor/VideoCropModal.svelte';
+	import type { VideoEditResult } from '#lib/components/post/editor/VideoCropModal.svelte';
+
+	let videoCropModalPromise: Promise<
+		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
+	> | null = null;
+	function loadVideoCropModal() {
+		return (videoCropModalPromise ??= import('#lib/components/post/editor/VideoCropModal.svelte'));
+	}
 	import type {
 		EmojiItem,
 		PostVisibility,
@@ -491,15 +496,17 @@
 </div>
 
 {#if videoCropModalOpen && pendingVideoDraft}
-	<VideoCropModal
-		open={videoCropModalOpen}
-		videoUrl={pendingVideoDraft.url}
-		initialCrop={pendingVideoDraft.crop}
-		initialTrim={pendingVideoDraft.trim}
-		initialMuted={pendingVideoDraft.muted}
-		onCancel={handleVideoCropCancel}
-		onApply={handleVideoCropApply}
-	/>
+	{#await loadVideoCropModal() then { default: VideoCropModal }}
+		<VideoCropModal
+			open={videoCropModalOpen}
+			videoUrl={pendingVideoDraft.url}
+			initialCrop={pendingVideoDraft.crop}
+			initialTrim={pendingVideoDraft.trim}
+			initialMuted={pendingVideoDraft.muted}
+			onCancel={handleVideoCropCancel}
+			onApply={handleVideoCropApply}
+		/>
+	{/await}
 {/if}
 
 <style>

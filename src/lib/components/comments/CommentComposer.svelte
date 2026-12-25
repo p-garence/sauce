@@ -15,7 +15,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import type { CommentData, EmojiItem } from '#lib/types/index.ts';
-	import { apiPostComment } from '#lib/client/api.ts';
+	import { apiPostComment } from '#lib/client/api/api.ts';
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
 

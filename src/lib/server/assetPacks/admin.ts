@@ -8,7 +8,7 @@ import { assetPacks } from '#lib/server/db/schema/index.ts';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { getAssetPackConfig } from '#lib/assets/registry.ts';
 import type { AssetPackKind, AssetPackPayloadMap, AssetPackSummary } from '#lib/assets/types.ts';
-import { invalidateInstanceSettingsCache } from '#lib/server/instanceSettings.ts';
+import { invalidateInstanceSettingsCache } from '#lib/server/instance/instanceSettings.ts';
 import { getAssetPackById } from './crud';
 import { AssetPackError } from './shared';
 

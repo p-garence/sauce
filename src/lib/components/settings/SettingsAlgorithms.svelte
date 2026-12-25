@@ -14,7 +14,7 @@
 	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import AlgoParamsFields from './AlgoParamsFields.svelte';
-	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
 	import type {
 		ConsentLevel,
 		RecoAlgorithmManifest,

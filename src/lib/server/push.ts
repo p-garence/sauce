@@ -9,7 +9,7 @@ import { PUBLIC_VAPID_KEY } from '$app/env/public';
 import { db } from '#lib/server/db/index.ts';
 import { pushSubscriptions } from '#lib/server/db/schema/index.ts';
 import { eq, and } from 'drizzle-orm';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
 
 const publicKey = PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '';

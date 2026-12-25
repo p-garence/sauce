@@ -14,7 +14,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import FollowButton from '#lib/components/profile/FollowButton.svelte';

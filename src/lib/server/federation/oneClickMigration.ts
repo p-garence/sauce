@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import { and, eq, isNull, or } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { inviteKeys, user as userTable } from '#lib/server/db/schema/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	assertInstanceStorageAvailable,
 	formatBytes,

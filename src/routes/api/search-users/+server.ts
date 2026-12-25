@@ -3,7 +3,7 @@ import { requireApiSession } from '#lib/server/auth.ts';
 import type { RequestHandler } from './$types';
 import { searchOrGetNetworkUsers } from '#lib/server/users.ts';
 import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	parseFederatedHandle,
 	resolveRemoteActorByHandle,

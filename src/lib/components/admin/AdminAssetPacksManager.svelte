@@ -13,7 +13,11 @@
 	import { page } from '$app/state';
 	import { getAssetPackConfig } from '#lib/assets/registry.ts';
 	import type { AssetPackKind, AssetPackSummary } from '#lib/assets/types.ts';
-	import { adminFetchPacks, adminPushPack, adminSetDefaults } from '#lib/client/assetPacksApi.ts';
+	import {
+		adminFetchPacks,
+		adminPushPack,
+		adminSetDefaults
+	} from '#lib/client/api/assetPacksApi.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	interface Props {

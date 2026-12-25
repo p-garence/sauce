@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { searchMemory } from '#lib/client/searchMemory.svelte.ts';
+	import { searchMemory } from '#lib/client/stores/searchMemory.svelte.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import type { UserSearchResult } from '#lib/types/index.ts';
 	import SearchInput from '#lib/components/ui/SearchInput.svelte';

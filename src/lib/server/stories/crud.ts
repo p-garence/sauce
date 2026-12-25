@@ -15,7 +15,7 @@ import {
 	formatBytes
 } from '#lib/server/media/index.ts';
 import { assertGroupOwner } from '#lib/server/permissions/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	deliverStoryDeleteToRemoteFollowers,
 	deliverStoryUpsertToRemoteFollowers

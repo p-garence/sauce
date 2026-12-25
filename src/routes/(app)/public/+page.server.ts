@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { getPublicChronologicalPosts } from '#lib/server/posts/index.ts';
 import { encodeCursor } from '#lib/server/cursor.ts';
 

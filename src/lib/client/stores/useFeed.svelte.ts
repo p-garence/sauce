@@ -3,8 +3,8 @@
  * @description Composable Svelte 5 gérant la pagination infinie, le tri et le cache d'un flux de publications.
  */
 
-import { saveProfileState, getProfileState } from './profileMemory.svelte';
-import { saveMainFeedState, getMainFeedState } from './feedMemory.svelte';
+import { saveProfileState, getProfileState } from './profileMemory.svelte.ts';
+import { saveMainFeedState, getMainFeedState } from './feedMemory.svelte.ts';
 import type { PostData, PostSortMode, SerializedPost } from '#lib/types/index.ts';
 import { SvelteDate } from 'svelte/reactivity';
 

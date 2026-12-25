@@ -20,7 +20,7 @@
 		removeStoredChatKey,
 		generateSecureChatKey,
 		isValidChatKeyFormat
-	} from '#lib/client/chatEncryption.ts';
+	} from '#lib/client/utils/chatEncryption.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */

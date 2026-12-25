@@ -5,9 +5,9 @@
  */
 
 import { resolve } from '$app/paths';
-import { toastStore } from '#lib/client/toastStore.svelte.ts';
-import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
-import { clearProfileState } from '#lib/client/profileMemory.svelte.js';
+import { toastStore } from '#lib/client/stores/toastStore.svelte.ts';
+import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
+import { clearProfileState } from '#lib/client/stores/profileMemory.svelte.ts';
 import type { EditorCarouselItem } from '#lib/types/index.ts';
 
 const BACKGROUND_UPLOAD_SIZE_THRESHOLD_BYTES = 5 * 1024 * 1024; // 5 Mo

@@ -21,7 +21,7 @@ import {
 	notBlockedSql,
 	isValidUuid
 } from '#lib/server/permissions/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { clampLimit } from '#lib/constants.ts';
 import {
 	assertCanCommentOnPost,

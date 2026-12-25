@@ -19,7 +19,7 @@ import {
 } from '#lib/server/posts/index.ts';
 import { getUserMediaUsage } from '#lib/server/media/index.ts';
 import { getTrendingTags } from '#lib/server/tags.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	countRevokedExternalComments,
 	getMemberInstanceOverview

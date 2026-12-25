@@ -5,7 +5,7 @@ import { getUserByUsername } from '#lib/server/users.ts';
 import { decodeCursor, encodeCursor } from '#lib/server/cursor.ts';
 import type { RequestHandler } from './$types';
 import type { PostSortMode } from '#lib/types/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { clampLimit } from '#lib/constants.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {

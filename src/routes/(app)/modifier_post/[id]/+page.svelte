@@ -19,12 +19,12 @@
 		computeActiveTags,
 		createPostEditorController,
 		extractHashtagsFromPost
-	} from '#lib/client/postEditor.svelte.ts';
-	import { clearMainFeedState } from '#lib/client/feedMemory.svelte.ts';
+	} from '#lib/client/stores/postEditor.svelte.ts';
+	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
 	import {
 		shouldUseBackgroundPublish,
 		startBackgroundPostUpdate
-	} from '#lib/client/backgroundPublish.svelte.ts';
+	} from '#lib/client/stores/backgroundPublish.svelte.ts';
 	import { generateId } from '#lib/utils/id.ts';
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
@@ -35,7 +35,12 @@
 	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import PostTagsEditor from '#lib/components/post/editor/PostTagsEditor.svelte';
-	import VideoCropModal from '#lib/components/post/editor/VideoCropModal.svelte';
+	let videoCropModalPromise: Promise<
+		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
+	> | null = null;
+	function loadVideoCropModal() {
+		return (videoCropModalPromise ??= import('#lib/components/post/editor/VideoCropModal.svelte'));
+	}
 	import type { AssetPackSummary, EmojiPackPayload, IconPackPayload } from '#lib/assets/types.ts';
 	import type {
 		CarouselItem as DbCarouselItem,
@@ -405,15 +410,19 @@
 	</main>
 </div>
 
-<VideoCropModal
-	open={postEditor.videoCropIndex !== null && postEditor.videoCropItem?.type === 'video'}
-	videoUrl={postEditor.videoCropItem?.url || ''}
-	initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
-	initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
-	initialMuted={Boolean(postEditor.videoCropItem?.videoMuted)}
-	onCancel={postEditor.closeVideoCrop}
-	onApply={postEditor.handleApplyVideoEdit}
-/>
+{#if postEditor.videoCropIndex !== null && postEditor.videoCropItem?.type === 'video'}
+	{#await loadVideoCropModal() then { default: VideoCropModal }}
+		<VideoCropModal
+			open={true}
+			videoUrl={postEditor.videoCropItem?.url || ''}
+			initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
+			initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
+			initialMuted={Boolean(postEditor.videoCropItem?.videoMuted)}
+			onCancel={postEditor.closeVideoCrop}
+			onApply={postEditor.handleApplyVideoEdit}
+		/>
+	{/await}
+{/if}
 
 <style>
 	.edit-post-page {

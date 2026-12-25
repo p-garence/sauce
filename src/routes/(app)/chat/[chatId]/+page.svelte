@@ -13,12 +13,12 @@
 	import { onMount, untrack, tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { goto, afterNavigate, invalidateAll } from '$app/navigation';
-	import { globalStream } from '#lib/client/globalStreamState.svelte.ts';
+	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 	import {
 		apiUpdateChatMessage,
 		apiDeleteChatMessage,
 		apiToggleChatMessageReaction
-	} from '#lib/client/api.ts';
+	} from '#lib/client/api/api.ts';
 	import {
 		getStoredChatKey,
 		setStoredChatKey,
@@ -27,18 +27,30 @@
 		encryptChatMessage,
 		decryptChatMessage,
 		getDeleteChatConfirmMessage
-	} from '#lib/client/chatEncryption.ts';
+	} from '#lib/client/utils/chatEncryption.ts';
 	import type { PageData } from './$types';
 	import type { MenuAction, StoryBundle, ChatMessage } from '#lib/types/index.ts';
 	import type { StoryReplyData } from '#lib/stories.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
 	import ChatHeader from '#lib/components/chat/ChatHeader.svelte';
 	import ChatEncryptionBanner from '#lib/components/chat/ChatEncryptionBanner.svelte';
 	import ChatMessageItem from '#lib/components/chat/ChatMessageItem.svelte';
 	import ChatAudioRecorder from '#lib/components/chat/ChatAudioRecorder.svelte';
 	import ChatMessageRequestsBanner from '#lib/components/chat/ChatMessageRequestsBanner.svelte';
 	import ChatInputBar from '#lib/components/chat/ChatInputBar.svelte';
+	import {
+		applyOptimisticReactionToggle,
+		buildDeletedMessageOverride,
+		buildPreviewStoryBundle,
+		localizeMessageReactions
+	} from '#lib/components/chat/chatRoomHelpers.ts';
+
+	let storyViewerModalPromise: Promise<
+		typeof import('#lib/components/stories/StoryViewerModal.svelte')
+	> | null = null;
+	function loadStoryViewerModal() {
+		return (storyViewerModalPromise ??= import('#lib/components/stories/StoryViewerModal.svelte'));
+	}
 
 	let { data }: { data: PageData } = $props();
 
@@ -122,36 +134,11 @@
 	let isStoryModalOpen = $state(false);
 
 	function openStoryModal(storyData: StoryReplyData) {
-		previewStoryBundle = [
-			{
-				author: {
-					id: storyData.authorId || '',
-					username: storyData.authorUsername || data.otherUserUsername || '',
-					name: data.title || '',
-					image: data.image
-				},
-				stories: [
-					{
-						id: storyData.id,
-						authorId: storyData.authorId || '',
-						mediaUrl: storyData.mediaUrl,
-						mediaType: storyData.mediaType,
-						caption: storyData.caption || null,
-						visibility: 'public',
-						groupId: null,
-						viewsCount: 0,
-						likesCount: 0,
-						expiresAt: new Date(Date.now() + 86400000).toISOString(),
-						createdAt: new Date().toISOString(),
-						isViewed: true,
-						isLiked: false
-					}
-				],
-				hasUnviewed: false,
-				hasGroupStory: false,
-				latestCreatedAt: new Date().toISOString()
-			}
-		];
+		previewStoryBundle = buildPreviewStoryBundle(storyData, {
+			username: data.otherUserUsername,
+			title: data.title,
+			image: data.image
+		});
 		isStoryModalOpen = true;
 	}
 
@@ -248,14 +235,7 @@
 		const del = globalStream.deletedMessage;
 		if (del && del.chatId === data.chatId) {
 			untrack(() => {
-				messageOverrides[del.messageId] = {
-					content: '[deleted]',
-					mediaUrl: null,
-					mediaType: null,
-					mediaName: null,
-					mediaSize: null,
-					updatedAt: del.message?.updatedAt || new Date()
-				};
+				messageOverrides[del.messageId] = buildDeletedMessageOverride(del.message?.updatedAt);
 				if (editingMessageId === del.messageId) {
 					editingMessageId = null;
 				}
@@ -268,10 +248,7 @@
 		if (reaction && reaction.chatId === data.chatId) {
 			untrack(() => {
 				const current = messageOverrides[reaction.messageId] || {};
-				const localizedReactions = reaction.reactions.map((r) => ({
-					...r,
-					hasReacted: r.users.some((u) => u.id === data.currentUserId)
-				}));
+				const localizedReactions = localizeMessageReactions(reaction.reactions, data.currentUserId);
 				messageOverrides[reaction.messageId] = {
 					...current,
 					reactions: localizedReactions
@@ -473,14 +450,7 @@
 		try {
 			const res = await apiDeleteChatMessage(msg.id);
 			if (res.success && res.message) {
-				messageOverrides[msg.id] = {
-					content: '[deleted]',
-					mediaUrl: null,
-					mediaType: null,
-					mediaName: null,
-					mediaSize: null,
-					updatedAt: res.message.updatedAt
-				};
+				messageOverrides[msg.id] = buildDeletedMessageOverride(res.message.updatedAt);
 				if (editingMessageId === msg.id) {
 					editingMessageId = null;
 				}
@@ -494,53 +464,12 @@
 		msg: ChatMessage,
 		emoji: import('#lib/types/index.ts').EmojiItem
 	) {
-		const currentReactions = msg.reactions || [];
-		const existingGroupIndex = currentReactions.findIndex((r) => r.emojiId === emoji.id);
-		let updatedReactions = [...currentReactions];
-
-		if (existingGroupIndex !== -1) {
-			const group = { ...updatedReactions[existingGroupIndex] };
-			if (group.hasReacted) {
-				const newUsers = group.users.filter((u) => u.id !== data.currentUserId);
-				if (newUsers.length === 0) {
-					updatedReactions.splice(existingGroupIndex, 1);
-				} else {
-					group.users = newUsers;
-					group.count = newUsers.length;
-					group.hasReacted = false;
-					updatedReactions[existingGroupIndex] = group;
-				}
-			} else {
-				group.users = [
-					...group.users,
-					{
-						id: data.currentUserId,
-						name: data.sessionUser?.name || null,
-						username: data.sessionUser?.username || null,
-						image: data.sessionUser?.image || null
-					}
-				];
-				group.count = group.users.length;
-				group.hasReacted = true;
-				updatedReactions[existingGroupIndex] = group;
-			}
-		} else {
-			updatedReactions.push({
-				emojiId: emoji.id,
-				emojiName: emoji.name,
-				emojiUrl: emoji.url,
-				count: 1,
-				users: [
-					{
-						id: data.currentUserId,
-						name: data.sessionUser?.name || null,
-						username: data.sessionUser?.username || null,
-						image: data.sessionUser?.image || null
-					}
-				],
-				hasReacted: true
-			});
-		}
+		const updatedReactions = applyOptimisticReactionToggle(msg.reactions || [], emoji, {
+			id: data.currentUserId,
+			name: data.sessionUser?.name,
+			username: data.sessionUser?.username,
+			image: data.sessionUser?.image
+		});
 
 		messageOverrides[msg.id] = {
 			...(messageOverrides[msg.id] || {}),
@@ -550,10 +479,7 @@
 		try {
 			const res = await apiToggleChatMessageReaction(msg.id, emoji);
 			if (res?.reactions) {
-				const localized = res.reactions.map((r) => ({
-					...r,
-					hasReacted: r.users.some((u) => u.id === data.currentUserId)
-				}));
+				const localized = localizeMessageReactions(res.reactions, data.currentUserId);
 
 				messageOverrides[msg.id] = { ...(messageOverrides[msg.id] || {}), reactions: localized };
 			}
@@ -819,11 +745,13 @@
 </div>
 
 {#if isStoryModalOpen}
-	<StoryViewerModal
-		bundles={previewStoryBundle}
-		isOpen={isStoryModalOpen}
-		onClose={() => (isStoryModalOpen = false)}
-	/>
+	{#await loadStoryViewerModal() then { default: StoryViewerModal }}
+		<StoryViewerModal
+			bundles={previewStoryBundle}
+			isOpen={isStoryModalOpen}
+			onClose={() => (isStoryModalOpen = false)}
+		/>
+	{/await}
 {/if}
 
 <style>

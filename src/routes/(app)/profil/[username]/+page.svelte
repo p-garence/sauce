@@ -13,7 +13,7 @@
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import SortSelect from '#lib/components/ui/SortSelect.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import { useFeed } from '#lib/client/useFeed.svelte.ts';
+	import { useFeed } from '#lib/client/stores/useFeed.svelte.ts';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { page } from '$app/state';

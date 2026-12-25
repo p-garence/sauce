@@ -10,8 +10,8 @@ import {
 	getInstanceSettings,
 	updateInstanceSettingsSection,
 	setInstancePublicStatus
-} from '#lib/server/instanceSettings.ts';
-import { removeInstanceIcon, saveInstanceIcon } from '#lib/server/instanceIcon.ts';
+} from '#lib/server/instance/instanceSettings.ts';
+import { removeInstanceIcon, saveInstanceIcon } from '#lib/server/instance/instanceIcon.ts';
 import { notifyRecoInstanceDomainPurge } from '#lib/server/reco/index.ts';
 import type {
 	InstancePrivacySettings,

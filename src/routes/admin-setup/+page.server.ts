@@ -6,20 +6,20 @@
 import { redirect, fail } from '@sveltejs/kit';
 import { SYSTEM_USER_ID, createInitialAdminUser } from '#lib/server/admin.ts';
 import { hasAnyRegisteredUser } from '#lib/server/users.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { getLocalInstanceDomain } from '#lib/server/federation/index.ts';
 import {
 	applyInitialInstanceConfig,
 	fetchVitrineDirectory,
 	getAdminSetupEnvironmentStatus
-} from '#lib/server/adminSetup.ts';
+} from '#lib/server/instance/adminSetup.ts';
 import {
 	getInitialAdminEmail,
 	isSetupTokenRateLimited,
 	isSetupTokenRequired,
 	recordFailedSetupTokenAttempt,
 	verifySetupToken
-} from '#lib/server/setupToken.ts';
+} from '#lib/server/instance/setupToken.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url, setHeaders }) => {

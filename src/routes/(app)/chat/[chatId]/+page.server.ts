@@ -1,6 +1,6 @@
 import { error, redirect, isHttpError } from '@sveltejs/kit';
 import { requireSession } from '#lib/server/auth.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import type { PageServerLoad, Actions } from './$types';
 import {
 	getChatPageData,

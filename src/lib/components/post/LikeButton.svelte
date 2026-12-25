@@ -4,10 +4,10 @@
   @description Bouton J'aime avec compteur cliquable ouvrant la liste des personnes ayant aimé.
 -->
 <script lang="ts">
-	import { clearProfileState } from '#lib/client/profileMemory.svelte.ts';
+	import { clearProfileState } from '#lib/client/stores/profileMemory.svelte.ts';
 	import LikesModal from '#lib/components/post/LikesModal.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import { apiToggleLike } from '#lib/client/api.ts';
+	import { apiToggleLike } from '#lib/client/api/api.ts';
 
 	let {
 		postId,

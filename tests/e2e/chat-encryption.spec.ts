@@ -34,8 +34,8 @@ test.describe.serial('Panneau Infos Unifié & Discussions Chiffrées (E2EE)', ()
 	});
 
 	test.afterAll(async () => {
-		await contextSender.close();
-		await contextReceiver.close();
+		await contextSender?.close();
+		await contextReceiver?.close();
 	});
 
 	test('1. Discussion 1v1 classique et panneau /infos unifié', async () => {

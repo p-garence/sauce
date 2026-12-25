@@ -22,7 +22,7 @@ import {
 	getMediaFileSize,
 	formatBytes
 } from '#lib/server/media/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { isValidUuid } from '#lib/utils/validation.ts';
 
 export interface SavePostDraftInput {

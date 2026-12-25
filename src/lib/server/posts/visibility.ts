@@ -6,7 +6,7 @@
 import { db } from '#lib/server/db/index.ts';
 import { posts, stories, userGroups } from '#lib/server/db/schema/index.ts';
 import { eq, and, inArray, isNull } from 'drizzle-orm';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import {
 	deliverPostDeleteToRemoteFollowers,
 	deliverPostUpsertToRemoteFollowers,

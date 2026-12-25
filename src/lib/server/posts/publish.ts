@@ -22,7 +22,7 @@ import {
 	getMediaFileSize,
 	formatBytes
 } from '#lib/server/media/index.ts';
-import { getInstanceSettings } from '#lib/server/instanceSettings.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { syncPostTags, extractTags } from '#lib/server/tags.ts';
 import { notifyMentions } from '#lib/server/mentions.ts';
 import {

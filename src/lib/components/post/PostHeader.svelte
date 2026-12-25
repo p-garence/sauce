@@ -17,7 +17,7 @@
 	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
-	import { isEphemeralFederatedPost } from '#lib/client/federation.ts';
+	import { isEphemeralFederatedPost } from '#lib/client/api/federation.ts';
 
 	interface Props {
 		/** Données de la publication */

@@ -17,17 +17,17 @@
 	import PostCarousel from '#lib/components/post/PostCarousel.svelte';
 	import PostActionsBar from '#lib/components/post/PostActionsBar.svelte';
 	import { fromAction } from 'svelte/attachments';
-	import { trackView } from '#lib/client/viewTracker.ts';
+	import { trackView } from '#lib/client/utils/viewTracker.ts';
 	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 
-	import { togglePostHide } from '#lib/client/postActions.ts';
-	import { getEffectiveHidden } from '#lib/client/postState.svelte.ts';
-	import { removePostFromMainFeedMemory } from '#lib/client/feedMemory.svelte.ts';
+	import { togglePostHide } from '#lib/client/api/postActions.ts';
+	import { getEffectiveHidden } from '#lib/client/stores/postState.svelte.ts';
+	import { removePostFromMainFeedMemory } from '#lib/client/stores/feedMemory.svelte.ts';
 	import DoubleTapDetector from '#lib/components/ui/DoubleTapDetector.svelte';
-	import { apiToggleLike } from '#lib/client/api.ts';
-	import { clearProfileState } from '#lib/client/profileMemory.svelte.ts';
+	import { apiToggleLike } from '#lib/client/api/api.ts';
+	import { clearProfileState } from '#lib/client/stores/profileMemory.svelte.ts';
 	import AssetPostCard from '#lib/components/post/AssetPostCard.svelte';
 	import RssPostCard from '#lib/components/post/RssPostCard.svelte';
 	import OpenOnMyInstanceBar from '#lib/components/post/OpenOnMyInstanceBar.svelte';
@@ -35,7 +35,7 @@
 		applyMaterializedPostId,
 		isEphemeralFederatedPost,
 		materializeFederatedPost
-	} from '#lib/client/federation.ts';
+	} from '#lib/client/api/federation.ts';
 
 	interface Props {
 		/** Données complètes de la publication */

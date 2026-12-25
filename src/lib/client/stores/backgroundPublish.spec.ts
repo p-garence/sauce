@@ -4,7 +4,7 @@ vi.mock('$app/paths', () => ({
 	resolve: (p: string) => p
 }));
 
-import { shouldUseBackgroundPublish } from './backgroundPublish.svelte';
+import { shouldUseBackgroundPublish } from './backgroundPublish.svelte.ts';
 
 describe('shouldUseBackgroundPublish', () => {
 	it('retourne false pour un post texte ou de petites images (< 5 Mo)', () => {

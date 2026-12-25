@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { togglePostHide } from '#lib/client/postActions.ts';
-	import { getEffectiveHidden } from '#lib/client/postState.svelte.ts';
+	import { togglePostHide } from '#lib/client/api/postActions.ts';
+	import { getEffectiveHidden } from '#lib/client/stores/postState.svelte.ts';
 	import type { PostData } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import RichContent from '#lib/components/ui/RichContent.svelte';

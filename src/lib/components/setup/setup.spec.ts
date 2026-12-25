@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_INSTANCE_SETTINGS } from '#lib/server/instanceSettings.ts';
+import { DEFAULT_INSTANCE_SETTINGS } from '#lib/server/instance/instanceSettings.ts';
 
 describe("Logique métier de l'onboarding (/setup)", () => {
 	describe('Étape 1 : Validation du Profil', () => {

@@ -13,7 +13,7 @@
 
 	import { enhance } from '$app/forms';
 	import { formatBytes } from '#lib/utils/format.ts';
-	import { encryptChatMessage } from '#lib/client/chatEncryption.ts';
+	import { encryptChatMessage } from '#lib/client/utils/chatEncryption.ts';
 	import type { EmojiItem, Message } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';

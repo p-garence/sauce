@@ -5,7 +5,7 @@
  */
 
 import type { PostData } from '#lib/types/index.ts';
-import { globalPostState } from './postState.svelte';
+import { globalPostState } from '../stores/postState.svelte.ts';
 
 const EPHEMERAL_FEDERATED_PREFIX = 'fed:';
 

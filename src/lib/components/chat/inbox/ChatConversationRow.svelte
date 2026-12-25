@@ -17,7 +17,7 @@
 	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
 	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
-	import { getStoredChatKey, decryptChatMessage } from '#lib/client/chatEncryption.ts';
+	import { getStoredChatKey, decryptChatMessage } from '#lib/client/utils/chatEncryption.ts';
 
 	interface Props {
 		/** Contact / conversation à afficher */
