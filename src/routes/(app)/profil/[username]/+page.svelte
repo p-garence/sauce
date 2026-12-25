@@ -20,6 +20,7 @@
 	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
 	import ProfileHeader from '#lib/components/profile/ProfileHeader.svelte';
 	import ProfileNavTabs from '#lib/components/profile/ProfileNavTabs.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { StoryBundle, StoryItem } from '#lib/types/index.ts';
 	import type { PageData } from './$types';
 
@@ -141,7 +142,7 @@
 <div class="profile-page">
 	<PageHeader
 		title={data.isLocked && !data.sessionUser
-			? 'Profil privé'
+			? t('feed.profilePage.privateTitle')
 			: data.profile.name || data.profile.username || ''}
 		username={data.isLocked && !data.sessionUser ? '' : data.profile.username || ''}
 		back_location={data.sessionUser ? '/flux' : '/public'}
@@ -152,17 +153,17 @@
 			<div class="private-lock-icon">
 				<Icon name="status.lock" size={28} />
 			</div>
-			<h2>Ce profil est privé</h2>
+			<h2>{t('feed.profilePage.privateHeading')}</h2>
 
-			<p>Connectez-vous pour consulter ce compte ou demander à vous abonner.</p>
+			<p>{t('feed.profilePage.privateVisitorHint')}</p>
 
-			<a href={resolve('login')} class="btn-login-gate">Se connecter</a>
+			<a href={resolve('login')} class="btn-login-gate">{t('feed.profilePage.loginButton')}</a>
 		</section>
 	{:else}
 		{#if data.profile.movedToHandle}
 			<div class="migrated-account-banner" role="status">
 				<span>
-					Ce compte a déménagé vers
+					{t('feed.profilePage.migratedPrefix')}
 					<a href={resolve(`profil/${encodeURIComponent(data.profile.movedToHandle)}`)}>
 						@{data.profile.movedToHandle}
 					</a>.
@@ -200,8 +201,8 @@
 				<div class="private-lock-icon">
 					<Icon name="status.lock" size={24} />
 				</div>
-				<h2>Ce profil est privé</h2>
-				<p>Abonnez-vous pour voir ce profil et ses publications.</p>
+				<h2>{t('feed.profilePage.privateHeading')}</h2>
+				<p>{t('feed.profilePage.privateMemberHint')}</p>
 			</section>
 		{:else}
 			{#if data.isOwnProfile}
@@ -214,9 +215,9 @@
 						bind:value={postsFeed.sortMode}
 						onChange={handleSortChange}
 						options={[
-							{ value: 'chrono', label: 'Plus récents' },
-							{ value: 'popular', label: 'Plus populaires' },
-							{ value: 'oldest', label: 'Plus anciens' }
+							{ value: 'chrono', label: t('feed.profilePage.sortRecent') },
+							{ value: 'popular', label: t('feed.profilePage.sortPopular') },
+							{ value: 'oldest', label: t('feed.profilePage.sortOldest') }
 						]}
 					/>
 				</div>
@@ -235,9 +236,9 @@
 						bind:value={likesFeed.sortMode}
 						onChange={handleSortChange}
 						options={[
-							{ value: 'chrono', label: 'Plus récents' },
-							{ value: 'popular', label: 'Plus populaires' },
-							{ value: 'oldest', label: 'Plus anciens' }
+							{ value: 'chrono', label: t('feed.profilePage.sortRecent') },
+							{ value: 'popular', label: t('feed.profilePage.sortPopular') },
+							{ value: 'oldest', label: t('feed.profilePage.sortOldest') }
 						]}
 					/>
 				</div>

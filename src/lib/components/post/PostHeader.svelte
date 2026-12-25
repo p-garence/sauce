@@ -17,6 +17,7 @@
 	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import { isEphemeralFederatedPost } from '#lib/client/api/federation.ts';
 
 	interface Props {
@@ -49,10 +50,10 @@
 	let privateWarningTitle = $derived.by(() => {
 		if (isPrivateInstance) {
 			return isOwnPost
-				? "L'instance est privée, votre post n'est pas visible publiquement"
-				: "L'instance est privée, ce post n'est pas visible publiquement";
+				? t('feed.post.privateInstanceOwnWarning')
+				: t('feed.post.privateInstanceOtherWarning');
 		}
-		return "Votre profil est privé : ce post public n'est visible que par vos abonnés tant que votre profil reste privé";
+		return t('feed.post.privateProfileWarning');
 	});
 
 	function goToProfile(e: MouseEvent) {
@@ -67,7 +68,7 @@
 			<div class="avatar avatar-server"><Icon name="status.server" size={18} /></div>
 
 			<div class="author-info">
-				<strong>Le serveur</strong>
+				<strong>{t('feed.post.serverAuthor')}</strong>
 				<FormattedDate date={post.createdAt} class="date" />
 			</div>
 		</a>
@@ -88,7 +89,10 @@
 				<div class="author-name-row">
 					<strong>{post.author.name}</strong>
 					{#if post.remoteDomain}
-						<span class="remote-domain-badge" title={`Instance distante : ${post.remoteDomain}`}>
+						<span
+							class="remote-domain-badge"
+							title={t('feed.post.remoteInstanceTitle', { domain: post.remoteDomain })}
+						>
 							{post.remoteDomain}
 						</span>
 					{/if}

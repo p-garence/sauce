@@ -37,15 +37,12 @@ export interface BackupInspectResult {
 	};
 }
 
+import { formatFullDate } from '#lib/dates.ts';
+import { t } from '#lib/i18n/index.ts';
+
 export function formatBackupDate(iso: string | null): string {
-	if (!iso) return 'Jamais';
+	if (!iso) return t('admin.backups.dateNever');
 	const d = new Date(iso);
-	if (isNaN(d.getTime())) return 'Date inconnue';
-	return d.toLocaleString('fr-FR', {
-		day: '2-digit',
-		month: 'short',
-		year: 'numeric',
-		hour: '2-digit',
-		minute: '2-digit'
-	});
+	if (isNaN(d.getTime())) return t('admin.backups.dateUnknown');
+	return formatFullDate(d, { withTime: true });
 }

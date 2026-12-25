@@ -11,6 +11,7 @@
 	 */
 
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EditorCarouselItem } from '#lib/types/index.ts';
 
 	interface Props {
@@ -52,7 +53,7 @@
 						type="button"
 						class="move-btn left"
 						onclick={() => handleMove(i, 'left')}
-						aria-label="Déplacer vers la gauche"
+						aria-label={t('publish.slide.moveLeftAria')}
 					>
 						<Icon name="media.prev" size={14} />
 					</button>
@@ -62,12 +63,15 @@
 					type="button"
 					class="thumb-content"
 					onclick={() => (currentIndex = i)}
-					aria-label={`Sélectionner la slide ${i + 1}`}
+					aria-label={t('publish.slide.selectSlideAria', { index: i + 1 })}
 				>
 					{#if item.type === 'text'}
 						<div class="thumb-text-icon">Aa</div>
 					{:else}
-						<img src={item.type === 'video' ? '/favicon.svg' : item.url} alt="Miniature" />
+						<img
+							src={item.type === 'video' ? '/favicon.svg' : item.url}
+							alt={t('publish.slide.thumbnailAlt')}
+						/>
 					{/if}
 				</button>
 
@@ -76,7 +80,7 @@
 						type="button"
 						class="move-btn right"
 						onclick={() => handleMove(i, 'right')}
-						aria-label="Déplacer vers la droite"
+						aria-label={t('publish.slide.moveRightAria')}
 					>
 						<Icon name="media.next" size={14} />
 					</button>
@@ -90,8 +94,8 @@
 					<button
 						type="button"
 						onclick={onAddMedia}
-						title="Ajouter un média"
-						aria-label="Ajouter un média"
+						title={t('publish.slide.addMediaTitle')}
+						aria-label={t('publish.slide.addMediaTitle')}
 					>
 						<Icon name="media.camera" size={16} />
 					</button>
@@ -100,8 +104,8 @@
 					<button
 						type="button"
 						onclick={onAddText}
-						title="Ajouter du texte"
-						aria-label="Ajouter du texte"
+						title={t('publish.slide.addTextTitle')}
+						aria-label={t('publish.slide.addTextTitle')}
 					>
 						Aa
 					</button>

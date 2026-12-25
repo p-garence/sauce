@@ -8,6 +8,7 @@
 	 * - Proposer des actions de seeding : génération d'utilisateurs, publications et clés d'invitation
 	 */
 	import { enhance } from '$app/forms';
+	import { t } from '#lib/i18n/index.ts';
 
 	export interface AdminStats {
 		totalUsers: number;
@@ -29,23 +30,23 @@
 	<!-- STATS CARDS -->
 	<div class="stats-grid">
 		<div class="stat-card">
-			<span class="stat-label">Utilisateurs</span>
+			<span class="stat-label">{t('admin.actions.statUsers')}</span>
 			<span class="stat-value">{stats.totalUsers}</span>
 		</div>
 		<div class="stat-card">
-			<span class="stat-label">Publications</span>
+			<span class="stat-label">{t('admin.actions.statPosts')}</span>
 			<span class="stat-value">{stats.totalPosts}</span>
 		</div>
 		<div class="stat-card">
-			<span class="stat-label">Stories</span>
+			<span class="stat-label">{t('admin.actions.statStories')}</span>
 			<span class="stat-value">{stats.totalStories}</span>
 		</div>
 		<div class="stat-card">
-			<span class="stat-label">Commentaires</span>
+			<span class="stat-label">{t('admin.actions.statComments')}</span>
 			<span class="stat-value">{stats.totalComments}</span>
 		</div>
 		<div class="stat-card">
-			<span class="stat-label">Instances</span>
+			<span class="stat-label">{t('admin.actions.statInstances')}</span>
 			<span class="stat-value">{stats.totalInstances}</span>
 		</div>
 	</div>
@@ -53,57 +54,55 @@
 	<div class="actions-grid">
 		<!-- GÉNÉRATION UTILISATEURS -->
 		<div class="action-card">
-			<h3>Générateur d'Utilisateurs de Test</h3>
+			<h3>{t('admin.actions.genUsersTitle')}</h3>
 			<p class="action-desc">
-				Crée automatiquement 30 utilisateurs de test complets avec profils, biographies et
-				pseudonymes uniques.
+				{t('admin.actions.genUsersDesc')}
 			</p>
 			<form
 				method="POST"
 				action="?/generateUsers"
 				{@attach enhance()}
 				onsubmit={(e) => {
-					if (!confirm('Générer 30 utilisateurs de test aléatoires ?')) e.preventDefault();
+					if (!confirm(t('admin.actions.genUsersConfirm'))) e.preventDefault();
 				}}
 			>
-				<button class="btn btn-green"> Générer +30 Utilisateurs </button>
+				<button class="btn btn-green">{t('admin.actions.genUsersButton')}</button>
 			</form>
 		</div>
 
 		<!-- GÉNÉRATION POSTS -->
 		<div class="action-card">
-			<h3>Générateur de Publications de Test</h3>
+			<h3>{t('admin.actions.genPostsTitle')}</h3>
 			<p class="action-desc">
-				Crée automatiquement 30 publications variées avec dates aléatoires pour tester le flux et le
-				défilement infini.
+				{t('admin.actions.genPostsDesc')}
 			</p>
 			<form
 				method="POST"
 				action="?/generatePosts"
 				{@attach enhance()}
 				onsubmit={(e) => {
-					if (!confirm('Générer 30 publications de test aléatoires ?')) e.preventDefault();
+					if (!confirm(t('admin.actions.genPostsConfirm'))) e.preventDefault();
 				}}
 			>
-				<button class="btn btn-purple"> Générer +30 Publications </button>
+				<button class="btn btn-purple">{t('admin.actions.genPostsButton')}</button>
 			</form>
 		</div>
 
 		<!-- GÉNÉRATION CLÉS D'INVITATION -->
 		<div class="action-card">
-			<h3>Générateur Rapide de Clés de Parrainage</h3>
+			<h3>{t('admin.actions.genKeysTitle')}</h3>
 			<p class="action-desc">
-				Génère instantanément 10 clés d'invitation administrateur prêtes à être partagées.
+				{t('admin.actions.genKeysDesc')}
 			</p>
 			<form
 				method="POST"
 				action="?/generateKeys"
 				{@attach enhance()}
 				onsubmit={(e) => {
-					if (!confirm('Générer 10 clés d’invitation administrateur ?')) e.preventDefault();
+					if (!confirm(t('admin.actions.genKeysConfirm'))) e.preventDefault();
 				}}
 			>
-				<button class="btn btn-blue"> Générer +10 Clés Admin </button>
+				<button class="btn btn-blue">{t('admin.actions.genKeysButton')}</button>
 			</form>
 		</div>
 	</div>

@@ -15,6 +15,7 @@
 	import AdminMediaSettings from '#lib/components/admin/settings/AdminMediaSettings.svelte';
 	import AdminDefaultsSettings from '#lib/components/admin/settings/AdminDefaultsSettings.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -32,10 +33,9 @@
 <div class="admin-page admin-settings-container">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Paramètres du serveur</h1>
+			<h1 class="page-title">{t('admin.settings.title')}</h1>
 			<p class="page-desc">
-				Configuration en direct des constantes, quotas, limites et règles de visibilité de
-				l'instance.
+				{t('admin.settings.desc')}
 			</p>
 		</div>
 	</header>
@@ -54,7 +54,7 @@
 			class={['tab-btn', { active: activeTab === 'general' }]}
 			onclick={() => (activeTab = 'general')}
 		>
-			Identité
+			{t('admin.settings.tabGeneral')}
 		</button>
 		<button
 			type="button"
@@ -63,7 +63,7 @@
 			class={['tab-btn', { active: activeTab === 'privacy' }]}
 			onclick={() => (activeTab = 'privacy')}
 		>
-			Confidentialité et accès
+			{t('admin.settings.tabPrivacy')}
 		</button>
 		<button
 			type="button"
@@ -72,7 +72,7 @@
 			class={['tab-btn', { active: activeTab === 'performance' }]}
 			onclick={() => (activeTab = 'performance')}
 		>
-			Performances et limites
+			{t('admin.settings.tabPerformance')}
 		</button>
 		<button
 			type="button"
@@ -81,7 +81,7 @@
 			class={['tab-btn', { active: activeTab === 'media' }]}
 			onclick={() => (activeTab = 'media')}
 		>
-			Médias et stockage
+			{t('admin.settings.tabMedia')}
 		</button>
 		<button
 			type="button"
@@ -90,7 +90,7 @@
 			class={['tab-btn', { active: activeTab === 'defaults' }]}
 			onclick={() => (activeTab = 'defaults')}
 		>
-			Contenus par défaut
+			{t('admin.settings.tabDefaults')}
 		</button>
 	</div>
 

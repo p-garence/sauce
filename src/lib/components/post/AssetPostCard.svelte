@@ -10,6 +10,7 @@
 	import { setPackActive, toggleLikePack, toggleSavePack } from '#lib/client/api/assetPacksApi.ts';
 	import type { AttachedAssetPack } from '#lib/types/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Pack unifié attaché au post */
@@ -90,7 +91,7 @@
 		};
 
 		if (!res.ok || !data.attachedPackId) {
-			throw new Error(data.error || 'Impossible de récupérer ce pack distant.');
+			throw new Error(data.error || t('feed.assetCard.fetchRemoteError'));
 		}
 		materializedPackId = data.attachedPackId;
 		return data.attachedPackId;
@@ -133,7 +134,7 @@
 				}
 			}
 		} catch (err) {
-			alert(err instanceof Error ? err.message : "Erreur lors de l'enregistrement.");
+			alert(err instanceof Error ? err.message : t('feed.assetCard.saveError'));
 		} finally {
 			isSaving = false;
 		}
@@ -162,7 +163,7 @@
 				emojiStore.loadActiveEmojis();
 			}
 		} catch (err) {
-			alert(err instanceof Error ? err.message : "Erreur lors de l'activation.");
+			alert(err instanceof Error ? err.message : t('feed.assetCard.activateError'));
 		} finally {
 			isActivating = false;
 		}
@@ -184,14 +185,16 @@
 		<div class="asset-badge-row">
 			<span class="asset-type-badge {effectiveTypeClass}">
 				<Icon name={pack.kind === 'icon' ? 'status.palette' : 'status.tag'} size={15} />
-				<span>Pack : {effectiveConfig.label}</span>
+				<span>{t('feed.assetCard.packBadge', { label: effectiveConfig.label })}</span>
 			</span>
 			{#if creatorUsername}
 				<a
 					href={resolve(`profil/${encodeURIComponent(creatorUsername)}`)}
 					class="asset-post-creator"
 				>
-					par {formatUserHandle(creatorUsername, page.url.host)}
+					{t('feed.assetCard.byCreator', {
+						handle: formatUserHandle(creatorUsername, page.url.host)
+					})}
 				</a>
 			{/if}
 		</div>
@@ -232,7 +235,7 @@
 		{/if}
 
 		{#if pack.isDeletedByOwner && !isSaved}
-			<span class="btn-asset-deleted">Collection supprimée par l'auteur</span>
+			<span class="btn-asset-deleted">{t('feed.assetCard.deletedByOwner')}</span>
 		{:else}
 			{#if !isOwn}
 				<button
@@ -242,11 +245,11 @@
 					onclick={handleToggleSave}
 				>
 					{#if isSaving}
-						Chargement...
+						{t('common.status.loading')}
 					{:else if isSaved}
-						Dans la bibliothèque
+						{t('feed.assetCard.inLibrary')}
 					{:else}
-						Ajouter à la bibliothèque
+						{t('feed.assetCard.addToLibrary')}
 					{/if}
 				</button>
 			{/if}
@@ -258,7 +261,7 @@
 					disabled={isActivating}
 					onclick={handleToggleActivate}
 				>
-					{isActivating ? 'Chargement...' : 'Désactiver'}
+					{isActivating ? t('common.status.loading') : t('feed.assetCard.deactivate')}
 				</button>
 			{:else}
 				<button
@@ -267,7 +270,7 @@
 					disabled={isActivating}
 					onclick={handleToggleActivate}
 				>
-					{isActivating ? 'Chargement...' : 'Activer'}
+					{isActivating ? t('common.status.loading') : t('feed.assetCard.activate')}
 				</button>
 			{/if}
 		{/if}

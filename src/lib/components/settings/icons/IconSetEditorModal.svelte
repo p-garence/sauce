@@ -14,6 +14,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { IconId } from '#lib/icons/types.ts';
 	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface IconEntry {
 		id: IconId;
@@ -67,7 +68,7 @@
 
 	async function handleSubmit() {
 		if (!setName.trim()) {
-			saveErrorMessage = 'Le nom du pack est requis.';
+			saveErrorMessage = t('settings.icons.editorNameRequired');
 			return;
 		}
 
@@ -83,10 +84,10 @@
 			setName = '';
 			setDescription = '';
 			saveSuccessMessage = wasEditing
-				? 'Pack mis à jour dans votre bibliothèque !'
-				: 'Pack sauvegardé dans votre bibliothèque !';
+				? t('settings.icons.editorUpdatedSuccess')
+				: t('settings.icons.editorSavedSuccess');
 		} catch (err: unknown) {
-			saveErrorMessage = err instanceof Error ? err.message : 'Impossible de sauvegarder le pack.';
+			saveErrorMessage = err instanceof Error ? err.message : t('settings.icons.editorSaveError');
 		} finally {
 			isSaving = false;
 		}
@@ -95,10 +96,12 @@
 
 <div class="editor-scroll-anchor">
 	<SettingsCard
-		title={editingSetId ? `Modifier le pack : ${setName}` : 'Prévisualisation & Éditeur'}
+		title={editingSetId
+			? t('settings.icons.editorEditTitle', { name: setName })
+			: t('settings.icons.editorDefaultTitle')}
 	>
 		<p class="mosaic-hint">
-			Cliquez sur une icône pour la remplacer par un SVG ou une image de votre choix.
+			{t('settings.icons.editorMosaicHint')}
 		</p>
 		<div class="mosaic-grid">
 			{#each icons as item (item.id)}
@@ -107,11 +110,11 @@
 					type="button"
 					class={['mosaic-tile', { 'has-custom': hasCustom }]}
 					onclick={() => onSelectIcon(item)}
-					title="{item.label} (Cliquer pour modifier)"
+					title={t('settings.icons.editorTileTitle', { label: item.label })}
 				>
 					<Icon name={item.id} size={24} />
 					{#if hasCustom}
-						<span class="custom-dot" title="Personnalisée"></span>
+						<span class="custom-dot" title={t('settings.icons.editorCustomizedTitle')}></span>
 					{/if}
 				</button>
 			{/each}
@@ -121,13 +124,13 @@
 			<div class="save-set-box">
 				<h4 class="save-box-title">
 					{editingSetId
-						? `Modifier le pack "${setName}"`
-						: 'Sauvegarder ce pack dans ma bibliothèque'}
+						? t('settings.icons.editorSaveBoxEditTitle', { name: setName })
+						: t('settings.icons.editorSaveBoxNewTitle')}
 				</h4>
 				<p class="save-box-desc">
 					{editingSetId
-						? 'Modifiez le nom, la description ou les icônes de ce pack, puis enregistrez les modifications.'
-						: "Enregistrez votre composition d'icônes actuelle. Vous pourrez l'activer à tout moment ou la publier si vous le souhaitez."}
+						? t('settings.icons.editorSaveBoxEditDesc')
+						: t('settings.icons.editorSaveBoxNewDesc')}
 				</p>
 
 				{#if saveErrorMessage}
@@ -141,14 +144,14 @@
 					<input
 						type="text"
 						class="text-input"
-						placeholder="Nom du pack (ex: Néo-Pixel)"
+						placeholder={t('settings.icons.editorNamePlaceholder')}
 						maxlength="50"
 						bind:value={setName}
 					/>
 					<input
 						type="text"
 						class="text-input"
-						placeholder="Description (optionnel)"
+						placeholder={t('settings.icons.editorDescPlaceholder')}
 						bind:value={setDescription}
 					/>
 					<div class="save-buttons-row">
@@ -159,14 +162,14 @@
 							onclick={handleSubmit}
 						>
 							{isSaving
-								? 'Enregistrement...'
+								? t('settings.icons.editorSaving')
 								: editingSetId
-									? 'Mettre à jour le pack'
-									: 'Sauvegarder dans ma bibliothèque'}
+									? t('settings.icons.editorUpdateButton')
+									: t('settings.icons.editorSaveButton')}
 						</button>
 						{#if editingSetId}
 							<button type="button" class="btn-cancel-edit" onclick={onCancel}>
-								Annuler la modification
+								{t('settings.icons.editorCancelEdit')}
 							</button>
 						{/if}
 					</div>

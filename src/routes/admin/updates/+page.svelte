@@ -3,6 +3,8 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { invalidateAll } from '$app/navigation';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { ActionData, PageData } from './$types';
 
 	interface Props {
@@ -29,16 +31,10 @@
 	);
 
 	function formatIsoDate(iso: string | null | undefined): string {
-		if (!iso) return 'Non renseignée';
+		if (!iso) return t('admin.updates.dateNotProvided');
 		const d = new Date(iso);
 		if (Number.isNaN(d.getTime())) return iso;
-		return d.toLocaleString('fr-FR', {
-			day: '2-digit',
-			month: '2-digit',
-			year: 'numeric',
-			hour: '2-digit',
-			minute: '2-digit'
-		});
+		return formatFullDate(d, { withTime: true });
 	}
 
 	function stopPolling() {
@@ -52,8 +48,7 @@
 		stopPolling();
 		isPollingRestart = true;
 		pollCompletedMessage = '';
-		pollStatusText =
-			'Téléchargement de la nouvelle image Docker et redémarrage du conteneur en cours...';
+		pollStatusText = t('admin.updates.pollDownloading');
 
 		let attempts = 0;
 		let sawContainerDown = false;
@@ -65,7 +60,7 @@
 
 				if (!res.ok) {
 					sawContainerDown = true;
-					pollStatusText = 'Redémarrage du serveur en cours, veuillez patienter...';
+					pollStatusText = t('admin.updates.pollRestarting');
 					return;
 				}
 				const info = (await res.json()) as { version?: string };
@@ -77,7 +72,7 @@
 				) {
 					stopPolling();
 					isPollingRestart = false;
-					pollCompletedMessage = `Instance mise à jour et opérationnelle (version v${reportedVersion}).`;
+					pollCompletedMessage = t('admin.updates.pollCompleted', { version: reportedVersion });
 					await invalidateAll();
 					return;
 				}
@@ -85,12 +80,12 @@
 				if (attempts >= 20) {
 					stopPolling();
 					isPollingRestart = false;
-					pollCompletedMessage = `Le conteneur répond (version actuelle : v${reportedVersion}).`;
+					pollCompletedMessage = t('admin.updates.pollResponding', { version: reportedVersion });
 					await invalidateAll();
 				}
 			} catch {
 				sawContainerDown = true;
-				pollStatusText = 'Conteneur en cours de redémarrage, reconnexion automatique...';
+				pollStatusText = t('admin.updates.pollReconnecting');
 			}
 		}, 3000);
 	}
@@ -113,10 +108,13 @@
 <div class="updates-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Mises à jour de l'instance</h1>
+			<h1 class="page-title">{t('admin.updates.pageTitle')}</h1>
 			<p class="page-desc">
-				Vérifiez la disponibilité des nouvelles versions sur le registre Docker et mettez à jour
-				votre instance sans compilation locale.
+				{#if data.configStatus.isManagedHosting}
+					{t('admin.updates.pageDescManaged')}
+				{:else}
+					{t('admin.updates.pageDescSelfHosted')}
+				{/if}
 			</p>
 		</div>
 	</header>
@@ -137,22 +135,26 @@
 	<div class="cards-grid">
 		<section class="card">
 			<div class="card-header-row">
-				<h2 class="card-title">Version installée</h2>
+				<h2 class="card-title">{t('admin.updates.installedVersionTitle')}</h2>
 				<span class="version-badge current">v{currentVersion}</span>
 			</div>
 
 			<dl class="info-list">
 				<div class="info-row">
-					<dt>Date de publication</dt>
+					<dt>{t('admin.updates.publishedDateLabel')}</dt>
 					<dd>{formatIsoDate(checkState.current.publishedAt)}</dd>
 				</div>
-				<div class="info-row">
-					<dt>Image Docker configurée</dt>
-					<dd class="mono">{data.configStatus.dockerImage || 'Non définie (DOCKER_IMAGE)'}</dd>
-				</div>
+				{#if !data.configStatus.isManagedHosting || data.configStatus.dockerImage}
+					<div class="info-row">
+						<dt>{t('admin.updates.dockerImageLabel')}</dt>
+						<dd class="mono">
+							{data.configStatus.dockerImage || t('admin.updates.dockerImageUndefined')}
+						</dd>
+					</div>
+				{/if}
 				{#if checkState.current.changelog}
 					<div class="info-row column">
-						<dt>Notes de la version actuelle</dt>
+						<dt>{t('admin.updates.currentNotesLabel')}</dt>
 						<dd class="changelog-box">{checkState.current.changelog}</dd>
 					</div>
 				{/if}
@@ -161,41 +163,42 @@
 
 		<section class="card">
 			<div class="card-header-row">
-				<h2 class="card-title">Configuration du service</h2>
+				<h2 class="card-title">{t('admin.updates.serviceConfigTitle')}</h2>
 				{#if data.configStatus.isManagedHosting}
-					<span class="status-pill ok">Hébergement géré</span>
+					<span class="status-pill ok">{t('admin.updates.managedHostingPill')}</span>
 				{:else}
 					<span class={['status-pill', { ok: canTriggerUpdate, warn: !canTriggerUpdate }]}>
-						{canTriggerUpdate ? 'Opérationnel' : 'Configuration incomplète'}
+						{canTriggerUpdate
+							? t('admin.updates.statusOperational')
+							: t('admin.updates.statusIncomplete')}
 					</span>
 				{/if}
 			</div>
 
 			{#if data.configStatus.isManagedHosting}
 				<p class="card-subtitle">
-					Cette instance est hébergée et maintenue par la plateforme. Les mises à jour de sécurité
-					et de fonctionnalités sont appliquées automatiquement par votre hébergeur.
+					{t('admin.updates.managedHostingDesc')}
 				</p>
 			{:else}
 				<dl class="info-list">
 					<div class="info-row">
-						<dt>Serveur de mise à jour (UPDATE_SERVER_URL)</dt>
+						<dt>{t('admin.updates.updateServerUrlLabel')}</dt>
 						<dd class="mono">
-							{data.configStatus.updateServerUrl || 'Non configuré dans .env'}
+							{data.configStatus.updateServerUrl || t('admin.updates.notConfiguredEnv')}
 						</dd>
 					</div>
 					<div class="info-row">
-						<dt>Jeton de sécurité (UPDATE_TOKEN)</dt>
+						<dt>{t('admin.updates.updateTokenLabel')}</dt>
 						<dd>
 							{#if data.configStatus.hasUpdateToken}
-								<span class="text-ok">Configuré</span>
+								<span class="text-ok">{t('admin.updates.configured')}</span>
 							{:else}
-								<span class="text-err">Manquant dans .env</span>
+								<span class="text-err">{t('admin.updates.missingEnv')}</span>
 							{/if}
 						</dd>
 					</div>
 					<div class="info-row">
-						<dt>Service Watchtower (UPDATER_API_URL)</dt>
+						<dt>{t('admin.updates.watchtowerLabel')}</dt>
 						<dd class="mono">{data.configStatus.updaterApiUrl}</dd>
 					</div>
 				</dl>
@@ -203,174 +206,181 @@
 		</section>
 	</div>
 
-	<!-- 2. RECHERCHE DE MISE À JOUR SUR LE REGISTRE -->
-	<section class="card">
-		<div class="card-header-row wrap">
-			<div>
-				<h2 class="card-title">État des versions sur le registre</h2>
-				<p class="card-subtitle">
-					Comparaison entre la version locale et la dernière release publiée sur le registre.
-				</p>
-			</div>
-
-			<form
-				method="POST"
-				action="?/checkUpdate"
-				{@attach enhance(() => {
-					isChecking = true;
-					pollCompletedMessage = '';
-					return async ({ update }) => {
-						await update();
-						isChecking = false;
-					};
-				})}
-			>
-				<button type="submit" class="btn-secondary" disabled={isChecking || isPollingRestart}>
-					{isChecking ? 'Vérification en cours...' : 'Vérifier la disponibilité'}
-				</button>
-			</form>
-		</div>
-
-		{#if checkState.error}
-			<div class="inline-alert warning">
-				<strong>Information :</strong>
-				<span>{checkState.error}</span>
-			</div>
-		{:else if checkState.latest}
-			<div class={['update-comparison-box', { 'has-update': hasUpdate }]}>
-				<div class="comparison-main">
-					<div class="comparison-status">
-						{#if hasUpdate}
-							<span class="badge-update-available">Nouvelle version disponible</span>
-							<h3>Version v{checkState.latest.version} prête à être installée</h3>
-						{:else}
-							<span class="badge-up-to-date">Instance à jour</span>
-							<h3>Vous utilisez la dernière version publiée (v{currentVersion})</h3>
-						{/if}
-						<span class="comparison-date">
-							Publiée le {formatIsoDate(checkState.latest.publishedAt)}
-						</span>
-					</div>
+	{#if !data.configStatus.isManagedHosting}
+		<!-- 2. RECHERCHE DE MISE À JOUR SUR LE REGISTRE -->
+		<section class="card">
+			<div class="card-header-row wrap">
+				<div>
+					<h2 class="card-title">{t('admin.updates.registryStatusTitle')}</h2>
+					<p class="card-subtitle">
+						{t('admin.updates.registryStatusDesc')}
+					</p>
 				</div>
 
-				{#if checkState.latest.changelog}
-					<div class="release-notes">
-						<span class="release-notes-label">
-							Notes de version (v{checkState.latest.version}) :
-						</span>
-						<p class="release-notes-content">{checkState.latest.changelog}</p>
-					</div>
-				{/if}
+				<form
+					method="POST"
+					action="?/checkUpdate"
+					{@attach enhance(() => {
+						isChecking = true;
+						pollCompletedMessage = '';
+						return async ({ update }) => {
+							await update();
+							isChecking = false;
+						};
+					})}
+				>
+					<button type="submit" class="btn-secondary" disabled={isChecking || isPollingRestart}>
+						{isChecking ? t('admin.updates.checking') : t('admin.updates.checkButton')}
+					</button>
+				</form>
+			</div>
 
-				{#if checkState.availableVersions.length > 0}
-					<div class="available-tags-row">
-						<span class="tags-label">Tags disponibles sur le registre :</span>
-						<div class="tags-list">
-							{#each checkState.availableVersions.slice(0, 8) as ver (ver)}
-								<span class={['tag-chip', { active: ver === currentVersion }]}>v{ver}</span>
-							{/each}
+			{#if checkState.error}
+				<div class="inline-alert warning">
+					<strong>{t('admin.updates.infoLabel')}</strong>
+					<span>{checkState.error}</span>
+				</div>
+			{:else if checkState.latest}
+				<div class={['update-comparison-box', { 'has-update': hasUpdate }]}>
+					<div class="comparison-main">
+						<div class="comparison-status">
+							{#if hasUpdate}
+								<span class="badge-update-available">
+									{t('admin.updates.badgeUpdateAvailable')}
+								</span>
+								<h3>{t('admin.updates.versionReady', { version: checkState.latest.version })}</h3>
+							{:else}
+								<span class="badge-up-to-date">{t('admin.updates.badgeUpToDate')}</span>
+								<h3>{t('admin.updates.usingLatest', { version: currentVersion })}</h3>
+							{/if}
+							<span class="comparison-date">
+								{t('admin.updates.publishedOn', {
+									date: formatIsoDate(checkState.latest.publishedAt)
+								})}
+							</span>
 						</div>
 					</div>
-				{/if}
-			</div>
-		{/if}
-	</section>
 
-	<!-- 3. DÉCLENCHEMENT DE LA MISE À JOUR -->
-	<section class="card">
-		<h2 class="card-title">Lancer la mise à jour</h2>
-		<p class="card-subtitle">
-			Le service updater téléchargera la dernière image depuis le registre, appliquera
-			automatiquement les migrations de base de données et redémarrera le conteneur.
-		</p>
+					{#if checkState.latest.changelog}
+						<div class="release-notes">
+							<span class="release-notes-label">
+								{t('admin.updates.releaseNotesLabel', { version: checkState.latest.version })}
+							</span>
+							<p class="release-notes-content">{checkState.latest.changelog}</p>
+						</div>
+					{/if}
 
-		{#if isPollingRestart}
-			<div class="polling-box" role="status" aria-live="polite">
-				<div class="spinner"></div>
-				<div class="polling-text">
-					<strong>Mise à jour en cours d'exécution</strong>
-					<p>{pollStatusText}</p>
+					{#if checkState.availableVersions.length > 0}
+						<div class="available-tags-row">
+							<span class="tags-label">{t('admin.updates.availableTagsLabel')}</span>
+							<div class="tags-list">
+								{#each checkState.availableVersions.slice(0, 8) as ver (ver)}
+									<span class={['tag-chip', { active: ver === currentVersion }]}>v{ver}</span>
+								{/each}
+							</div>
+						</div>
+					{/if}
 				</div>
-			</div>
-		{:else}
-			<form
-				method="POST"
-				action="?/applyUpdate"
-				class="apply-form"
-				{@attach enhance(({ cancel }) => {
-					const confirmText = hasUpdate
-						? `Voulez-vous lancer la mise à jour de v${currentVersion} vers v${latestVersion} ?\n\nL'instance sera brièvement redémarrée (environ 10 à 20 secondes).`
-						: `Votre instance est déjà en v${currentVersion}.\n\nVoulez-vous tout de même forcer la vérification et la synchronisation de l'image Docker :latest ?`;
-					if (!confirm(confirmText)) {
-						cancel();
-						return;
-					}
-					isApplying = true;
-					pollCompletedMessage = '';
-					const initialVer = currentVersion;
-					const targetVer = latestVersion;
-					return async ({ result, update }) => {
-						await update();
-						isApplying = false;
-						if (result.type === 'success') {
-							startRestartPolling(targetVer, initialVer);
+			{/if}
+		</section>
+
+		<!-- 3. DÉCLENCHEMENT DE LA MISE À JOUR -->
+		<section class="card">
+			<h2 class="card-title">{t('admin.updates.triggerTitle')}</h2>
+			<p class="card-subtitle">
+				{t('admin.updates.triggerDesc')}
+			</p>
+
+			{#if isPollingRestart}
+				<div class="polling-box" role="status" aria-live="polite">
+					<div class="spinner"></div>
+					<div class="polling-text">
+						<strong>{t('admin.updates.pollingTitle')}</strong>
+						<p>{pollStatusText}</p>
+					</div>
+				</div>
+			{:else}
+				<form
+					method="POST"
+					action="?/applyUpdate"
+					class="apply-form"
+					{@attach enhance(({ cancel }) => {
+						const confirmText = hasUpdate
+							? t('admin.updates.confirmUpgrade', {
+									current: currentVersion,
+									latest: latestVersion ?? ''
+								})
+							: t('admin.updates.confirmForceSync', { current: currentVersion });
+						if (!confirm(confirmText)) {
+							cancel();
+							return;
 						}
-					};
-				})}
-			>
-				<input type="hidden" name="runBackupFirst" value={runBackupFirst ? 'true' : 'false'} />
+						isApplying = true;
+						pollCompletedMessage = '';
+						const initialVer = currentVersion;
+						const targetVer = latestVersion;
+						return async ({ result, update }) => {
+							await update();
+							isApplying = false;
+							if (result.type === 'success') {
+								startRestartPolling(targetVer, initialVer);
+							}
+						};
+					})}
+				>
+					<input type="hidden" name="runBackupFirst" value={runBackupFirst ? 'true' : 'false'} />
 
-				<div class="backup-option-box">
-					<label class="checkbox-label">
-						<input
-							type="checkbox"
-							bind:checked={runBackupFirst}
-							disabled={data.activeBackupCount === 0 || isApplying}
-						/>
-						<span> Exécuter une sauvegarde Cloud (WebDAV) avant d'appliquer la mise à jour </span>
-					</label>
+					<div class="backup-option-box">
+						<label class="checkbox-label">
+							<input
+								type="checkbox"
+								bind:checked={runBackupFirst}
+								disabled={data.activeBackupCount === 0 || isApplying}
+							/>
+							<span>{t('admin.updates.backupBeforeUpdate')}</span>
+						</label>
 
-					{#if data.activeBackupCount > 0}
-						<span class="backup-hint ok">
-							{data.activeBackupCount} configuration(s) de sauvegarde WebDAV active(s).
-						</span>
-					{:else}
-						<span class="backup-hint">
-							Aucune sauvegarde WebDAV active.
-							<a href={resolve('admin/backups')}>Configurer une sauvegarde</a>
-						</span>
-					{/if}
-				</div>
-
-				<div class="actions-row">
-					<button
-						type="submit"
-						class={hasUpdate ? 'btn-primary' : 'btn-secondary'}
-						disabled={!canTriggerUpdate || isApplying}
-					>
-						{#if isApplying}
-							Préparation de la mise à jour...
-						{:else if hasUpdate}
-							Mettre à jour vers v{latestVersion}
+						{#if data.activeBackupCount > 0}
+							<span class="backup-hint ok">
+								{t('admin.updates.activeBackupsCount', { count: data.activeBackupCount })}
+							</span>
 						{:else}
-							Forcer la synchronisation de l'image Docker
+							<span class="backup-hint">
+								{t('admin.updates.noActiveBackups')}
+								<a href={resolve('admin/backups')}>{t('admin.updates.configureBackupLink')}</a>
+							</span>
 						{/if}
-					</button>
+					</div>
 
-					{#if !canTriggerUpdate}
-						<span class="disabled-reason">
-							{#if data.configStatus.isManagedHosting}
-								Les mises à jour sont déclenchées automatiquement par la plateforme d’hébergement.
+					<div class="actions-row">
+						<button
+							type="submit"
+							class={hasUpdate ? 'btn-primary' : 'btn-secondary'}
+							disabled={!canTriggerUpdate || isApplying}
+						>
+							{#if isApplying}
+								{t('admin.updates.preparing')}
+							{:else if hasUpdate}
+								{t('admin.updates.updateToButton', { version: latestVersion ?? '' })}
 							{:else}
-								Veuillez renseigner UPDATE_SERVER_URL et UPDATE_TOKEN dans votre fichier .env pour
-								activer la mise à jour automatique.
+								{t('admin.updates.forceSyncButton')}
 							{/if}
-						</span>
-					{/if}
-				</div>
-			</form>
-		{/if}
-	</section>
+						</button>
+
+						{#if !canTriggerUpdate}
+							<span class="disabled-reason">
+								{#if data.configStatus.isManagedHosting}
+									{t('admin.updates.managedDisabledReason')}
+								{:else}
+									{t('admin.updates.selfHostedDisabledReason')}
+								{/if}
+							</span>
+						{/if}
+					</div>
+				</form>
+			{/if}
+		</section>
+	{/if}
 </div>
 
 <style>

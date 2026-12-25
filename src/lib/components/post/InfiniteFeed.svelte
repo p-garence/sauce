@@ -6,6 +6,7 @@
 <script lang="ts">
 	import Feed from './Feed.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PostData } from '#lib/types/index.ts';
 
 	let {
@@ -15,7 +16,7 @@
 		onLoadMore,
 		isRefreshing = false,
 		onRefresh = undefined,
-		endMessage = 'Vous êtes à jour !'
+		endMessage
 	}: {
 		posts: PostData[];
 		hasMore?: boolean;
@@ -40,7 +41,7 @@
 {#if onRefresh}
 	<div class="refresh-zone">
 		<button onclick={onRefresh} class="refresh-btn" disabled={isRefreshing}>
-			{isRefreshing ? 'Actualisation en cours...' : '↻ Nouveaux posts'}
+			{isRefreshing ? t('feed.infinite.refreshing') : t('feed.infinite.newPosts')}
 		</button>
 	</div>
 {/if}
@@ -51,17 +52,17 @@
 {#if hasMore && onLoadMore}
 	<div class="load-more-container">
 		<button class="load-more-btn" onclick={onLoadMore} disabled={isLoadingMore}>
-			{isLoadingMore ? 'Chargement en cours...' : 'Charger plus'}
+			{isLoadingMore ? t('common.actions.loadingInProgress') : t('feed.infinite.loadMore')}
 		</button>
 	</div>
 {:else if posts.length > 0}
 	<div class="end-message">
-		<p>{endMessage}</p>
+		<p>{endMessage ?? t('feed.infinite.upToDate')}</p>
 	</div>
 {/if}
 
 {#if onRefresh && showFabUp}
-	<button class="fab-up" onclick={onRefresh} aria-label="Remonter et rafraîchir">
+	<button class="fab-up" onclick={onRefresh} aria-label={t('feed.infinite.scrollTopAria')}>
 		<Icon name="action.up" size={22} color="currentColor" />
 	</button>
 {/if}

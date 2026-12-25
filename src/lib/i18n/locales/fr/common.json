@@ -1,0 +1,103 @@
+{
+	"languages": {
+		"auto": "Automatique (navigateur)",
+		"instanceDefault": "Langue par défaut du réseau ({language})"
+	},
+	"nav": {
+		"feed": "Flux",
+		"publish": "Publier",
+		"messages": "Messages",
+		"explore": "Explorer",
+		"settings": "Réglages",
+		"publicFeed": "Flux public",
+		"login": "Connexion"
+	},
+	"actions": {
+		"confirm": "Confirmer",
+		"cancel": "Annuler",
+		"delete": "Supprimer",
+		"close": "Fermer",
+		"closeMessage": "Fermer le message",
+		"closeNotification": "Fermer la notification",
+		"clear": "Effacer",
+		"loading": "Chargement...",
+		"loadingInProgress": "Chargement en cours...",
+		"searchPlaceholder": "Rechercher...",
+		"sortPosts": "Trier les publications"
+	},
+	"status": {
+		"loading": "Chargement..."
+	},
+	"pagination": {
+		"defaultItems": "éléments",
+		"loadMore": "Afficher plus de {items} ({loaded} sur {total})",
+		"allLoaded": "Tous les {items} sont chargés ({loaded} au total)"
+	},
+	"emojiPicker": {
+		"ariaLabel": "Sélecteur d'émojis",
+		"title": "Émojis",
+		"loading": "Chargement des émojis...",
+		"empty": "Aucun pack d'émojis actif.",
+		"managePacks": "Activer un pack dans les Paramètres",
+		"favorites": "Vos favoris",
+		"allTab": "Tous ({count})",
+		"allEmojis": "Tous les émojis ({count})"
+	},
+	"dates": {
+		"months": [
+			"janvier",
+			"février",
+			"mars",
+			"avril",
+			"mai",
+			"juin",
+			"juillet",
+			"août",
+			"septembre",
+			"octobre",
+			"novembre",
+			"décembre"
+		],
+		"shortMonths": [
+			"janv.",
+			"févr.",
+			"mars",
+			"avr.",
+			"mai",
+			"juin",
+			"juil.",
+			"août",
+			"sept.",
+			"oct.",
+			"nov.",
+			"déc."
+		],
+		"weekdays": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+		"fullDate": "{day} {month} {year}",
+		"fullDateWithWeekday": "{weekday} {day} {month} {year}",
+		"fullDateWithTime": "{date} à {time}",
+		"shortDate": "{day} {shortMonth}",
+		"shortDateWithYear": "{day} {shortMonth} {year}",
+		"now": "à l'instant",
+		"fewSecondsAgo": "il y a quelques secondes",
+		"minutesAgo": {
+			"one": "il y a 1 minute",
+			"other": "il y a {count} minutes"
+		},
+		"compactMinutes": "{count} min",
+		"hoursAgo": {
+			"one": "il y a 1 heure",
+			"other": "il y a {count} heures"
+		},
+		"compactHours": "{count} h",
+		"yesterday": "hier",
+		"dayBeforeYesterday": "avant-hier",
+		"daysAgo": "il y a {count} jours",
+		"compactDays": "{count} j",
+		"monthsAgo": {
+			"one": "il y a 1 mois",
+			"other": "il y a {count} mois"
+		},
+		"compactMonths": "{count} mois"
+	}
+}

@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import NotificationMenu from '#lib/components/navigation/NotificationMenu.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { Snippet } from 'svelte';
 
 	interface FeedOption {
@@ -40,20 +41,20 @@
 	function getSourceShortLabel(source?: string | null): string {
 		switch (source) {
 			case 'friends_network':
-				return 'Fédération';
+				return t('feed.topNav.sources.friends_network');
 			case 'following':
-				return 'Abonnements';
+				return t('feed.topNav.sources.following');
 			case 'groups':
-				return 'Groupes';
+				return t('feed.topNav.sources.groups');
 			case 'blend':
-				return 'Fusion';
+				return t('feed.topNav.sources.blend');
 			case 'rss':
-				return 'RSS';
+				return t('feed.topNav.sources.rss');
 			case 'recommended':
-				return 'Algorithme';
+				return t('feed.topNav.sources.recommended');
 			case 'public':
 			default:
-				return 'Mon instance';
+				return t('feed.topNav.sources.public');
 		}
 	}
 
@@ -97,7 +98,7 @@
 				<div class="placeholder">{user.username?.charAt(0).toUpperCase() || '?'}</div>
 			{/if}
 		</div>
-		<span class="username">{user.username || 'Profil'}</span>
+		<span class="username">{user.username || t('feed.topNav.profileFallback')}</span>
 	</a>
 
 	<!-- CENTRE : Sélecteur de flux OU Titre de la page -->
@@ -112,12 +113,14 @@
 					aria-expanded={isFeedMenuOpen}
 					onclick={() => (isFeedMenuOpen = !isFeedMenuOpen)}
 				>
-					<span class="feed-selector-label">{activeFeed?.name || 'Flux'}</span>
+					<span class="feed-selector-label">
+						{activeFeed?.name || t('feed.topNav.feedFallback')}
+					</span>
 					<span class="feed-selector-chevron" aria-hidden="true">▾</span>
 				</button>
 
 				{#if isFeedMenuOpen}
-					<div class="feed-dropdown" role="listbox" aria-label="Choisir un flux">
+					<div class="feed-dropdown" role="listbox" aria-label={t('feed.topNav.chooseFeedAria')}>
 						<div class="feed-dropdown-list">
 							{#each feeds as feed (feed.id)}
 								{const isSelected = $derived(feed.id === selectedFeed)}
@@ -149,7 +152,7 @@
 								onclick={() => (isFeedMenuOpen = false)}
 							>
 								<Icon name="nav.settings" size={14} />
-								<span>Gérer mes flux</span>
+								<span>{t('feed.topNav.manageFeeds')}</span>
 							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						</div>

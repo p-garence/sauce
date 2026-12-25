@@ -23,6 +23,7 @@
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { apiToggleCommentLike, apiDeleteComment, apiUpdateComment } from '#lib/client/api/api.ts';
 
 	interface Props {
@@ -77,13 +78,13 @@
 		const actions: MenuAction[] = [];
 		if (canEdit) {
 			actions.push({
-				label: 'Modifier',
+				label: t('feed.post.actionEdit'),
 				onClick: () => startEdit()
 			});
 		}
 		if (canDelete) {
 			actions.push({
-				label: 'Supprimer',
+				label: t('feed.post.actionDelete'),
 				variant: 'danger',
 				onClick: () => handleDelete()
 			});
@@ -125,9 +126,7 @@
 	async function handleDelete() {
 		if (
 			!confirm(
-				isReply
-					? 'Voulez-vous vraiment supprimer cette réponse ?'
-					: 'Voulez-vous vraiment supprimer ce commentaire ?'
+				isReply ? t('feed.comments.deleteReplyConfirm') : t('feed.comments.deleteCommentConfirm')
 			)
 		) {
 			return;
@@ -206,9 +205,9 @@
 	<div class="comment-body">
 		<div class="comment-author">
 			{#if isDeleted}
-				<span class="author-deleted"><em>[supprimé]</em></span>
+				<span class="author-deleted"><em>{t('feed.comments.deletedAuthor')}</em></span>
 			{:else if isPrivate}
-				<span class="author-deleted"><em>Profil privé</em></span>
+				<span class="author-deleted"><em>{t('feed.comments.privateProfile')}</em></span>
 			{:else}
 				<a href={resolve(`profil/${comment.author?.username || ''}`)} class="author-link">
 					<strong>{comment.author?.name || comment.author?.username}</strong>
@@ -218,7 +217,7 @@
 				<FormattedDate date={comment.createdAt} class="time" />
 				{#if isEdited}
 					<span class="edited-badge" title={formatFullDate(comment.updatedAt, { withTime: true })}>
-						(modifié)
+						{t('feed.comments.edited')}
 					</span>
 				{/if}
 				{#if commentActions.length > 0 && !isEditing}
@@ -235,7 +234,7 @@
 					bind:this={editRichInputRef}
 					bind:value={editContent}
 					class="edit-rich-input"
-					placeholder="Modifier votre commentaire..."
+					placeholder={t('feed.comments.editPlaceholder')}
 					onkeydown={(e) => {
 						if (e.key === 'Enter' && !e.shiftKey) {
 							e.preventDefault();
@@ -251,7 +250,7 @@
 
 					<div class="edit-toolbar-right">
 						<button type="button" class="btn-cancel-edit" onclick={cancelEdit} disabled={isSaving}>
-							Annuler
+							{t('common.actions.cancel')}
 						</button>
 
 						<button
@@ -260,33 +259,33 @@
 							onclick={saveEdit}
 							disabled={isSaving || !editContent.trim()}
 						>
-							{isSaving ? 'Enregistrement...' : 'Enregistrer'}
+							{isSaving ? t('feed.comments.saving') : t('feed.comments.save')}
 						</button>
 					</div>
 				</div>
 			</div>
 		{:else if isDeleted}
-			<p class="comment-text comment-deleted"><em>Commentaire supprimé</em></p>
+			<p class="comment-text comment-deleted"><em>{t('feed.comments.deletedBody')}</em></p>
 
 			{#if onReply}
 				<div class="comment-actions">
-					<button class="action-text-btn" onclick={onReply}> Répondre </button>
+					<button class="action-text-btn" onclick={onReply}>{t('feed.comments.reply')}</button>
 				</div>
 			{/if}
 		{:else if isPrivate}
-			<p class="comment-text comment-deleted"><em>Commentaire privé</em></p>
+			<p class="comment-text comment-deleted"><em>{t('feed.comments.privateBody')}</em></p>
 		{:else}
 			<p class="comment-text"><RichContent content={comment.content} /></p>
 
 			<div class="comment-actions">
 				{#if onReply}
-					<button class="action-text-btn" onclick={onReply}> Répondre </button>
+					<button class="action-text-btn" onclick={onReply}>{t('feed.comments.reply')}</button>
 				{/if}
 
 				<button
 					class="like-btn {comment.isLiked ? 'liked' : ''}"
 					onclick={toggleLike}
-					aria-label={comment.isLiked ? 'Je n’aime plus ce commentaire' : 'J’aime ce commentaire'}
+					aria-label={comment.isLiked ? t('feed.comments.unlikeAria') : t('feed.comments.likeAria')}
 				>
 					<span class="icon">
 						<Icon

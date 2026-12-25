@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant SetupPrivacyStep
@@ -51,38 +52,41 @@
 </script>
 
 <div class="step-content">
-	<h2 class="title">Confidentialité</h2>
-	<p class="subtitle">Ces paramètres restent modifiables à tout moment.</p>
+	<h2 class="title">{t('auth.setup.privacyTitle')}</h2>
+	<p class="subtitle">{t('auth.setup.privacySubtitle')}</p>
 
 	<div class="privacy-group">
-		<span class="group-label">Visibilité du profil</span>
+		<span class="group-label">{t('auth.setup.profileVisibilityGroup')}</span>
 		<SettingsToggle
-			title="Profil public"
-			description="Si désactivé, seuls vos abonnés approuvés peuvent voir votre profil, vos publications et vos commentaires."
+			title={t('auth.setup.publicProfileTitle')}
+			description={t('auth.setup.publicProfileDesc')}
 			checked={isPublicProfile}
 			onchange={handlePublicProfileChange}
 		/>
 	</div>
 
 	<div class="privacy-group">
-		<span class="group-label">Interactions & listes</span>
+		<span class="group-label">{t('auth.setup.interactionsGroup')}</span>
 		<SettingsToggle
-			title="Approuver les abonnés"
-			description={!isPublicProfile ? 'Activé automatiquement en mode profil privé.' : ''}
+			title={t('auth.setup.approveFollowersTitle')}
+			description={!isPublicProfile ? t('auth.setup.approveFollowersAuto') : ''}
 			checked={!isPublicProfile ? true : requireFollowRequest}
 			disabled={!isPublicProfile}
 			onchange={(e: Event) => {
 				requireFollowRequest = (e.target as HTMLInputElement).checked;
 			}}
 		/>
-		<SettingsToggle title="Approuver les messages" bind:checked={requireMessageApproval} />
-		<SettingsToggle title="Montrer mes abonnés" bind:checked={showFollowers} />
-		<SettingsToggle title="Montrer mes abonnements" bind:checked={showFollowing} />
+		<SettingsToggle
+			title={t('auth.setup.approveMessagesTitle')}
+			bind:checked={requireMessageApproval}
+		/>
+		<SettingsToggle title={t('auth.setup.showFollowersTitle')} bind:checked={showFollowers} />
+		<SettingsToggle title={t('auth.setup.showFollowingTitle')} bind:checked={showFollowing} />
 	</div>
 
 	<div class="actions space-between">
-		<button type="button" class="btn-secondary" onclick={onPrev}>Retour</button>
-		<button type="button" class="btn-primary" onclick={onNext}>Suivant</button>
+		<button type="button" class="btn-secondary" onclick={onPrev}>{t('auth.setup.back')}</button>
+		<button type="button" class="btn-primary" onclick={onNext}>{t('auth.setup.next')}</button>
 	</div>
 </div>
 

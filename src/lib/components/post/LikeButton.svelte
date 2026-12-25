@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { clearProfileState } from '#lib/client/stores/profileMemory.svelte.ts';
 	import LikesModal from '#lib/components/post/LikesModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { apiToggleLike } from '#lib/client/api/api.ts';
 
@@ -82,7 +83,7 @@
 		class={['action-btn', { active: isLiked }]}
 		onclick={toggleLike}
 		disabled={isLoading}
-		aria-label={isLiked ? 'Je n’aime plus' : 'J’aime'}
+		aria-label={isLiked ? t('feed.likeButton.unlikeAria') : t('feed.likeButton.likeAria')}
 	>
 		<div class="icon-wrapper">
 			<span class="icon">
@@ -103,7 +104,7 @@
 				e.stopPropagation();
 				showLikesModal = true;
 			}}
-			title="Voir qui a aimé"
+			title={t('feed.likeButton.seeWhoLikedTitle')}
 		>
 			{count}
 		</button>

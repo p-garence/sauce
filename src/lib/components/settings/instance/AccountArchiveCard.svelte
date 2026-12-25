@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface ImportReport {
 		sourceDomain: string;
@@ -58,7 +59,7 @@
 			const res = await fetch('/api/account/export');
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
-				throw new Error(data.error || "Erreur lors de l'export.");
+				throw new Error(data.error || t('settings.instance.exportError'));
 			}
 			const blob = await res.blob();
 			const disposition = res.headers.get('Content-Disposition') || '';
@@ -74,7 +75,7 @@
 			a.remove();
 			URL.revokeObjectURL(objectUrl);
 		} catch (err) {
-			exportError = err instanceof Error ? err.message : "Erreur lors de l'export.";
+			exportError = err instanceof Error ? err.message : t('settings.instance.exportError');
 		} finally {
 			isExporting = false;
 		}
@@ -105,29 +106,27 @@
 				error?: string;
 			};
 			if (!res.ok || !data.report) {
-				throw new Error(data.error || "Erreur lors de l'import de l'archive.");
+				throw new Error(data.error || t('settings.instance.importError'));
 			}
 			importReport = data.report;
 			clearSelectedFile();
 		} catch (err) {
-			importError = err instanceof Error ? err.message : "Erreur lors de l'import.";
+			importError = err instanceof Error ? err.message : t('settings.instance.importErrorGeneric');
 		} finally {
 			isImporting = false;
 		}
 	}
 </script>
 
-<SettingsCard title="Exporter et importer ses données">
+<SettingsCard title={t('settings.instance.archiveTitle')}>
 	<p class="card-hint">
-		Vous pouvez à tout moment exporter vos données et les importer sur n'importe quelle autre
-		instance. Seuls vos abonnés et vos interactions sur des posts externes ne seront pas migrés
-		automatiquement : pour transférer vos abonnés, utilisez la migration de compte ci-dessous.
+		{t('settings.instance.archiveHint')}
 	</p>
 
 	<div class="archive-section">
-		<h4 class="sub-title">Exporter mon compte</h4>
+		<h4 class="sub-title">{t('settings.instance.exportHeading')}</h4>
 		<button type="button" class="btn-primary" disabled={isExporting} onclick={handleExport}>
-			{isExporting ? "Préparation de l'archive..." : 'Télécharger mon archive'}
+			{isExporting ? t('settings.instance.exporting') : t('settings.instance.exportButton')}
 		</button>
 		{#if exportError}
 			<p class="msg-error" role="alert">{exportError}</p>
@@ -137,7 +136,7 @@
 	<hr class="divider" />
 
 	<div class="archive-section">
-		<h4 class="sub-title">Importer une archive sur ce compte</h4>
+		<h4 class="sub-title">{t('settings.instance.importHeading')}</h4>
 
 		<input
 			bind:this={fileInputEl}
@@ -152,7 +151,7 @@
 
 		{#if !selectedFile}
 			<button type="button" class="btn-secondary" onclick={openFilePicker}>
-				Importer mon archive
+				{t('settings.instance.importPickButton')}
 			</button>
 		{:else}
 			<div class="import-panel">
@@ -160,7 +159,7 @@
 					<span class="selected-file-name" title={selectedFile.name}>{selectedFile.name}</span>
 					<div class="selected-file-actions">
 						<button type="button" class="btn-link" onclick={openFilePicker} disabled={isImporting}>
-							Changer
+							{t('settings.instance.importChangeFile')}
 						</button>
 						<button
 							type="button"
@@ -168,7 +167,7 @@
 							onclick={clearSelectedFile}
 							disabled={isImporting}
 						>
-							Annuler
+							{t('settings.instance.importCancelFile')}
 						</button>
 					</div>
 				</div>
@@ -176,28 +175,30 @@
 				<div class="options-list">
 					<label class={['option-card', { checked: importProfile }]}>
 						<input type="checkbox" bind:checked={importProfile} />
-						<span>Profil (nom, bio, avatar)</span>
+						<span>{t('settings.instance.importOptProfile')}</span>
 					</label>
 					<label class={['option-card', { checked: importPosts }]}>
 						<input type="checkbox" bind:checked={importPosts} />
-						<span>Publications & médias</span>
+						<span>{t('settings.instance.importOptPosts')}</span>
 					</label>
 					<label class={['option-card', { checked: importStories }]}>
 						<input type="checkbox" bind:checked={importStories} />
-						<span>Stories archivées</span>
+						<span>{t('settings.instance.importOptStories')}</span>
 					</label>
 					<label class={['option-card', { checked: importPacks }]}>
 						<input type="checkbox" bind:checked={importPacks} />
-						<span>Packs créés</span>
+						<span>{t('settings.instance.importOptPacks')}</span>
 					</label>
 					<label class={['option-card', { checked: importFollowing }]}>
 						<input type="checkbox" bind:checked={importFollowing} />
-						<span>Restaurer mes abonnements</span>
+						<span>{t('settings.instance.importOptFollowing')}</span>
 					</label>
 				</div>
 
 				<button type="button" class="btn-primary" disabled={isImporting} onclick={handleImport}>
-					{isImporting ? 'Import en cours...' : "Importer l'archive"}
+					{isImporting
+						? t('settings.instance.importing')
+						: t('settings.instance.importSubmitButton')}
 				</button>
 			</div>
 		{/if}
@@ -209,22 +210,37 @@
 		{#if importReport}
 			<div class="report-box" role="status">
 				<strong>
-					Import terminé depuis @{importReport.sourceUsername}@{importReport.sourceDomain}
+					{t('settings.instance.importReportTitle', {
+						username: importReport.sourceUsername,
+						domain: importReport.sourceDomain
+					})}
 				</strong>
 				<ul>
 					<li>
-						Publications importées : {importReport.importedPosts} (doublons ignorés : {importReport.skippedDuplicatePosts})
+						{t('settings.instance.importReportPosts', {
+							imported: importReport.importedPosts,
+							skipped: importReport.skippedDuplicatePosts
+						})}
 					</li>
 					<li>
-						Stories archivées importées : {importReport.importedStories} (doublons ignorés : {importReport.skippedDuplicateStories})
+						{t('settings.instance.importReportStories', {
+							imported: importReport.importedStories,
+							skipped: importReport.skippedDuplicateStories
+						})}
 					</li>
-					<li>Packs importés : {importReport.importedPacks}</li>
-					<li>Fichiers médias copiés : {importReport.importedMediaFiles}</li>
-					<li>Abonnements restaurés : {importReport.restoredFollows}</li>
+					<li>{t('settings.instance.importReportPacks', { count: importReport.importedPacks })}</li>
+					<li>
+						{t('settings.instance.importReportMedia', { count: importReport.importedMediaFiles })}
+					</li>
+					<li>
+						{t('settings.instance.importReportFollows', { count: importReport.restoredFollows })}
+					</li>
 					{#if importReport.skippedBannedFollows > 0}
 						<li class="warn-line">
-							{importReport.skippedBannedFollows} abonnement(s) ignoré(s) car situés sur des instances
-							bannies ({importReport.bannedDomainsSkipped.join(', ')}).
+							{t('settings.instance.importReportBanned', {
+								count: importReport.skippedBannedFollows,
+								domains: importReport.bannedDomainsSkipped.join(', ')
+							})}
 						</li>
 					{/if}
 				</ul>

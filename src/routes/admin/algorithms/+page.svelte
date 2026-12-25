@@ -10,6 +10,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Alert from '#lib/components/ui/Alert.svelte';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { ActionData, PageData } from './$types';
 
 	interface Props {
@@ -22,23 +24,19 @@
 	let busyAction = $state<string | null>(null);
 
 	function formatSyncDate(iso: string | null): string {
-		if (!iso) return 'Jamais synchronisé';
+		if (!iso) return t('admin.algorithms.neverSynced');
 		const d = new Date(iso);
-		if (Number.isNaN(d.getTime())) return 'Date inconnue';
-		return d.toLocaleString('fr-FR', {
-			dateStyle: 'short',
-			timeStyle: 'short'
-		});
+		if (Number.isNaN(d.getTime())) return t('admin.algorithms.unknownDate');
+		return formatFullDate(d, { withTime: true });
 	}
 </script>
 
 <div class="admin-page admin-algorithms-page">
 	<header class="page-header">
-		<h1 class="page-title">Algorithmes de recommandation</h1>
+		<h1 class="page-title">{t('admin.algorithms.pageTitle')}</h1>
 		<p class="page-desc">
-			Connectez un ou plusieurs moteurs <code>social_reco</code> et choisissez les algorithmes disponibles
-			dans le Store des membres. Tant qu'aucun algorithme n'est actif, l'onglet Algorithmes reste masqué
-			chez les utilisateurs.
+			{t('admin.algorithms.pageDescPrefix')} <code>social_reco</code>
+			{t('admin.algorithms.pageDescSuffix')}
 		</p>
 	</header>
 
@@ -50,19 +48,21 @@
 
 	<div class="metrics-grid">
 		<div class="metric-card">
-			<span class="metric-label">Serveurs configurés</span>
+			<span class="metric-label">{t('admin.algorithms.metricServers')}</span>
 			<span class="metric-value">{data.servers.length}</span>
 			<span class="metric-desc">
-				{data.servers.filter((s) => s.isEnabled).length} actif(s)
+				{t('admin.algorithms.metricServersActive', {
+					count: data.servers.filter((s) => s.isEnabled).length
+				})}
 			</span>
 		</div>
 		<div class="metric-card">
-			<span class="metric-label">Algorithmes dans le Store</span>
+			<span class="metric-label">{t('admin.algorithms.metricStoreAlgos')}</span>
 			<span class="metric-value">{data.activeAlgosCount}</span>
 			<span class="metric-desc">
 				{data.activeAlgosCount > 0
-					? 'Onglet Algorithmes visible dans les paramètres utilisateur'
-					: 'Onglet Algorithmes masqué pour les membres'}
+					? t('admin.algorithms.metricTabVisible')
+					: t('admin.algorithms.metricTabHidden')}
 			</span>
 		</div>
 	</div>
@@ -70,10 +70,9 @@
 	<section class="fed-card">
 		<div class="card-header">
 			<div>
-				<h2>Connecter un serveur social_reco</h2>
+				<h2>{t('admin.algorithms.connectTitle')}</h2>
 				<p class="subtitle">
-					Seuls les posts publics locaux d'auteurs publics sont indexés. Les interactions ne sont
-					transmises (sous pseudonyme HMAC) que pour les membres ayant choisi le consentement total.
+					{t('admin.algorithms.connectDesc')}
 				</p>
 			</div>
 		</div>
@@ -92,22 +91,26 @@
 		>
 			<div class="form-grid">
 				<div class="form-group">
-					<label class="form-label" for="reco-server-name">Nom d'affichage</label>
+					<label class="form-label" for="reco-server-name">
+						{t('admin.algorithms.displayNameLabel')}
+					</label>
 					<input
 						id="reco-server-name"
 						name="name"
 						type="text"
 						class="form-input"
-						placeholder="Moteur officiel Sauce"
+						placeholder={t('admin.algorithms.displayNamePlaceholder')}
 						required
 						minlength="2"
 						maxlength="80"
 					/>
-					<span class="field-hint">Affiché dans le Store d'algorithmes des membres.</span>
+					<span class="field-hint">{t('admin.algorithms.displayNameHint')}</span>
 				</div>
 
 				<div class="form-group">
-					<label class="form-label" for="reco-server-url">URL du service</label>
+					<label class="form-label" for="reco-server-url">
+						{t('admin.algorithms.serviceUrlLabel')}
+					</label>
 					<input
 						id="reco-server-url"
 						name="baseUrl"
@@ -116,30 +119,34 @@
 						placeholder="http://localhost:4550"
 						required
 					/>
-					<span class="field-hint">Adresse HTTP/HTTPS interne ou publique de social_reco.</span>
+					<span class="field-hint">{t('admin.algorithms.serviceUrlHint')}</span>
 				</div>
 
 				<div class="form-group">
-					<label class="form-label" for="reco-server-token">Jeton API Bearer</label>
+					<label class="form-label" for="reco-server-token">
+						{t('admin.algorithms.apiTokenLabel')}
+					</label>
 					<input
 						id="reco-server-token"
 						name="apiToken"
 						type="password"
 						class="form-input"
-						placeholder="Minimum 16 caractères"
+						placeholder={t('admin.algorithms.apiTokenPlaceholder')}
 						autocomplete="off"
 						required
 						minlength="16"
 					/>
 					<span class="field-hint">
-						Correspond à RECO_API_TOKEN (ou RECO_DOMAIN_TOKENS) sur le serveur cible.
+						{t('admin.algorithms.apiTokenHint')}
 					</span>
 				</div>
 			</div>
 
 			<div class="form-actions">
 				<button type="submit" class="btn-primary" disabled={busyAction === 'addServer'}>
-					{busyAction === 'addServer' ? 'Connexion en cours...' : 'Tester et ajouter le serveur'}
+					{busyAction === 'addServer'
+						? t('admin.algorithms.connecting')
+						: t('admin.algorithms.testAndAddButton')}
 				</button>
 			</div>
 		</form>
@@ -148,9 +155,9 @@
 	{#if data.servers.length === 0}
 		<section class="fed-card">
 			<p class="empty-note">
-				Aucun serveur de recommandation n'est configuré sur cette instance. Vous pouvez en ajouter
-				un ci-dessus ou définir <code>RECO_SERVICE_URL</code> et <code>RECO_API_TOKEN</code> dans le
-				fichier <code>.env</code>.
+				{t('admin.algorithms.emptyNotePart1')} <code>RECO_SERVICE_URL</code>
+				{t('admin.algorithms.emptyNotePart2')} <code>RECO_API_TOKEN</code>
+				{t('admin.algorithms.emptyNotePart3')} <code>.env</code>.
 			</p>
 		</section>
 	{:else}
@@ -161,12 +168,14 @@
 						<div class="server-title-row">
 							<h2>{server.name}</h2>
 							<span class={['status-pill', { enabled: server.isEnabled }]}>
-								{server.isEnabled ? 'Actif' : 'Désactivé'}
+								{server.isEnabled
+									? t('admin.algorithms.statusActive')
+									: t('admin.algorithms.statusDisabled')}
 							</span>
 						</div>
 						<p class="subtitle">
-							<code>{server.baseUrl}</code> — Dernière synchronisation :
-							{formatSyncDate(server.lastSyncedAt)}
+							<code>{server.baseUrl}</code> —
+							{t('admin.algorithms.lastSync', { date: formatSyncDate(server.lastSyncedAt) })}
 						</p>
 					</div>
 
@@ -188,7 +197,9 @@
 								class="btn-secondary btn-sm"
 								disabled={busyAction === `sync:${server.id}`}
 							>
-								{busyAction === `sync:${server.id}` ? 'Synchronisation...' : 'Synchroniser'}
+								{busyAction === `sync:${server.id}`
+									? t('admin.algorithms.syncing')
+									: t('admin.algorithms.syncButton')}
 							</button>
 						</form>
 
@@ -210,8 +221,8 @@
 								disabled={busyAction === `backfill:${server.id}`}
 							>
 								{busyAction === `backfill:${server.id}`
-									? 'Indexation...'
-									: 'Indexer les posts publics'}
+									? t('admin.algorithms.indexing')
+									: t('admin.algorithms.indexPostsButton')}
 							</button>
 						</form>
 
@@ -219,7 +230,9 @@
 							<input type="hidden" name="serverId" value={server.id} />
 							<input type="hidden" name="isEnabled" value={server.isEnabled ? 'false' : 'true'} />
 							<button type="submit" class="btn-secondary btn-sm">
-								{server.isEnabled ? 'Désactiver' : 'Activer'}
+								{server.isEnabled
+									? t('admin.algorithms.disableButton')
+									: t('admin.algorithms.enableButton')}
 							</button>
 						</form>
 
@@ -229,7 +242,7 @@
 							{@attach enhance(({ cancel }) => {
 								if (
 									typeof window !== 'undefined' &&
-									!window.confirm(`Supprimer le serveur "${server.name}" ?`)
+									!window.confirm(t('admin.algorithms.deleteConfirm', { name: server.name }))
 								) {
 									cancel();
 									return;
@@ -240,24 +253,24 @@
 							})}
 						>
 							<input type="hidden" name="serverId" value={server.id} />
-							<button type="submit" class="btn-danger btn-sm">Supprimer</button>
+							<button type="submit" class="btn-danger btn-sm">
+								{t('admin.algorithms.deleteButton')}
+							</button>
 						</form>
 					</div>
 				</div>
 
 				<div class="sub-section">
 					<div>
-						<h3 class="sub-section-title">Catalogue d'algorithmes exposés dans le Store</h3>
+						<h3 class="sub-section-title">{t('admin.algorithms.catalogTitle')}</h3>
 						<p class="sub-section-desc">
-							Cochez les algorithmes que les membres peuvent consulter, paramétrer et installer
-							comme flux personnalisé.
+							{t('admin.algorithms.catalogDesc')}
 						</p>
 					</div>
 
 					{#if server.cachedAlgorithms.length === 0}
 						<p class="empty-note">
-							Aucun algorithme en cache. Cliquez sur « Synchroniser » pour récupérer le catalogue du
-							serveur.
+							{t('admin.algorithms.catalogEmpty')}
 						</p>
 					{:else}
 						<form
@@ -293,7 +306,9 @@
 											<p class="algo-desc">{algo.description}</p>
 											{#if algo.paramsSchema.length > 0}
 												<span class="algo-params-hint">
-													Paramètres réglables : {algo.paramsSchema.map((p) => p.label).join(', ')}
+													{t('admin.algorithms.tunableParams', {
+														params: algo.paramsSchema.map((p) => p.label).join(', ')
+													})}
 												</span>
 											{/if}
 										</div>
@@ -308,8 +323,8 @@
 									disabled={busyAction === `algos:${server.id}`}
 								>
 									{busyAction === `algos:${server.id}`
-										? 'Enregistrement...'
-										: 'Enregistrer la sélection'}
+										? t('admin.algorithms.saving')
+										: t('admin.algorithms.saveSelectionButton')}
 								</button>
 							</div>
 						</form>

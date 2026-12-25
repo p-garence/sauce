@@ -22,6 +22,7 @@
 		toggleSavePack,
 		updatePack
 	} from '#lib/client/api/assetPacksApi.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant AssetPackLibrary
@@ -83,7 +84,7 @@
 			library = await fetchPackLibrary(kind);
 			onLibraryLoaded?.(library);
 		} catch (err) {
-			errorMessage = err instanceof Error ? err.message : 'Erreur de chargement.';
+			errorMessage = err instanceof Error ? err.message : t('settings.assets.loadError');
 		} finally {
 			isLoading = false;
 		}
@@ -99,7 +100,7 @@
 			await load();
 			onChange?.();
 		} catch (err) {
-			errorMessage = err instanceof Error ? err.message : 'Erreur.';
+			errorMessage = err instanceof Error ? err.message : t('settings.assets.genericError');
 		}
 	}
 
@@ -130,7 +131,7 @@
 	 * Supprime un pack après confirmation.
 	 */
 	async function handleDelete(pack: AssetPackSummary) {
-		if (!confirm(`Supprimer "${pack.name}" ?`)) return;
+		if (!confirm(t('settings.assets.deleteConfirm', { name: pack.name }))) return;
 		if (editingPack?.id === pack.id) editingPack = null;
 		await run(() => deletePack(kind, pack.id));
 	}
@@ -163,10 +164,9 @@
 	})}
 
 	{#if library && library.instanceDefaults.length > 0}
-		<SettingsCard title={`${config.label} de l'instance`}>
+		<SettingsCard title={t('settings.assets.instanceDefaultsTitle', { label: config.label })}>
 			<p class="library-hint">
-				Ces packs sont fournis par l'instance. Vous pouvez décocher ceux que vous ne souhaitez pas
-				utiliser.
+				{t('settings.assets.instanceDefaultsHint')}
 			</p>
 			<div class="library-list">
 				{#each library.instanceDefaults as pack (pack.id)}
@@ -187,9 +187,9 @@
 		</SettingsCard>
 	{/if}
 
-	<SettingsCard title={`Bibliothèque : ${config.label.toLowerCase()}`}>
+	<SettingsCard title={t('settings.assets.libraryTitle', { label: config.label.toLowerCase() })}>
 		{#if isLoading && !library}
-			<p class="library-hint">Chargement de votre bibliothèque...</p>
+			<p class="library-hint">{t('settings.assets.libraryLoading')}</p>
 		{:else if library}
 			<AssetLibraryTabs
 				activeTab={libraryTab}
@@ -201,7 +201,7 @@
 
 			{#if libraryTab === 'owned'}
 				{#if library.owned.length === 0}
-					<p class="library-hint">Vous n'avez encore rien créé.</p>
+					<p class="library-hint">{t('settings.assets.ownedEmpty')}</p>
 				{:else}
 					<div class="library-list">
 						{#each library.owned as pack (pack.id)}
@@ -229,7 +229,7 @@
 					</div>
 				{/if}
 			{:else if library.saved.length === 0}
-				<p class="library-hint">Aucun pack d'un autre utilisateur dans votre bibliothèque.</p>
+				<p class="library-hint">{t('settings.assets.savedEmpty')}</p>
 			{:else}
 				<div class="library-list">
 					{#each library.saved as pack (pack.id)}

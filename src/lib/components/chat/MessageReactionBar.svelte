@@ -14,6 +14,7 @@
 	import type { EmojiItem } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Emoji from '#lib/components/ui/Emoji.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Liste des emojis favoris de l'utilisateur */
@@ -44,7 +45,11 @@
 
 <div class="reaction-bar-backdrop" onclick={handleBackdropClick} role="presentation"></div>
 
-<div class="reaction-bar {align} {direction}" role="toolbar" aria-label="Réactions rapides">
+<div
+	class="reaction-bar {align} {direction}"
+	role="toolbar"
+	aria-label={t('chat.message.quickReactionsAria')}
+>
 	{#if favoriteEmojis.length > 0}
 		<div class="emojis-list">
 			{#each favoriteEmojis as emoji (emoji.id)}
@@ -66,7 +71,7 @@
 		<a
 			href={resolve('parametres?tab=emojis')}
 			class="add-favorites-btn"
-			title="Gérer mes émojis favoris"
+			title={t('chat.message.manageFavoriteEmojisTitle')}
 			onclick={(e) => e.stopPropagation()}
 		>
 			<Icon name="action.add" size={14} />
@@ -76,10 +81,10 @@
 			href={resolve('parametres?tab=emojis')}
 			class="configure-link"
 			onclick={(e) => e.stopPropagation()}
-			title="Ajouter des emojis favoris dans les paramètres"
+			title={t('chat.message.addFavoriteEmojisTitle')}
 		>
 			<Icon name="status.tag" size={16} />
-			<span>Configurer mes favoris</span>
+			<span>{t('chat.message.configureFavorites')}</span>
 		</a>
 	{/if}
 </div>

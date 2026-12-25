@@ -21,6 +21,7 @@
 	import ChatFilesMediaCard from './media/ChatFilesMediaCard.svelte';
 	import CustomAssetsMediaCard from './media/CustomAssetsMediaCard.svelte';
 	import StoryEditModal from './media/StoryEditModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du panneau SettingsMedia
@@ -158,8 +159,8 @@
 			{
 				author: {
 					id: authorId,
-					username: currentUser?.username ?? 'Moi',
-					name: currentUser?.name ?? 'Mes Stories',
+					username: currentUser?.username ?? t('settings.media.meFallback'),
+					name: currentUser?.name ?? t('settings.media.myStoriesFallback'),
 					image: currentUser?.image ?? null
 				},
 				stories: mappedStories,
@@ -207,11 +208,7 @@
 	}
 
 	async function handleDeletePost(postId: string) {
-		if (
-			!confirm(
-				'Voulez-vous supprimer définitivement cette publication et libérer son espace média ?'
-			)
-		) {
+		if (!confirm(t('settings.media.deletePostConfirm'))) {
 			return;
 		}
 
@@ -220,13 +217,13 @@
 			const res = await fetch(`/api/posts/${postId}`, { method: 'DELETE' });
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
-				throw new Error(data.error || 'Erreur lors de la suppression');
+				throw new Error(data.error || t('settings.media.deletePostError'));
 			}
 			deletedPostIds = [...deletedPostIds, postId];
 			removePostFromMainFeedMemory(postId);
 		} catch (err: unknown) {
 			const message =
-				err instanceof Error ? err.message : 'Impossible de supprimer cette publication';
+				err instanceof Error ? err.message : t('settings.media.deletePostFallbackError');
 			alert(message);
 		} finally {
 			deletingId = null;
@@ -234,11 +231,7 @@
 	}
 
 	async function handleDeleteStory(storyId: string) {
-		if (
-			!confirm(
-				'Voulez-vous supprimer définitivement cette story et libérer son espace de stockage ?'
-			)
-		) {
+		if (!confirm(t('settings.media.deleteStoryConfirm'))) {
 			return;
 		}
 
@@ -247,11 +240,12 @@
 			const res = await fetch(`/api/stories/${storyId}`, { method: 'DELETE' });
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
-				throw new Error(data.message || 'Erreur lors de la suppression de la story');
+				throw new Error(data.message || t('settings.media.deleteStoryError'));
 			}
 			deletedStoryIds = [...deletedStoryIds, storyId];
 		} catch (err: unknown) {
-			const message = err instanceof Error ? err.message : 'Impossible de supprimer cette story';
+			const message =
+				err instanceof Error ? err.message : t('settings.media.deleteStoryFallbackError');
 			alert(message);
 		} finally {
 			deletingStoryId = null;
@@ -259,11 +253,7 @@
 	}
 
 	async function handleDeleteChatFile(messageId: string) {
-		if (
-			!confirm(
-				'Voulez-vous supprimer définitivement ce fichier et libérer son espace de stockage ?'
-			)
-		) {
+		if (!confirm(t('settings.media.deleteChatFileConfirm'))) {
 			return;
 		}
 
@@ -272,11 +262,12 @@
 			const res = await fetch(`/api/chat/messages/${messageId}`, { method: 'DELETE' });
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
-				throw new Error(data.message || 'Erreur lors de la suppression du fichier');
+				throw new Error(data.message || t('settings.media.deleteChatFileError'));
 			}
 			deletedMessageIds = [...deletedMessageIds, messageId];
 		} catch (err: unknown) {
-			const message = err instanceof Error ? err.message : 'Impossible de supprimer ce fichier';
+			const message =
+				err instanceof Error ? err.message : t('settings.media.deleteChatFileFallbackError');
 			alert(message);
 		} finally {
 			deletingMessageId = null;

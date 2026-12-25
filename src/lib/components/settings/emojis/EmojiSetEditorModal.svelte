@@ -15,6 +15,7 @@
 	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 	import { cleanEmojiToken } from '#lib/emojis.ts';
 	import { generateId } from '#lib/utils/id.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant EmojiSetEditorModal
@@ -72,7 +73,7 @@
 				const data = await res.json();
 
 				if (!res.ok || !data.success || !data.media?.[0]?.url) {
-					throw new Error(data.message || 'Échec du téléversement');
+					throw new Error(data.message || t('settings.emojis.editorUploadError'));
 				}
 
 				const rawName = file.name.split('.')[0] || 'emoji';
@@ -88,7 +89,7 @@
 
 			setEmojis = [...setEmojis, ...uploadedEmojis];
 		} catch (err: unknown) {
-			const msg = err instanceof Error ? err.message : "Erreur lors de l'envoi de l'emoji.";
+			const msg = err instanceof Error ? err.message : t('settings.emojis.editorUploadFallback');
 			saveErrorMessage = msg;
 		} finally {
 			isUploadingEmoji = false;
@@ -102,12 +103,12 @@
 
 	async function handleSubmit() {
 		if (!setName.trim()) {
-			saveErrorMessage = 'Le nom de la collection est requis.';
+			saveErrorMessage = t('settings.emojis.editorNameRequired');
 			return;
 		}
 
 		if (setEmojis.length === 0) {
-			saveErrorMessage = 'Veuillez ajouter au moins un émoji à la collection.';
+			saveErrorMessage = t('settings.emojis.editorMinOneError');
 			return;
 		}
 
@@ -126,11 +127,10 @@
 			setDescription = '';
 			setEmojis = [];
 			saveSuccessMessage = wasEditing
-				? 'Collection mise à jour dans votre bibliothèque !'
-				: 'Collection enregistrée dans votre bibliothèque !';
+				? t('settings.emojis.editorUpdatedSuccess')
+				: t('settings.emojis.editorSavedSuccess');
 		} catch (err: unknown) {
-			saveErrorMessage =
-				err instanceof Error ? err.message : "Impossible d'enregistrer la collection.";
+			saveErrorMessage = err instanceof Error ? err.message : t('settings.emojis.editorSaveError');
 		} finally {
 			isSaving = false;
 		}
@@ -139,9 +139,11 @@
 
 <div class="editor-scroll-anchor">
 	<SettingsCard
-		title={editingSet ? `Modifier : ${editingSet.name}` : "Créer une collection d'emojis"}
+		title={editingSet
+			? t('settings.emojis.editorEditTitle', { name: editingSet.name })
+			: t('settings.emojis.editorCreateTitle')}
 	>
-		<p class="editor-desc">Ajoutez vos images pour concevoir un pack d'emojis personnalisé.</p>
+		<p class="editor-desc">{t('settings.emojis.editorDesc')}</p>
 
 		{#if saveErrorMessage}
 			<div class="alert-error">{saveErrorMessage}</div>
@@ -152,24 +154,24 @@
 
 		<div class="form-grid">
 			<div class="input-group">
-				<label for="emoji_set_name">Nom de la collection</label>
+				<label for="emoji_set_name">{t('settings.emojis.editorNameLabel')}</label>
 				<input
 					id="emoji_set_name"
 					type="text"
 					class="text-input"
-					placeholder="Ma super collection d'emoji"
+					placeholder={t('settings.emojis.editorNamePlaceholder')}
 					maxlength="50"
 					bind:value={setName}
 				/>
 			</div>
 
 			<div class="input-group">
-				<label for="emoji_set_desc">Description (optionnelle)</label>
+				<label for="emoji_set_desc">{t('settings.emojis.editorDescLabel')}</label>
 				<input
 					id="emoji_set_desc"
 					type="text"
 					class="text-input"
-					placeholder="Des emojis mids"
+					placeholder={t('settings.emojis.editorDescPlaceholder')}
 					bind:value={setDescription}
 				/>
 			</div>
@@ -178,7 +180,9 @@
 		<!-- Liste des emojis de la collection -->
 		<div class="emojis-management-section">
 			<div class="emojis-section-header">
-				<h4 class="subheading">Emojis de la collection ({setEmojis.length})</h4>
+				<h4 class="subheading">
+					{t('settings.emojis.editorListHeading', { count: setEmojis.length })}
+				</h4>
 
 				<div class="add-emoji-bar">
 					<input
@@ -195,7 +199,9 @@
 						disabled={isUploadingEmoji}
 						onclick={() => fileInputRef?.click()}
 					>
-						{isUploadingEmoji ? 'Envoi...' : '+ Ajouter une image'}
+						{isUploadingEmoji
+							? t('settings.emojis.editorUploading')
+							: t('settings.emojis.editorAddImage')}
 					</button>
 				</div>
 			</div>
@@ -203,12 +209,16 @@
 			<div class="emojis-grid">
 				{#each setEmojis as emoji (emoji.id)}
 					<div class="emoji-card">
-						<img src={emoji.url} alt="Emoji" class="emoji-preview-img" />
+						<img
+							src={emoji.url}
+							alt={t('settings.emojis.pickerItemAlt')}
+							class="emoji-preview-img"
+						/>
 						<div class="emoji-card-actions">
 							<button
 								type="button"
 								class="btn-delete-emoji"
-								title="Supprimer"
+								title={t('settings.emojis.editorDeleteTitle')}
 								onclick={() => removeEmoji(emoji.id)}
 							>
 								✕
@@ -217,7 +227,7 @@
 					</div>
 				{/each}
 				{#if setEmojis.length === 0}
-					<div class="no-emojis-box">Ajoutez vos premières images d'emojis ci-dessus.</div>
+					<div class="no-emojis-box">{t('settings.emojis.editorEmptyBox')}</div>
 				{/if}
 			</div>
 		</div>
@@ -227,18 +237,18 @@
 				type="button"
 				class="btn-save-collection"
 				disabled={isSaving || !setName.trim() || setEmojis.length === 0}
-				title={setEmojis.length === 0 ? 'Ajoutez au moins un émoji' : undefined}
+				title={setEmojis.length === 0 ? t('settings.emojis.editorMinOneTitle') : undefined}
 				onclick={handleSubmit}
 			>
 				{isSaving
-					? 'Enregistrement...'
+					? t('settings.emojis.editorSaving')
 					: editingSet
-						? 'Mettre à jour la collection'
-						: 'Enregistrer dans ma bibliothèque'}
+						? t('settings.emojis.editorUpdateButton')
+						: t('settings.emojis.editorSaveButton')}
 			</button>
 			{#if editingSet}
 				<button type="button" class="btn-cancel-edit" onclick={onCancel}>
-					Annuler la modification
+					{t('settings.emojis.editorCancelEdit')}
 				</button>
 			{/if}
 		</div>

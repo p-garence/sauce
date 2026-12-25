@@ -10,6 +10,7 @@
 	 */
 	import type { Snippet } from 'svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Contrôle l'ouverture de la modale */
@@ -38,8 +39,8 @@
 		isOpen = $bindable(false),
 		title,
 		message,
-		confirmLabel = 'Confirmer',
-		cancelLabel = 'Annuler',
+		confirmLabel,
+		cancelLabel,
 		variant = 'danger',
 		loading = false,
 		onconfirm,
@@ -65,10 +66,10 @@
 	{#snippet footer()}
 		<div class="confirm-actions">
 			<button type="button" class="btn-cancel" onclick={handleCancel} disabled={loading}>
-				{cancelLabel}
+				{cancelLabel ?? t('common.actions.cancel')}
 			</button>
 			<button type="button" class="btn-confirm {variant}" onclick={onconfirm} disabled={loading}>
-				{loading ? 'Chargement...' : confirmLabel}
+				{loading ? t('common.actions.loading') : (confirmLabel ?? t('common.actions.confirm'))}
 			</button>
 		</div>
 	{/snippet}

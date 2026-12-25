@@ -20,9 +20,11 @@ import {
 	recordFailedSetupTokenAttempt,
 	verifySetupToken
 } from '#lib/server/instance/setupToken.ts';
+import { DEFAULT_LOCALE } from '#lib/i18n/config.ts';
+import { getServerAdminMessages } from '#lib/server/i18nContext.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ url, setHeaders }) => {
+export const load: PageServerLoad = async ({ url, setHeaders, locals }) => {
 	setHeaders({ 'Referrer-Policy': 'no-referrer' });
 
 	if (await hasAnyRegisteredUser(SYSTEM_USER_ID)) {
@@ -47,6 +49,8 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
 		initialEmail: getInitialAdminEmail(),
 		defaultInstanceName: settings.generalSettings.instanceName || 'Sauce et Ail',
 		defaultInstanceDescription: settings.generalSettings.instanceDescription || '',
+		defaultInstanceLocale: settings.generalSettings.defaultLocale || DEFAULT_LOCALE,
+		i18nAdminMessages: getServerAdminMessages(locals.locale ?? DEFAULT_LOCALE),
 		directoryInstances,
 		...envStatus
 	};

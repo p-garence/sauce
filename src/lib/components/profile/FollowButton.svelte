@@ -11,6 +11,7 @@
 	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 	import { globalFollowState, type FollowStatus } from '#lib/client/stores/followState.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import UserGroupAssignPopover from '#lib/components/profile/UserGroupAssignPopover.svelte';
 
 	interface Props {
@@ -164,11 +165,11 @@
 				{#if !isInitialized}
 					...
 				{:else if followStatus === 'following'}
-					Abonné(e)
+					{t('feed.follow.following')}
 				{:else if followStatus === 'pending'}
-					Demande envoyée
+					{t('feed.follow.pending')}
 				{:else}
-					S'abonner
+					{t('feed.follow.follow')}
 				{/if}
 			</button>
 			<button
@@ -182,8 +183,8 @@
 					}
 				]}
 				onclick={toggleDropdown}
-				title="Gérer les groupes"
-				aria-label="Gérer les groupes"
+				title={t('feed.follow.manageGroups')}
+				aria-label={t('feed.follow.manageGroups')}
 			>
 				<Icon name="status.users" size={16} />
 			</button>
@@ -202,11 +203,11 @@
 				{#if !isInitialized}
 					...
 				{:else if followStatus === 'following'}
-					Suivi
+					{t('feed.follow.smallFollowing')}
 				{:else if followStatus === 'pending'}
-					En attente
+					{t('feed.follow.smallPending')}
 				{:else}
-					Suivre
+					{t('feed.follow.smallFollow')}
 				{/if}
 			</button>
 			<button

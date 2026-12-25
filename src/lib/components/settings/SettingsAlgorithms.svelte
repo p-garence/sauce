@@ -15,6 +15,7 @@
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import AlgoParamsFields from './AlgoParamsFields.svelte';
 	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type {
 		ConsentLevel,
 		RecoAlgorithmManifest,
@@ -95,39 +96,38 @@
 		).length;
 	}
 
-	const CONSENT_OPTIONS: Array<{
-		value: ConsentLevel;
-		title: string;
-		badge: string;
-		description: string;
-	}> = [
+	const CONSENT_OPTIONS = $derived<
+		Array<{
+			value: ConsentLevel;
+			title: string;
+			badge: string;
+			description: string;
+		}>
+	>([
 		{
 			value: 'none',
-			title: 'Aucune personnalisation',
-			badge: '100 % neutre',
-			description:
-				"Aucune de vos interactions n'est utilisée. Vos bulles de stories restent purement chronologiques et les flux d'algorithmes affichent uniquement les tendances générales."
+			title: t('settings.algorithms.consentNoneTitle'),
+			badge: t('settings.algorithms.consentNoneBadge'),
+			description: t('settings.algorithms.consentNoneDesc')
 		},
 		{
 			value: 'partial',
-			title: 'Affinité locale & éphémère',
-			badge: 'Zéro stockage externe',
-			description:
-				"Rien n'est enregistré sur le serveur d'algorithmes : vos likes trient localement vos bulles de stories non-vues et vos goûts publics sont projetés à la volée en mémoire le temps d'une requête."
+			title: t('settings.algorithms.consentPartialTitle'),
+			badge: t('settings.algorithms.consentPartialBadge'),
+			description: t('settings.algorithms.consentPartialDesc')
 		},
 		{
 			value: 'total',
-			title: 'Contribution collaborative anonymisée',
-			badge: 'Graphe HMAC',
-			description:
-				'Vos interactions publiques explicites (likes, commentaires, abonnements publics, masquages) enrichissent le graphe collaboratif sous pseudonyme cryptographique. Aucun temps de lecture ni vitesse de scroll ne sont mesurés. Revenir à un autre niveau purge immédiatement vos signaux.'
+			title: t('settings.algorithms.consentTotalTitle'),
+			badge: t('settings.algorithms.consentTotalBadge'),
+			description: t('settings.algorithms.consentTotalDesc')
 		}
-	];
+	]);
 </script>
 
 <SettingsCard
-	title="Confidentialité & Consentement algorithmique"
-	description="Choisissez comment vos interactions explicites peuvent être utilisées pour personnaliser vos stories et vos flux recommandés. Aucun traçage passif (temps de visionnage, vitesse de défilement) n'existe dans l'application."
+	title={t('settings.algorithms.consentCardTitle')}
+	description={t('settings.algorithms.consentCardDesc')}
 >
 	{#if form?.consentMessage}
 		<div class="feedback-wrap">
@@ -173,15 +173,17 @@
 
 		<div class="consent-actions">
 			<SettingsButton type="submit" disabled={savingConsent || selectedConsent === consentLevel}>
-				{savingConsent ? 'Enregistrement...' : 'Enregistrer mon choix'}
+				{savingConsent
+					? t('settings.algorithms.savingConsent')
+					: t('settings.algorithms.saveConsent')}
 			</SettingsButton>
 		</div>
 	</form>
 </SettingsCard>
 
 <SettingsCard
-	title="Store d'algorithmes"
-	description="Ajustez les curseurs d'un algorithme selon votre humeur et ajoutez-le à votre sélecteur de flux en haut de l'écran. Vous pouvez installer plusieurs variantes d'un même algorithme."
+	title={t('settings.algorithms.storeCardTitle')}
+	description={t('settings.algorithms.storeCardDesc')}
 >
 	{#if form?.algoMessage}
 		<div class="feedback-wrap">
@@ -194,9 +196,7 @@
 	{#if consentLevel === 'none'}
 		<div class="feedback-wrap">
 			<Alert variant="info" compact>
-				Votre consentement est actuellement réglé sur « Aucune personnalisation » : les flux
-				installés ci-dessous fonctionneront en mode découverte générale (tendances et vélocité) sans
-				bulle personnelle tant que vous n'activez pas l'affinité locale ou collaborative ci-dessus.
+				{t('settings.algorithms.consentNoneNotice')}
 			</Alert>
 		</div>
 	{/if}
@@ -213,12 +213,15 @@
 							<span class="version-pill">v{entry.manifest.version}</span>
 							{#if installedCount > 0}
 								<span class="installed-pill">
-									Installé ({installedCount})
+									{t('settings.algorithms.installedBadge', { count: installedCount })}
 								</span>
 							{/if}
 						</div>
 						<span class="server-origin">
-							Fourni par {entry.serverName} — {entry.manifest.author}
+							{t('settings.algorithms.providedBy', {
+								server: entry.serverName,
+								author: entry.manifest.author
+							})}
 						</span>
 					</div>
 				</div>
@@ -251,7 +254,7 @@
 
 					<div class="install-footer">
 						<div class="feed-name-field">
-							<label for={`feed_title_${key}`}>Nom du flux dans votre menu</label>
+							<label for={`feed_title_${key}`}>{t('settings.algorithms.feedNameLabel')}</label>
 							<input
 								id={`feed_title_${key}`}
 								type="text"
@@ -281,12 +284,14 @@
 									};
 								}}
 							/>
-							<span>Définir comme flux actif immédiatement</span>
+							<span>{t('settings.algorithms.activateNowLabel')}</span>
 						</label>
 
 						<div class="install-btn-row">
 							<SettingsButton type="submit" disabled={installingKey === key}>
-								{installingKey === key ? 'Ajout en cours...' : 'Ajouter à mes flux'}
+								{installingKey === key
+									? t('settings.algorithms.addingToFeeds')
+									: t('settings.algorithms.addToFeeds')}
 							</SettingsButton>
 						</div>
 					</div>

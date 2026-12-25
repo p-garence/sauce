@@ -7,6 +7,7 @@
 
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EmojiItem } from '#lib/types/index.ts';
 
 	interface Props {
@@ -39,7 +40,7 @@
 		bind:this={editRichInputRef}
 		bind:value={editContent}
 		class="edit-textarea"
-		placeholder="Modifier votre message..."
+		placeholder={t('chat.message.editPlaceholder')}
 		onkeydown={(e) => {
 			if (e.key === 'Enter' && !e.shiftKey) {
 				e.preventDefault();
@@ -58,7 +59,7 @@
 
 		<div class="edit-toolbar-right">
 			<button type="button" class="btn-cancel-edit" onclick={onCancel} disabled={isSaving}>
-				Annuler
+				{t('common.actions.cancel')}
 			</button>
 			<button
 				type="button"
@@ -66,7 +67,7 @@
 				onclick={() => onSave(editContent)}
 				disabled={isSaving || (!hasMedia && !editContent.trim())}
 			>
-				{isSaving ? 'Enregistrement...' : 'Enregistrer'}
+				{isSaving ? t('chat.message.saving') : t('chat.infos.save')}
 			</button>
 		</div>
 	</div>

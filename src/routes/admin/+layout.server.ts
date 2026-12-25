@@ -1,9 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
 import { getUserById } from '#lib/server/users.ts';
+import { DEFAULT_LOCALE } from '#lib/i18n/config.ts';
+import { getServerAdminMessages } from '#lib/server/i18nContext.ts';
 import type { User } from '#lib/types/index.ts';
 
-export const load: LayoutServerLoad = async ({ parent }) => {
+export const load: LayoutServerLoad = async ({ parent, locals }) => {
 	// 1. On récupère la session de base fournie par le layout racine
 	const { session } = await parent();
 
@@ -22,5 +24,9 @@ export const load: LayoutServerLoad = async ({ parent }) => {
 		throw redirect(302, '/flux');
 	}
 
-	return { sessionUser: dbUser as User };
+	const locale = locals.locale ?? DEFAULT_LOCALE;
+	return {
+		sessionUser: dbUser as User,
+		i18nAdminMessages: getServerAdminMessages(locale)
+	};
 };

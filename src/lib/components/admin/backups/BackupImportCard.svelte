@@ -6,6 +6,7 @@
 	 */
 
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { formatBackupDate, type BackupInspectResult, type RestoreStatusState } from './types';
 
 	interface Props {
@@ -122,7 +123,7 @@
 			if (!res.ok || !json.success) {
 				importFeedback = {
 					success: false,
-					message: json.message || 'Erreur lors de l’analyse de l’archive.'
+					message: json.message || t('admin.backups.import.inspectError')
 				};
 			} else {
 				inspectResult = json;
@@ -130,7 +131,9 @@
 		} catch (err) {
 			importFeedback = {
 				success: false,
-				message: `Erreur réseau lors de l'envoi : ${err instanceof Error ? err.message : String(err)}`
+				message: t('admin.backups.import.networkError', {
+					error: err instanceof Error ? err.message : String(err)
+				})
 			};
 		} finally {
 			isInspecting = false;
@@ -139,11 +142,7 @@
 
 	async function triggerRestore() {
 		if (!inspectResult) return;
-		if (
-			!confirm(
-				'ATTENTION : Restauration intégrale depuis l’image.\n\nLe serveur actuel sera entièrement réinitialisé pour correspondre exactement à cette sauvegarde (les publications, commentaires et médias créés ultérieurement seront effacés).\n\nAprès la restauration, vous serez redirigé vers l’écran de connexion.\n\nConfirmer la réinitialisation et restauration ?'
-			)
-		) {
+		if (!confirm(t('admin.backups.import.restoreConfirm'))) {
 			return;
 		}
 
@@ -163,7 +162,7 @@
 
 			const json = await res.json();
 			if (!res.ok || !json.success) {
-				onRestoreError(json.message || 'Erreur lors de la restauration.');
+				onRestoreError(json.message || t('admin.backups.import.restoreErrorDefault'));
 			} else {
 				inspectResult = null;
 				selectedFiles = [];
@@ -171,7 +170,9 @@
 			}
 		} catch (err) {
 			onRestoreError(
-				`Erreur lors de la restauration : ${err instanceof Error ? err.message : String(err)}`
+				t('admin.backups.import.restoreErrorDetail', {
+					error: err instanceof Error ? err.message : String(err)
+				})
 			);
 		} finally {
 			isRestoring = false;
@@ -182,10 +183,9 @@
 <div class="card import-card">
 	<div class="card-header">
 		<div>
-			<h2>Importer et restaurer une sauvegarde</h2>
+			<h2>{t('admin.backups.import.title')}</h2>
 			<p>
-				Restauration intégrale du système à partir d'une image antérieure (dossier de fragments ou
-				archive unique).
+				{t('admin.backups.import.desc')}
 			</p>
 		</div>
 	</div>
@@ -193,8 +193,7 @@
 	{#if restoreStatus?.status === 'running'}
 		<div class="alert alert-info">
 			<span>
-				Traitement en cours : Restauration de l'instance en progression... Veuillez patienter sans
-				éteindre le serveur.
+				{t('admin.backups.import.runningBanner')}
 			</span>
 		</div>
 	{/if}
@@ -214,7 +213,7 @@
 		ondragleave={() => (isDraggingOver = false)}
 		ondrop={handleDrop}
 		role="region"
-		aria-label="Zone de dépôt ou sélection de sauvegarde"
+		aria-label={t('admin.backups.import.dropAriaLabel')}
 	>
 		<!-- Inputs masqués -->
 		<input
@@ -244,7 +243,7 @@
 					onclick={() => (isPickerMenuOpen = !isPickerMenuOpen)}
 					disabled={restoreStatus?.status === 'running'}
 				>
-					Sélectionner une sauvegarde (dossier ou archive) ▾
+					{t('admin.backups.import.selectButton')}
 				</button>
 
 				{#if isPickerMenuOpen}
@@ -257,7 +256,7 @@
 								folderInputRef?.click();
 							}}
 						>
-							Dossier de sauvegarde (fragments .part*)
+							{t('admin.backups.import.selectFolder')}
 						</button>
 						<button
 							type="button"
@@ -267,19 +266,19 @@
 								fileInputRef?.click();
 							}}
 						>
-							Fichier archive (.tar.gz / .enc)
+							{t('admin.backups.import.selectArchive')}
 						</button>
 					</div>
 				{/if}
 			</div>
 			<span class="picker-drop-hint">
-				Ou glissez-déposez directement vos fichiers ou dossier dans cet encadré
+				{t('admin.backups.import.dropHint')}
 			</span>
 		</div>
 
 		{#if selectedFiles.length > 0}
 			<div class="selected-files-summary">
-				<strong>{selectedFiles.length} fichier(s) sélectionné(s) :</strong>
+				<strong>{t('admin.backups.import.selectedFiles', { count: selectedFiles.length })}</strong>
 				<ul class="parts-list">
 					{#each selectedFiles as f (f.name)}
 						<li><code>{f.name}</code> ({formatBytes(f.size)})</li>
@@ -289,12 +288,12 @@
 
 			<div class="import-form-row">
 				<div class="form-group flex-1">
-					<label for="import_key">Clé de déchiffrement (si l'archive est chiffrée .enc)</label>
+					<label for="import_key">{t('admin.backups.import.keyLabel')}</label>
 					<div class="input-with-button">
 						<input
 							type="password"
 							id="import_key"
-							placeholder="Laisser vide pour utiliser la clé maîtresse actuelle"
+							placeholder={t('admin.backups.import.keyPlaceholder')}
 							bind:value={importDecryptionKey}
 							class="input"
 							disabled={restoreStatus?.status === 'running'}
@@ -305,7 +304,7 @@
 							onclick={() => (importDecryptionKey = masterKey)}
 							disabled={restoreStatus?.status === 'running'}
 						>
-							Insérer clé maîtresse
+							{t('admin.backups.import.insertMasterKey')}
 						</button>
 					</div>
 				</div>
@@ -316,7 +315,9 @@
 					onclick={inspectSelectedArchive}
 					disabled={isInspecting || restoreStatus?.status === 'running'}
 				>
-					{isInspecting ? 'Traitement en cours...' : 'Analyser et préparer la restauration'}
+					{isInspecting
+						? t('admin.backups.import.inspecting')
+						: t('admin.backups.import.inspectButton')}
 				</button>
 			</div>
 		{/if}
@@ -326,43 +327,43 @@
 	{#if inspectResult}
 		<div class="inspect-box">
 			<div class="inspect-header">
-				<h3>Aperçu de la sauvegarde prête à restaurer</h3>
-				<span class="badge badge-success">Archive validée</span>
+				<h3>{t('admin.backups.import.previewTitle')}</h3>
+				<span class="badge badge-success">{t('admin.backups.import.validatedBadge')}</span>
 			</div>
 
 			<div class="inspect-grid">
 				<div>
-					<span class="inspect-label">Date de création :</span>
+					<span class="inspect-label">{t('admin.backups.import.createdAtLabel')}</span>
 					<strong>{formatBackupDate(inspectResult.manifest.createdAt)}</strong>
 				</div>
 				<div>
-					<span class="inspect-label">Instance d'origine :</span>
-					<strong>{inspectResult.manifest.instance?.url || 'Inconnue'}</strong>
+					<span class="inspect-label">{t('admin.backups.import.originLabel')}</span>
+					<strong>
+						{inspectResult.manifest.instance?.url || t('admin.backups.import.originUnknown')}
+					</strong>
 				</div>
 				<div>
-					<span class="inspect-label">Base de données :</span>
+					<span class="inspect-label">{t('admin.backups.import.dbLabel')}</span>
 					<strong>{formatBytes(inspectResult.manifest.stats.databaseSizeBytes)}</strong>
 				</div>
 				<div>
-					<span class="inspect-label">Médias :</span>
+					<span class="inspect-label">{t('admin.backups.import.mediaLabel')}</span>
 					<strong>
-						{inspectResult.manifest.stats.uploadsCount} fichiers ({formatBytes(
-							inspectResult.manifest.stats.uploadsSizeBytes
-						)})
+						{t('admin.backups.import.mediaValue', {
+							count: inspectResult.manifest.stats.uploadsCount,
+							size: formatBytes(inspectResult.manifest.stats.uploadsSizeBytes)
+						})}
 					</strong>
 				</div>
 			</div>
 
 			<div class="restore-mode-card">
 				<div class="mode-badge-title">
-					<span class="badge badge-danger">Opération irréversible</span>
-					<strong>Option unique : Restauration intégrale depuis l'image</strong>
+					<span class="badge badge-danger">{t('admin.backups.import.irreversibleBadge')}</span>
+					<strong>{t('admin.backups.import.restoreModeTitle')}</strong>
 				</div>
 				<p class="mode-desc">
-					Le serveur actuel sera réinitialisé pour correspondre fidèlement à l'état de l'image
-					(schéma, publications, commentaires et médias). Les éléments créés après cette sauvegarde
-					seront supprimés. Après restauration, vous serez automatiquement redirigé vers l'écran de
-					connexion.
+					{t('admin.backups.import.restoreModeDesc')}
 				</p>
 			</div>
 
@@ -374,8 +375,8 @@
 					disabled={isRestoring || restoreStatus?.status === 'running'}
 				>
 					{isRestoring || restoreStatus?.status === 'running'
-						? 'Traitement en cours...'
-						: 'Lancer la restauration intégrale'}
+						? t('admin.backups.import.restoring')
+						: t('admin.backups.import.launchRestore')}
 				</button>
 				<button
 					type="button"
@@ -383,7 +384,7 @@
 					onclick={() => (inspectResult = null)}
 					disabled={isRestoring || restoreStatus?.status === 'running'}
 				>
-					Annuler
+					{t('admin.backups.import.cancel')}
 				</button>
 			</div>
 		</div>

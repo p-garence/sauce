@@ -17,6 +17,7 @@
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
 	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { MenuAction } from '#lib/types/index.ts';
 
 	interface Props {
@@ -71,7 +72,12 @@
 </script>
 
 <header class="chat-header">
-	<a href={resolve('chat')} class="back-btn" aria-label="Retour" onclick={handleBackClick}>
+	<a
+		href={resolve('chat')}
+		class="back-btn"
+		aria-label={t('chat.room.backAria')}
+		onclick={handleBackClick}
+	>
 		<span class="icon"><Icon name="action.back" size={20} /></span>
 	</a>
 
@@ -81,12 +87,12 @@
 			<div class="header-title-row">
 				<h1 class="header-username">{title}</h1>
 				{#if isEncrypted}
-					<span class="encrypted-header-badge" title="Discussion chiffrée">
+					<span class="encrypted-header-badge" title={t('chat.inbox.encryptedBadgeTitle')}>
 						<Icon name="status.lock" size={15} />
 					</span>
 				{/if}
 				{#if isMuted}
-					<span class="mute-header-badge" title="En sourdine">
+					<span class="mute-header-badge" title={t('chat.inbox.mutedBadgeTitle')}>
 						<Icon name="status.mute" size={14} />
 					</span>
 				{/if}

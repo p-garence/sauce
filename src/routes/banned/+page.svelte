@@ -2,6 +2,7 @@
 	import { authClient } from '#lib/auth-client.ts';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { t } from '#lib/i18n/index.ts';
 
 	let isSigningOut = $state(false);
 	let showTicketNotice = $state(false);
@@ -48,19 +49,18 @@
 			</svg>
 		</div>
 
-		<h1>Vous avez été banni.</h1>
-		<p class="desc">L'accès à votre compte a été suspendu par un administrateur du serveur.</p>
+		<h1>{t('auth.banned.title')}</h1>
+		<p class="desc">{t('auth.banned.desc')}</p>
 
 		{#if showTicketNotice}
 			<div class="ticket-notice" role="alert">
-				Le système de tickets sera bientôt disponible pour faire appel ou contacter
-				l'administration.
+				{t('auth.banned.ticketNotice')}
 			</div>
 		{/if}
 
 		<div class="actions">
 			<button type="button" class="btn btn-primary" onclick={handleOpenTicket}>
-				Voir le ticket
+				{t('auth.banned.viewTicket')}
 			</button>
 
 			<button
@@ -69,7 +69,7 @@
 				disabled={isSigningOut}
 				onclick={handleSignOut}
 			>
-				{isSigningOut ? 'Déconnexion...' : 'Se déconnecter'}
+				{isSigningOut ? t('auth.banned.signingOut') : t('auth.banned.signOut')}
 			</button>
 		</div>
 	</div>

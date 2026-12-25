@@ -3,6 +3,7 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserMediaIconSetItem, UserMediaEmojiSetItem } from '#lib/types/index.ts';
 
 	/**
@@ -29,8 +30,8 @@
 -->
 
 <SettingsCard
-	title="Packs d'icônes & Collections d'emojis"
-	description="Consultez l'espace disque occupé par vos créations d'icônes et d'emojis personnalisés."
+	title={t('settings.media.customAssetsTitle')}
+	description={t('settings.media.customAssetsDesc')}
 >
 	<div class="custom-assets-grid">
 		<!-- Icon Sets -->
@@ -38,20 +39,24 @@
 			<div class="asset-category-header">
 				<div class="asset-cat-title">
 					<Icon name="status.palette" size={18} />
-					<strong>Packs d'icônes ({iconSets.length})</strong>
+					<strong>{t('settings.media.iconPacksHeading', { count: iconSets.length })}</strong>
 				</div>
 
-				<a href={resolve('parametres?tab=icons')} class="link-manage">Gérer les icônes →</a>
+				<a href={resolve('parametres?tab=icons')} class="link-manage">
+					{t('settings.media.manageIconsLink')}
+				</a>
 			</div>
 			{#if iconSets.length === 0}
-				<p class="asset-empty">Aucun pack d'icônes personnalisé créé.</p>
+				<p class="asset-empty">{t('settings.media.iconPacksEmpty')}</p>
 			{:else}
 				<div class="asset-items-list">
 					{#each iconSets as set (set.id)}
 						<div class="asset-row">
 							<div class="asset-row-info">
 								<span class="asset-name">{set.name}</span>
-								<span class="asset-meta">{set.iconCount} icône{set.iconCount > 1 ? 's' : ''}</span>
+								<span class="asset-meta">
+									{t('settings.media.iconCount', { count: set.iconCount })}
+								</span>
 							</div>
 							<span class="asset-size">{formatBytes(set.totalSizeBytes)}</span>
 						</div>
@@ -65,13 +70,15 @@
 			<div class="asset-category-header">
 				<div class="asset-cat-title">
 					<Icon name="media.image" size={18} />
-					<strong>Collections d'emojis ({emojiSets.length})</strong>
+					<strong>{t('settings.media.emojiPacksHeading', { count: emojiSets.length })}</strong>
 				</div>
 
-				<a href={resolve('parametres?tab=emojis')} class="link-manage">Gérer les emojis →</a>
+				<a href={resolve('parametres?tab=emojis')} class="link-manage">
+					{t('settings.media.manageEmojisLink')}
+				</a>
 			</div>
 			{#if emojiSets.length === 0}
-				<p class="asset-empty">Aucune collection d'emojis créée.</p>
+				<p class="asset-empty">{t('settings.media.emojiPacksEmpty')}</p>
 			{:else}
 				<div class="asset-items-list">
 					{#each emojiSets as set (set.id)}
@@ -79,7 +86,7 @@
 							<div class="asset-row-info">
 								<span class="asset-name">{set.name}</span>
 								<span class="asset-meta">
-									{set.emojiCount} emoji{set.emojiCount > 1 ? 's' : ''}
+									{t('settings.media.emojiCount', { count: set.emojiCount })}
 								</span>
 							</div>
 							<span class="asset-size">{formatBytes(set.totalSizeBytes)}</span>

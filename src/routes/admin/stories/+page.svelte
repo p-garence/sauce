@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminStoriesTab from '#lib/components/admin/AdminStoriesTab.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -17,10 +18,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Modération des stories</h1>
+			<h1 class="page-title">{t('admin.stories.pageTitle')}</h1>
 			<p class="page-desc">
-				Surveillez et modérez les stories éphémères de l'instance ({data.totalStories} stories actives
-				ou archivées).
+				{t('admin.stories.pageDesc', { count: data.totalStories })}
 			</p>
 		</div>
 	</header>

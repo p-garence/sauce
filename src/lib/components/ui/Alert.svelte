@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 
@@ -33,7 +34,12 @@
 		{@render children()}
 	</div>
 	{#if dismissible && onDismiss}
-		<button type="button" class="alert-close" onclick={onDismiss} aria-label="Fermer le message">
+		<button
+			type="button"
+			class="alert-close"
+			onclick={onDismiss}
+			aria-label={t('common.actions.closeMessage')}
+		>
 			✕
 		</button>
 	{/if}

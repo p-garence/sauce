@@ -16,6 +16,7 @@
 	import StoryAvatar from '#lib/components/stories/StoryAvatar.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import type { StoryBundle } from '#lib/types/index.ts';
 
@@ -91,10 +92,10 @@
 	<div class="profile-top-row">
 		<div class="avatar-container">
 			{#if profile.username === 'serveur'}
-				<div class="avatar-server-large" title="Profil officiel du serveur">
+				<div class="avatar-server-large" title={t('feed.profile.serverOfficialTitle')}>
 					<Icon name="status.server" size={42} />
 				</div>
-				<span class="role-badge system">Système</span>
+				<span class="role-badge system">{t('feed.profile.badgeSystem')}</span>
 			{:else}
 				<StoryAvatar
 					image={profile.image}
@@ -109,18 +110,18 @@
 						? onAvatarClick
 						: null}
 					title={!isLocked && storyBundle && storyBundle.stories.length > 0
-						? `Voir la story de ${profile.name || profile.username}`
-						: `Photo de profil de ${profile.name || profile.username}`}
+						? t('feed.profile.viewStoryTitle', { name: profile.name || profile.username || '' })
+						: t('feed.profile.avatarTitle', { name: profile.name || profile.username || '' })}
 				/>
 				{#if profile.role === 'admin'}
-					<span class="role-badge admin">Admin</span>
+					<span class="role-badge admin">{t('feed.profile.badgeAdmin')}</span>
 				{/if}
 			{/if}
 		</div>
 
 		<div class="profile-actions">
 			{#if isOwnProfile}
-				<a href={resolve('modifier_profil')} class="btn-action edit">Modifier</a>
+				<a href={resolve('modifier_profil')} class="btn-action edit">{t('feed.profile.edit')}</a>
 			{:else if isLoggedIn}
 				<div class="action-group">
 					<FollowButton
@@ -131,7 +132,7 @@
 					/>
 					{#if profile.username !== 'serveur'}
 						<a href={resolve(`api/chat/direct/${profile.username}`)} class="btn-action message">
-							Message
+							{t('feed.profile.message')}
 						</a>
 					{/if}
 				</div>
@@ -141,7 +142,7 @@
 					href={`${resolve('login')}?redirectTo=${encodeURIComponent(`/profil/${profile.username || ''}`)}`}
 					class="btn-action edit"
 				>
-					Se connecter
+					{t('feed.profile.login')}
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/if}
@@ -166,11 +167,11 @@
 			<div class="profile-demographics">
 				{#if profile.genre}
 					<div class="demo-item">
-						<span class="demo-label">Pronom(s) :</span>
+						<span class="demo-label">{t('feed.profile.pronounsLabel')}</span>
 						<span class="demo-value">
 							{profile.genre}
 							{#if isOwnProfile && !profile.profileVisibility?.genre}
-								<span class="private-icon" data-tooltip="Visible uniquement par vous">
+								<span class="private-icon" data-tooltip={t('feed.profile.onlyVisibleToYou')}>
 									<Icon name="status.lock" size={14} />
 								</span>
 							{/if}
@@ -182,11 +183,11 @@
 
 				{#if profile.age}
 					<div class="demo-item right-align">
-						<span class="demo-label">Âge :</span>
+						<span class="demo-label">{t('feed.profile.ageLabel')}</span>
 						<span class="demo-value">
 							{profile.age}
 							{#if isOwnProfile && !profile.profileVisibility?.age}
-								<span class="private-icon" data-tooltip="Visible uniquement par vous">
+								<span class="private-icon" data-tooltip={t('feed.profile.onlyVisibleToYou')}>
 									<Icon name="status.lock" size={14} />
 								</span>
 							{/if}
@@ -201,7 +202,7 @@
 				<p>
 					{profile.bio}
 					{#if isOwnProfile && !profile.profileVisibility?.bio}
-						<span class="private-icon" data-tooltip="Visible uniquement par vous">
+						<span class="private-icon" data-tooltip={t('feed.profile.onlyVisibleToYou')}>
 							<Icon name="status.lock" size={14} />
 						</span>
 					{/if}
@@ -225,7 +226,7 @@
 				</div>
 			{/if}
 			<div class="link-item text-muted">
-				<span>A rejoint le {formatFullDate(profile.createdAt)}</span>
+				<span>{t('feed.profile.joinedOn', { date: formatFullDate(profile.createdAt) })}</span>
 			</div>
 		</div>
 	{/if}
@@ -236,22 +237,22 @@
 		{#if isLoggedIn}
 			<a href={resolve(`profil/${profile.username || ''}/abonnes`)} class="stat-box link">
 				<span class="stat-number">{followersCount}</span>
-				<span class="stat-label">Abonnés</span>
+				<span class="stat-label">{t('feed.profile.statFollowers')}</span>
 			</a>
 
 			<a href={resolve(`profil/${profile.username || ''}/abonnements`)} class="stat-box link">
 				<span class="stat-number">{stats.following}</span>
-				<span class="stat-label">Abonnements</span>
+				<span class="stat-label">{t('feed.profile.statFollowing')}</span>
 			</a>
 		{:else}
 			<div class="stat-box">
 				<span class="stat-number">{followersCount}</span>
-				<span class="stat-label">Abonnés</span>
+				<span class="stat-label">{t('feed.profile.statFollowers')}</span>
 			</div>
 
 			<div class="stat-box">
 				<span class="stat-number">{stats.following}</span>
-				<span class="stat-label">Abonnements</span>
+				<span class="stat-label">{t('feed.profile.statFollowing')}</span>
 			</div>
 		{/if}
 
@@ -260,7 +261,7 @@
 				{#await lazyMutuals}
 					<div class="stat-box mutuals">
 						<span class="stat-number opacity-50">...</span>
-						<span class="stat-label">En commun</span>
+						<span class="stat-label">{t('feed.profile.statMutuals')}</span>
 					</div>
 				{:then mutualsCount}
 					{#if mutualsCount > 0}
@@ -269,7 +270,7 @@
 							class="stat-box link mutuals"
 						>
 							<span class="stat-number">{mutualsCount}</span>
-							<span class="stat-label">En commun</span>
+							<span class="stat-label">{t('feed.profile.statMutuals')}</span>
 						</a>
 					{/if}
 				{/await}
@@ -280,7 +281,7 @@
 				class="stat-box link pending-box"
 			>
 				<span class="stat-number pending-number">{pendingCount}</span>
-				<span class="stat-label pending-label">En attente</span>
+				<span class="stat-label pending-label">{t('feed.profile.statPending')}</span>
 			</a>
 		{/if}
 	</section>

@@ -23,6 +23,7 @@
 	import ChatStoryReplyPreview from '#lib/components/chat/ChatStoryReplyPreview.svelte';
 	import ChatMessageInlineEditor from '#lib/components/chat/ChatMessageInlineEditor.svelte';
 	import Emoji from '#lib/components/ui/Emoji.svelte';
+	import { getActiveLocale, t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Message affiché */
@@ -166,7 +167,7 @@
 		if (isDeleted) return [];
 		const list: MenuAction[] = [
 			{
-				label: 'Réagir',
+				label: t('chat.message.reactAction'),
 				onClick: () => {
 					showReactionBar = true;
 				}
@@ -175,12 +176,12 @@
 		if (isMe) {
 			if (!isLocked) {
 				list.push({
-					label: 'Modifier',
+					label: t('chat.message.editAction'),
 					onClick: () => onStartEdit(message)
 				});
 			}
 			list.push({
-				label: 'Supprimer',
+				label: t('common.actions.delete'),
 				variant: 'danger',
 				onClick: () => onDelete(message)
 			});
@@ -200,9 +201,11 @@
 		{ 'has-reactions': totalReactionsCount > 0, 'reaction-bar-active': showReactionBar }
 	]}
 	role="group"
-	aria-label="Message de {isMe
-		? 'vous'
-		: message.sender?.name || message.sender?.username || 'utilisateur'}"
+	aria-label={t('chat.message.messageFromAria', {
+		sender: isMe
+			? t('chat.message.senderYou')
+			: message.sender?.name || message.sender?.username || t('chat.message.senderFallback')
+	})}
 	onpointerdown={handlePointerDown}
 	onpointermove={handlePointerMove}
 	onpointerup={handlePointerUp}
@@ -213,11 +216,11 @@
 	{/if}
 
 	{#if isDeleted}
-		<p class="message-deleted-text"><em>Message supprimé</em></p>
+		<p class="message-deleted-text"><em>{t('chat.message.deleted')}</em></p>
 	{:else if isLocked}
 		<p class="message-locked-text">
 			<Icon name="status.lock" size={14} />
-			<em>Message chiffré</em>
+			<em>{t('chat.message.encrypted')}</em>
 		</p>
 	{:else if isEditing}
 		{#if message.mediaUrl}
@@ -265,8 +268,8 @@
 				e.stopPropagation();
 				showReactionsModal = true;
 			}}
-			title="Voir qui a réagi ({totalReactionsCount})"
-			aria-label="Voir qui a réagi"
+			title={t('chat.message.seeReactionsTitle', { count: totalReactionsCount })}
+			aria-label={t('chat.message.seeReactionsAria')}
 		>
 			<span class="reactions-icons">
 				{#each message.reactions.slice(0, 3) as reaction (reaction.emojiId)}
@@ -287,7 +290,7 @@
 	<div class="message-footer">
 		{#if isEdited}
 			<span class="edited-badge" title={formatFullDate(message.updatedAt, { withTime: true })}>
-				(modifié)
+				{t('chat.message.editedBadge')}
 			</span>
 		{/if}
 		<time
@@ -295,10 +298,13 @@
 			datetime={formatDateISO(message.createdAt)}
 			title={formatFullDate(message.createdAt, { withTime: true, withWeekday: true })}
 		>
-			{new Date(message.createdAt).toLocaleTimeString('fr-FR', {
-				hour: '2-digit',
-				minute: '2-digit'
-			})}
+			{new Date(message.createdAt).toLocaleTimeString(
+				getActiveLocale() === 'en' ? 'en-US' : 'fr-FR',
+				{
+					hour: '2-digit',
+					minute: '2-digit'
+				}
+			)}
 		</time>
 		{#if actions.length > 0 && !isEditing}
 			<div class="message-action-menu">

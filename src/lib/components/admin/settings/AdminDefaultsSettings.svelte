@@ -17,6 +17,7 @@
 		FeedSortMode,
 		FeedTimeWindow
 	} from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Paramètres par défaut actuels de l'instance */
@@ -119,36 +120,35 @@
 	function getSourceLabel(source: string) {
 		switch (source) {
 			case 'following':
-				return 'Abonnements';
+				return t('admin.defaults.sourceFollowing');
 			case 'blend':
-				return 'Mélange';
+				return t('admin.defaults.sourceBlend');
 			default:
-				return 'Public';
+				return t('admin.defaults.sourcePublic');
 		}
 	}
 
 	function getSortLabel(sort: string) {
 		switch (sort) {
 			case 'trending':
-				return 'Tendance';
+				return t('admin.defaults.sortTrending');
 			case 'discussed':
-				return 'Plus discutés';
+				return t('admin.defaults.sortDiscussed');
 			case 'oldest':
-				return 'Plus anciens';
+				return t('admin.defaults.sortOldest');
 			case 'random':
-				return 'Aléatoire';
+				return t('admin.defaults.sortRandom');
 			default:
-				return 'Chronologique';
+				return t('admin.defaults.sortChrono');
 		}
 	}
 </script>
 
 <div class="settings-card">
 	<div class="card-header">
-		<h2 class="card-title">Parrainage et invitations initiales</h2>
+		<h2 class="card-title">{t('admin.defaults.cardTitle')}</h2>
 		<p class="card-description">
-			Définit le capital d'invitations attribué à chaque nouvel arrivant pour parrainer d'autres
-			membres.
+			{t('admin.defaults.cardDesc')}
 		</p>
 	</div>
 
@@ -170,7 +170,7 @@
 		<div class="form-grid">
 			<div class="form-group">
 				<label for="defaultMaxInvites" class="form-label">
-					Nombre maximal d'invitations par compte
+					{t('admin.defaults.maxInvitesLabel')}
 				</label>
 				<input
 					type="number"
@@ -183,16 +183,15 @@
 					required
 				/>
 				<span class="field-hint">
-					Nombre de clés d'invitation que chaque membre a le droit de générer à son inscription.
+					{t('admin.defaults.maxInvitesHint')}
 				</span>
 			</div>
 		</div>
 
 		<div class="sub-section">
-			<h3 class="sub-section-title">Groupes créés par défaut à l'inscription</h3>
+			<h3 class="sub-section-title">{t('admin.defaults.groupsTitle')}</h3>
 			<p class="sub-section-desc">
-				Chaque nouvel utilisateur bénéficiera automatiquement de ces groupes dans son carnet pour y
-				partager du contenu ciblé.
+				{t('admin.defaults.groupsDesc')}
 			</p>
 
 			<div class="items-list">
@@ -209,9 +208,9 @@
 									type="button"
 									class="btn-delete"
 									onclick={() => removeGroup(index)}
-									title="Supprimer ce groupe"
+									title={t('admin.defaults.deleteGroupTitle')}
 								>
-									Supprimer
+									{t('admin.defaults.deleteButton')}
 								</button>
 							{/if}
 						</div>
@@ -220,12 +219,12 @@
 			</div>
 
 			<div class="add-box">
-				<h4 class="add-box-title">Ajouter un groupe par défaut</h4>
+				<h4 class="add-box-title">{t('admin.defaults.addGroupTitle')}</h4>
 				<div class="add-row">
 					<input
 						type="text"
 						class="form-input"
-						placeholder="Ex: Famille, Amis..."
+						placeholder={t('admin.defaults.addGroupPlaceholder')}
 						bind:value={newGroupName}
 					/>
 					<input type="color" class="color-input" bind:value={newGroupColor} />
@@ -235,17 +234,16 @@
 						onclick={addGroup}
 						disabled={!newGroupName.trim()}
 					>
-						Ajouter
+						{t('admin.defaults.addButton')}
 					</button>
 				</div>
 			</div>
 		</div>
 
 		<div class="sub-section">
-			<h3 class="sub-section-title">Flux créés par défaut à l'inscription</h3>
+			<h3 class="sub-section-title">{t('admin.defaults.feedsTitle')}</h3>
 			<p class="sub-section-desc">
-				Flux configurés automatiquement dans l'application pour chaque nouveau membre. Le premier
-				flux de la liste constituera son flux d'accueil actif.
+				{t('admin.defaults.feedsDesc')}
 			</p>
 
 			<div class="items-list">
@@ -253,11 +251,15 @@
 					<div class="item-row">
 						<div class="item-preview">
 							{#if index === 0}
-								<span class="active-badge">Actif par défaut</span>
+								<span class="active-badge">{t('admin.defaults.activeByDefault')}</span>
 							{/if}
 							<strong class="item-name">{feed.name}</strong>
 							<span class="feed-meta">
-								Source : {getSourceLabel(feed.source)} | Tri : {getSortLabel(feed.sortMode)} | {feed.timeWindow}
+								{t('admin.defaults.feedMeta', {
+									source: getSourceLabel(feed.source),
+									sort: getSortLabel(feed.sortMode),
+									window: feed.timeWindow
+								})}
 							</span>
 						</div>
 						<div class="item-actions">
@@ -266,9 +268,9 @@
 									type="button"
 									class="btn-delete"
 									onclick={() => removeFeed(index)}
-									title="Supprimer ce flux"
+									title={t('admin.defaults.deleteFeedTitle')}
 								>
-									Supprimer
+									{t('admin.defaults.deleteButton')}
 								</button>
 							{/if}
 						</div>
@@ -277,46 +279,54 @@
 			</div>
 
 			<div class="add-box">
-				<h4 class="add-box-title">Ajouter un flux par défaut</h4>
+				<h4 class="add-box-title">{t('admin.defaults.addFeedTitle')}</h4>
 				<div class="add-feed-grid">
 					<div class="form-group">
-						<label for="newFeedNameInput" class="form-label-sm">Nom du flux</label>
+						<label for="newFeedNameInput" class="form-label-sm">
+							{t('admin.defaults.feedNameLabel')}
+						</label>
 						<input
 							type="text"
 							id="newFeedNameInput"
 							class="form-input"
-							placeholder="Ex: Abonnements, Découverte..."
+							placeholder={t('admin.defaults.feedNamePlaceholder')}
 							bind:value={newFeedName}
 						/>
 					</div>
 
 					<div class="form-group">
-						<label for="newFeedSourceInput" class="form-label-sm">Source</label>
+						<label for="newFeedSourceInput" class="form-label-sm">
+							{t('admin.defaults.feedSourceLabel')}
+						</label>
 						<select id="newFeedSourceInput" class="form-select" bind:value={newFeedSource}>
-							<option value="public">Publications publiques</option>
-							<option value="following">Abonnements uniquement</option>
-							<option value="blend">Mélange personnalisé</option>
+							<option value="public">{t('admin.defaults.sourcePublicOpt')}</option>
+							<option value="following">{t('admin.defaults.sourceFollowingOpt')}</option>
+							<option value="blend">{t('admin.defaults.sourceBlendOpt')}</option>
 						</select>
 					</div>
 
 					<div class="form-group">
-						<label for="newFeedSortInput" class="form-label-sm">Tri</label>
+						<label for="newFeedSortInput" class="form-label-sm">
+							{t('admin.defaults.feedSortLabel')}
+						</label>
 						<select id="newFeedSortInput" class="form-select" bind:value={newFeedSortMode}>
-							<option value="chrono">Chronologique</option>
-							<option value="trending">Tendance</option>
-							<option value="discussed">Plus discutés</option>
-							<option value="oldest">Plus anciens</option>
-							<option value="random">Aléatoire</option>
+							<option value="chrono">{t('admin.defaults.sortChrono')}</option>
+							<option value="trending">{t('admin.defaults.sortTrending')}</option>
+							<option value="discussed">{t('admin.defaults.sortDiscussed')}</option>
+							<option value="oldest">{t('admin.defaults.sortOldest')}</option>
+							<option value="random">{t('admin.defaults.sortRandom')}</option>
 						</select>
 					</div>
 
 					<div class="form-group">
-						<label for="newFeedTimeInput" class="form-label-sm">Fenêtre</label>
+						<label for="newFeedTimeInput" class="form-label-sm">
+							{t('admin.defaults.feedWindowLabel')}
+						</label>
 						<select id="newFeedTimeInput" class="form-select" bind:value={newFeedTimeWindow}>
-							<option value="24h">24 heures</option>
-							<option value="7d">7 jours</option>
-							<option value="30d">30 jours</option>
-							<option value="all">Tout</option>
+							<option value="24h">{t('admin.defaults.window24h')}</option>
+							<option value="7d">{t('admin.defaults.window7d')}</option>
+							<option value="30d">{t('admin.defaults.window30d')}</option>
+							<option value="all">{t('admin.defaults.windowAll')}</option>
 						</select>
 					</div>
 				</div>
@@ -328,7 +338,7 @@
 						onclick={addFeed}
 						disabled={!newFeedName.trim()}
 					>
-						Ajouter ce flux
+						{t('admin.defaults.addFeedButton')}
 					</button>
 				</div>
 			</div>
@@ -336,7 +346,7 @@
 
 		<div class="form-actions">
 			<button type="submit" class="btn-save" disabled={isSaving}>
-				{isSaving ? 'Enregistrement...' : 'Enregistrer les contenus par défaut'}
+				{isSaving ? t('admin.defaults.saving') : t('admin.defaults.saveButton')}
 			</button>
 		</div>
 	</form>

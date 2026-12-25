@@ -19,6 +19,7 @@
 		adminSetDefaults
 	} from '#lib/client/api/assetPacksApi.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Type de pack géré (icon, emoji, etc.) */
@@ -66,7 +67,7 @@
 			const res = await adminFetchPacks(kind);
 			packs = res.packs;
 		} catch (err) {
-			errorMessage = err instanceof Error ? err.message : 'Erreur de chargement des packs.';
+			errorMessage = err instanceof Error ? err.message : t('admin.appearance.packsLoadError');
 		} finally {
 			isLoading = false;
 		}
@@ -98,10 +99,10 @@
 				isPublished: nextSet.has(p.id) ? true : p.isPublished
 			}));
 			statusMessage = nextSet.has(pack.id)
-				? `"${pack.name}" est maintenant défini par défaut pour l'instance.`
-				: `"${pack.name}" a été retiré des packs par défaut.`;
+				? t('admin.appearance.packsSetDefaultSuccess', { name: pack.name })
+				: t('admin.appearance.packsRemoveDefaultSuccess', { name: pack.name });
 		} catch (err) {
-			errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour.';
+			errorMessage = err instanceof Error ? err.message : t('admin.appearance.packsUpdateError');
 		} finally {
 			busyPackId = null;
 		}
@@ -110,9 +111,9 @@
 	async function handlePushToExistingUsers(pack: AssetPackSummary) {
 		const modeHint =
 			config.activationMode === 'single'
-				? 'Il sera ajouté à leur bibliothèque sans remplacer leur thème actuel.'
-				: 'Il sera ajouté et activé pour les comptes qui ne l’ont pas encore reçu.';
-		if (!confirm(`Ajouter "${pack.name}" aux utilisateurs locaux existants ? ${modeHint}`)) {
+				? t('admin.appearance.packsPushHintSingle')
+				: t('admin.appearance.packsPushHintMulti');
+		if (!confirm(t('admin.appearance.packsPushConfirm', { name: pack.name, hint: modeHint }))) {
 			return;
 		}
 
@@ -123,10 +124,10 @@
 			const res = await adminPushPack(kind, pack.id);
 			statusMessage =
 				res.pushedCount > 0
-					? `"${pack.name}" ajouté à ${res.pushedCount} utilisateur${res.pushedCount > 1 ? 's' : ''} existant${res.pushedCount > 1 ? 's' : ''}.`
-					: `Aucun nouvel utilisateur à mettre à jour pour "${pack.name}" (déjà distribué).`;
+					? t('admin.appearance.packsPushSuccess', { name: pack.name, count: res.pushedCount })
+					: t('admin.appearance.packsPushNone', { name: pack.name });
 		} catch (err) {
-			errorMessage = err instanceof Error ? err.message : 'Erreur lors de la distribution.';
+			errorMessage = err instanceof Error ? err.message : t('admin.appearance.packsPushError');
 		} finally {
 			pushingPackId = null;
 		}
@@ -136,16 +137,16 @@
 <section class="card-section">
 	<div class="section-header">
 		<div>
-			<h2 class="section-title">{title || `Packs : ${config.label}`}</h2>
+			<h2 class="section-title">
+				{title || t('admin.appearance.packsDefaultTitle', { label: config.label })}
+			</h2>
 			<p class="section-subtitle">
 				{#if subtitle}
 					{subtitle}
 				{:else if config.activationMode === 'single'}
-					Définissez un pack par défaut pour l'instance ou ajoutez un pack une seule fois à la
-					bibliothèque des membres existants (sans écraser leur choix actuel).
+					{t('admin.appearance.packsSubtitleSingle')}
 				{:else}
-					Définissez un ou plusieurs packs par défaut pour l'instance, ou distribuez un pack une
-					seule fois aux membres locaux existants.
+					{t('admin.appearance.packsSubtitleMulti')}
 				{/if}
 			</p>
 		</div>
@@ -162,18 +163,18 @@
 		<input
 			type="text"
 			class="search-input"
-			placeholder="Filtrer les packs (nom, auteur)..."
+			placeholder={t('admin.appearance.packsSearchPlaceholder')}
 			bind:value={search}
 		/>
 	</div>
 
 	{#if isLoading}
 		<div class="empty-state">
-			<p>Chargement des packs...</p>
+			<p>{t('admin.appearance.packsLoading')}</p>
 		</div>
 	{:else if filteredPacks.length === 0}
 		<div class="empty-state">
-			<p>Aucun pack disponible ne correspond à votre recherche.</p>
+			<p>{t('admin.appearance.packsEmpty')}</p>
 		</div>
 	{:else}
 		<div class="packs-grid">
@@ -185,17 +186,19 @@
 						<div>
 							<h4 class="pack-name">{pack.name}</h4>
 							<span class="pack-meta">
-								par {pack.owner?.username
-									? formatUserHandle(pack.owner.username, page.url.host)
-									: 'anonyme'}
+								{t('admin.appearance.packsByAuthor', {
+									author: pack.owner?.username
+										? formatUserHandle(pack.owner.username, page.url.host)
+										: t('admin.appearance.anonymous')
+								})}
 							</span>
 						</div>
 						<div class="pack-badges">
 							{#if pack.isInstanceDefault}
-								<span class="badge-default">Par défaut</span>
+								<span class="badge-default">{t('admin.appearance.badgeDefault')}</span>
 							{/if}
 							{#if pack.isPublished}
-								<span class="badge-published">Publié</span>
+								<span class="badge-published">{t('admin.appearance.badgePublished')}</span>
 							{/if}
 						</div>
 					</div>
@@ -217,7 +220,7 @@
 
 					<div class="pack-stats">
 						<span>{count} {config.itemLabel}{count > 1 ? 's' : ''}</span>
-						<span>{pack.likesCount} j'aime</span>
+						<span>{t('admin.appearance.likesStat', { count: pack.likesCount })}</span>
 					</div>
 
 					<div class="pack-actions">
@@ -228,11 +231,11 @@
 							onclick={() => handleToggleDefault(pack)}
 						>
 							{#if busyPackId === pack.id}
-								En cours...
+								{t('admin.appearance.busy')}
 							{:else if pack.isInstanceDefault}
-								Retirer des défauts
+								{t('admin.appearance.removeDefaultBtn')}
 							{:else}
-								Définir par défaut
+								{t('admin.appearance.setDefaultBtn')}
 							{/if}
 						</button>
 
@@ -242,7 +245,9 @@
 							disabled={pushingPackId === pack.id}
 							onclick={() => handlePushToExistingUsers(pack)}
 						>
-							{pushingPackId === pack.id ? 'Distribution...' : 'Ajouter aux membres'}
+							{pushingPackId === pack.id
+								? t('admin.appearance.pushing')
+								: t('admin.appearance.pushToMembersBtn')}
 						</button>
 					</div>
 				</div>

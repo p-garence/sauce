@@ -3,13 +3,14 @@
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import Post from '#lib/components/post/Post.svelte'; // Votre composant existant !
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
 </script>
 
 <div class="single-post-page">
 	<!-- Le PageHeader permet de revenir au flux ou au profil -->
-	<PageHeader title="Publication" back_location="/" />
+	<PageHeader title={t('publish.single.title')} back_location="/" />
 
 	<main class="post-container">
 		{#if data.post}
@@ -17,9 +18,9 @@
 		{:else}
 			<div class="not-found-message">
 				<span class="icon"><Icon name="action.delete" size={32} /></span>
-				<h2>Post introuvable</h2>
-				<p>Cette publication a été supprimée ou n'existe pas.</p>
-				<a href={resolve('flux')} class="btn-home">Retour au flux</a>
+				<h2>{t('publish.single.notFoundTitle')}</h2>
+				<p>{t('publish.single.notFoundDescription')}</p>
+				<a href={resolve('flux')} class="btn-home">{t('publish.single.backToFeed')}</a>
 			</div>
 		{/if}
 	</main>

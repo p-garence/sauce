@@ -15,6 +15,7 @@
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import TextAlignSelector from '#lib/components/ui/TextAlignSelector.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EditorCarouselItem, EmojiItem } from '#lib/types/index.ts';
 
 	interface Props {
@@ -58,13 +59,13 @@
 	let videoEditBadge = $derived.by(() => {
 		if (item.type !== 'video') return '';
 		const parts: string[] = [];
-		if (item.videoCrop) parts.push('Recadrée 4:5');
+		if (item.videoCrop) parts.push(t('publish.slide.cropped45Badge'));
 		if (item.videoTrim) {
 			parts.push(
 				`${formatShortTime(item.videoTrim.start)} – ${formatShortTime(item.videoTrim.end)}`
 			);
 		}
-		if (item.videoMuted) parts.push('Son coupé');
+		if (item.videoMuted) parts.push(t('publish.slide.mutedBadge'));
 		return parts.join(' · ');
 	});
 
@@ -141,7 +142,9 @@
 				bind:this={richInputRef}
 				bind:value={item.text}
 				align={item.align || (isSimpleText ? 'left' : 'center')}
-				placeholder={isSimpleText ? 'Commencez à écrire...' : 'Rédigez le texte du panneau...'}
+				placeholder={isSimpleText
+					? t('publish.slide.simpleTextPlaceholder')
+					: t('publish.slide.panelTextPlaceholder')}
 				class="text-slide-input"
 				onkeydown={(e) => {
 					mentionRef?.handleKeydown(e);
@@ -161,7 +164,12 @@
 		</div>
 
 		{#if !(isSimpleText && !item.text) && onRemove}
-			<button type="button" class="btn-remove" onclick={onRemove} aria-label="Supprimer ce panneau">
+			<button
+				type="button"
+				class="btn-remove"
+				onclick={onRemove}
+				aria-label={t('publish.slide.removePanelAria')}
+			>
 				<Icon name="action.close" size={16} />
 			</button>
 		{/if}
@@ -169,7 +177,8 @@
 		<div class="media-slide">
 			{#if item.isUploading}
 				<div class="upload-loader">
-					<Icon name="status.time" size={16} /> Envoi en cours...
+					<Icon name="status.time" size={16} />
+					{t('publish.slide.uploading')}
 				</div>
 			{/if}
 			{#if item.type === 'video'}
@@ -180,8 +189,8 @@
 						role="button"
 						tabindex="0"
 						aria-label={isPreviewPaused
-							? "Lire l'aperçu vidéo recadré"
-							: "Mettre en pause l'aperçu vidéo recadré"}
+							? t('publish.slide.playCroppedAria')
+							: t('publish.slide.pauseCroppedAria')}
 						onclick={toggleCroppedVideoPlayback}
 						onkeydown={(e) => {
 							if (e.key === 'Enter' || e.key === ' ') {
@@ -218,7 +227,9 @@
 							type="button"
 							class="btn-preview-control"
 							onclick={toggleCroppedVideoPlayback}
-							aria-label={isPreviewPaused ? 'Lire la vidéo' : 'Mettre en pause'}
+							aria-label={isPreviewPaused
+								? t('publish.slide.playVideoAria')
+								: t('publish.slide.pauseVideoAria')}
 						>
 							{#if isPreviewPaused}
 								<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -235,7 +246,9 @@
 							type="button"
 							class="btn-preview-control"
 							onclick={togglePreviewMute}
-							aria-label={isPreviewMuted ? 'Activer le son' : 'Couper le son'}
+							aria-label={isPreviewMuted
+								? t('publish.slide.unmuteAria')
+								: t('publish.slide.muteAria')}
 						>
 							{#if isPreviewMuted}
 								<svg
@@ -286,7 +299,7 @@
 					<span class="crop-active-badge">{videoEditBadge}</span>
 				{/if}
 			{:else}
-				<img src={item.url} alt="Aperçu de la slide" />
+				<img src={item.url} alt={t('publish.slide.slidePreviewAlt')} />
 			{/if}
 		</div>
 
@@ -294,12 +307,15 @@
 			{#if canEditMedia && onEditMedia}
 				<button type="button" class="btn-pill" onclick={onEditMedia}>
 					<Icon name="action.edit" size={14} />
-					{item.type === 'video' ? 'Recadrer / Couper' : 'Modifier'}
+					{item.type === 'video'
+						? t('publish.slide.cropTrimButton')
+						: t('publish.slide.editButton')}
 				</button>
 			{/if}
 			{#if onRemove}
 				<button type="button" class="btn-pill danger" onclick={onRemove}>
-					<Icon name="action.close" size={14} /> Retirer
+					<Icon name="action.close" size={14} />
+					{t('publish.slide.removeButton')}
 				</button>
 			{/if}
 		</div>

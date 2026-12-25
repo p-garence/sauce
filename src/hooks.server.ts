@@ -11,6 +11,8 @@ import { ensureSystemUser } from '#lib/server/admin.ts';
 import { initBackupScheduler } from '#lib/server/backup/index.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { startOutboxWorker } from '#lib/server/federation/index.ts';
+import { LOCALE_COOKIE_NAME, resolveRequestLocale } from '#lib/i18n/config.ts';
+import { runWithLocaleContext } from '#lib/server/i18nContext.ts';
 
 let lastStoryCleanup = 0;
 let hasInitBackupScheduler = false;
@@ -106,8 +108,36 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	// 2. On laisse svelteKitHandler gérer la requête
-	const response = await svelteKitHandler({ event, resolve, auth, building });
+	// 2. Résolution de la locale de la requête (compte -> cookie -> langue par défaut instance -> Accept-Language)
+	const instanceSettingsForLocale = !building
+		? await getInstanceSettings().catch(() => null)
+		: null;
+	const resolvedLocale = resolveRequestLocale({
+		userLocale: (event.locals.user as { locale?: string | null } | null)?.locale,
+		cookieLocale: event.cookies.get(LOCALE_COOKIE_NAME),
+		instanceDefaultLocale: instanceSettingsForLocale?.generalSettings?.defaultLocale,
+		acceptLanguage: event.request.headers.get('accept-language')
+	});
+	event.locals.locale = resolvedLocale;
+
+	const localizedResolve: typeof resolve = (ev, opts) =>
+		resolve(ev, {
+			...opts,
+			transformPageChunk: ({ html, done }) => {
+				const withLang =
+					resolvedLocale !== 'fr'
+						? html.replace('<html lang="fr">', `<html lang="${resolvedLocale}">`)
+						: html;
+				return opts?.transformPageChunk
+					? opts.transformPageChunk({ html: withLang, done })
+					: withLang;
+			}
+		});
+
+	// 3. On laisse svelteKitHandler gérer la requête dans le contexte AsyncLocalStorage de la locale
+	const response = await runWithLocaleContext(resolvedLocale, () =>
+		svelteKitHandler({ event, resolve: localizedResolve, auth, building })
+	);
 
 	// Ajout de l'en-tête standard Server-Timing (visible dans l'onglet Network des DevTools)
 	const totalDuration = performance.now() - reqStartTime;

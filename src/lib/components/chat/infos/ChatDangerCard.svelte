@@ -16,6 +16,7 @@
 		getDeleteChatConfirmMessage
 	} from '#lib/client/utils/chatEncryption.ts';
 	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */
@@ -65,7 +66,7 @@
 					}
 				}}
 			>
-				Supprimer la discussion
+				{t('chat.infos.deleteConversation')}
 			</button>
 		</form>
 
@@ -88,13 +89,14 @@
 					type="submit"
 					class={amIBlocked ? 'btn-neutral' : 'btn-danger'}
 					onclick={(e) => {
-						const label = amIBlocked ? 'débloquer' : 'bloquer';
-						if (!confirm(`Voulez-vous vraiment ${label} cette personne ?`)) {
+						if (
+							!confirm(amIBlocked ? t('chat.infos.confirmUnblock') : t('chat.infos.confirmBlock'))
+						) {
 							e.preventDefault();
 						}
 					}}
 				>
-					{amIBlocked ? 'Débloquer cet utilisateur' : 'Bloquer cet utilisateur'}
+					{amIBlocked ? t('chat.infos.unblockUser') : t('chat.infos.blockUser')}
 				</button>
 			</form>
 		{:else}
@@ -119,12 +121,12 @@
 					type="submit"
 					class="btn-danger"
 					onclick={(e) => {
-						if (!confirm('Voulez-vous vraiment quitter ce groupe ?')) {
+						if (!confirm(t('chat.infos.confirmLeaveGroup'))) {
 							e.preventDefault();
 						}
 					}}
 				>
-					Quitter le groupe
+					{t('chat.infos.leaveGroup')}
 				</button>
 			</form>
 		{/if}

@@ -12,6 +12,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { StoreAlgorithmEntry, UserFeed, UserGroup } from '#lib/types/index.ts';
 	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant FeedItemCard
@@ -33,35 +34,35 @@
 
 	let { feed, feeds, groups = [], storeAlgorithms = [], canDelete, onEdit }: Props = $props();
 
-	const AVAILABLE_CONTENT_TYPES = [
-		{ id: 'text', label: 'Texte' },
-		{ id: 'image', label: 'Image' },
-		{ id: 'video', label: 'Vidéo' },
-		{ id: 'carousel', label: 'Carrousel' }
-	];
+	const AVAILABLE_CONTENT_TYPES = $derived([
+		{ id: 'text', label: t('settings.feeds.contentTypeText') },
+		{ id: 'image', label: t('settings.feeds.contentTypeImage') },
+		{ id: 'video', label: t('settings.feeds.contentTypeVideo') },
+		{ id: 'carousel', label: t('settings.feeds.contentTypeCarousel') }
+	]);
 
-	const CAROUSEL_CHILD_TYPES = [
-		{ id: 'image', label: 'Image' },
-		{ id: 'video', label: 'Vidéo' },
-		{ id: 'text', label: 'Texte' }
-	];
+	const CAROUSEL_CHILD_TYPES = $derived([
+		{ id: 'image', label: t('settings.feeds.contentTypeImage') },
+		{ id: 'video', label: t('settings.feeds.contentTypeVideo') },
+		{ id: 'text', label: t('settings.feeds.contentTypeText') }
+	]);
 
 	function getFeedName(id?: string | null): string {
 		if (!id) return '';
-		return feeds.find((f) => f.id === id)?.name || 'Flux';
+		return feeds.find((f) => f.id === id)?.name || t('settings.feeds.fallbackFeedName');
 	}
 
 	function getTimeWindowLabel(window?: string | null): string {
 		switch (window) {
 			case '24h':
-				return 'Dernières 24 heures';
+				return t('settings.feeds.timeWindow24h');
 			case '30d':
-				return '30 derniers jours';
+				return t('settings.feeds.timeWindow30d');
 			case 'all':
-				return 'Tout les temps';
+				return t('settings.feeds.timeWindowAll');
 			case '7d':
 			default:
-				return '7 derniers jours';
+				return t('settings.feeds.timeWindow7d');
 		}
 	}
 	function getAlgoLabel(currentFeed: UserFeed): string {
@@ -70,7 +71,7 @@
 				e.manifest.id === currentFeed.recoAlgoId &&
 				(!currentFeed.recoServerId || e.serverId === currentFeed.recoServerId)
 		);
-		return match?.manifest.name || currentFeed.recoAlgoId || 'Algorithme';
+		return match?.manifest.name || currentFeed.recoAlgoId || t('settings.feeds.fallbackAlgoName');
 	}
 </script>
 
@@ -79,31 +80,40 @@
 		<h3>{feed.name}</h3>
 		<div class="feed-badges">
 			{#if feed.source === 'public'}
-				<span class="badge">Mon instance</span>
+				<span class="badge">{t('settings.feeds.sourcePublic')}</span>
 			{:else if feed.source === 'following'}
-				<span class="badge">Mes abonnements</span>
+				<span class="badge">{t('settings.feeds.sourceFollowing')}</span>
 			{:else if feed.source === 'groups'}
 				{const selectedGroupNames = $derived(
 					groups.filter((g) => feed.groupIds?.includes(g.id)).map((g) => g.name)
 				)}
 				<span class="badge badge-group">
-					Groupes ({selectedGroupNames.length > 0 ? selectedGroupNames.join(', ') : 'Aucun groupe'})
+					{t('settings.feeds.badgeGroups', {
+						names:
+							selectedGroupNames.length > 0
+								? selectedGroupNames.join(', ')
+								: t('settings.feeds.badgeNoGroup')
+					})}
 				</span>
 			{:else if feed.source === 'blend'}
 				<span class="badge badge-blend">
-					Fusion ({feed.blendRatio || 50}% {getFeedName(feed.blendFeedAId)} / {100 -
-						(feed.blendRatio || 50)}% {getFeedName(feed.blendFeedBId)})
+					{t('settings.feeds.badgeBlend', {
+						ratioA: feed.blendRatio || 50,
+						feedA: getFeedName(feed.blendFeedAId),
+						ratioB: 100 - (feed.blendRatio || 50),
+						feedB: getFeedName(feed.blendFeedBId)
+					})}
 				</span>
 			{:else if feed.source === 'rss'}
 				<span class="badge badge-rss">
 					<Icon name="source.rss" size={12} />
-					Flux RSS ({feed.rssUrls?.length || 0})
+					{t('settings.feeds.badgeRss', { count: feed.rssUrls?.length || 0 })}
 				</span>
 			{:else if feed.source === 'friends_network'}
-				<span class="badge badge-federation">Fédération</span>
+				<span class="badge badge-federation">{t('settings.feeds.sourceFederation')}</span>
 			{:else if feed.source === 'recommended'}
 				<span class="badge badge-algo">
-					Algorithme : {getAlgoLabel(feed)}
+					{t('settings.feeds.badgeAlgo', { name: getAlgoLabel(feed) })}
 				</span>
 			{/if}
 
@@ -111,22 +121,24 @@
 				<span
 					class={['badge', 'badge-tag', { 'badge-excluded': feed.tagFilterMode === 'exclude' }]}
 				>
-					{feed.tagFilterMode === 'exclude' ? 'Sans tags :' : 'Tags :'}
-					{feed.includeTags.map((t) => `#${t}`).join(' ')}
+					{feed.tagFilterMode === 'exclude'
+						? t('settings.feeds.badgeTagsExclude')
+						: t('settings.feeds.badgeTagsInclude')}
+					{feed.includeTags.map((tag) => `#${tag}`).join(' ')}
 				</span>
 			{/if}
 
 			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.source !== 'recommended'}
 				{#if feed.sortMode === 'trending'}
-					<span class="badge badge-trending">Tendance</span>
+					<span class="badge badge-trending">{t('settings.feeds.badgeSortTrending')}</span>
 				{:else if feed.sortMode === 'oldest'}
-					<span class="badge badge-oldest">Plus anciens</span>
+					<span class="badge badge-oldest">{t('settings.feeds.badgeSortOldest')}</span>
 				{:else if feed.sortMode === 'discussed'}
-					<span class="badge badge-discussed">Plus discutés</span>
+					<span class="badge badge-discussed">{t('settings.feeds.badgeSortDiscussed')}</span>
 				{:else if feed.sortMode === 'random'}
-					<span class="badge badge-random">Aléatoire</span>
+					<span class="badge badge-random">{t('settings.feeds.badgeSortRandom')}</span>
 				{:else}
-					<span class="badge">Chronologique</span>
+					<span class="badge">{t('settings.feeds.badgeSortChrono')}</span>
 				{/if}
 
 				{#if feed.sortMode && feed.sortMode !== 'chrono'}
@@ -135,17 +147,19 @@
 			{/if}
 
 			{#if feed.source !== 'rss' && feed.hideSeen}
-				<span class="badge badge-seen">Masque les vus</span>
+				<span class="badge badge-seen">{t('settings.feeds.badgeHideSeen')}</span>
 			{/if}
 			{#if feed.showStories === false}
-				<span class="badge badge-seen">Sans stories</span>
+				<span class="badge badge-seen">{t('settings.feeds.badgeNoStories')}</span>
 			{/if}
 
 			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.contentTypeFilterMode && feed.contentTypeFilterMode !== 'all' && feed.contentTypes && feed.contentTypes.length > 0}
 				<span class="badge badge-filter">
-					{feed.contentTypeFilterMode === 'include' ? 'Types :' : 'Sans :'}
+					{feed.contentTypeFilterMode === 'include'
+						? t('settings.feeds.badgeTypesInclude')
+						: t('settings.feeds.badgeTypesExclude')}
 					{feed.contentTypes
-						.map((t) => AVAILABLE_CONTENT_TYPES.find((c) => c.id === t)?.label || t)
+						.map((ct) => AVAILABLE_CONTENT_TYPES.find((c) => c.id === ct)?.label || ct)
 						.join(', ')}
 				</span>
 			{/if}
@@ -153,10 +167,10 @@
 			{#if feed.source !== 'blend' && feed.source !== 'rss' && feed.carouselContentTypeFilterMode && feed.carouselContentTypeFilterMode !== 'all' && feed.carouselContentTypes && feed.carouselContentTypes.length > 0}
 				<span class="badge badge-filter">
 					{feed.carouselContentTypeFilterMode === 'include'
-						? 'Carrousels avec :'
-						: 'Carrousels sans :'}
+						? t('settings.feeds.badgeCarouselInclude')
+						: t('settings.feeds.badgeCarouselExclude')}
 					{feed.carouselContentTypes
-						.map((t) => CAROUSEL_CHILD_TYPES.find((c) => c.id === t)?.label || t)
+						.map((ct) => CAROUSEL_CHILD_TYPES.find((c) => c.id === ct)?.label || ct)
 						.join(', ')}
 				</span>
 			{/if}
@@ -167,7 +181,7 @@
 				)}
 				{#if excludedNames.length > 0}
 					<span class="badge badge-excluded">
-						Exclus : {excludedNames.join(', ')}
+						{t('settings.feeds.badgeExcludedGroups', { names: excludedNames.join(', ') })}
 					</span>
 				{/if}
 			{/if}
@@ -175,7 +189,7 @@
 	</div>
 
 	<div class="feed-actions">
-		<button class="btn-icon" onclick={onEdit} aria-label="Modifier">
+		<button class="btn-icon" onclick={onEdit} aria-label={t('settings.feeds.editAria')}>
 			<Icon name="action.edit" size={16} />
 		</button>
 		{#if canDelete}
@@ -190,7 +204,7 @@
 				})}
 			>
 				<input type="hidden" name="feedId" value={feed.id} />
-				<button class="btn-icon danger" type="submit" aria-label="Supprimer">
+				<button class="btn-icon danger" type="submit" aria-label={t('settings.feeds.deleteAria')}>
 					<Icon name="action.delete" size={16} />
 				</button>
 			</form>

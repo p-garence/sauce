@@ -16,6 +16,7 @@
 	import '#lib/styles/auth.css';
 	import { goto } from '$app/navigation';
 	import { authClient } from '#lib/auth-client.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	const token = $derived(page.url.searchParams.get('token') || '');
 
@@ -28,17 +29,17 @@
 	async function handleSubmit(e: Event) {
 		e.preventDefault();
 		if (!token) {
-			error = 'Lien de réinitialisation invalide ou absent.';
+			error = t('auth.resetPassword.errorMissingToken');
 			return;
 		}
 
 		if (newPassword.length < 8) {
-			error = 'Le mot de passe doit comporter au moins 8 caractères.';
+			error = t('auth.resetPassword.errorTooShort');
 			return;
 		}
 
 		if (newPassword !== confirmPassword) {
-			error = 'Les deux mots de passe ne correspondent pas.';
+			error = t('auth.resetPassword.errorMismatch');
 			return;
 		}
 
@@ -53,10 +54,9 @@
 
 			if (err) {
 				if (err.code === 'INVALID_TOKEN' || err.message?.toLowerCase().includes('token')) {
-					error =
-						'Ce lien de réinitialisation est invalide ou a expiré. Veuillez refaire une demande.';
+					error = t('auth.resetPassword.errorExpiredToken');
 				} else {
-					error = err.message || 'Une erreur est survenue lors de la mise à jour.';
+					error = err.message || t('auth.resetPassword.errorUpdateFailed');
 				}
 			} else {
 				success = true;
@@ -66,7 +66,7 @@
 				}, 2200);
 			}
 		} catch {
-			error = 'Une erreur inattendue est survenue. Veuillez réessayer.';
+			error = t('auth.resetPassword.errorUnexpected');
 		} finally {
 			loading = false;
 		}
@@ -74,29 +74,32 @@
 </script>
 
 <main class="auth-container">
-	<a href={resolve('login')} class="back-link">← Retour à la connexion</a>
+	<a href={resolve('login')} class="back-link">{t('auth.resetPassword.backToLogin')}</a>
 
 	<div class="auth-box">
-		<h2>Nouveau mot de passe</h2>
+		<h2>{t('auth.resetPassword.title')}</h2>
 
 		{#if !token}
 			<div class="error-box">
-				Ce lien de réinitialisation est incomplet (jeton manquant). Veuillez formuler une nouvelle
-				demande depuis la page de connexion.
+				{t('auth.resetPassword.missingTokenBox')}
 			</div>
 			<div class="action-footer">
-				<a href={resolve('login')} class="submit-btn text-center">Faire une demande</a>
+				<a href={resolve('login')} class="submit-btn text-center">
+					{t('auth.resetPassword.requestNewLink')}
+				</a>
 			</div>
 		{:else if success}
 			<div class="info-box">
-				✓ Votre mot de passe a été mis à jour avec succès !<br />
-				Redirection vers la page de connexion en cours...
+				{t('auth.resetPassword.successTitle')}<br />
+				{t('auth.resetPassword.successRedirect')}
 			</div>
 			<div class="action-footer">
-				<a href={resolve('login')} class="submit-btn text-center">Se connecter immédiatement</a>
+				<a href={resolve('login')} class="submit-btn text-center">
+					{t('auth.resetPassword.loginNow')}
+				</a>
 			</div>
 		{:else}
-			<p class="desc-text">Définissez votre nouveau mot de passe (au moins 8 caractères).</p>
+			<p class="desc-text">{t('auth.resetPassword.desc')}</p>
 
 			{#if error}
 				<div class="error-box">{error}</div>
@@ -104,7 +107,7 @@
 
 			<form onsubmit={handleSubmit} class="auth-form">
 				<div class="input-group">
-					<label for="newPassword">Nouveau mot de passe</label>
+					<label for="newPassword">{t('auth.resetPassword.newPasswordLabel')}</label>
 					<input
 						id="newPassword"
 						type="password"
@@ -116,7 +119,7 @@
 				</div>
 
 				<div class="input-group">
-					<label for="confirmPassword">Confirmer le mot de passe</label>
+					<label for="confirmPassword">{t('auth.resetPassword.confirmPasswordLabel')}</label>
 					<input
 						id="confirmPassword"
 						type="password"
@@ -128,7 +131,7 @@
 				</div>
 
 				<button type="submit" class="submit-btn" disabled={loading}>
-					{loading ? 'Modification en cours...' : 'Mettre à jour mon mot de passe'}
+					{loading ? t('auth.resetPassword.submitting') : t('auth.resetPassword.submit')}
 				</button>
 			</form>
 		{/if}

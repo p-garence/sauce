@@ -9,6 +9,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { InstancePerformanceSettings } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Paramètres de performance actuels de l'instance */
@@ -61,10 +62,9 @@
 
 <div class="settings-card">
 	<div class="card-header">
-		<h2 class="card-title">Volumes de chargement et pagination</h2>
+		<h2 class="card-title">{t('admin.performance.cardTitle')}</h2>
 		<p class="card-description">
-			Ajustez le nombre d'éléments récupérés par requête pour le confort d'affichage et
-			l'utilisation de la bande passante.
+			{t('admin.performance.cardDesc')}
 		</p>
 	</div>
 
@@ -82,7 +82,9 @@
 	>
 		<div class="form-grid">
 			<div class="form-group">
-				<label for="postsPerScroll" class="form-label"> Publications par défilement (flux) </label>
+				<label for="postsPerScroll" class="form-label">
+					{t('admin.performance.postsPerScrollLabel')}
+				</label>
 				<input
 					type="number"
 					id="postsPerScroll"
@@ -93,12 +95,12 @@
 					bind:value={postsPerScroll}
 					required
 				/>
-				<span class="field-hint">Nombre de posts chargés à chaque scroll infini.</span>
+				<span class="field-hint">{t('admin.performance.postsPerScrollHint')}</span>
 			</div>
 
 			<div class="form-group">
 				<label for="postsPerGrid" class="form-label">
-					Publications par lot (grilles profil et tags)
+					{t('admin.performance.postsPerGridLabel')}
 				</label>
 				<input
 					type="number"
@@ -110,11 +112,13 @@
 					bind:value={postsPerGrid}
 					required
 				/>
-				<span class="field-hint">Nombre de posts par page dans les vues en grille.</span>
+				<span class="field-hint">{t('admin.performance.postsPerGridHint')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="commentsPerLoad" class="form-label"> Commentaires par chargement </label>
+				<label for="commentsPerLoad" class="form-label">
+					{t('admin.performance.commentsPerLoadLabel')}
+				</label>
 				<input
 					type="number"
 					id="commentsPerLoad"
@@ -125,11 +129,13 @@
 					bind:value={commentsPerLoad}
 					required
 				/>
-				<span class="field-hint">Commentaires affichés initialement et par lot sous un post.</span>
+				<span class="field-hint">{t('admin.performance.commentsPerLoadHint')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="messagesPerChat" class="form-label"> Messages par conversation </label>
+				<label for="messagesPerChat" class="form-label">
+					{t('admin.performance.messagesPerChatLabel')}
+				</label>
 				<input
 					type="number"
 					id="messagesPerChat"
@@ -140,11 +146,13 @@
 					bind:value={messagesPerChat}
 					required
 				/>
-				<span class="field-hint">Historique de messages récupéré par page de chat.</span>
+				<span class="field-hint">{t('admin.performance.messagesPerChatHint')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="notificationsPerLoad" class="form-label"> Notifications par chargement </label>
+				<label for="notificationsPerLoad" class="form-label">
+					{t('admin.performance.notificationsPerLoadLabel')}
+				</label>
 				<input
 					type="number"
 					id="notificationsPerLoad"
@@ -155,11 +163,13 @@
 					bind:value={notificationsPerLoad}
 					required
 				/>
-				<span class="field-hint">Éléments affichés dans le panneau de notifications.</span>
+				<span class="field-hint">{t('admin.performance.notificationsPerLoadHint')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="trendingTagsLimit" class="form-label"> Tags tendance visibles </label>
+				<label for="trendingTagsLimit" class="form-label">
+					{t('admin.performance.trendingTagsLimitLabel')}
+				</label>
 				<input
 					type="number"
 					id="trendingTagsLimit"
@@ -170,11 +180,13 @@
 					bind:value={trendingTagsLimit}
 					required
 				/>
-				<span class="field-hint">Nombre maximal de tags affichés dans les suggestions.</span>
+				<span class="field-hint">{t('admin.performance.trendingTagsLimitHint')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="usersPerPage" class="form-label"> Utilisateurs par page de recherche </label>
+				<label for="usersPerPage" class="form-label">
+					{t('admin.performance.usersPerPageLabel')}
+				</label>
 				<input
 					type="number"
 					id="usersPerPage"
@@ -185,12 +197,12 @@
 					bind:value={usersPerPage}
 					required
 				/>
-				<span class="field-hint">Résultats par lot lors d'une recherche utilisateur.</span>
+				<span class="field-hint">{t('admin.performance.usersPerPageHint')}</span>
 			</div>
 
 			<div class="form-group">
 				<label for="adminItemsPerPage" class="form-label">
-					Éléments par page dans l'administration
+					{t('admin.performance.adminItemsPerPageLabel')}
 				</label>
 				<input
 					type="number"
@@ -202,21 +214,20 @@
 					bind:value={adminItemsPerPage}
 					required
 				/>
-				<span class="field-hint">Publications, stories et comptes par page d'administration.</span>
+				<span class="field-hint">{t('admin.performance.adminItemsPerPageHint')}</span>
 			</div>
 		</div>
 
 		<div class="sub-section">
-			<h3 class="sub-section-title">Plafonds stricts de protection (Anti-DoS)</h3>
+			<h3 class="sub-section-title">{t('admin.performance.antiDosTitle')}</h3>
 			<p class="sub-section-desc">
-				Valeurs maximales infranchissables acceptées par l'API afin de bloquer les requêtes
-				artificiellement surchargées.
+				{t('admin.performance.antiDosDesc')}
 			</p>
 
 			<div class="form-grid">
 				<div class="form-group">
 					<label for="maxPostsPerRequest" class="form-label">
-						Plafond max de publications par requête API
+						{t('admin.performance.maxPostsPerRequestLabel')}
 					</label>
 					<input
 						type="number"
@@ -232,7 +243,7 @@
 
 				<div class="form-group">
 					<label for="maxCommentsPerRequest" class="form-label">
-						Plafond max de commentaires par requête API
+						{t('admin.performance.maxCommentsPerRequestLabel')}
 					</label>
 					<input
 						type="number"
@@ -248,7 +259,7 @@
 
 				<div class="form-group">
 					<label for="maxCommentLength" class="form-label">
-						Longueur maximale d'un commentaire (caractères)
+						{t('admin.performance.maxCommentLengthLabel')}
 					</label>
 					<input
 						type="number"
@@ -264,7 +275,7 @@
 
 				<div class="form-group">
 					<label for="maxUsersSearchLimit" class="form-label">
-						Plafond max de résultats pour la recherche utilisateur
+						{t('admin.performance.maxUsersSearchLimitLabel')}
 					</label>
 					<input
 						type="number"
@@ -282,7 +293,7 @@
 
 		<div class="form-actions">
 			<button type="submit" class="btn-save" disabled={isSaving}>
-				{isSaving ? 'Enregistrement...' : 'Enregistrer les paramètres de performance'}
+				{isSaving ? t('admin.performance.saving') : t('admin.performance.saveButton')}
 			</button>
 		</div>
 	</form>

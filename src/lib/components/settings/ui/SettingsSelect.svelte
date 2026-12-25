@@ -26,7 +26,7 @@
 		{#if description}<p>{description}</p>{/if}
 	</div>
 	<select bind:value {name} class="custom-select">
-		{#each options as opt (opt.label)}
+		{#each options as opt (opt.value)}
 			<option value={opt.value}>{opt.label}</option>
 		{/each}
 	</select>

@@ -49,6 +49,7 @@
 	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import PostTagsEditor from '#lib/components/post/editor/PostTagsEditor.svelte';
 	import DraftToolbar from '#lib/components/post/editor/DraftToolbar.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let draftsModalPromise: Promise<
 		typeof import('#lib/components/post/editor/DraftsModal.svelte')
@@ -353,7 +354,7 @@
 			};
 
 			if (!res.ok || !result.success) {
-				errorMessage = result.message || 'Impossible de sauvegarder le brouillon.';
+				errorMessage = result.message || t('publish.drafts.saveError');
 				return false;
 			}
 
@@ -365,12 +366,12 @@
 				publishComposer.reset(defaultVisibility);
 				attachedIconSet = null;
 				attachedEmojiSet = null;
-				showTempSuccess('Brouillon sauvegardé.');
+				showTempSuccess(t('publish.drafts.savedSuccess'));
 			}
 
 			return true;
 		} catch {
-			errorMessage = 'Erreur réseau lors de la sauvegarde du brouillon.';
+			errorMessage = t('publish.drafts.saveNetworkError');
 			return false;
 		} finally {
 			isSavingDraft = false;
@@ -388,7 +389,7 @@
 
 			const res = await fetch(resolve(`api/drafts/${draftId}`));
 			if (!res.ok) {
-				errorMessage = 'Ce brouillon est introuvable ou a déjà été supprimé.';
+				errorMessage = t('publish.drafts.notFoundError');
 				await refreshDraftsList();
 				return;
 			}
@@ -400,7 +401,7 @@
 				isDraftModalOpen = false;
 			}
 		} catch {
-			errorMessage = 'Impossible de charger ce brouillon.';
+			errorMessage = t('publish.drafts.loadError');
 		} finally {
 			isDraftActionBusy = false;
 		}
@@ -419,10 +420,10 @@
 					publishComposer.schedulePersist(true);
 				}
 			} else {
-				errorMessage = 'Impossible de supprimer ce brouillon.';
+				errorMessage = t('publish.drafts.deleteError');
 			}
 		} catch {
-			errorMessage = 'Erreur réseau lors de la suppression du brouillon.';
+			errorMessage = t('publish.drafts.deleteNetworkError');
 		} finally {
 			isDraftActionBusy = false;
 		}
@@ -430,7 +431,7 @@
 </script>
 
 <div class="publish-wrapper">
-	<TopNav title="Nouveau" />
+	<TopNav title={t('publish.page.title')} />
 
 	<div class="mode-tabs">
 		<button
@@ -438,7 +439,7 @@
 			class={['mode-tab', { active: publishMode === 'post' }]}
 			onclick={() => (publishMode = 'post')}
 		>
-			Post
+			{t('publish.page.tabPost')}
 		</button>
 
 		<button
@@ -446,7 +447,7 @@
 			class={['mode-tab', { active: publishMode === 'story' }]}
 			onclick={() => (publishMode = 'story')}
 		>
-			Story
+			{t('publish.page.tabStory')}
 		</button>
 	</div>
 
@@ -571,11 +572,11 @@
 				<div class="simple-actions">
 					<button type="button" class="btn-add-media" onclick={() => fileInput?.click()}>
 						<span class="btn-icon"><Icon name="media.camera" size={16} /></span>
-						<span class="btn-text">Ajouter Photo/Vidéo</span>
+						<span class="btn-text">{t('publish.page.addMedia')}</span>
 					</button>
 					<button type="button" class="btn-add-text" onclick={postEditor.addTextPanel}>
 						<span class="btn-icon"><Icon name="media.text" size={16} /></span>
-						<span class="btn-text">Ajouter panneau texte</span>
+						<span class="btn-text">{t('publish.page.addTextPanel')}</span>
 					</button>
 				</div>
 			{/if}
@@ -598,7 +599,7 @@
 					<RichTextInput
 						bind:this={captionRichInputRef}
 						bind:value={publishComposer.caption}
-						placeholder="Ajouter une description (optionnelle)..."
+						placeholder={t('publish.page.captionPlaceholder')}
 						class="caption-rich-input"
 						onkeydown={(e) => {
 							captionMentionRef?.handleKeydown(e);
@@ -629,7 +630,7 @@
 				<div class="setting-row">
 					<span class="label-title">
 						<Icon name="status.visibility" size={16} />
-						<span>Visibilité</span>
+						<span>{t('publish.page.visibilityLabel')}</span>
 					</span>
 					{#key `${publishComposer.activeDraftId ?? 'new'}-${publishComposer.visibility}-${publishComposer.groupId ?? ''}`}
 						<VisibilitySelect
@@ -646,13 +647,11 @@
 
 				{#if !isPublicInstance}
 					<p class="private-instance-note">
-						L'instance étant configurée en mode privé, les nouvelles publications ne peuvent pas
-						être publiques.
+						{t('publish.page.privateInstanceNote')}
 					</p>
 				{:else if page.data.sessionUser?.profileVisibility?.isPublicProfile === false && publishComposer.visibility === 'public'}
 					<p class="private-instance-note">
-						Votre profil est actuellement privé : ce post public ne sera visible que par vos abonnés
-						tant que vous ne repassez pas votre profil en public.
+						{t('publish.page.privateProfileNote')}
 					</p>
 				{/if}
 
@@ -666,7 +665,7 @@
 								!attachedIconSet &&
 								!attachedEmojiSet)}
 					>
-						{loading ? 'Publication...' : 'Publier'}
+						{loading ? t('publish.page.publishing') : t('publish.page.publish')}
 					</button>
 				</div>
 			</div>
@@ -710,7 +709,7 @@
 		class="confirm-backdrop"
 		role="dialog"
 		aria-modal="true"
-		aria-label="Confirmer la suppression"
+		aria-label={t('publish.page.confirmDeleteDialogAria')}
 		tabindex="-1"
 		onclick={(e) => {
 			if (e.target === e.currentTarget) pendingRemoveIndex = null;
@@ -722,24 +721,24 @@
 		<div class="confirm-card">
 			<h3>
 				{#if itemToRemove?.type === 'image'}
-					Supprimer cette image ?
+					{t('publish.page.confirmDeleteImage')}
 				{:else if itemToRemove?.type === 'video'}
-					Supprimer cette vidéo ?
+					{t('publish.page.confirmDeleteVideo')}
 				{:else}
-					Supprimer ce panneau ?
+					{t('publish.page.confirmDeletePanel')}
 				{/if}
 			</h3>
-			<p>Ce contenu sera retiré de votre publication en cours.</p>
+			<p>{t('publish.page.confirmDeleteBody')}</p>
 			<div class="confirm-actions">
 				<button
 					type="button"
 					class="btn-confirm-cancel"
 					onclick={() => (pendingRemoveIndex = null)}
 				>
-					Annuler
+					{t('common.actions.cancel')}
 				</button>
 				<button type="button" class="btn-confirm-delete" onclick={confirmRemoveItem}>
-					Supprimer
+					{t('common.actions.delete')}
 				</button>
 			</div>
 		</div>

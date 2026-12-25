@@ -8,6 +8,7 @@
 	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import CarouselVideoPlayer from './CarouselVideoPlayer.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let { mediaUrls }: { mediaUrls: CarouselItem[] } = $props();
 
@@ -31,7 +32,11 @@
 
 <div class="carousel-wrapper">
 	{#if currentSlide > 0}
-		<button class="nav-arrow left" aria-label="Précédent" onclick={() => scrollCarousel('left')}>
+		<button
+			class="nav-arrow left"
+			aria-label={t('feed.carousel.previous')}
+			onclick={() => scrollCarousel('left')}
+		>
 			<Icon name="media.prev" size={20} color="white" />
 		</button>
 	{/if}
@@ -46,7 +51,12 @@
 						hasAudio={media.hasAudio}
 					/>
 				{:else if media.type === 'image'}
-					<img src={media.content} alt="Média {index}" loading="lazy" decoding="async" />
+					<img
+						src={media.content}
+						alt={t('feed.carousel.mediaAlt', { index })}
+						loading="lazy"
+						decoding="async"
+					/>
 				{:else if media.type === 'text'}
 					<div class="text-slide" style="text-align: {media.align || 'center'};">
 						<p><RichContent content={media.content} /></p>
@@ -57,7 +67,11 @@
 	</div>
 
 	{#if currentSlide < mediaUrls.length - 1}
-		<button class="nav-arrow right" aria-label="Suivant" onclick={() => scrollCarousel('right')}>
+		<button
+			class="nav-arrow right"
+			aria-label={t('feed.carousel.next')}
+			onclick={() => scrollCarousel('right')}
+		>
 			<Icon name="media.next" size={20} color="white" />
 		</button>
 	{/if}

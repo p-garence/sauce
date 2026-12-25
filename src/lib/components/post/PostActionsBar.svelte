@@ -6,6 +6,7 @@
 <script lang="ts">
 	import LikeButton from '#lib/components/post/LikeButton.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		postId,
@@ -38,7 +39,7 @@
 		class="action-btn"
 		type="button"
 		onclick={ontogglecomments}
-		aria-label="Commentaires ({commentsCount})"
+		aria-label={t('feed.post.commentsAria', { count: commentsCount })}
 	>
 		<span class="icon" aria-hidden="true"><Icon name="action.comment" size={20} /></span>
 		<span class="count">{commentsCount}</span>

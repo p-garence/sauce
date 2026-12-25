@@ -14,6 +14,7 @@
 	import type { ChatContact } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Demande de message à afficher */
@@ -31,15 +32,13 @@
 			<div class="contact-title-row">
 				<span class="username unread-text">{contact.title}</span>
 				{#if contact.isEncrypted}
-					<span class="encrypted-badge" title="Discussion chiffrée">
+					<span class="encrypted-badge" title={t('chat.inbox.encryptedBadgeTitle')}>
 						<Icon name="status.lock" size={14} />
 					</span>
 				{/if}
 			</div>
 			<span class="last-message">
-				{contact.isEncrypted
-					? 'Souhaite démarrer une discussion chiffrée'
-					: 'Souhaite vous envoyer un message'}
+				{contact.isEncrypted ? t('chat.inbox.requestEncrypted') : t('chat.inbox.requestStandard')}
 			</span>
 		</div>
 	</a>
@@ -47,11 +46,11 @@
 		<div class="invitation-actions">
 			<form action="?/acceptChat" method="POST" {@attach enhance()}>
 				<input type="hidden" name="chatId" value={contact.id} />
-				<button type="submit" class="btn-accept">Accepter</button>
+				<button type="submit" class="btn-accept">{t('chat.inbox.accept')}</button>
 			</form>
 			<form action="?/rejectChat" method="POST" {@attach enhance()}>
 				<input type="hidden" name="chatId" value={contact.id} />
-				<button type="submit" class="btn-reject" aria-label="Refuser">
+				<button type="submit" class="btn-reject" aria-label={t('chat.inbox.rejectAria')}>
 					<Icon name="action.close" size={14} />
 				</button>
 			</form>

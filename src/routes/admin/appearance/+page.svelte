@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminAppearance from '#lib/components/admin/AdminAppearance.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -17,10 +18,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Apparence et personnalisation</h1>
+			<h1 class="page-title">{t('admin.appearance.pageTitle')}</h1>
 			<p class="page-desc">
-				Configurez les packs d'icônes par défaut et la bibliothèque d'émojis officiels mis à
-				disposition de tous les membres.
+				{t('admin.appearance.pageDesc')}
 			</p>
 		</div>
 	</header>

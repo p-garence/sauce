@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { normalizeInstanceDefaultLocale, SUPPORTED_LOCALES, t } from '#lib/i18n/index.ts';
 	import type { InstanceGeneralSettings } from '#lib/types/index.ts';
 
 	interface Props {
@@ -17,6 +18,7 @@
 	let instanceName = $derived(generalSettings.instanceName || '');
 	let instanceDescription = $derived(generalSettings.instanceDescription || '');
 	let instanceRules = $derived(generalSettings.instanceRules || '');
+	let defaultLocale = $derived(normalizeInstanceDefaultLocale(generalSettings.defaultLocale));
 	let removeIcon: boolean = $derived(Boolean(generalSettings.instanceIconUrl) && false);
 	let localPreviewUrl = $state<string | null>(null);
 	let isSaving = $state(false);
@@ -41,10 +43,9 @@
 
 <div class="settings-card">
 	<div class="card-header">
-		<h2 class="card-title">Identité de l'instance</h2>
+		<h2 class="card-title">{t('admin.general.cardTitle')}</h2>
 		<p class="card-description">
-			Icône (logo, favicon et icône d'application), nom, description et règles d'utilisation de
-			votre instance.
+			{t('admin.general.cardDesc')}
 		</p>
 	</div>
 
@@ -68,12 +69,12 @@
 		<input type="hidden" name="removeInstanceIcon" value={removeIcon ? 'true' : 'false'} />
 
 		<div class="form-group">
-			<label for="instanceIcon" class="form-label">Icône de l'instance</label>
+			<label for="instanceIcon" class="form-label">{t('admin.general.iconLabel')}</label>
 			<div class="icon-row">
 				{#if activeIconUrl}
-					<img src={activeIconUrl} alt="Aperçu de l'icône" class="icon-preview" />
+					<img src={activeIconUrl} alt={t('admin.general.iconPreviewAlt')} class="icon-preview" />
 				{:else}
-					<div class="icon-placeholder">Par défaut</div>
+					<div class="icon-placeholder">{t('admin.general.iconDefault')}</div>
 				{/if}
 				<div class="icon-controls">
 					<input
@@ -95,67 +96,81 @@
 								}
 							}}
 						>
-							Réinitialiser l'icône par défaut
+							{t('admin.general.resetIconButton')}
 						</button>
 					{/if}
 				</div>
 			</div>
 			<span class="field-hint">
-				Remplace le logo, le favicon du navigateur et l'icône de l'application installée (PWA).
+				{t('admin.general.iconHint')}
 			</span>
 		</div>
 
 		<div class="form-group">
-			<label for="instanceName" class="form-label">Nom de l'instance</label>
+			<label for="instanceName" class="form-label">{t('admin.general.nameLabel')}</label>
 			<input
 				type="text"
 				id="instanceName"
 				name="instanceName"
 				class="form-input"
 				maxlength="80"
-				placeholder="Ex: Le réseau démo"
+				placeholder={t('admin.general.namePlaceholder')}
 				bind:value={instanceName}
 				required
 			/>
 			<span class="field-hint">
-				Affiché dans le titre de l'onglet du navigateur et sur la page de connexion.
+				{t('admin.general.nameHint')}
 			</span>
 		</div>
 
 		<div class="form-group">
-			<label for="instanceDescription" class="form-label">Description</label>
+			<label for="instanceDescription" class="form-label">{t('admin.general.descLabel')}</label>
 			<textarea
 				id="instanceDescription"
 				name="instanceDescription"
 				class="form-input"
 				rows="3"
 				maxlength="300"
-				placeholder="Courte présentation de votre réseau..."
+				placeholder={t('admin.general.descPlaceholder')}
 				bind:value={instanceDescription}></textarea>
 			<span class="field-hint">
-				Affichée sur l'écran de connexion et dans les métadonnées publiques de l'instance.
+				{t('admin.general.descHint')}
 			</span>
 		</div>
 
 		<div class="form-group">
-			<label for="instanceRules" class="form-label">Règles d'utilisation (optionnel)</label>
+			<label for="defaultLocale" class="form-label">
+				{t('admin.general.defaultLocaleLabel')}
+			</label>
+			<select id="defaultLocale" name="defaultLocale" class="form-input" bind:value={defaultLocale}>
+				{#each SUPPORTED_LOCALES as loc (loc.code)}
+					<option value={loc.code}>{loc.nativeLabel}</option>
+				{/each}
+				<option value="auto">{t('common.languages.auto')}</option>
+			</select>
+			<span class="field-hint">
+				{t('admin.general.defaultLocaleHint')}
+			</span>
+		</div>
+
+		<div class="form-group">
+			<label for="instanceRules" class="form-label">{t('admin.general.rulesLabel')}</label>
 			<textarea
 				id="instanceRules"
 				name="instanceRules"
 				class="form-input"
 				rows="6"
 				maxlength="8000"
-				placeholder="Ex: Respect mutuel, pas de spam, modération bienveillante..."
+				placeholder={t('admin.general.rulesPlaceholder')}
 				bind:value={instanceRules}></textarea>
 			<span class="field-hint">
-				Accessibles via un bouton dédié sur la page de connexion et dans Paramètres → Instance
-				(/regles).
+				{t('admin.general.rulesHint')}
 			</span>
 		</div>
 
 		<div class="form-actions">
 			<button type="submit" class="btn-save" disabled={isSaving || !instanceName.trim()}>
-				{isSaving ? 'Enregistrement...' : "Enregistrer l'identité"}
+				{isSaving ? t('admin.general.saving') : t('admin.general.saveButton')}
 			</button>
 		</div>
 	</form>

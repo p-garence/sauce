@@ -5,6 +5,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { IconId, UserFeed } from '#lib/types/index.ts';
 	import { page } from '$app/state';
+	import { t } from '#lib/i18n/index.ts';
 	import '#lib/styles/settings.css';
 
 	const tabLoaders = {
@@ -93,25 +94,31 @@
 	const hasStoreAlgorithms = $derived((data.storeAlgorithms?.length ?? 0) > 0);
 
 	const tabs = $derived.by((): { id: string; label: string; iconId: IconId }[] => [
-		{ id: 'general', label: 'Général', iconId: 'nav.settings' },
-		{ id: 'personalization', label: 'Personnalisation', iconId: 'status.palette' },
-		{ id: 'privacy', label: 'Vie Privée', iconId: 'status.lock' },
-		{ id: 'groups', label: 'Groupes', iconId: 'status.users' },
-		{ id: 'feeds', label: 'Flux', iconId: 'nav.feed' },
+		{ id: 'general', label: t('settings.tabs.general'), iconId: 'nav.settings' },
+		{ id: 'personalization', label: t('settings.tabs.personalization'), iconId: 'status.palette' },
+		{ id: 'privacy', label: t('settings.tabs.privacy'), iconId: 'status.lock' },
+		{ id: 'groups', label: t('settings.tabs.groups'), iconId: 'status.users' },
+		{ id: 'feeds', label: t('settings.tabs.feeds'), iconId: 'nav.feed' },
 		...(hasStoreAlgorithms
-			? [{ id: 'algorithms' as const, label: 'Algorithmes', iconId: 'nav.explore' as IconId }]
+			? [
+					{
+						id: 'algorithms' as const,
+						label: t('settings.tabs.algorithms'),
+						iconId: 'nav.explore' as IconId
+					}
+				]
 			: []),
-		{ id: 'referral', label: 'Parrainage', iconId: 'status.users' },
-		{ id: 'notifications', label: 'Notifications', iconId: 'nav.notifications' },
-		{ id: 'media', label: 'Médias', iconId: 'media.image' },
-		{ id: 'icons', label: 'Icônes', iconId: 'status.palette' },
-		{ id: 'emojis', label: 'Emojis', iconId: 'status.tag' },
-		{ id: 'instance', label: 'Instance', iconId: 'status.server' }
+		{ id: 'referral', label: t('settings.tabs.referral'), iconId: 'status.users' },
+		{ id: 'notifications', label: t('settings.tabs.notifications'), iconId: 'nav.notifications' },
+		{ id: 'media', label: t('settings.tabs.media'), iconId: 'media.image' },
+		{ id: 'icons', label: t('settings.tabs.icons'), iconId: 'status.palette' },
+		{ id: 'emojis', label: t('settings.tabs.emojis'), iconId: 'status.tag' },
+		{ id: 'instance', label: t('settings.tabs.instance'), iconId: 'status.server' }
 	]);
 </script>
 
 <div class="settings-container">
-	<TopNav title="Paramètres" />
+	<TopNav title={t('settings.tabs.pageTitle')} />
 
 	<div
 		class={[
@@ -121,7 +128,7 @@
 	>
 		<nav
 			class="tabs-nav"
-			aria-label="Sections des paramètres"
+			aria-label={t('settings.tabs.navAria')}
 			bind:this={tabsNavRef}
 			onscroll={updateScrollIndicators}
 		>

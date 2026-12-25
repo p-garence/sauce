@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Identifiant UUID local de la publication publique (si barre sur un post) */
@@ -98,12 +99,12 @@
 
 		const parsed = normalizeInstanceOrigin(instanceInput);
 		if (!parsed) {
-			errorMsg = 'Indiquez un domaine valide (ex: mon-instance.org).';
+			errorMsg = t('feed.remoteBar.invalidDomain');
 			return;
 		}
 
 		if (typeof window !== 'undefined' && parsed.host === window.location.host.toLowerCase()) {
-			errorMsg = 'Vous êtes déjà sur cette instance. Connectez-vous pour interagir.';
+			errorMsg = t('feed.remoteBar.alreadyOnInstance');
 			return;
 		}
 
@@ -128,7 +129,7 @@
 				onclick={() => savedOrigin && redirectToInstance(savedOrigin)}
 			>
 				<Icon name="action.copy_link" size={15} />
-				<span>Voir sur <strong>{savedHost}</strong></span>
+				<span>{t('feed.remoteBar.viewOnHostPrefix')} <strong>{savedHost}</strong></span>
 			</button>
 			<button
 				type="button"
@@ -139,23 +140,23 @@
 					isEditing = true;
 				}}
 			>
-				Changer d'instance
+				{t('feed.remoteBar.changeInstance')}
 			</button>
 		</div>
 	{:else if isEditing}
 		<form class="instance-form" onsubmit={handleSubmit}>
-			<label for={inputDomId} class="sr-only">Adresse de votre instance</label>
+			<label for={inputDomId} class="sr-only">{t('feed.remoteBar.instanceLabel')}</label>
 			<input
 				id={inputDomId}
 				type="text"
 				inputmode="url"
 				autocomplete="url"
-				placeholder="Votre instance (ex: mon-instance.org)"
+				placeholder={t('feed.remoteBar.instancePlaceholder')}
 				bind:value={instanceInput}
 				class="instance-input"
 			/>
 			<div class="form-actions">
-				<button type="submit" class="btn-confirm">Ouvrir</button>
+				<button type="submit" class="btn-confirm">{t('feed.remoteBar.open')}</button>
 				<button
 					type="button"
 					class="btn-cancel"
@@ -164,7 +165,7 @@
 						errorMsg = '';
 					}}
 				>
-					Annuler
+					{t('common.actions.cancel')}
 				</button>
 			</div>
 		</form>
@@ -181,7 +182,7 @@
 			}}
 		>
 			<Icon name="action.copy_link" size={15} />
-			<span>Voir sur mon instance</span>
+			<span>{t('feed.remoteBar.viewOnMyInstance')}</span>
 		</button>
 	{/if}
 </div>

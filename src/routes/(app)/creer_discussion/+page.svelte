@@ -5,6 +5,7 @@
 	import UserSearch from '#lib/components/profile/UserSearch.svelte';
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		generateSecureChatKey,
 		getStoredChatKey,
@@ -81,15 +82,15 @@
 </script>
 
 <div class="new-chat-page">
-	<PageHeader title="Nouvelle discussion" back_location="/chat" />
+	<PageHeader title={t('chat.create.title')} back_location="/chat" />
 
 	<div class="mode-tabs">
 		<button class={{ active: mode === 'direct' }} onclick={() => (mode = 'direct')}>
-			Message privé
+			{t('chat.create.tabDirect')}
 		</button>
 
 		<button class={{ active: mode === 'group' }} onclick={() => (mode = 'group')}>
-			Nouveau Groupe
+			{t('chat.create.tabGroup')}
 		</button>
 	</div>
 
@@ -97,7 +98,7 @@
 		<label class="encryption-toggle-label">
 			<input type="checkbox" bind:checked={isEncrypted} />
 			<Icon name="status.lock" size={16} />
-			<span>Discussion chiffrée</span>
+			<span>{t('chat.create.encryptedOption')}</span>
 		</label>
 	</div>
 
@@ -106,7 +107,7 @@
 			<input
 				type="text"
 				bind:value={groupName}
-				placeholder="Nom du groupe..."
+				placeholder={t('chat.create.groupNamePlaceholder')}
 				class="group-name-input"
 			/>
 
@@ -116,7 +117,10 @@
 						<div class="user-chip">
 							<img src={user.image || `https://ui-avatars.com/api/?name=${user.username}`} alt="" />
 							<span>{user.name || user.username}</span>
-							<button onclick={() => removeUser(user.id)} aria-label="Retirer">
+							<button
+								onclick={() => removeUser(user.id)}
+								aria-label={t('chat.create.removeUserAria')}
+							>
 								<Icon name="action.close" size={12} />
 							</button>
 						</div>
@@ -129,7 +133,7 @@
 				disabled={!groupName.trim() || selectedUsers.length === 0 || isSubmitting}
 				onclick={createGroup}
 			>
-				{isSubmitting ? 'Création...' : 'Créer le groupe'}
+				{isSubmitting ? t('chat.create.creating') : t('chat.create.createGroup')}
 			</button>
 		</div>
 	{/if}

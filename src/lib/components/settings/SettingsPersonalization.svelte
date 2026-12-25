@@ -7,8 +7,19 @@
 	 */
 
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsToggle from './ui/SettingsToggle.svelte';
+	import {
+		DEFAULT_LOCALE,
+		getLocaleDefinition,
+		i18nStore,
+		normalizeInstanceDefaultLocale,
+		normalizeUserLocale,
+		SUPPORTED_LOCALES,
+		t,
+		type SupportedLocale
+	} from '#lib/i18n/index.ts';
 	import {
 		normalizeThemePreference,
 		themeStore,
@@ -22,6 +33,45 @@
 	import type { User } from '#lib/types/index.ts';
 
 	let { user }: { user: User } = $props();
+
+	// Langue de l'interface (optimiste + synchronisée en BDD)
+	let serverUserLocale = $derived(normalizeUserLocale(user.locale));
+	let optLocale = $state<SupportedLocale | '' | null>(null);
+	let activeLocaleChoice = $derived<SupportedLocale | ''>(
+		optLocale !== null ? optLocale : (serverUserLocale ?? '')
+	);
+	let localeFormRef = $state<HTMLFormElement | undefined>();
+
+	let instanceDefaultLocaleSetting = $derived(
+		normalizeInstanceDefaultLocale(page.data.instanceSettings?.generalSettings?.defaultLocale)
+	);
+	let instanceDefaultLabel = $derived(
+		instanceDefaultLocaleSetting === 'auto'
+			? t('common.languages.auto')
+			: getLocaleDefinition(instanceDefaultLocaleSetting).nativeLabel
+	);
+
+	function resolveEffectiveDefaultLocale(): SupportedLocale {
+		if (instanceDefaultLocaleSetting !== 'auto') return instanceDefaultLocaleSetting;
+		if (typeof navigator !== 'undefined') {
+			const navLang = (navigator.language || '').slice(0, 2).toLowerCase();
+			if (SUPPORTED_LOCALES.some((l) => l.code === navLang)) {
+				return navLang as SupportedLocale;
+			}
+		}
+		return DEFAULT_LOCALE;
+	}
+
+	async function handleLocaleChange(rawNext: string) {
+		const normalized = normalizeUserLocale(rawNext);
+		optLocale = normalized ?? '';
+		const effective = normalized ?? resolveEffectiveDefaultLocale();
+		await i18nStore.switchLocale(effective, {
+			persistCookie: true,
+			cookieValue: normalized
+		});
+		localeFormRef?.requestSubmit();
+	}
 
 	// Comportement : double touche pour aimer
 	let serverDoubleTap = $derived(user.doubleTap ?? false);
@@ -39,31 +89,33 @@
 	let activeTheme = $derived<ThemePreference>(optTheme ?? serverTheme);
 	let themeFormRef = $state<HTMLFormElement | undefined>();
 
-	const THEME_OPTIONS: {
-		id: ThemePreference;
-		label: string;
-		desc: string;
-		preview: 'system' | 'light' | 'dark';
-	}[] = [
+	const THEME_OPTIONS = $derived<
+		{
+			id: ThemePreference;
+			label: string;
+			desc: string;
+			preview: 'system' | 'light' | 'dark';
+		}[]
+	>([
 		{
 			id: 'system',
-			label: 'Système',
-			desc: "Suit automatiquement l'apparence de votre appareil.",
+			label: t('settings.personalization.themeSystem'),
+			desc: t('settings.personalization.themeSystemDesc'),
 			preview: 'system'
 		},
 		{
 			id: 'light',
-			label: 'Clair',
-			desc: 'Surfaces lumineuses et contraste élevé.',
+			label: t('settings.personalization.themeLight'),
+			desc: t('settings.personalization.themeLightDesc'),
 			preview: 'light'
 		},
 		{
 			id: 'dark',
-			label: 'Sombre',
-			desc: 'Palette bleu-ardoise reposante pour les yeux.',
+			label: t('settings.personalization.themeDark'),
+			desc: t('settings.personalization.themeDarkDesc'),
 			preview: 'dark'
 		}
-	];
+	]);
 
 	function selectTheme(next: ThemePreference) {
 		if (next === activeTheme) return;
@@ -129,10 +181,34 @@
 	}
 </script>
 
-<SettingsCard title="Comportement de l'app">
+<SettingsCard
+	title={t('settings.personalization.languageTitle')}
+	description={t('settings.personalization.languageDescription')}
+>
+	<div class="locale-row">
+		<label for="user-locale-select" class="locale-label">
+			{t('settings.personalization.languageSelectLabel')}
+		</label>
+		<select
+			id="user-locale-select"
+			class="locale-select"
+			value={activeLocaleChoice}
+			onchange={(e) => handleLocaleChange((e.currentTarget as HTMLSelectElement).value)}
+		>
+			<option value="">
+				{t('settings.personalization.languageInstanceDefault', { language: instanceDefaultLabel })}
+			</option>
+			{#each SUPPORTED_LOCALES as loc (loc.code)}
+				<option value={loc.code}>{loc.nativeLabel}</option>
+			{/each}
+		</select>
+	</div>
+</SettingsCard>
+
+<SettingsCard title={t('settings.personalization.behaviorTitle')}>
 	<SettingsToggle
-		title="Activer la double touche pour aimer"
-		description="Appuyez deux fois rapidement sur une publication pour l'aimer."
+		title={t('settings.personalization.doubleTapTitle')}
+		description={t('settings.personalization.doubleTapDescription')}
 		checked={doubleTap}
 		onchange={(e: Event) => {
 			optDoubleTap = (e.target as HTMLInputElement).checked;
@@ -142,10 +218,10 @@
 </SettingsCard>
 
 <SettingsCard
-	title="Apparence & Thème"
-	description="Choisissez le thème de l'interface. Votre préférence est enregistrée sur votre compte."
+	title={t('settings.personalization.themeTitle')}
+	description={t('settings.personalization.themeDescription')}
 >
-	<div class="theme-grid" role="radiogroup" aria-label="Thème de l'application">
+	<div class="theme-grid" role="radiogroup" aria-label={t('settings.personalization.themeTitle')}>
 		{#each THEME_OPTIONS as option (option.id)}
 			<button
 				type="button"
@@ -166,16 +242,20 @@
 </SettingsCard>
 
 <SettingsCard
-	title="Couleurs"
-	description="Choisissez une couleur d'accent et une couleur de fond."
+	title={t('settings.personalization.colorsTitle')}
+	description={t('settings.personalization.colorsDescription')}
 >
 	<div class="colors-stack">
 		<div class="color-group">
 			<div class="color-group-header">
-				<span class="color-group-title">Couleur d'accent</span>
-				<span class="color-group-hint">Boutons, liens et éléments actifs</span>
+				<span class="color-group-title">{t('settings.personalization.accentLabel')}</span>
+				<span class="color-group-hint">{t('settings.personalization.accentHint')}</span>
 			</div>
-			<div class="swatches-row" role="radiogroup" aria-label="Couleur d'accent">
+			<div
+				class="swatches-row"
+				role="radiogroup"
+				aria-label={t('settings.personalization.accentLabel')}
+			>
 				{#each ACCENT_PRESETS as preset (preset.id)}
 					<button
 						type="button"
@@ -185,18 +265,20 @@
 						onclick={() => selectAccent(preset.value)}
 					>
 						<span class="color-dot" style="background: {preset.swatch}" aria-hidden="true"></span>
-						<span>{preset.label}</span>
+						<span>{t(`settings.personalization.accentPresets.${preset.id}`)}</span>
 					</button>
 				{/each}
 				<label
 					class={['color-chip', 'color-picker-chip', { selected: isCustomAccent }]}
-					title="Choisir une couleur d'accent libre"
+					title={t('settings.personalization.accentLabel')}
 				>
-					<span>{isCustomAccent ? activeColors.accent : 'Libre'}</span>
+					<span>
+						{isCustomAccent ? activeColors.accent : t('settings.personalization.accentCustom')}
+					</span>
 					<input
 						type="color"
 						class="sr-color-input"
-						aria-label="Couleur d'accent personnalisée"
+						aria-label={t('settings.personalization.accentLabel')}
 						value={accentPickerValue}
 						oninput={(e) => selectAccent((e.currentTarget as HTMLInputElement).value, true)}
 						onchange={(e) => selectAccent((e.currentTarget as HTMLInputElement).value, false)}
@@ -207,10 +289,14 @@
 
 		<div class="color-group">
 			<div class="color-group-header">
-				<span class="color-group-title">Couleur de fond</span>
-				<span class="color-group-hint">Teinte générale des pages et des cartes</span>
+				<span class="color-group-title">{t('settings.personalization.bgLabel')}</span>
+				<span class="color-group-hint">{t('settings.personalization.bgHint')}</span>
 			</div>
-			<div class="swatches-row" role="radiogroup" aria-label="Couleur de fond">
+			<div
+				class="swatches-row"
+				role="radiogroup"
+				aria-label={t('settings.personalization.bgLabel')}
+			>
 				{#each BG_PRESETS as preset (preset.id)}
 					<button
 						type="button"
@@ -224,7 +310,7 @@
 							style="background: {themeStore.resolved === 'dark' ? preset.dark : preset.light}"
 							aria-hidden="true"
 						></span>
-						<span>{preset.label}</span>
+						<span>{t(`settings.personalization.bgPresets.${preset.id}`)}</span>
 					</button>
 				{/each}
 			</div>
@@ -237,11 +323,24 @@
 				disabled={!hasCustomColors}
 				onclick={resetColors}
 			>
-				Réinitialiser les couleurs
+				{t('settings.personalization.resetColors')}
 			</button>
 		</div>
 	</div>
 </SettingsCard>
+
+<form
+	bind:this={localeFormRef}
+	method="POST"
+	action="?/updateLocale"
+	{@attach enhance(({ formData }) => {
+		formData.set('locale', activeLocaleChoice);
+		return async ({ update }) => {
+			await update({ reset: false });
+			optLocale = null;
+		};
+	})}
+></form>
 
 <form
 	bind:this={behaviorFormRef}
@@ -494,5 +593,30 @@
 	.reset-colors-btn {
 		font-size: var(--text-sm);
 		padding: 0.45rem 0.9rem;
+	}
+
+	.locale-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		flex-wrap: wrap;
+	}
+
+	.locale-label {
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.locale-select {
+		min-width: 220px;
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border-default);
+		background: var(--bg-page);
+		color: var(--text-primary);
+		font-size: var(--text-sm);
+		font-weight: 500;
 	}
 </style>

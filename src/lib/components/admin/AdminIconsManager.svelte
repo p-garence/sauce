@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { InstanceSettingsData } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Configuration actuelle des paramètres de l'instance */
@@ -35,7 +36,7 @@
 			}
 		} else {
 			if (allowedBuiltin.length <= 1) {
-				alert("Au moins un pack d'icônes intégré doit rester autorisé pour l'instance.");
+				alert(t('admin.appearance.builtinMinOneAlert'));
 				return;
 			}
 			allowedBuiltin = allowedBuiltin.filter((p) => p !== pack);
@@ -62,12 +63,13 @@
 
 			const data = await res.json();
 			if (!res.ok) {
-				throw new Error(data.error || 'Erreur lors de la sauvegarde');
+				throw new Error(data.error || t('admin.appearance.builtinSaveError'));
 			}
 
-			iconSaveMessage = "Réglages d'icônes intégrées enregistrés.";
+			iconSaveMessage = t('admin.appearance.builtinSaveSuccess');
 		} catch (err: unknown) {
-			iconSaveError = err instanceof Error ? err.message : 'Erreur inconnue';
+			iconSaveError =
+				err instanceof Error ? err.message : t('admin.appearance.builtinUnknownError');
 		} finally {
 			isSavingIcons = false;
 		}
@@ -77,10 +79,9 @@
 <section class="card-section">
 	<div class="section-header">
 		<div>
-			<h2 class="section-title">Icônes intégrées</h2>
+			<h2 class="section-title">{t('admin.appearance.builtinTitle')}</h2>
 			<p class="section-subtitle">
-				Choisissez les styles d'icônes intégrés autorisés et le style de repli par défaut pour
-				l'instance.
+				{t('admin.appearance.builtinSubtitle')}
 			</p>
 		</div>
 	</div>
@@ -99,7 +100,7 @@
 				checked={allowedBuiltin.includes('lucide')}
 				onchange={(e) => toggleBuiltin('lucide', e.currentTarget.checked)}
 			/>
-			<span><strong>Lucide</strong> — Icônes vectorielles minimalistes</span>
+			<span><strong>Lucide</strong> — {t('admin.appearance.lucideDesc')}</span>
 		</label>
 		<label class="builtin-row">
 			<input
@@ -107,12 +108,12 @@
 				checked={allowedBuiltin.includes('original')}
 				onchange={(e) => toggleBuiltin('original', e.currentTarget.checked)}
 			/>
-			<span><strong>Original</strong> — Style historique de l'interface</span>
+			<span><strong>Original</strong> — {t('admin.appearance.originalDesc')}</span>
 		</label>
 	</div>
 
 	<div class="default-select-row">
-		<label for="default-builtin-icon-pack">Style intégré par défaut</label>
+		<label for="default-builtin-icon-pack">{t('admin.appearance.defaultBuiltinLabel')}</label>
 		<select id="default-builtin-icon-pack" bind:value={selectedDefaultKey}>
 			{#each allowedBuiltin as key (key)}
 				<option value={key}>{key === 'lucide' ? 'Lucide' : 'Original'}</option>
@@ -127,7 +128,7 @@
 			disabled={isSavingIcons}
 			onclick={handleSaveIconSettings}
 		>
-			{isSavingIcons ? 'Enregistrement...' : 'Enregistrer'}
+			{isSavingIcons ? t('admin.appearance.saving') : t('admin.appearance.saveButton')}
 		</button>
 	</div>
 </section>

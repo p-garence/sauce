@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import type { ServerAppStorageStats } from '#lib/types/index.ts';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	export interface OrphanItem {
 		filename: string;
@@ -78,15 +79,15 @@
 	let quotaSourceLabel = $derived.by(() => {
 		switch (serverStorage?.quotaSource) {
 			case 'managed':
-				return 'Quota géré par votre hébergeur';
+				return t('admin.storage.sourceManaged');
 			case 'managed_unconfigured':
-				return 'Quota hébergeur non configuré';
+				return t('admin.storage.sourceManagedUnconfigured');
 			case 'env':
-				return 'Verrouillé par variable serveur';
+				return t('admin.storage.sourceEnv');
 			case 'settings':
-				return 'Plafond manuel actif';
+				return t('admin.storage.sourceSettings');
 			default:
-				return 'Illimité (tout le disque serveur)';
+				return t('admin.storage.sourceUnlimited');
 		}
 	});
 </script>
@@ -96,10 +97,9 @@
 	<div class="server-storage-card">
 		<div class="storage-card-header">
 			<div>
-				<h2>Stockage de l'instance (/app/data)</h2>
+				<h2>{t('admin.storage.cardTitle')}</h2>
 				<p class="action-desc">
-					Consommation des fichiers hébergés par cette instance (médias, sauvegardes locales et
-					réserve de cache fédération).
+					{t('admin.storage.cardDesc')}
 				</p>
 			</div>
 			<div class="header-badges">
@@ -112,42 +112,46 @@
 					{quotaSourceLabel}
 				</span>
 				{#if serverStorage?.uploadsCount}
-					<span class="badge-count">{serverStorage.uploadsCount} fichier(s) média</span>
+					<span class="badge-count">
+						{t('admin.storage.uploadsCount', { count: serverStorage.uploadsCount })}
+					</span>
 				{/if}
 			</div>
 		</div>
 
 		{#if serverStorage?.quotaSource === 'managed_unconfigured'}
 			<div class="orphan-alert alert-danger">
-				<strong>Configuration du quota manquante :</strong> cette instance fonctionne en mode
-				hébergé (<code>MANAGED_HOSTING=true</code>), mais la variable
-				<code>MANAGED_STORAGE_QUOTA_BYTES</code> n'est pas définie. Re-synchronisez le stockage depuis
-				la console d'administration de la vitrine.
+				<strong>{t('admin.storage.managedUnconfiguredTitle')}</strong>
+				{t('admin.storage.managedUnconfiguredPart1')}<code>MANAGED_HOSTING=true</code>{t(
+					'admin.storage.managedUnconfiguredPart2'
+				)}
+				<code>MANAGED_STORAGE_QUOTA_BYTES</code>
+				{t('admin.storage.managedUnconfiguredPart3')}
 			</div>
 		{/if}
 
 		<div class="storage-metrics-grid">
 			<div class="metric-bubble">
-				<span class="metric-label">Médias hébergés (uploads)</span>
+				<span class="metric-label">{t('admin.storage.metricUploadsLabel')}</span>
 				<strong class="metric-value primary">
 					{formatBytes(serverStorage?.totalAppBytes ?? 0)}
 				</strong>
-				<span class="metric-sub">Photos, vidéos, stories, chats et packs</span>
+				<span class="metric-sub">{t('admin.storage.metricUploadsSub')}</span>
 			</div>
 
 			{#if (serverStorage?.backupsBytes ?? 0) > 0}
 				<div class="metric-bubble">
-					<span class="metric-label">Sauvegardes locales</span>
+					<span class="metric-label">{t('admin.storage.metricBackupsLabel')}</span>
 					<strong class="metric-value">
 						{formatBytes(serverStorage?.backupsBytes ?? 0)}
 					</strong>
-					<span class="metric-sub">Archives présentes dans backups/</span>
+					<span class="metric-sub">{t('admin.storage.metricBackupsSub')}</span>
 				</div>
 			{/if}
 
 			{#if (serverStorage?.federationCacheReservedBytes ?? 0) > 0 || (serverStorage?.federationCacheBytes ?? 0) > 0}
 				<div class="metric-bubble">
-					<span class="metric-label">Cache fédération</span>
+					<span class="metric-label">{t('admin.storage.metricFedCacheLabel')}</span>
 					<strong class="metric-value">
 						{formatBytes(
 							Math.max(
@@ -157,11 +161,16 @@
 						)}
 					</strong>
 					<span class="metric-sub">
-						{formatBytes(serverStorage?.federationCacheBytes ?? 0)} utilisés
+						{t('admin.storage.metricFedCacheUsed', {
+							used: formatBytes(serverStorage?.federationCacheBytes ?? 0)
+						})}
 						{#if (serverStorage?.federationCacheReservedBytes ?? 0) > 0}
-							({formatBytes(serverStorage?.federationCacheReservedBytes ?? 0)} réservés —
-
-							<a href={resolve('admin/federation')} class="inline-link">ajuster</a>)
+							{t('admin.storage.metricFedCacheReserved', {
+								reserved: formatBytes(serverStorage?.federationCacheReservedBytes ?? 0)
+							})}
+							<a href={resolve('admin/federation')} class="inline-link">
+								{t('admin.storage.adjustLink')}
+							</a>)
 						{/if}
 					</span>
 				</div>
@@ -170,26 +179,31 @@
 			<div class="metric-bubble">
 				<span class="metric-label">
 					{#if hasQuota}
-						Espace disponible sur le quota
+						{t('admin.storage.metricFreeQuotaLabel')}
 					{:else}
-						Espace restant sur le serveur
+						{t('admin.storage.metricFreeServerLabel')}
 					{/if}
 				</span>
 				<strong class="metric-value success">
 					{#if serverStorage?.quotaSource === 'managed_unconfigured'}
-						Indisponible
+						{t('admin.storage.unavailable')}
 					{:else}
 						{formatBytes(serverStorage?.freeDiskBytes ?? 0)}
 					{/if}
 				</strong>
 				<span class="metric-sub">
 					{#if serverStorage?.quotaSource === 'managed_unconfigured'}
-						Quota non transmis par le provisioner
+						{t('admin.storage.quotaNotProvided')}
 					{:else if serverStorage && serverStorage.totalDiskBytes > 0}
-						sur {formatBytes(serverStorage.totalDiskBytes)}
-						{hasQuota ? 'alloués à l’instance' : 'au total'}
+						{hasQuota
+							? t('admin.storage.ofTotalAllocated', {
+									total: formatBytes(serverStorage.totalDiskBytes)
+								})
+							: t('admin.storage.ofTotalDisk', {
+									total: formatBytes(serverStorage.totalDiskBytes)
+								})}
 					{:else}
-						Espace disque libre
+						{t('admin.storage.freeDiskFallback')}
 					{/if}
 				</span>
 			</div>
@@ -199,7 +213,7 @@
 			<div class="disk-progress-wrapper">
 				<div class="disk-progress-labels">
 					<span>
-						{hasQuota ? "Occupation du quota de l'instance" : 'Occupation du disque serveur'}
+						{hasQuota ? t('admin.storage.progressQuota') : t('admin.storage.progressServer')}
 					</span>
 					<span>
 						<strong>{formatBytes(usedForProgressBytes)}</strong> / {formatBytes(
@@ -219,12 +233,11 @@
 				</div>
 				{#if hasQuota && diskPercent >= 95}
 					<p class="quota-warning-text danger">
-						Espace presque saturé : les nouveaux uploads seront bloqués dès 100 %.
+						{t('admin.storage.warningCritical')}
 					</p>
 				{:else if hasQuota && diskPercent >= 80}
 					<p class="quota-warning-text warning">
-						Plus de 80 % de l'espace alloué est engagé. Pensez à nettoyer les orphelins ou à
-						augmenter le quota.
+						{t('admin.storage.warningHigh')}
 					</p>
 				{/if}
 			</div>
@@ -234,10 +247,9 @@
 		{#if serverStorage?.isManagedHosting}
 			<div class="quota-panel">
 				<div class="quota-panel-info">
-					<strong>Plafond d'espace hébergé</strong>
+					<strong>{t('admin.storage.managedPanelTitle')}</strong>
 					<p class="action-desc compact">
-						En mode hébergé, la capacité disque est définie depuis votre espace client. Les
-						administrateurs de l'instance ne peuvent pas modifier ce plafond localement.
+						{t('admin.storage.managedPanelDesc')}
 					</p>
 				</div>
 				{#if serverStorage.vitrineUrl}
@@ -248,7 +260,7 @@
 						rel="noopener noreferrer"
 						class="btn btn-primary"
 					>
-						Gérer mon espace
+						{t('admin.storage.manageSpaceBtn')}
 					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/if}
@@ -256,11 +268,9 @@
 		{:else if serverStorage?.canEditQuota}
 			<div class="quota-panel">
 				<div class="quota-panel-info">
-					<strong>Plafond d'espace disque (auto-hébergement)</strong>
+					<strong>{t('admin.storage.selfHostedPanelTitle')}</strong>
 					<p class="action-desc compact">
-						Par défaut, l'instance utilise tout l'espace disque disponible sur votre serveur. Vous
-						pouvez fixer une limite manuelle en Go (le cache média fédéré est réservé dans cette
-						enveloppe).
+						{t('admin.storage.selfHostedPanelDesc')}
 					</p>
 				</div>
 
@@ -283,12 +293,12 @@
 							min="1"
 							max="100000"
 							step="1"
-							placeholder="Illimité"
+							placeholder={t('admin.storage.unlimitedPlaceholder')}
 							bind:value={quotaGbInput}
 							class="quota-input"
-							aria-label="Plafond de stockage en Go"
+							aria-label={t('admin.storage.quotaInputAria')}
 						/>
-						<span class="quota-unit">Go</span>
+						<span class="quota-unit">{t('admin.storage.unitGb')}</span>
 					</div>
 					<button
 						type="submit"
@@ -297,7 +307,7 @@
 						class="btn btn-primary"
 						disabled={isSavingQuota}
 					>
-						{isSavingQuota ? 'Enregistrement...' : 'Appliquer'}
+						{isSavingQuota ? t('admin.storage.saving') : t('admin.storage.applyButton')}
 					</button>
 					{#if serverStorage.quotaSource === 'settings'}
 						<button
@@ -307,7 +317,7 @@
 							class="btn btn-secondary"
 							disabled={isSavingQuota}
 						>
-							Passer en illimité
+							{t('admin.storage.setUnlimitedButton')}
 						</button>
 					{/if}
 				</form>
@@ -323,11 +333,9 @@
 
 	<div class="orphan-header-card">
 		<div>
-			<h2>Détection et Nettoyage des Médias Orphelins</h2>
+			<h2>{t('admin.storage.orphansTitle')}</h2>
 			<p class="action-desc">
-				Fichiers présents sur le disque (`uploads/`) non rattachés aux publications, stories,
-				messages de chat ou profils. Une période de sécurité de 2h protège les envois et brouillons
-				en cours.
+				{t('admin.storage.orphansDesc')}
 			</p>
 		</div>
 		{#if orphans && orphans.orphanCount > 0}
@@ -344,7 +352,10 @@
 				onsubmit={(e) => {
 					if (
 						!confirm(
-							`Supprimer définitivement les ${orphans.orphanCount} fichiers orphelins (${formatBytes(orphans.totalOrphanBytes)}) ?`
+							t('admin.storage.orphansConfirm', {
+								count: orphans.orphanCount,
+								size: formatBytes(orphans.totalOrphanBytes)
+							})
 						)
 					)
 						e.preventDefault();
@@ -352,8 +363,8 @@
 			>
 				<button class="btn btn-red" disabled={isCleaning}>
 					{isCleaning
-						? 'Nettoyage en cours...'
-						: `Nettoyer tous les orphelins (${orphans.orphanCount})`}
+						? t('admin.storage.cleaningOrphans')
+						: t('admin.storage.cleanOrphansButton', { count: orphans.orphanCount })}
 				</button>
 			</form>
 		{/if}
@@ -361,8 +372,10 @@
 
 	{#if orphans && orphans.orphanCount > 0}
 		<div class="orphan-alert alert-warning">
-			<strong>{orphans.orphanCount}</strong> fichier(s) orphelin(s) détecté(s), occupant
-			<strong>{formatBytes(orphans.totalOrphanBytes)}</strong> d'espace disque inutile.
+			<strong>{orphans.orphanCount}</strong>
+			{t('admin.storage.orphansAlertPrefix')}
+			<strong>{formatBytes(orphans.totalOrphanBytes)}</strong>
+			{t('admin.storage.orphansAlertSuffix')}
 		</div>
 		<div class="orphan-list">
 			{#each orphans.orphans as orphan (orphan.filename)}
@@ -374,7 +387,7 @@
 		</div>
 	{:else}
 		<div class="orphan-alert alert-success">
-			Aucun fichier orphelin détecté. Le stockage est parfaitement propre.
+			{t('admin.storage.orphansEmpty')}
 		</div>
 	{/if}
 </section>

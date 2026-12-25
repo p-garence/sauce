@@ -6,6 +6,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import StoryAvatar from '#lib/components/stories/StoryAvatar.svelte';
 	import { splitUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	let storyViewerModalPromise: Promise<typeof import('./StoryViewerModal.svelte')> | null = null;
 	function loadStoryViewerModal() {
@@ -158,21 +159,21 @@
 					groupRing={Boolean(userBundle?.hasGroupStory)}
 					groupColor={userBundle?.primaryGroupColor}
 					onclick={openUserStory}
-					title={userBundle ? 'Voir votre story' : 'Ajouter une story'}
+					title={userBundle ? t('publish.stories.viewYourStory') : t('publish.stories.addStory')}
 				/>
 
 				<!-- Badge "+" -->
 				<button
 					type="button"
 					class="badge-add"
-					title="Ajouter une story"
+					title={t('publish.stories.addStory')}
 					onclick={handleAddClick}
-					aria-label="Ajouter une story"
+					aria-label={t('publish.stories.addStory')}
 				>
 					<Icon name="action.add" size={12} color="white" />
 				</button>
 			</div>
-			<span class="bubble-name">Votre story</span>
+			<span class="bubble-name">{t('publish.stories.yourStory')}</span>
 		</div>
 
 		<!-- 2. Bulles des autres utilisateurs suivis -->
@@ -190,16 +191,18 @@
 						groupRing={bundle.hasGroupStory}
 						groupColor={bundle.primaryGroupColor}
 						onclick={() => openAuthorStory(bundle)}
-						title="Voir les stories de {authorHandle.domain
-							? `${authorHandle.username}@${authorHandle.domain}`
-							: authorHandle.username}"
+						title={t('publish.stories.viewUserStories', {
+							user: authorHandle.domain
+								? `${authorHandle.username}@${authorHandle.domain}`
+								: authorHandle.username
+						})}
 					/>
 
 					{#if bundle.hasGroupStory}
 						<div
 							class="badge-group"
 							style="background: {bundle.primaryGroupColor || '#10b981'};"
-							title="Story partagée dans un groupe"
+							title={t('publish.stories.groupStoryTitle')}
 						>
 							<Icon name="status.users" size={10} color="white" />
 						</div>

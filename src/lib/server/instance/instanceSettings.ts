@@ -93,6 +93,7 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettingsData = {
 		instanceDescription: 'Réseau social auto-hébergé respectueux de la vie privée',
 		instanceIconUrl: null,
 		instanceRules: '',
+		defaultLocale: 'fr',
 		maintenanceMode: false
 	},
 	federationSettings: {

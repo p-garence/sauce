@@ -13,6 +13,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { IconId } from '#lib/icons/types.ts';
 	import type { UserGroup } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant GroupItemCard
@@ -30,22 +31,22 @@
 
 	let { group, isEditing, onStartEdit, onCancelEdit }: Props = $props();
 
-	const GROUP_ICON_OPTIONS: { id: IconId | ''; label: string }[] = [
-		{ id: '', label: 'Aucune' },
-		{ id: 'status.users', label: 'Groupe' },
-		{ id: 'action.like', label: 'Cœur' },
-		{ id: 'status.lock', label: 'Privé' },
-		{ id: 'status.visibility', label: 'Vue' },
-		{ id: 'action.message', label: 'Message' },
-		{ id: 'status.tag', label: 'Tag' },
-		{ id: 'status.palette', label: 'Palette' },
-		{ id: 'media.camera', label: 'Photo' },
-		{ id: 'media.video', label: 'Vidéo' },
-		{ id: 'nav.feed', label: 'Maison' },
-		{ id: 'nav.explore', label: 'Boussole' },
-		{ id: 'nav.notifications', label: 'Cloche' },
-		{ id: 'action.check', label: 'Check' }
-	];
+	const GROUP_ICON_OPTIONS = $derived<{ id: IconId | ''; label: string }[]>([
+		{ id: '', label: t('settings.groups.iconNone') },
+		{ id: 'status.users', label: t('settings.groups.iconGroup') },
+		{ id: 'action.like', label: t('settings.groups.iconHeart') },
+		{ id: 'status.lock', label: t('settings.groups.iconPrivate') },
+		{ id: 'status.visibility', label: t('settings.groups.iconEye') },
+		{ id: 'action.message', label: t('settings.groups.iconMessage') },
+		{ id: 'status.tag', label: t('settings.groups.iconTag') },
+		{ id: 'status.palette', label: t('settings.groups.iconPalette') },
+		{ id: 'media.camera', label: t('settings.groups.iconPhoto') },
+		{ id: 'media.video', label: t('settings.groups.iconVideo') },
+		{ id: 'nav.feed', label: t('settings.groups.iconHome') },
+		{ id: 'nav.explore', label: t('settings.groups.iconCompass') },
+		{ id: 'nav.notifications', label: t('settings.groups.iconBell') },
+		{ id: 'action.check', label: t('settings.groups.iconCheck') }
+	]);
 
 	let isSubmitting = $state(false);
 	let editName = $state(untrack(() => group.name));
@@ -83,7 +84,9 @@
 			<input type="hidden" name="icon" value={editIcon} />
 
 			<div class="form-row">
-				<label for="edit_group_name_{group.id}" class="label-text">Nom</label>
+				<label for="edit_group_name_{group.id}" class="label-text">
+					{t('settings.groups.nameShortLabel')}
+				</label>
 				<input
 					id="edit_group_name_{group.id}"
 					type="text"
@@ -96,7 +99,7 @@
 
 			<div class="form-row">
 				<label class="color-picker-label">
-					<span class="label-text">Couleur</span>
+					<span class="label-text">{t('settings.groups.colorLabel')}</span>
 					<div class="color-input-wrapper">
 						<input type="color" name="color" bind:value={editColor} class="color-input" />
 						<span class="color-hex">{editColor.toUpperCase()}</span>
@@ -105,7 +108,7 @@
 			</div>
 
 			<div class="form-row">
-				<span class="label-text">Icône du groupe</span>
+				<span class="label-text">{t('settings.groups.iconLabel')}</span>
 				<div class="icon-selector-grid">
 					{#each GROUP_ICON_OPTIONS as opt (opt.id)}
 						<button
@@ -127,9 +130,11 @@
 
 			<div class="edit-actions">
 				<button type="submit" class="btn-save-edit" disabled={isSubmitting || !editName.trim()}>
-					Enregistrer
+					{t('settings.groups.saveButton')}
 				</button>
-				<button type="button" class="btn-cancel-edit" onclick={onCancelEdit}> Annuler </button>
+				<button type="button" class="btn-cancel-edit" onclick={onCancelEdit}>
+					{t('settings.groups.cancelButton')}
+				</button>
 			</div>
 		</form>
 	{:else}
@@ -145,7 +150,7 @@
 			<div class="group-text">
 				<span class="group-name">{group.name}</span>
 				<span class="group-members">
-					{group.membersCount} membre{group.membersCount > 1 ? 's' : ''}
+					{t('settings.groups.memberCount', { count: group.membersCount })}
 				</span>
 			</div>
 		</div>
@@ -155,8 +160,8 @@
 				type="button"
 				class="btn-edit"
 				onclick={onStartEdit}
-				title="Modifier le groupe"
-				aria-label="Modifier le groupe"
+				title={t('settings.groups.editTitle')}
+				aria-label={t('settings.groups.editTitle')}
 			>
 				<Icon name="action.edit" size={14} />
 			</button>
@@ -175,13 +180,11 @@
 					type="submit"
 					class="btn-delete"
 					onclick={(e) => {
-						if (
-							!confirm(`Supprimer le groupe "${group.name}" ? Les posts liés redeviendront privés.`)
-						)
+						if (!confirm(t('settings.groups.deleteConfirm', { name: group.name })))
 							e.preventDefault();
 					}}
-					title="Supprimer le groupe"
-					aria-label="Supprimer le groupe"
+					title={t('settings.groups.deleteTitle')}
+					aria-label={t('settings.groups.deleteTitle')}
 				>
 					<Icon name="action.close" size={14} />
 				</button>

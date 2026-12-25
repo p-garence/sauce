@@ -1,6 +1,19 @@
 /**
- * Utilitaires pour le formatage des dates en français (relatives et complètes).
+ * @module lib/dates
+ * @description Utilitaires de formatage des dates (relatives et complètes) localisés via i18n,
+ * 100 % déterministes (sans dépendance aux données ICU de Node Alpine, compatibles langues régionales).
  */
+
+import frCommon from '#lib/i18n/locales/fr/common.json';
+import enCommon from '#lib/i18n/locales/en/common.json';
+import { BLANK_LOCALE, getLocaleDefinition, type SupportedLocale } from '#lib/i18n/config.ts';
+import { getActiveLocale, t, tArray } from '#lib/i18n/store.svelte.ts';
+import {
+	lookupArrayFromTrees,
+	translateFromTrees,
+	type MessageTree,
+	type TranslationParams
+} from '#lib/i18n/translator.ts';
 
 export interface FormatRelativeDateOptions {
 	/** Mode compact pour les espaces réduits (ex: '2 h', '5 j', 'hier', '12 oct.') */
@@ -11,37 +24,69 @@ export interface FormatRelativeDateOptions {
 	includeTimeForAbsolute?: boolean;
 	/** Heure de référence (par défaut : maintenant) */
 	now?: number | Date;
+	/** Locale explicite optionnelle (sinon utilise la locale active du contexte i18n) */
+	locale?: SupportedLocale;
 }
 
-const MONTH_NAMES_FR = [
-	'janvier',
-	'février',
-	'mars',
-	'avril',
-	'mai',
-	'juin',
-	'juillet',
-	'août',
-	'septembre',
-	'octobre',
-	'novembre',
-	'décembre'
-];
+const STATIC_COMMON_TREES: Record<SupportedLocale, MessageTree> = {
+	fr: { common: frCommon },
+	en: { common: enCommon },
+	blank: { common: frCommon }
+};
 
-const SHORT_MONTH_NAMES_FR = [
-	'janv.',
-	'févr.',
-	'mars',
-	'avr.',
-	'mai',
-	'juin',
-	'juil.',
-	'août',
-	'sept.',
-	'oct.',
-	'nov.',
-	'déc.'
-];
+function resolveDateText(
+	key: string,
+	params: TranslationParams | undefined,
+	explicitLocale?: SupportedLocale
+): string {
+	if (explicitLocale === BLANK_LOCALE || (!explicitLocale && getActiveLocale() === BLANK_LOCALE)) {
+		return '';
+	}
+	if (explicitLocale) {
+		const def = getLocaleDefinition(explicitLocale);
+		return translateFromTrees(
+			STATIC_COMMON_TREES[explicitLocale],
+			STATIC_COMMON_TREES.fr,
+			key,
+			params,
+			def.bcp47
+		);
+	}
+	const translated = t(key, params);
+	if (translated !== key) return translated;
+	const active = getActiveLocale();
+	const def = getLocaleDefinition(active);
+	return translateFromTrees(
+		STATIC_COMMON_TREES[active] ?? STATIC_COMMON_TREES.fr,
+		STATIC_COMMON_TREES.fr,
+		key,
+		params,
+		def.bcp47
+	);
+}
+
+function resolveDateArray(key: string, explicitLocale?: SupportedLocale): string[] {
+	const targetLocale = explicitLocale ?? getActiveLocale();
+	if (targetLocale === BLANK_LOCALE) {
+		const base = lookupArrayFromTrees(STATIC_COMMON_TREES.fr, STATIC_COMMON_TREES.fr, key) ?? [];
+		return base.map(() => '');
+	}
+	if (explicitLocale) {
+		return (
+			lookupArrayFromTrees(STATIC_COMMON_TREES[explicitLocale], STATIC_COMMON_TREES.fr, key) ?? []
+		);
+	}
+	const fromStore = tArray(key);
+	if (fromStore) return fromStore;
+	const active = getActiveLocale();
+	return (
+		lookupArrayFromTrees(
+			STATIC_COMMON_TREES[active] ?? STATIC_COMMON_TREES.fr,
+			STATIC_COMMON_TREES.fr,
+			key
+		) ?? []
+	);
+}
 
 /**
  * Convertit un input de date (Date, string, timestamp) en objet Date valide ou null.
@@ -61,30 +106,38 @@ export function formatDateISO(date: Date | string | number | null | undefined): 
 }
 
 /**
- * Formate une date complète en français (ex: 'mardi 20 octobre 2026 à 23:42' ou '20 octobre 2026').
+ * Formate une date complète localisée (ex: 'mardi 20 octobre 2026 à 23:42' ou 'Tuesday, October 20, 2026 at 23:42').
  */
 export function formatFullDate(
 	date: Date | string | number | null | undefined,
-	options: { withTime?: boolean; withWeekday?: boolean } = {}
+	options: { withTime?: boolean; withWeekday?: boolean; locale?: SupportedLocale } = {}
 ): string {
 	const d = parseDate(date);
 	if (!d) return '';
 
+	const months = resolveDateArray('common.dates.months', options.locale);
+	const weekdays = resolveDateArray('common.dates.weekdays', options.locale);
+
 	const day = d.getDate();
-	const month = MONTH_NAMES_FR[d.getMonth()];
+	const month = months[d.getMonth()] ?? '';
 	const year = d.getFullYear();
 
-	let result = `${day} ${month} ${year}`;
-
-	if (options.withWeekday) {
-		const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' }).format(d);
-		result = `${weekday} ${result}`;
-	}
+	let result = options.withWeekday
+		? resolveDateText(
+				'common.dates.fullDateWithWeekday',
+				{ weekday: weekdays[d.getDay()] ?? '', day, month, year },
+				options.locale
+			)
+		: resolveDateText('common.dates.fullDate', { day, month, year }, options.locale);
 
 	if (options.withTime) {
 		const hours = String(d.getHours()).padStart(2, '0');
 		const minutes = String(d.getMinutes()).padStart(2, '0');
-		result = `${result} à ${hours}:${minutes}`;
+		result = resolveDateText(
+			'common.dates.fullDateWithTime',
+			{ date: result, time: `${hours}:${minutes}` },
+			options.locale
+		);
 	}
 
 	return result;
@@ -92,7 +145,7 @@ export function formatFullDate(
 
 /**
  * Formate une date en relatif pour les dates récentes (« hier », « il y a 10 jours », « il y a 2 heures »)
- * et en date absolue française complète au-delà d'un seuil (par défaut 90 jours / ~3 mois).
+ * et en date absolue localisée au-delà d'un seuil (par défaut 90 jours / ~3 mois).
  */
 export function formatRelativeDate(
 	date: Date | string | number | null | undefined,
@@ -105,7 +158,8 @@ export function formatRelativeDate(
 		compact = false,
 		thresholdDays = 90,
 		includeTimeForAbsolute = false,
-		now: customNow
+		now: customNow,
+		locale
 	} = options;
 
 	const now = customNow ? parseDate(customNow) || new Date() : new Date();
@@ -114,7 +168,7 @@ export function formatRelativeDate(
 
 	// Date dans le futur proche (décalage d'horloge serveur/client)
 	if (diffSec < 5) {
-		return "à l'instant";
+		return resolveDateText('common.dates.now', undefined, locale);
 	}
 
 	// Calcul des jours calendaires
@@ -126,54 +180,69 @@ export function formatRelativeDate(
 	).getTime();
 	const calendarDaysDiff = Math.round((startOfToday - startOfTarget) / (1000 * 60 * 60 * 24));
 
-	// Dépassement du seuil (ex: 3 mois / 90 jours) -> Date complète française (pas format américain MM/DD/YYYY)
+	// Dépassement du seuil (ex: 3 mois / 90 jours) -> Date absolue localisée
 	if (calendarDaysDiff >= thresholdDays || diffMs >= thresholdDays * 86400 * 1000) {
 		if (compact) {
 			const isSameYear = now.getFullYear() === target.getFullYear();
 			const day = target.getDate();
-			const shortMonth = SHORT_MONTH_NAMES_FR[target.getMonth()];
-			return isSameYear ? `${day} ${shortMonth}` : `${day} ${shortMonth} ${target.getFullYear()}`;
+			const shortMonths = resolveDateArray('common.dates.shortMonths', locale);
+			const shortMonth = shortMonths[target.getMonth()] ?? '';
+			return isSameYear
+				? resolveDateText('common.dates.shortDate', { day, shortMonth }, locale)
+				: resolveDateText(
+						'common.dates.shortDateWithYear',
+						{ day, shortMonth, year: target.getFullYear() },
+						locale
+					);
 		}
-		return formatFullDate(target, { withTime: includeTimeForAbsolute });
+		return formatFullDate(target, { withTime: includeTimeForAbsolute, locale });
 	}
 
 	// 1. Moins d'une minute
 	if (diffSec < 60) {
-		return compact ? "à l'instant" : 'il y a quelques secondes';
+		return compact
+			? resolveDateText('common.dates.now', undefined, locale)
+			: resolveDateText('common.dates.fewSecondsAgo', undefined, locale);
 	}
 
 	// 2. Moins d'une heure
 	if (diffSec < 3600) {
-		const minutes = Math.floor(diffSec / 60);
-		if (compact) return `${minutes} min`;
-		return minutes <= 1 ? 'il y a 1 minute' : `il y a ${minutes} minutes`;
+		const minutes = Math.max(1, Math.floor(diffSec / 60));
+		return compact
+			? resolveDateText('common.dates.compactMinutes', { count: minutes }, locale)
+			: resolveDateText('common.dates.minutesAgo', { count: minutes }, locale);
 	}
 
 	// 3. Aujourd'hui (moins de 24h et même jour calendaire)
 	if (calendarDaysDiff === 0 && diffSec < 86400) {
-		const hours = Math.floor(diffSec / 3600);
-		if (compact) return `${hours} h`;
-		return hours <= 1 ? 'il y a 1 heure' : `il y a ${hours} heures`;
+		const hours = Math.max(1, Math.floor(diffSec / 3600));
+		return compact
+			? resolveDateText('common.dates.compactHours', { count: hours }, locale)
+			: resolveDateText('common.dates.hoursAgo', { count: hours }, locale);
 	}
 
 	// 4. Hier
 	if (calendarDaysDiff === 1) {
-		return 'hier';
+		return resolveDateText('common.dates.yesterday', undefined, locale);
 	}
 
 	// 5. Avant-hier
 	if (calendarDaysDiff === 2) {
-		return compact ? '2 j' : 'avant-hier';
+		return compact
+			? resolveDateText('common.dates.compactDays', { count: 2 }, locale)
+			: resolveDateText('common.dates.dayBeforeYesterday', undefined, locale);
 	}
 
-	// 6. Moins d'un mois (3 à 29 jours) : « il y a 10 jours », etc.
+	// 6. Moins d'un mois (3 à 29 jours)
 	if (calendarDaysDiff < 30) {
-		if (compact) return `${calendarDaysDiff} j`;
-		return `il y a ${calendarDaysDiff} jours`;
+		return compact
+			? resolveDateText('common.dates.compactDays', { count: calendarDaysDiff }, locale)
+			: resolveDateText('common.dates.daysAgo', { count: calendarDaysDiff }, locale);
 	}
 
 	// 7. Entre 1 mois et le seuil (ex: 90 jours / 3 mois)
 	const months = Math.max(1, Math.floor(calendarDaysDiff / 30));
-	if (compact) return `${months} mois`;
-	return months <= 1 ? 'il y a 1 mois' : `il y a ${months} mois`;
+	return compact
+		? resolveDateText('common.dates.compactMonths', { count: months }, locale)
+		: resolveDateText('common.dates.monthsAgo', { count: months }, locale);
 }

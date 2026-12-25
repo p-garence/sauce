@@ -13,6 +13,8 @@ import {
 	user as userTable
 } from '#lib/server/db/schema/index.ts';
 import { sendPushNotification } from '#lib/server/push.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { resolveRecipientLocale, tServer } from '#lib/server/i18nContext.ts';
 import { isValidUuid } from '#lib/utils/validation.ts';
 import {
 	ensureRemoteUser,
@@ -450,7 +452,8 @@ async function handleIncomingGroupChatMessage(
 		.select({
 			userId: chatParticipants.userId,
 			isMuted: chatParticipants.isMuted,
-			notificationSettings: userTable.notificationSettings
+			notificationSettings: userTable.notificationSettings,
+			locale: userTable.locale
 		})
 		.from(chatParticipants)
 		.innerJoin(userTable, eq(chatParticipants.userId, userTable.id))
@@ -468,30 +471,35 @@ async function handleIncomingGroupChatMessage(
 		}
 	});
 
+	const instanceSettingsForPush = await getInstanceSettings().catch(() => null);
 	for (const p of localParticipants) {
 		await client.notify(`events_user_${p.userId.replace(/-/g, '_')}`, ssePayload).catch(() => {});
 		if (!p.isMuted && p.userId !== resolvedSender.userId) {
 			const notifSettings = p.notificationSettings;
 			if (notifSettings?.all !== false && notifSettings?.message !== false) {
+				const locale = resolveRecipientLocale(
+					p.locale,
+					instanceSettingsForPush?.generalSettings?.defaultLocale
+				);
 				const basePreview =
 					content ||
 					(mediaType === 'image'
-						? 'Photo'
+						? tServer(locale, 'server.push.chatPhoto')
 						: mediaType === 'video'
-							? 'Vidéo'
+							? tServer(locale, 'server.push.chatVideo')
 							: mediaType === 'audio'
-								? 'Message vocal'
+								? tServer(locale, 'server.push.chatAudio')
 								: mediaName
-									? `Fichier : ${mediaName}`
-									: 'Pièce jointe');
+									? tServer(locale, 'server.push.chatFile', { name: mediaName })
+									: tServer(locale, 'server.push.chatAttachment'));
 				const preview =
 					isEncrypted || targetChat.isEncrypted
-						? 'Nouveau message chiffré'
+						? tServer(locale, 'server.push.chatEncrypted')
 						: basePreview.length > 100
 							? `${basePreview.slice(0, 97)}...`
 							: basePreview;
 				void sendPushNotification(p.userId, {
-					title: `${targetChat.name || 'Groupe'} · ${resolvedSender.name || `@${resolvedSender.username}`}`,
+					title: `${targetChat.name || tServer(locale, 'server.push.chatGroupFallback')} · ${resolvedSender.name || `@${resolvedSender.username}`}`,
 					body: preview,
 					url: `/chat/${targetChat.id}`,
 					tag: `chat-${targetChat.id}`,

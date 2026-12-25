@@ -19,6 +19,7 @@
 	import LoadMoreFooter from '#lib/components/ui/LoadMoreFooter.svelte';
 	import type { MenuAction } from '#lib/types/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	export interface AdminStoryAuthor {
 		id?: string;
@@ -77,7 +78,7 @@
 
 		if (story.canView !== false) {
 			list.push({
-				label: 'Voir la story',
+				label: t('admin.stories.actionView'),
 				onClick: () => {
 					window.open(resolve(`story/${story.id}`), '_blank');
 				}
@@ -86,33 +87,25 @@
 
 		if (!isExpired) {
 			list.push({
-				label: 'Archiver',
+				label: t('admin.stories.actionArchive'),
 				onClick: () => {
-					submitAction(
-						'archiveStory',
-						story.id,
-						'Archiver immédiatement cette story active ? Elle sera retirée du flux public et conservée dans les archives.'
-					);
+					submitAction('archiveStory', story.id, t('admin.stories.confirmArchiveActive'));
 				}
 			});
 		} else if (!story.isArchived) {
 			list.push({
-				label: 'Archiver',
+				label: t('admin.stories.actionArchive'),
 				onClick: () => {
-					submitAction(
-						'archiveStory',
-						story.id,
-						'Archiver cette story ? Elle sera conservée dans les archives.'
-					);
+					submitAction('archiveStory', story.id, t('admin.stories.confirmArchiveExpired'));
 				}
 			});
 		}
 
 		list.push({
-			label: 'Supprimer',
+			label: t('admin.stories.actionDelete'),
 			variant: 'danger',
 			onClick: () => {
-				submitAction('deleteStory', story.id, 'Supprimer définitivement cette story ?');
+				submitAction('deleteStory', story.id, t('admin.stories.confirmDelete'));
 			}
 		});
 
@@ -182,7 +175,7 @@
 	<div class="section-toolbar">
 		<input
 			type="search"
-			placeholder="Filtrer les stories par texte ou auteur..."
+			placeholder={t('admin.stories.searchPlaceholder')}
 			bind:value={storySearch}
 			class="search-input"
 		/>
@@ -192,7 +185,7 @@
 				class={['filter-btn', { active: statusFilter === 'all' }]}
 				onclick={() => (statusFilter = 'all')}
 			>
-				Toutes
+				{t('admin.stories.filterAll')}
 			</button>
 
 			<button
@@ -200,7 +193,7 @@
 				class={['filter-btn', { active: statusFilter === 'active' }]}
 				onclick={() => (statusFilter = 'active')}
 			>
-				Actives
+				{t('admin.stories.filterActive')}
 			</button>
 
 			<button
@@ -208,7 +201,7 @@
 				class={['filter-btn', { active: statusFilter === 'archived' }]}
 				onclick={() => (statusFilter = 'archived')}
 			>
-				Archivées
+				{t('admin.stories.filterArchived')}
 			</button>
 
 			<button
@@ -216,11 +209,11 @@
 				class={['filter-btn', { active: statusFilter === 'expired' }]}
 				onclick={() => (statusFilter = 'expired')}
 			>
-				Expirées
+				{t('admin.stories.filterExpired')}
 			</button>
 		</div>
 		<span class="results-count">
-			{filteredStories.length} affichée(s) sur {totalStories}
+			{t('admin.stories.resultsCount', { shown: filteredStories.length, total: totalStories })}
 		</span>
 	</div>
 
@@ -228,13 +221,13 @@
 		<table class="admin-table">
 			<thead>
 				<tr>
-					<th>Auteur</th>
-					<th>Aperçu</th>
-					<th>Visibilité</th>
-					<th>Statut</th>
-					<th>Vues / Likes</th>
-					<th>Date</th>
-					<th class="actions-header">Actions</th>
+					<th>{t('admin.stories.colAuthor')}</th>
+					<th>{t('admin.stories.colPreview')}</th>
+					<th>{t('admin.stories.colVisibility')}</th>
+					<th>{t('admin.stories.colStatus')}</th>
+					<th>{t('admin.stories.colStats')}</th>
+					<th>{t('admin.stories.colDate')}</th>
+					<th class="actions-header">{t('admin.stories.colActions')}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -245,7 +238,7 @@
 							<strong>
 								{story.author?.username
 									? formatUserHandle(story.author.username, page.url.host)
-									: 'anonyme'}
+									: t('admin.appearance.anonymous')}
 							</strong>
 							<br />
 							<span class="sub-text">{story.author?.name || ''}</span>
@@ -254,36 +247,40 @@
 							{#if story.canView !== false}
 								<div class="story-preview-cell">
 									{#if story.mediaType === 'image'}
-										<img src={story.mediaUrl} alt="Thumbnail story" class="story-thumb" />
+										<img
+											src={story.mediaUrl}
+											alt={t('admin.stories.thumbAlt')}
+											class="story-thumb"
+										/>
 									{:else}
-										<span class="badge badge-media">Vidéo</span>
+										<span class="badge badge-media">{t('admin.stories.videoBadge')}</span>
 									{/if}
 									<p class="post-snippet">
-										{story.caption || '(Sans légende)'}
+										{story.caption || t('admin.stories.noCaption')}
 									</p>
 								</div>
 							{:else if isExpired && story.isArchived}
 								<div class="archived-content-notice">
-									<span class="badge badge-archived">Archive utilisateur</span>
+									<span class="badge badge-archived">{t('admin.stories.archivedBadge')}</span>
 									<span class="sub-text italic">
-										Story archivée (non consultable par l'administrateur)
+										{t('admin.stories.archivedHint')}
 									</span>
 								</div>
 							{:else if isExpired}
 								<div class="expired-content-notice">
-									<span class="badge badge-expired">Story expirée</span>
-									<span class="sub-text italic">Non consultable</span>
+									<span class="badge badge-expired">{t('admin.stories.expiredBadge')}</span>
+									<span class="sub-text italic">{t('admin.stories.expiredHint')}</span>
 								</div>
 							{:else}
 								<div class="private-content-warning">
 									<span class="badge badge-private">
 										{story.visibility === 'followers'
-											? 'Réservée aux abonnés'
+											? t('admin.stories.followersOnlyBadge')
 											: story.visibility === 'group'
-												? 'Réservée au groupe'
-												: 'Story privée'}
+												? t('admin.stories.groupOnlyBadge')
+												: t('admin.stories.privateBadge')}
 									</span>
-									<span class="sub-text italic">Non partagée avec l'administrateur</span>
+									<span class="sub-text italic">{t('admin.stories.privateHint')}</span>
 								</div>
 							{/if}
 						</td>
@@ -292,16 +289,19 @@
 						</td>
 						<td>
 							{#if !isExpired}
-								<span class="badge badge-active">Active</span>
+								<span class="badge badge-active">{t('admin.stories.statusActive')}</span>
 							{:else if story.isArchived}
-								<span class="badge badge-archived">Archivée</span>
+								<span class="badge badge-archived">{t('admin.stories.statusArchived')}</span>
 							{:else}
-								<span class="badge badge-expired">Expirée</span>
+								<span class="badge badge-expired">{t('admin.stories.statusExpired')}</span>
 							{/if}
 						</td>
 						<td>
 							<span class="sub-text">
-								{story.viewsCount ?? 0} vues • {story.likesCount ?? 0} j'aime
+								{t('admin.stories.statsLine', {
+									views: story.viewsCount ?? 0,
+									likes: story.likesCount ?? 0
+								})}
 							</span>
 						</td>
 						<td>
@@ -323,8 +323,8 @@
 		loading={isLoadingMoreStories}
 		loadedCount={storiesList.length}
 		totalCount={totalStories}
-		itemLabel="stories"
-		allLoadedText={`Toutes les stories sont chargées (${storiesList.length} au total)`}
+		itemLabel={t('admin.stories.loadMoreItemLabel')}
+		allLoadedText={t('admin.stories.allLoaded', { count: storiesList.length })}
 		onLoadMore={loadMoreStories}
 	/>
 </section>

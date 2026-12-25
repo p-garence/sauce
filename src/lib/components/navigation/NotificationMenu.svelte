@@ -15,6 +15,7 @@
 	import { globalStream } from '#lib/client/stores/globalStreamState.svelte.ts';
 	import type { AppNotification } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import NotificationItem, {
 		type GroupedNotification
 	} from '#lib/components/navigation/NotificationItem.svelte';
@@ -151,7 +152,12 @@
 </script>
 
 <div class="notif-container">
-	<button type="button" class="notif-button" aria-label="Notifications" onclick={toggleMenu}>
+	<button
+		type="button"
+		class="notif-button"
+		aria-label={t('feed.notifications.title')}
+		onclick={toggleMenu}
+	>
 		<span class="icon"><Icon name="nav.notifications" size={22} /></span>
 		{#if showBadge}
 			<span class="badge" transition:fade={{ duration: 150 }}>{unreadCount}</span>
@@ -162,15 +168,17 @@
 		<div class="overlay" onclick={toggleMenu} aria-hidden="true"></div>
 		<div class="dropdown" transition:slide={{ duration: 200, axis: 'y' }}>
 			<div class="dropdown-header">
-				<h3>Notifications</h3>
+				<h3>{t('feed.notifications.title')}</h3>
 				{#if groupedNotifs.length > 0}
-					<button type="button" class="clear-btn" onclick={clearNotifications}>Nettoyer</button>
+					<button type="button" class="clear-btn" onclick={clearNotifications}>
+						{t('feed.notifications.clear')}
+					</button>
 				{/if}
 			</div>
 
 			<div class="notif-list">
 				{#if groupedNotifs.length === 0}
-					<div class="empty">Aucune notification pour le moment.</div>
+					<div class="empty">{t('feed.notifications.empty')}</div>
 				{/if}
 
 				{#each groupedNotifs as item (item.groupKey)}
@@ -186,7 +194,7 @@
 
 				{#if groupedNotifs.length > 0}
 					<button type="button" class="load-more-btn" onclick={loadMore} disabled={isLoadingMore}>
-						{isLoadingMore ? 'Chargement...' : 'Charger les notifications précédentes'}
+						{isLoadingMore ? t('common.actions.loading') : t('feed.notifications.loadMore')}
 					</button>
 				{/if}
 			</div>

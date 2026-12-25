@@ -30,6 +30,7 @@
 	import DrawingToolbar from './DrawingToolbar.svelte';
 	import CropToolbar from './CropToolbar.svelte';
 	import MediaCanvasViewport from './MediaCanvasViewport.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import './media-editor-toolbar.css';
 
 	let file = $derived(mediaEditor.currentFile);
@@ -244,7 +245,7 @@
 					textBeforeEdit = null;
 					return;
 				} else {
-					activeText.text = 'Texte';
+					activeText.text = t('publish.mediaEditor.defaultText');
 				}
 			}
 		}
@@ -420,21 +421,37 @@
 		<div class="modal media-editor-controls">
 			<header>
 				{#if activeMode === 'text'}
-					<button type="button" class="btn cancel" onclick={cancelTextEdit}>Annuler</button>
-					<h3>Positionner le texte</h3>
-					<button type="button" class="btn save" onclick={validateText}>Valider</button>
+					<button type="button" class="btn cancel" onclick={cancelTextEdit}>
+						{t('common.actions.cancel')}
+					</button>
+					<h3>{t('publish.mediaEditor.positionTextTitle')}</h3>
+					<button type="button" class="btn save" onclick={validateText}>
+						{t('publish.mediaEditor.validate')}
+					</button>
 				{:else if activeMode === 'image'}
-					<button type="button" class="btn cancel" onclick={cancelImageEdit}>Annuler</button>
-					<h3>Positionner l'image</h3>
-					<button type="button" class="btn save" onclick={validateImage}>Valider</button>
+					<button type="button" class="btn cancel" onclick={cancelImageEdit}>
+						{t('common.actions.cancel')}
+					</button>
+					<h3>{t('publish.mediaEditor.positionImageTitle')}</h3>
+					<button type="button" class="btn save" onclick={validateImage}>
+						{t('publish.mediaEditor.validate')}
+					</button>
 				{:else if activeMode === 'draw'}
-					<button type="button" class="btn cancel" onclick={finishDrawing}>Retour</button>
-					<h3>Dessiner</h3>
-					<button type="button" class="btn save" onclick={finishDrawing}>Valider</button>
+					<button type="button" class="btn cancel" onclick={finishDrawing}>
+						{t('publish.mediaEditor.back')}
+					</button>
+					<h3>{t('publish.mediaEditor.drawTitle')}</h3>
+					<button type="button" class="btn save" onclick={finishDrawing}>
+						{t('publish.mediaEditor.validate')}
+					</button>
 				{:else}
-					<button type="button" class="btn cancel" onclick={handleCancel}>Annuler</button>
-					<h3>Recadrer & Éditer</h3>
-					<button type="button" class="btn save" onclick={handleSave}>Suivant</button>
+					<button type="button" class="btn cancel" onclick={handleCancel}>
+						{t('common.actions.cancel')}
+					</button>
+					<h3>{t('publish.mediaEditor.cropEditTitle')}</h3>
+					<button type="button" class="btn save" onclick={handleSave}>
+						{t('publish.mediaEditor.next')}
+					</button>
 				{/if}
 			</header>
 
@@ -471,7 +488,7 @@
 			<!-- Contrôles inférieurs -->
 			{#if isVideo}
 				<div class="controls standard-controls">
-					<span class="video-info">Recadrage vidéo automatique</span>
+					<span class="video-info">{t('publish.mediaEditor.autoVideoCrop')}</span>
 				</div>
 			{:else if activeMode === 'text' && activeText}
 				<TextToolbar

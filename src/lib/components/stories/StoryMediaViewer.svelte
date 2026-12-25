@@ -16,6 +16,7 @@
 	} from '#lib/client/stores/videoSoundState.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import DoubleTapDetector from '#lib/components/ui/DoubleTapDetector.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		currentStory: StoryItem;
@@ -143,10 +144,18 @@
 		</div>
 
 		<!-- Zones tactiles transparentes gauche (reculer) / droite (avancer) -->
-		<button type="button" class="tap-zone tap-left" onclick={onPrev} aria-label="Story précédente"
+		<button
+			type="button"
+			class="tap-zone tap-left"
+			onclick={onPrev}
+			aria-label={t('publish.stories.prevStoryAria')}
 		></button>
 
-		<button type="button" class="tap-zone tap-right" onclick={onNext} aria-label="Story suivante"
+		<button
+			type="button"
+			class="tap-zone tap-right"
+			onclick={onNext}
+			aria-label={t('publish.stories.nextStoryAria')}
 		></button>
 	{/if}
 
@@ -155,7 +164,7 @@
 			type="button"
 			class="story-mute-btn"
 			onclick={toggleStoryMute}
-			aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
+			aria-label={isMuted ? t('publish.slide.unmuteAria') : t('publish.slide.muteAria')}
 		>
 			{#if isMuted}
 				<svg
@@ -193,12 +202,22 @@
 
 	<!-- Boutons flèches visibles sur Desktop -->
 	{#if showPrevBtn}
-		<button type="button" class="nav-btn nav-prev" onclick={onPrev} aria-label="Story précédente">
+		<button
+			type="button"
+			class="nav-btn nav-prev"
+			onclick={onPrev}
+			aria-label={t('publish.stories.prevStoryAria')}
+		>
 			<Icon name="media.prev" size={24} color="white" />
 		</button>
 	{/if}
 
-	<button type="button" class="nav-btn nav-next" onclick={onNext} aria-label="Story suivante">
+	<button
+		type="button"
+		class="nav-btn nav-next"
+		onclick={onNext}
+		aria-label={t('publish.stories.nextStoryAria')}
+	>
 		<Icon name="media.next" size={24} color="white" />
 	</button>
 

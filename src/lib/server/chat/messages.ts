@@ -14,6 +14,8 @@ import { eq, and } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import { notifyMentions } from '#lib/server/mentions.ts';
 import { sendPushNotification } from '#lib/server/push.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { resolveRecipientLocale, tServer } from '#lib/server/i18nContext.ts';
 import { deleteMediaFiles } from '#lib/server/media/index.ts';
 import {
 	getRemoteDirectChatRecipient,
@@ -126,30 +128,40 @@ export async function sendChatMessage(
 	}
 
 	// Envoi des notifications push pour les destinataires non-mutés
+	const instanceSettingsForPush = await getInstanceSettings().catch(() => null);
 	for (const p of participantsList) {
 		if (p.userId === senderId || p.isMuted) continue;
 
 		db.query.user
 			.findFirst({
 				where: eq(userTable.id, p.userId),
-				columns: { notificationSettings: true }
+				columns: { notificationSettings: true, locale: true }
 			})
 			.then((recipientUser) => {
 				const notifSettings = recipientUser?.notificationSettings;
 				if (notifSettings?.all === false || notifSettings?.message === false) return;
 
+				const locale = resolveRecipientLocale(
+					recipientUser?.locale,
+					instanceSettingsForPush?.generalSettings?.defaultLocale
+				);
+
 				const senderDisplayName =
 					senderInfo?.name ||
-					(senderInfo?.username ? `@${senderInfo.username}` : 'Nouveau message');
+					(senderInfo?.username
+						? `@${senderInfo.username}`
+						: tServer(locale, 'server.push.chatNewMessage'));
 
-				let finalPreview = 'Nouveau message chiffré';
+				let finalPreview = tServer(locale, 'server.push.chatEncrypted');
 				if (!chatInfo.isEncrypted) {
 					let preview = content;
 					if (!preview && media) {
-						if (media.type === 'image') preview = '📷 Photo';
-						else if (media.type === 'video') preview = '🎥 Vidéo';
-						else if (media.type === 'audio') preview = '🎤 Message vocal';
-						else preview = `📎 Fichier : ${media.name}`;
+						if (media.type === 'image') preview = `📷 ${tServer(locale, 'server.push.chatPhoto')}`;
+						else if (media.type === 'video')
+							preview = `🎥 ${tServer(locale, 'server.push.chatVideo')}`;
+						else if (media.type === 'audio')
+							preview = `🎤 ${tServer(locale, 'server.push.chatAudio')}`;
+						else preview = `📎 ${tServer(locale, 'server.push.chatFile', { name: media.name })}`;
 					} else if (preview && media) {
 						if (media.type === 'image') preview = `📷 ${preview}`;
 						else if (media.type === 'video') preview = `🎥 ${preview}`;

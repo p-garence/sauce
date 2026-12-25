@@ -16,6 +16,7 @@
 	import type { User, UserGroup } from '#lib/types/index.ts';
 	import PrivacyRetroactiveCard from './privacy/PrivacyRetroactiveCard.svelte';
 	import PrivacyBlockedUsersCard from './privacy/PrivacyBlockedUsersCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	type FormResult = { success?: boolean; message?: string } | null;
 
@@ -126,12 +127,12 @@
 	})}
 >
 	<SettingsCard
-		title="Confidentialité du profil"
-		description="Choisissez si votre profil est accessible publiquement ou réservé à vos abonnés approuvés."
+		title={t('settings.privacy.profileCardTitle')}
+		description={t('settings.privacy.profileCardDesc')}
 	>
 		<SettingsToggle
-			title="Profil public"
-			description="Si désactivé, seuls vos abonnés approuvés peuvent voir votre profil, vos publications et vos commentaires."
+			title={t('settings.privacy.publicProfileTitle')}
+			description={t('settings.privacy.publicProfileDesc')}
 			checked={isPublicProfile}
 			onchange={(e: Event) => {
 				const nextPublic = (e.target as HTMLInputElement).checked;
@@ -145,12 +146,12 @@
 	</SettingsCard>
 
 	<SettingsCard
-		title="Interactions et listes"
-		description="Contrôlez les demandes d'abonnement, les messages directs et les informations visibles."
+		title={t('settings.privacy.interactionsCardTitle')}
+		description={t('settings.privacy.interactionsCardDesc')}
 	>
 		<SettingsToggle
-			title="Approuver les abonnés"
-			description={!isPublicProfile ? 'Activé automatiquement en mode profil privé.' : ''}
+			title={t('settings.privacy.approveFollowersTitle')}
+			description={!isPublicProfile ? t('settings.privacy.approveFollowersPrivateDesc') : ''}
 			checked={effectiveRequireFollow}
 			disabled={!isPublicProfile}
 			onchange={(e: Event) => {
@@ -159,7 +160,7 @@
 			}}
 		/>
 		<SettingsToggle
-			title="Approuver les messages"
+			title={t('settings.privacy.approveMessagesTitle')}
 			checked={requireMessageApproval}
 			onchange={(e: Event) => {
 				optRequireMessage = (e.target as HTMLInputElement).checked;
@@ -167,7 +168,7 @@
 			}}
 		/>
 		<SettingsToggle
-			title="Montrer mes abonnés"
+			title={t('settings.privacy.showFollowersTitle')}
 			checked={showFollowers}
 			onchange={(e: Event) => {
 				optShowFollowers = (e.target as HTMLInputElement).checked;
@@ -175,7 +176,7 @@
 			}}
 		/>
 		<SettingsToggle
-			title="Montrer mes abonnements"
+			title={t('settings.privacy.showFollowingTitle')}
 			checked={showFollowing}
 			onchange={(e: Event) => {
 				optShowFollowing = (e.target as HTMLInputElement).checked;
@@ -183,7 +184,7 @@
 			}}
 		/>
 		<SettingsToggle
-			title="Autoriser les mentions (@)"
+			title={t('settings.privacy.allowMentionsTitle')}
 			checked={allowMentions}
 			onchange={(e: Event) => {
 				optAllowMentions = (e.target as HTMLInputElement).checked;
@@ -195,8 +196,8 @@
 
 {#if isPublicProfile && revokedExternalCommentsCount > 0}
 	<SettingsCard
-		title="Commentaires sur d'autres instances"
-		description="Lors de votre passage en profil privé, vos commentaires sur d'autres instances ont été retirés là-bas mais conservés en local."
+		title={t('settings.privacy.externalCommentsTitle')}
+		description={t('settings.privacy.externalCommentsDesc')}
 	>
 		<form
 			method="POST"
@@ -211,15 +212,12 @@
 			})}
 		>
 			<p class="restore-info">
-				{revokedExternalCommentsCount} ancien{revokedExternalCommentsCount > 1 ? 's' : ''} commentaire{revokedExternalCommentsCount >
-				1
-					? 's'
-					: ''} disponible{revokedExternalCommentsCount > 1 ? 's' : ''}.
+				{t('settings.privacy.externalCommentsCount', { count: revokedExternalCommentsCount })}
 			</p>
 			<button type="submit" class="btn-restore-comments" disabled={isRestoringComments}>
 				{isRestoringComments
-					? 'Republication...'
-					: 'Republier mes anciens commentaires sur les autres instances'}
+					? t('settings.privacy.restoringComments')
+					: t('settings.privacy.restoreCommentsButton')}
 			</button>
 		</form>
 	</SettingsCard>

@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import TrendingTagsBar from '#lib/components/post/TrendingTagsBar.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		idPrefix: string;
@@ -68,7 +69,7 @@
 </script>
 
 <div class="input-group">
-	<label for={`${idPrefix}_tag_filter_mode`}>Filtre par tags</label>
+	<label for={`${idPrefix}_tag_filter_mode`}>{t('settings.feeds.tagsFilterLabel')}</label>
 	<select
 		id={`${idPrefix}_tag_filter_mode`}
 		name="tagFilterMode"
@@ -76,19 +77,21 @@
 		onchange={(e: Event) =>
 			onChangeMode((e.currentTarget as HTMLSelectElement).value as 'all' | 'include' | 'exclude')}
 	>
-		<option value="all">Tous les Tags (aucun filtre)</option>
-		<option value="include">Afficher uniquement avec ces tags</option>
-		<option value="exclude">Exclure les publications avec ces tags</option>
+		<option value="all">{t('settings.feeds.tagsFilterAll')}</option>
+		<option value="include">{t('settings.feeds.tagsFilterInclude')}</option>
+		<option value="exclude">{t('settings.feeds.tagsFilterExclude')}</option>
 	</select>
 </div>
 
 {#if tagFilterMode !== 'all'}
 	<div class="input-group">
 		<label for={`${idPrefix}_tag_input`}>
-			Tags cibles ({tagFilterMode === 'include' ? 'inclus' : 'exclus'})
+			{tagFilterMode === 'include'
+				? t('settings.feeds.tagsTargetInclude')
+				: t('settings.feeds.tagsTargetExclude')}
 		</label>
 		<span class="input-hint">
-			Tapez un tag et appuyez sur Entrée, virgule ou espace pour l'ajouter.
+			{t('settings.feeds.tagsInputHint')}
 		</span>
 
 		<div class="tag-input-row">
@@ -106,7 +109,7 @@
 				onclick={() => addTag(tagInput)}
 				disabled={!tagInput.trim()}
 			>
-				Ajouter
+				{t('settings.feeds.tagsAddButton')}
 			</button>
 		</div>
 
@@ -119,7 +122,7 @@
 							type="button"
 							class="btn-remove-tag"
 							onclick={() => removeTag(tag)}
-							aria-label="Supprimer le tag {tag}"
+							aria-label={t('settings.feeds.tagsRemoveAria', { tag })}
 						>
 							✕
 						</button>

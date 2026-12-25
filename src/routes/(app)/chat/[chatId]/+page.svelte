@@ -38,6 +38,7 @@
 	import ChatAudioRecorder from '#lib/components/chat/ChatAudioRecorder.svelte';
 	import ChatMessageRequestsBanner from '#lib/components/chat/ChatMessageRequestsBanner.svelte';
 	import ChatInputBar from '#lib/components/chat/ChatInputBar.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		applyOptimisticReactionToggle,
 		buildDeletedMessageOverride,
@@ -352,17 +353,17 @@
 			? [
 					{
 						label: data.isEncrypted
-							? 'Aller sur le chat classique'
+							? t('chat.room.goToClassicChat')
 							: data.pairedChatId
-								? 'Aller sur le chat secret'
-								: 'Démarrer un chat secret',
+								? t('chat.room.goToSecretChat')
+								: t('chat.room.startSecretChat'),
 						dividerBelow: true,
 						onClick: () => navigateToPairedDirectChat(!data.isEncrypted)
 					}
 				]
 			: []),
 		{
-			label: data.isMuted ? 'Rétablir le son' : 'Mettre en sourdine',
+			label: data.isMuted ? t('chat.inbox.unmuteAction') : t('chat.inbox.muteAction'),
 			onClick: async () => {
 				globalStream.setChatMuted(data.chatId, !data.isMuted);
 				const formData = new FormData();
@@ -372,7 +373,7 @@
 			}
 		},
 		{
-			label: 'Supprimer la discussion',
+			label: t('chat.infos.deleteConversation'),
 			variant: 'danger',
 			dividerBelow: isDirect,
 			onClick: async () => {
@@ -391,11 +392,18 @@
 		...(isDirect
 			? [
 					{
-						label: amIBlocked || amIRefused ? 'Débloquer' : 'Bloquer',
+						label:
+							amIBlocked || amIRefused ? t('chat.room.unblockAction') : t('chat.room.blockAction'),
 						variant: (amIBlocked || amIRefused ? 'default' : 'danger') as 'default' | 'danger',
 						onClick: async () => {
-							const actionText = amIBlocked || amIRefused ? 'débloquer' : 'bloquer';
-							if (!confirm(`Voulez-vous vraiment ${actionText} cette personne ?`)) return;
+							if (
+								!confirm(
+									amIBlocked || amIRefused
+										? t('chat.infos.confirmUnblock')
+										: t('chat.infos.confirmBlock')
+								)
+							)
+								return;
 							const fd = new FormData();
 							const endpoint = amIBlocked || amIRefused ? 'unblockChat' : 'blockChat';
 
@@ -420,7 +428,7 @@
 			let payload = trimmed;
 			if (data.isEncrypted) {
 				if (!encryptionKey) {
-					alert('Clé de chiffrement manquante.');
+					alert(t('chat.encryption.missingKeyAlert'));
 					return;
 				}
 				payload = await encryptChatMessage(trimmed, encryptionKey);
@@ -446,7 +454,7 @@
 	}
 
 	async function deleteMessage(msg: ChatMessage) {
-		if (!confirm('Voulez-vous vraiment supprimer ce message ?')) return;
+		if (!confirm(t('chat.room.confirmDeleteMessage'))) return;
 		try {
 			const res = await apiDeleteChatMessage(msg.id);
 			if (res.success && res.message) {
@@ -646,7 +654,7 @@
 		{#if hasMore}
 			<div class="load-more-container">
 				<button class="load-more-btn" onclick={loadMore} disabled={isLoadingMore}>
-					{isLoadingMore ? 'Chargement...' : 'Charger les messages précédents'}
+					{isLoadingMore ? t('common.status.loading') : t('chat.room.loadPrevious')}
 				</button>
 			</div>
 		{/if}
@@ -688,10 +696,10 @@
 				{#if data.isEncrypted}
 					<div class="empty-encrypted-pill">
 						<Icon name="status.lock" size={14} />
-						<span>Chiffrement de bout en bout (AES-256-GCM)</span>
+						<span>{t('chat.encryption.e2eePill')}</span>
 					</div>
 				{/if}
-				<p>Début de la conversation avec {data.title}</p>
+				<p>{t('chat.room.conversationStart', { title: data.title })}</p>
 			</div>
 		{/if}
 

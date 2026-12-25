@@ -3,6 +3,8 @@ import { redirect } from '@sveltejs/kit';
 import { SYSTEM_USER_ID } from '#lib/server/admin.ts';
 import { hasAnyRegisteredUser } from '#lib/server/users.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { DEFAULT_LOCALE } from '#lib/i18n/config.ts';
+import { getServerAppMessages } from '#lib/server/i18nContext.ts';
 import type { LayoutServerLoad } from './$types';
 
 let hasRegisteredUser = false;
@@ -94,5 +96,16 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 				}
 			: null;
 
-	return { session, instanceSettings: instanceSettingsData };
+	const locale = locals.locale ?? DEFAULT_LOCALE;
+	const i18nMessages = getServerAppMessages(locale);
+	const i18nFallbackMessages =
+		locale !== DEFAULT_LOCALE ? getServerAppMessages(DEFAULT_LOCALE) : undefined;
+
+	return {
+		session,
+		instanceSettings: instanceSettingsData,
+		locale,
+		i18nMessages,
+		i18nFallbackMessages
+	};
 };

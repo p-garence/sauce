@@ -2,6 +2,7 @@
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import InfiniteFeed from '#lib/components/post/InfiniteFeed.svelte';
 	import { useFeed } from '#lib/client/stores/useFeed.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
 
@@ -20,7 +21,9 @@
 
 <div class="profile-posts-page">
 	<PageHeader
-		title={'Publications de ' + (data.profile.name || data.profile.username)}
+		title={t('feed.profilePage.postsOfTitle', {
+			name: data.profile.name || data.profile.username || ''
+		})}
 		username={data.profile.username || ''}
 		back_location={`/profil/${data.profile.username}?sort=${feed.sortMode}`}
 	/>

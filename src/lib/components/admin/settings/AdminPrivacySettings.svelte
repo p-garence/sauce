@@ -11,6 +11,7 @@
 	import { enhance } from '$app/forms';
 	import type { InstancePrivacySettings } from '#lib/types/index.ts';
 	import AdminConfirmModal from './AdminConfirmModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Paramètres de confidentialité actuels de l'instance */
@@ -61,10 +62,9 @@
 
 <div class="settings-card">
 	<div class="card-header">
-		<h2 class="card-title">Statut global de l'instance</h2>
+		<h2 class="card-title">{t('admin.privacy.statusCardTitle')}</h2>
 		<p class="card-description">
-			Définit si l'instance est ouverte à la consultation publique ou strictement réservée aux
-			membres connectés.
+			{t('admin.privacy.statusCardDesc')}
 		</p>
 	</div>
 
@@ -72,27 +72,26 @@
 		<div class="status-info">
 			<span class="status-indicator"></span>
 			<div>
-				<strong>Mode actuel : {isPublic ? 'Public' : 'Privé'}</strong>
+				<strong>
+					{isPublic ? t('admin.privacy.currentModePublic') : t('admin.privacy.currentModePrivate')}
+				</strong>
 				<p class="status-hint">
-					{isPublic
-						? 'Les visiteurs non connectés peuvent consulter les publications publiques.'
-						: "Seuls les membres connectés peuvent accéder à l'application. Les visiteurs sont redirigés vers la connexion."}
+					{isPublic ? t('admin.privacy.hintPublic') : t('admin.privacy.hintPrivate')}
 				</p>
 			</div>
 		</div>
 
 		<button type="button" class="btn-toggle-status" onclick={openToggleModal}>
-			{isPublic ? 'Passer en mode Privé' : 'Passer en mode Public'}
+			{isPublic ? t('admin.privacy.switchToPrivate') : t('admin.privacy.switchToPublic')}
 		</button>
 	</div>
 </div>
 
 <div class="settings-card">
 	<div class="card-header">
-		<h2 class="card-title">Politiques de visibilité et confidentialité par défaut</h2>
+		<h2 class="card-title">{t('admin.privacy.policiesCardTitle')}</h2>
 		<p class="card-description">
-			Configurez les valeurs présélectionnées pour les nouveaux comptes, nouvelles publications et
-			interactions.
+			{t('admin.privacy.policiesCardDesc')}
 		</p>
 	</div>
 
@@ -111,7 +110,7 @@
 		<div class="form-grid">
 			<div class="form-group">
 				<label for="defaultPostVisibility" class="form-label">
-					Visibilité par défaut des publications
+					{t('admin.privacy.defaultPostVisLabel')}
 				</label>
 				<select
 					id="defaultPostVisibility"
@@ -120,22 +119,22 @@
 					bind:value={defaultPostVisibility}
 				>
 					{#if isPublic}
-						<option value="public">Publique</option>
+						<option value="public">{t('admin.privacy.visPublic')}</option>
 					{/if}
-					<option value="network">Instance (Membres de l'instance)</option>
-					<option value="followers">Abonné(e)s</option>
-					<option value="private">Moi uniquement</option>
+					<option value="network">{t('admin.privacy.visNetwork')}</option>
+					<option value="followers">{t('admin.privacy.visFollowers')}</option>
+					<option value="private">{t('admin.privacy.visPrivate')}</option>
 				</select>
 				<span class="field-hint">
 					{isPublic
-						? 'Présélectionné lors de la rédaction d’un post.'
-						: 'En mode privé, la visibilité publique n’est pas disponible pour les nouveaux posts.'}
+						? t('admin.privacy.defaultPostVisHintPublic')
+						: t('admin.privacy.defaultPostVisHintPrivate')}
 				</span>
 			</div>
 
 			<div class="form-group">
 				<label for="defaultStoryVisibility" class="form-label">
-					Visibilité par défaut des stories
+					{t('admin.privacy.defaultStoryVisLabel')}
 				</label>
 				<select
 					id="defaultStoryVisibility"
@@ -144,21 +143,20 @@
 					bind:value={defaultStoryVisibility}
 				>
 					{#if isPublic}
-						<option value="public">Publique</option>
+						<option value="public">{t('admin.privacy.visPublic')}</option>
 					{/if}
-					<option value="network">Instance (Membres de l'instance)</option>
-					<option value="followers">Abonné(e)s</option>
-					<option value="private">Moi uniquement</option>
+					<option value="network">{t('admin.privacy.visNetwork')}</option>
+					<option value="followers">{t('admin.privacy.visFollowers')}</option>
+					<option value="private">{t('admin.privacy.visPrivate')}</option>
 				</select>
-				<span class="field-hint">Présélectionné lors de la création d'une nouvelle story.</span>
+				<span class="field-hint">{t('admin.privacy.defaultStoryVisHint')}</span>
 			</div>
 		</div>
 
 		<div class="sub-section">
-			<h3 class="sub-section-title">Confidentialité des profils et interactions par défaut</h3>
+			<h3 class="sub-section-title">{t('admin.privacy.profileDefaultsTitle')}</h3>
 			<p class="sub-section-desc">
-				Préférences initiales configurées pour chaque nouvel arrivant lors de son inscription.
-				Chaque membre conserve la liberté d'ajuster ses propres paramètres ensuite.
+				{t('admin.privacy.profileDefaultsDesc')}
 			</p>
 
 			<div class="checkboxes-section">
@@ -169,8 +167,8 @@
 						bind:checked={defaultRequireFollowRequest}
 					/>
 					<div class="checkbox-text">
-						<strong>Approbation des abonnés par défaut</strong>
-						<span>Exige que l'utilisateur valide manuellement chaque demande d'abonnement.</span>
+						<strong>{t('admin.privacy.followApprovalTitle')}</strong>
+						<span>{t('admin.privacy.followApprovalDesc')}</span>
 					</div>
 				</label>
 
@@ -181,10 +179,9 @@
 						bind:checked={defaultRequireMessageApproval}
 					/>
 					<div class="checkbox-text">
-						<strong>Approbation des messages par défaut</strong>
+						<strong>{t('admin.privacy.messageApprovalTitle')}</strong>
 						<span>
-							Nécessite d'approuver une demande de contact avant de recevoir des messages privés de
-							non-abonnés.
+							{t('admin.privacy.messageApprovalDesc')}
 						</span>
 					</div>
 				</label>
@@ -192,32 +189,31 @@
 				<label class="checkbox-label">
 					<input type="checkbox" name="defaultShowFollowers" bind:checked={defaultShowFollowers} />
 					<div class="checkbox-text">
-						<strong>Afficher la liste des abonnés par défaut</strong>
-						<span>La liste des abonnés du membre est visible sur son profil public.</span>
+						<strong>{t('admin.privacy.showFollowersTitle')}</strong>
+						<span>{t('admin.privacy.showFollowersDesc')}</span>
 					</div>
 				</label>
 
 				<label class="checkbox-label">
 					<input type="checkbox" name="defaultShowFollowing" bind:checked={defaultShowFollowing} />
 					<div class="checkbox-text">
-						<strong>Afficher la liste des abonnements par défaut</strong>
-						<span>La liste des abonnements du membre est visible sur son profil public.</span>
+						<strong>{t('admin.privacy.showFollowingTitle')}</strong>
+						<span>{t('admin.privacy.showFollowingDesc')}</span>
 					</div>
 				</label>
 			</div>
 		</div>
 
 		<div class="policy-note">
-			<strong>Règle du réseau (Parrainage exclusif)</strong>
+			<strong>{t('admin.privacy.policyNoteTitle')}</strong>
 			<p>
-				Les inscriptions libres sont désactivées sur l'instance. Chaque nouvel arrivant doit
-				obligatoirement être invité via une clé de parrainage générée par un membre existant.
+				{t('admin.privacy.policyNoteDesc')}
 			</p>
 		</div>
 
 		<div class="form-actions">
 			<button type="submit" class="btn-save" disabled={isSaving}>
-				{isSaving ? 'Enregistrement...' : 'Enregistrer les paramètres de confidentialité'}
+				{isSaving ? t('admin.privacy.saving') : t('admin.privacy.saveButton')}
 			</button>
 		</div>
 	</form>

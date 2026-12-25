@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -17,7 +18,7 @@
 				<img src={data.instanceIconUrl} alt={data.instanceName} class="instance-logo" />
 			{/if}
 			<div>
-				<h1>Règles de {data.instanceName}</h1>
+				<h1>{t('auth.rules.title', { name: data.instanceName })}</h1>
 				{#if data.instanceDescription}
 					<p class="subtitle">{data.instanceDescription}</p>
 				{/if}
@@ -28,12 +29,12 @@
 			<div class="rules-body">{data.instanceRules}</div>
 		{:else}
 			<p class="empty-rules">
-				Aucune règle d'utilisation spécifique n'a été définie pour cette instance pour le moment.
+				{t('auth.rules.empty')}
 			</p>
 		{/if}
 
 		<footer class="rules-footer">
-			<a href={resolve('/')} class="back-btn">Retour</a>
+			<a href={resolve('/')} class="back-btn">{t('auth.rules.back')}</a>
 		</footer>
 	</article>
 </main>

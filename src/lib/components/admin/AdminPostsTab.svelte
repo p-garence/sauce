@@ -19,6 +19,7 @@
 	import LoadMoreFooter from '#lib/components/ui/LoadMoreFooter.svelte';
 	import type { MenuAction } from '#lib/types/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	export interface AdminPostAuthor {
 		id?: string;
@@ -70,17 +71,17 @@
 		const list: MenuAction[] = [];
 		if (post.canView !== false) {
 			list.push({
-				label: 'Voir la publication',
+				label: t('admin.posts.actionView'),
 				onClick: () => {
 					window.open(resolve(`post/${post.id}`), '_blank');
 				}
 			});
 		}
 		list.push({
-			label: 'Supprimer',
+			label: t('admin.posts.actionDelete'),
 			variant: 'danger',
 			onClick: () => {
-				submitAction(post.id, 'Supprimer définitivement cette publication ?');
+				submitAction(post.id, t('admin.posts.confirmDelete'));
 			}
 		});
 		return list;
@@ -142,12 +143,12 @@
 	<div class="section-toolbar">
 		<input
 			type="search"
-			placeholder="Filtrer les publications par texte ou auteur..."
+			placeholder={t('admin.posts.searchPlaceholder')}
 			bind:value={postSearch}
 			class="search-input"
 		/>
 		<span class="results-count">
-			{filteredPosts.length} affichée(s) sur {totalPosts}
+			{t('admin.posts.resultsCount', { shown: filteredPosts.length, total: totalPosts })}
 		</span>
 	</div>
 
@@ -155,12 +156,12 @@
 		<table class="admin-table">
 			<thead>
 				<tr>
-					<th>Auteur</th>
-					<th>Contenu</th>
-					<th>Visibilité</th>
-					<th>Interactions</th>
-					<th>Date</th>
-					<th class="actions-header">Actions</th>
+					<th>{t('admin.posts.colAuthor')}</th>
+					<th>{t('admin.posts.colContent')}</th>
+					<th>{t('admin.posts.colVisibility')}</th>
+					<th>{t('admin.posts.colInteractions')}</th>
+					<th>{t('admin.posts.colDate')}</th>
+					<th class="actions-header">{t('admin.posts.colActions')}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -168,14 +169,14 @@
 					<tr>
 						<td>
 							{#if post.isSystem}
-								<span class="badge badge-system">Le serveur</span>
+								<span class="badge badge-system">{t('admin.posts.systemBadge')}</span>
 								<br />
-								<span class="sub-text">Post Système</span>
+								<span class="sub-text">{t('admin.posts.systemSub')}</span>
 							{:else}
 								<strong>
 									{post.author?.username
 										? formatUserHandle(post.author.username, page.url.host)
-										: 'anonyme'}
+										: t('admin.appearance.anonymous')}
 								</strong>
 								<br />
 								<span class="sub-text">{post.author?.name || ''}</span>
@@ -188,17 +189,17 @@
 										? post.content.length > 80
 											? post.content.slice(0, 80) + '...'
 											: post.content
-										: '(Pas de texte)'}
+										: t('admin.posts.noText')}
 								</p>
 								{#if Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0}
 									<span class="badge badge-media">
-										{post.mediaUrls.length} média(s)
+										{t('admin.posts.mediaCount', { count: post.mediaUrls.length })}
 									</span>
 								{/if}
 							{:else}
 								<div class="private-content-warning">
-									<span class="badge badge-private">Contenu privé</span>
-									<span class="sub-text italic">Non partagé avec l'administrateur</span>
+									<span class="badge badge-private">{t('admin.posts.privateBadge')}</span>
+									<span class="sub-text italic">{t('admin.posts.privateHint')}</span>
 								</div>
 							{/if}
 						</td>
@@ -207,7 +208,10 @@
 						</td>
 						<td>
 							<span class="sub-text">
-								{post.likesCount ?? 0} j'aime • {post.commentsCount ?? 0} coms
+								{t('admin.posts.interactionsStat', {
+									likes: post.likesCount ?? 0,
+									comments: post.commentsCount ?? 0
+								})}
 							</span>
 						</td>
 						<td>
@@ -229,8 +233,8 @@
 		loading={isLoadingMorePosts}
 		loadedCount={postsList.length}
 		totalCount={totalPosts}
-		itemLabel="publications"
-		allLoadedText={`Toutes les publications sont chargées (${postsList.length} au total)`}
+		itemLabel={t('admin.posts.loadMoreItemLabel')}
+		allLoadedText={t('admin.posts.allLoaded', { count: postsList.length })}
 		onLoadMore={loadMorePosts}
 	/>
 </section>

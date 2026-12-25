@@ -15,6 +15,7 @@
 	import ChatEncryptionCard from '#lib/components/chat/infos/ChatEncryptionCard.svelte';
 	import ChatMembersCard from '#lib/components/chat/infos/ChatMembersCard.svelte';
 	import ChatDangerCard from '#lib/components/chat/infos/ChatDangerCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -23,7 +24,7 @@
 	let { data }: Props = $props();
 
 	let pageTitle = $derived(
-		data.chat.type === 'group' ? 'Infos du groupe' : 'Infos de la conversation'
+		data.chat.type === 'group' ? t('chat.infos.groupTitle') : t('chat.infos.directTitle')
 	);
 </script>
 

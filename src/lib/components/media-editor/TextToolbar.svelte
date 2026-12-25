@@ -7,6 +7,7 @@
 	import type { TextItem } from './types';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import TextAlignSelector from '#lib/components/ui/TextAlignSelector.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		activeText: TextItem;
@@ -22,16 +23,21 @@
 <div class="controls text-toolbar">
 	<!-- Ligne 1 : Bouton Modifier le texte, Fond, Alignement, Supprimer, Valider -->
 	<div class="toolbar-row pickers-row">
-		<button type="button" class="btn-tool" onclick={onEdit} title="Modifier le texte et le style">
+		<button
+			type="button"
+			class="btn-tool"
+			onclick={onEdit}
+			title={t('publish.mediaEditor.editTextStyleTitle')}
+		>
 			<span class="tool-icon"><Icon name="action.edit" size={16} /></span>
-			<span class="tool-label">Modifier</span>
+			<span class="tool-label">{t('publish.mediaEditor.editLabel')}</span>
 		</button>
 
 		<button
 			type="button"
 			class={['btn-icon', { active: activeText.hasBackground }]}
 			onclick={onToggleBackground}
-			title="Fond contrasté"
+			title={t('publish.mediaEditor.contrastBgTitle')}
 		>
 			<span class="square-icon-box"></span>
 		</button>
@@ -40,7 +46,12 @@
 
 		<div class="tools-spacer"></div>
 
-		<button type="button" class="btn-icon danger" onclick={onDelete} title="Supprimer le texte">
+		<button
+			type="button"
+			class="btn-icon danger"
+			onclick={onDelete}
+			title={t('publish.mediaEditor.deleteTextTitle')}
+		>
 			<span><Icon name="action.delete" size={16} /></span>
 		</button>
 
@@ -48,17 +59,17 @@
 			type="button"
 			class="btn-validate"
 			onclick={onValidate}
-			title="Valider le texte sur l'image"
+			title={t('publish.mediaEditor.validateTextTitle')}
 		>
 			<span class="validate-icon"><Icon name="action.check" size={16} color="currentColor" /></span>
-			<span class="validate-label">Valider</span>
+			<span class="validate-label">{t('publish.mediaEditor.validate')}</span>
 		</button>
 	</div>
 
 	<!-- Ligne 2 : Curseurs superposés (Rotation, Taille, Cadre) -->
 	<div class="adjustments-column">
-		<div class="slider-box" title="Rotation du texte">
-			<span class="slider-tag">Rotation</span>
+		<div class="slider-box" title={t('publish.mediaEditor.textRotationTitle')}>
+			<span class="slider-tag">{t('publish.mediaEditor.rotationLabel')}</span>
 			<input
 				type="range"
 				min="-180"
@@ -75,14 +86,14 @@
 				onclick={() => {
 					activeText.rotation = 0;
 				}}
-				title="Remettre à 0°"
+				title={t('publish.mediaEditor.resetZeroTitle')}
 			>
 				{activeText.rotation}°
 			</button>
 		</div>
 
-		<div class="slider-box" title="Taille de la police">
-			<span class="slider-tag">Taille</span>
+		<div class="slider-box" title={t('publish.mediaEditor.fontSizeTitle')}>
+			<span class="slider-tag">{t('publish.mediaEditor.sizeLabel')}</span>
 			<input
 				type="range"
 				min="0.015"
@@ -95,8 +106,8 @@
 			/>
 		</div>
 
-		<div class="slider-box" title="Largeur du cadre de texte">
-			<span class="slider-tag">Cadre</span>
+		<div class="slider-box" title={t('publish.mediaEditor.frameWidthTitle')}>
+			<span class="slider-tag">{t('publish.mediaEditor.frameLabel')}</span>
 			<input
 				type="range"
 				min="0.15"

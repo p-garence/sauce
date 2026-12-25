@@ -4,11 +4,12 @@
   @description Sélecteur déroulant de mode de tri des publications.
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	let {
 		value = $bindable(),
 		options = [],
 		onChange = undefined,
-		ariaLabel = 'Trier les publications'
+		ariaLabel
 	}: {
 		value?: string;
 		options?: { value: string; label: string }[];
@@ -24,7 +25,12 @@
 </script>
 
 <!-- On utilise {value} au lieu de bind:value pour contrôler manuellement l'ordre -->
-<select class="sort-select" {value} onchange={handleNativeChange} aria-label={ariaLabel}>
+<select
+	class="sort-select"
+	{value}
+	onchange={handleNativeChange}
+	aria-label={ariaLabel ?? t('common.actions.sortPosts')}
+>
 	{#each options as opt (opt)}
 		<option value={opt.value}>{opt.label}</option>
 	{/each}

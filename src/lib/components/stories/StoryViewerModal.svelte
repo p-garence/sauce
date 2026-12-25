@@ -25,6 +25,7 @@
 	import StoryFooter from './StoryFooter.svelte';
 	import StoryLikesDrawer from './StoryLikesDrawer.svelte';
 	import StorySettingsDrawer from './StorySettingsDrawer.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		bundles: StoryBundle[];
@@ -164,11 +165,11 @@
 				onStoryUpdated?.(currentStory);
 				closeSettings();
 			} else {
-				editErrorMessage = data.message || 'Erreur lors de la modification';
+				editErrorMessage = data.message || t('publish.stories.editError');
 			}
 		} catch (err) {
 			console.error('Erreur mise à jour story:', err);
-			editErrorMessage = 'Erreur de connexion';
+			editErrorMessage = t('publish.stories.connectionError');
 		} finally {
 			isSavingSettings = false;
 		}
@@ -396,7 +397,7 @@
 				replyText = '';
 				replyFeedback = {
 					type: 'success',
-					message: 'Message envoyé !',
+					message: t('publish.stories.replySent'),
 					chatId: data.chatId
 				};
 				setTimeout(() => {
@@ -407,14 +408,14 @@
 			} else {
 				replyFeedback = {
 					type: 'error',
-					message: data.message || "Erreur lors de l'envoi"
+					message: data.message || t('publish.stories.replySendError')
 				};
 			}
 		} catch (err) {
 			console.error('Erreur reply story:', err);
 			replyFeedback = {
 				type: 'error',
-				message: 'Erreur de connexion'
+				message: t('publish.stories.connectionError')
 			};
 		} finally {
 			isSendingReply = false;
@@ -431,7 +432,7 @@
 
 	async function handleDelete() {
 		if (!currentStory) return;
-		if (!confirm('Supprimer cette story ?')) return;
+		if (!confirm(t('publish.stories.confirmDelete'))) return;
 
 		const storyId = currentStory.id;
 		try {

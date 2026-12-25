@@ -5,9 +5,10 @@
 -->
 <script lang="ts">
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	let {
 		value = $bindable(''),
-		placeholder = 'Rechercher...',
+		placeholder,
 		isLoading = false,
 		oninput,
 		onclear
@@ -27,13 +28,23 @@
 
 <div class="search-input-wrapper">
 	<span class="search-icon" aria-hidden="true"><Icon name="action.search" size={16} /></span>
-	<input type="text" {placeholder} bind:value {oninput} />
+	<input
+		type="text"
+		placeholder={placeholder ?? t('common.actions.searchPlaceholder')}
+		bind:value
+		{oninput}
+	/>
 	{#if isLoading}
-		<span class="loading-spinner" aria-label="Chargement">
+		<span class="loading-spinner" aria-label={t('common.actions.loading')}>
 			<Icon name="status.time" size={14} />
 		</span>
 	{:else if value}
-		<button class="clear-btn" type="button" onclick={handleClear} aria-label="Effacer">
+		<button
+			class="clear-btn"
+			type="button"
+			onclick={handleClear}
+			aria-label={t('common.actions.clear')}
+		>
 			<Icon name="action.close" size={14} />
 		</button>
 	{/if}

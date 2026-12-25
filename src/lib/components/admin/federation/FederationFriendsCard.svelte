@@ -8,6 +8,8 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { FederatedInstanceRecord } from '#lib/types/index.ts';
 
 	interface Props {
@@ -35,14 +37,9 @@
 	let blockedInstances = $derived(instances.filter((i) => i.trustLevel === 'banned'));
 
 	function formatLastSeen(date: Date | string | null): string {
-		if (!date) return 'Jamais vérifié';
+		if (!date) return t('admin.federation.friends.neverVerified');
 		try {
-			return new Date(date).toLocaleString('fr-FR', {
-				day: '2-digit',
-				month: '2-digit',
-				hour: '2-digit',
-				minute: '2-digit'
-			});
+			return formatFullDate(date, { withTime: true });
 		} catch {
 			return '—';
 		}
@@ -52,9 +49,9 @@
 <section class="fed-card">
 	<div class="card-header">
 		<div>
-			<h2>Instances amies (mutuelles)</h2>
+			<h2>{t('admin.federation.friends.title')}</h2>
 			<p class="subtitle">
-				Ajoutez des serveurs de confiance : les deux administrateurs doivent valider l'amitié.
+				{t('admin.federation.friends.subtitle')}
 			</p>
 		</div>
 	</div>
@@ -78,25 +75,27 @@
 			type="text"
 			name="domain"
 			bind:value={domainInput}
-			placeholder="ex. amis.exemple.fr"
+			placeholder={t('admin.federation.friends.domainPlaceholder')}
 			disabled={!federationActive || busyKey !== null}
 			required
 		/>
 		<button type="submit" class="btn-primary" disabled={!federationActive || busyKey !== null}>
-			{busyKey === 'add' ? 'Envoi…' : "Demander l'amitié"}
+			{busyKey === 'add'
+				? t('admin.federation.friends.sending')
+				: t('admin.federation.friends.requestButton')}
 		</button>
 	</form>
 
 	{#if !federationActive}
 		<p class="helper-note">
-			Activez la fédération ci-dessus pour envoyer ou accepter des demandes.
+			{t('admin.federation.friends.disabledHelper')}
 		</p>
 	{/if}
 
 	<!-- Demandes reçues -->
 	{#if incomingRequests.length > 0}
 		<div class="section-block">
-			<h3>Demandes reçues ({incomingRequests.length})</h3>
+			<h3>{t('admin.federation.friends.incomingTitle', { count: incomingRequests.length })}</h3>
 			<div class="instance-list">
 				{#each incomingRequests as inst (inst.id)}
 					<div class="instance-row pending">
@@ -125,7 +124,7 @@
 									class="btn-sm success"
 									disabled={!federationActive || busyKey !== null}
 								>
-									Accepter
+									{t('admin.federation.friends.accept')}
 								</button>
 							</form>
 							<form
@@ -140,7 +139,9 @@
 								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
-								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Refuser</button>
+								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
+									{t('admin.federation.friends.reject')}
+								</button>
 							</form>
 							<form
 								method="POST"
@@ -155,7 +156,7 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
-									Bloquer
+									{t('admin.federation.friends.block')}
 								</button>
 							</form>
 						</div>
@@ -167,9 +168,9 @@
 
 	<!-- Instances amies actives -->
 	<div class="section-block">
-		<h3>Instances amies ({friendInstances.length})</h3>
+		<h3>{t('admin.federation.friends.activeTitle', { count: friendInstances.length })}</h3>
 		{#if friendInstances.length === 0}
-			<p class="empty-note">Aucune instance amie pour le moment.</p>
+			<p class="empty-note">{t('admin.federation.friends.empty')}</p>
 		{:else}
 			<div class="instance-list">
 				{#each friendInstances as inst (inst.id)}
@@ -177,12 +178,18 @@
 						<div class="inst-meta">
 							<div class="title-row">
 								<strong>{inst.displayName || inst.domain}</strong>
-								<span class="badge-ally">Amie</span>
+								<span class="badge-ally">{t('admin.federation.friends.allyBadge')}</span>
 							</div>
 							<span class="domain">{inst.domain}</span>
-							<span class="seen">Dernière vérif. : {formatLastSeen(inst.lastSeenAt)}</span>
+							<span class="seen">
+								{t('admin.federation.friends.lastSeenLabel', {
+									date: formatLastSeen(inst.lastSeenAt)
+								})}
+							</span>
 							{#if inst.lastError}
-								<span class="error-line">Erreur : {inst.lastError}</span>
+								<span class="error-line">
+									{t('admin.federation.friends.errorLabel', { error: inst.lastError })}
+								</span>
 							{/if}
 						</div>
 						<div class="inst-actions">
@@ -199,7 +206,9 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
-									{busyKey === `ping-${inst.id}` ? 'Test…' : 'Tester'}
+									{busyKey === `ping-${inst.id}`
+										? t('admin.federation.friends.testing')
+										: t('admin.federation.friends.test')}
 								</button>
 							</form>
 							<form
@@ -214,7 +223,9 @@
 								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
-								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Retirer</button>
+								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
+									{t('admin.federation.friends.remove')}
+								</button>
 							</form>
 							<form
 								method="POST"
@@ -229,7 +240,7 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
-									Bloquer
+									{t('admin.federation.friends.block')}
 								</button>
 							</form>
 						</div>
@@ -242,13 +253,15 @@
 	<!-- Demandes envoyées -->
 	{#if outgoingRequests.length > 0}
 		<div class="section-block">
-			<h3>Demandes envoyées ({outgoingRequests.length})</h3>
+			<h3>{t('admin.federation.friends.outgoingTitle', { count: outgoingRequests.length })}</h3>
 			<div class="instance-list">
 				{#each outgoingRequests as inst (inst.id)}
 					<div class="instance-row">
 						<div class="inst-meta">
 							<strong>{inst.displayName || inst.domain}</strong>
-							<span class="domain">{inst.domain} · En attente de validation</span>
+							<span class="domain">
+								{t('admin.federation.friends.pendingValidation', { domain: inst.domain })}
+							</span>
 						</div>
 						<div class="inst-actions">
 							<form
@@ -263,7 +276,9 @@
 								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
-								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Annuler</button>
+								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
+									{t('admin.federation.friends.cancel')}
+								</button>
 							</form>
 						</div>
 					</div>
@@ -275,14 +290,18 @@
 	<!-- Autres instances externes découvertes (known) -->
 	{#if knownInstances.length > 0}
 		<div class="section-block">
-			<h3>Instances externes découvertes ({knownInstances.length})</h3>
+			<h3>{t('admin.federation.friends.knownTitle', { count: knownInstances.length })}</h3>
 			<div class="instance-list">
 				{#each knownInstances as inst (inst.id)}
 					<div class="instance-row">
 						<div class="inst-meta">
 							<strong>{inst.displayName || inst.domain}</strong>
 							<span class="domain">{inst.domain}</span>
-							<span class="seen">Dernière vérif. : {formatLastSeen(inst.lastSeenAt)}</span>
+							<span class="seen">
+								{t('admin.federation.friends.lastSeenLabel', {
+									date: formatLastSeen(inst.lastSeenAt)
+								})}
+							</span>
 						</div>
 						<div class="inst-actions">
 							<form
@@ -298,7 +317,9 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
-									{busyKey === `ping-${inst.id}` ? 'Test…' : 'Tester'}
+									{busyKey === `ping-${inst.id}`
+										? t('admin.federation.friends.testing')
+										: t('admin.federation.friends.test')}
 								</button>
 							</form>
 							<form
@@ -314,7 +335,7 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
-									Bloquer
+									{t('admin.federation.friends.block')}
 								</button>
 							</form>
 						</div>
@@ -327,7 +348,7 @@
 	<!-- Instances bloquées -->
 	{#if blockedInstances.length > 0}
 		<div class="section-block">
-			<h3>Instances bloquées ({blockedInstances.length})</h3>
+			<h3>{t('admin.federation.friends.blockedTitle', { count: blockedInstances.length })}</h3>
 			<div class="instance-list">
 				{#each blockedInstances as inst (inst.id)}
 					<div class="instance-row blocked">
@@ -348,7 +369,9 @@
 								})}
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
-								<button type="submit" class="btn-sm" disabled={busyKey !== null}>Débloquer</button>
+								<button type="submit" class="btn-sm" disabled={busyKey !== null}>
+									{t('admin.federation.friends.unblock')}
+								</button>
 							</form>
 							<form
 								method="POST"
@@ -363,7 +386,7 @@
 							>
 								<input type="hidden" name="instanceId" value={inst.id} />
 								<button type="submit" class="btn-sm danger" disabled={busyKey !== null}>
-									Supprimer
+									{t('admin.federation.friends.delete')}
 								</button>
 							</form>
 						</div>

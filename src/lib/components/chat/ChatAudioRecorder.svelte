@@ -13,6 +13,7 @@
 
 	import { onDestroy } from 'svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Indique si l'enregistrement est en cours (bindable) */
@@ -60,7 +61,7 @@
 	export async function start() {
 		if (isRecording) return;
 		if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-			alert("Votre navigateur ne supporte pas l'enregistrement audio direct.");
+			alert(t('chat.input.audioUnsupportedAlert'));
 			return;
 		}
 
@@ -88,9 +89,7 @@
 			}, 1000);
 		} catch (err) {
 			console.error('Erreur accès micro:', err);
-			alert(
-				"Impossible d'accéder au microphone. Veuillez autoriser l'accès au micro dans votre navigateur."
-			);
+			alert(t('chat.input.micPermissionAlert'));
 		}
 	}
 
@@ -176,8 +175,8 @@
 				type="button"
 				class="btn-rec-cancel"
 				onclick={cancel}
-				title="Annuler le message vocal"
-				aria-label="Annuler"
+				title={t('chat.input.cancelVoiceTitle')}
+				aria-label={t('common.actions.cancel')}
 			>
 				<Icon name="action.delete" size={16} />
 			</button>
@@ -185,8 +184,8 @@
 				type="button"
 				class="btn-rec-stop"
 				onclick={() => stop(false)}
-				title="Arrêter et réécouter"
-				aria-label="Arrêter et réécouter"
+				title={t('chat.input.stopAndListenTitle')}
+				aria-label={t('chat.input.stopAndListenTitle')}
 			>
 				<Icon name="action.check" size={16} />
 			</button>
@@ -194,8 +193,8 @@
 				type="button"
 				class="btn-rec-send"
 				onclick={() => stop(true)}
-				title="Envoyer directement"
-				aria-label="Envoyer directement"
+				title={t('chat.input.sendDirectlyTitle')}
+				aria-label={t('chat.input.sendDirectlyTitle')}
 			>
 				<Icon name="action.up" size={16} />
 			</button>

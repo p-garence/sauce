@@ -10,6 +10,7 @@
 	import type { InstanceSettingsData } from '#lib/types/index.ts';
 	import AdminIconsManager from './AdminIconsManager.svelte';
 	import AdminAssetPacksManager from './AdminAssetPacksManager.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Configuration actuelle des paramètres de l'instance */
@@ -21,8 +22,8 @@
 
 <div class="appearance-container">
 	<AdminIconsManager {instanceSettings} />
-	<AdminAssetPacksManager kind="icon" title="Packs d'icônes personnalisés" />
-	<AdminAssetPacksManager kind="emoji" title="Packs d'émojis" />
+	<AdminAssetPacksManager kind="icon" title={t('admin.appearance.customIconPacksTitle')} />
+	<AdminAssetPacksManager kind="emoji" title={t('admin.appearance.emojiPacksTitle')} />
 </div>
 
 <style>

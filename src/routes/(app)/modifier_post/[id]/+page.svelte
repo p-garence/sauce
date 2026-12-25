@@ -35,6 +35,7 @@
 	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import PostTagsEditor from '#lib/components/post/editor/PostTagsEditor.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	let videoCropModalPromise: Promise<
 		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
 	> | null = null;
@@ -220,7 +221,7 @@
 </script>
 
 <div class="edit-post-page">
-	<PageHeader title="Modifier le post" back_location={`/post/${data.post.id}`}>
+	<PageHeader title={t('publish.edit.title')} back_location={`/post/${data.post.id}`}>
 		<button
 			type="submit"
 			form="edit-post-form"
@@ -231,14 +232,14 @@
 			{#if isSaving}
 				<Icon name="status.time" size={18} />
 			{:else}
-				Enregistrer
+				{t('publish.edit.save')}
 			{/if}
 		</button>
 	</PageHeader>
 
 	<main class="form-container">
 		{#if form?.success}
-			<div class="success-banner">Post mis à jour avec succès !</div>
+			<div class="success-banner">{t('publish.edit.updatedSuccess')}</div>
 		{/if}
 		{#if errorMessage || form?.message}
 			<div class="error-banner">{errorMessage || form?.message}</div>
@@ -353,11 +354,11 @@
 				<div class="simple-actions">
 					<button type="button" class="btn-add-media" onclick={() => fileInput?.click()}>
 						<span class="btn-icon"><Icon name="media.camera" size={16} /></span>
-						<span class="btn-text">Ajouter Photo/Vidéo</span>
+						<span class="btn-text">{t('publish.page.addMedia')}</span>
 					</button>
 					<button type="button" class="btn-add-text" onclick={postEditor.addTextPanel}>
 						<span class="btn-icon"><Icon name="media.text" size={16} /></span>
-						<span class="btn-text">Ajouter panneau texte</span>
+						<span class="btn-text">{t('publish.page.addTextPanel')}</span>
 					</button>
 				</div>
 			{/if}
@@ -380,7 +381,7 @@
 					<RichTextInput
 						bind:this={captionRichInputRef}
 						bind:value={caption}
-						placeholder="Ajouter une description (optionnelle)..."
+						placeholder={t('publish.page.captionPlaceholder')}
 						class="caption-rich-input"
 						onkeydown={(e) => {
 							captionMentionRef?.handleKeydown(e);

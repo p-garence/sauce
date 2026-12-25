@@ -14,6 +14,7 @@
 	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
+	import { t } from '#lib/i18n/index.ts';
 
 	import type { User } from '#lib/types/index.ts';
 
@@ -75,23 +76,35 @@
 			usernameStatus = {
 				checking: false,
 				available: false,
-				message: 'Le pseudo ne peut pas être vide.'
+				message: t('settings.general.usernameEmpty')
 			};
 			return;
 		}
 
 		if (val.toLowerCase() === initialUsername.toLowerCase()) {
-			usernameStatus = { checking: false, available: true, message: 'Votre pseudo actuel' };
+			usernameStatus = {
+				checking: false,
+				available: true,
+				message: t('settings.general.usernameCurrent')
+			};
 			return;
 		}
 
 		if (val.length < 3) {
-			usernameStatus = { checking: false, available: false, message: 'Minimum 3 caractères.' };
+			usernameStatus = {
+				checking: false,
+				available: false,
+				message: t('settings.general.usernameMinLength')
+			};
 			return;
 		}
 
 		if (val.length > 30) {
-			usernameStatus = { checking: false, available: false, message: 'Maximum 30 caractères.' };
+			usernameStatus = {
+				checking: false,
+				available: false,
+				message: t('settings.general.usernameMaxLength')
+			};
 			return;
 		}
 
@@ -99,24 +112,28 @@
 			usernameStatus = {
 				checking: false,
 				available: false,
-				message: 'Lettres, chiffres et _ uniquement.'
+				message: t('settings.general.usernameInvalidChars')
 			};
 			return;
 		}
 
-		usernameStatus = { checking: true, available: null, message: 'Vérification...' };
+		usernameStatus = { checking: true, available: null, message: t('settings.general.checking') };
 
 		debounceTimeout = setTimeout(async () => {
 			try {
 				const res = await fetch(`/api/users/check-username?username=${encodeURIComponent(val)}`);
 				const data = await res.json();
 				if (data.available) {
-					usernameStatus = { checking: false, available: true, message: '✓ Pseudo disponible' };
+					usernameStatus = {
+						checking: false,
+						available: true,
+						message: t('settings.general.usernameAvailable')
+					};
 				} else {
 					usernameStatus = {
 						checking: false,
 						available: false,
-						message: data.reason || '✗ Pseudo indisponible'
+						message: data.reason || t('settings.general.usernameUnavailable')
 					};
 				}
 			} catch {
@@ -136,10 +153,13 @@
 	}
 </script>
 
-<SettingsCard title="Compte" description="Modifier son pseudo ou adresse de connexion">
+<SettingsCard
+	title={t('settings.general.accountTitle')}
+	description={t('settings.general.accountDescription')}
+>
 	{#if form?.usernameSuccess}
 		<div class="feedback-banner success">
-			✓ {form.usernameMessage || "Nom d'utilisateur mis à jour."}
+			✓ {form.usernameMessage || t('settings.general.usernameUpdatedFallback')}
 		</div>
 	{/if}
 	{#if form?.usernameError}
@@ -150,7 +170,7 @@
 
 	{#if form?.emailSuccess}
 		<div class="feedback-banner success">
-			✓ {form.emailMessage || 'Adresse e-mail mise à jour.'}
+			✓ {form.emailMessage || t('settings.general.emailUpdatedFallback')}
 		</div>
 	{/if}
 	{#if form?.emailError}
@@ -162,16 +182,16 @@
 	<!-- 1. Pseudo (Nom d'utilisateur) -->
 	{#if !isEditingUsername}
 		<SettingsRow
-			title="Nom d'utilisateur (Pseudo)"
-			value={user.username ? `@${user.username}` : 'Non défini'}
-			description="Votre identifiant public unique sur l'instance."
+			title={t('settings.general.usernameLabel')}
+			value={user.username ? `@${user.username}` : t('settings.general.notDefined')}
+			description={t('settings.general.usernameDesc')}
 		>
 			{#snippet action()}
 				<button
 					type="button"
 					class="edit-icon-btn"
-					title="Modifier le nom d'utilisateur"
-					aria-label="Modifier le nom d'utilisateur"
+					title={t('settings.general.editUsernameTitle')}
+					aria-label={t('settings.general.editUsernameTitle')}
 					onclick={() => {
 						isEditingUsername = true;
 						usernameInput = user.username || '';
@@ -200,11 +220,11 @@
 				})}
 			>
 				<div class="edit-header">
-					<span class="edit-title">Modifier le nom d'utilisateur</span>
+					<span class="edit-title">{t('settings.general.editUsernameTitle')}</span>
 					{#if usernameStatus.checking}
-						<span class="status-badge checking">Vérification...</span>
+						<span class="status-badge checking">{t('settings.general.checking')}</span>
 					{:else if usernameStatus.available === true && usernameInput.toLowerCase() !== initialUsername.toLowerCase()}
-						<span class="status-badge available">Disponible</span>
+						<span class="status-badge available">{t('settings.general.availableBadge')}</span>
 					{:else if usernameStatus.available === false}
 						<span class="status-badge unavailable">{usernameStatus.message}</span>
 					{/if}
@@ -216,7 +236,7 @@
 					type="text"
 					value={usernameInput}
 					oninput={handleUsernameInput}
-					placeholder="nouveau_pseudo"
+					placeholder={t('settings.general.usernamePlaceholder')}
 					class={[
 						'text-input',
 						{
@@ -229,7 +249,7 @@
 					required
 					autocomplete="off"
 				/>
-				<span class="field-hint">3 à 30 caractères alphanumériques ou tiret bas (_).</span>
+				<span class="field-hint">{t('settings.general.usernameHint')}</span>
 
 				<div class="edit-actions">
 					<button
@@ -240,7 +260,7 @@
 							isEditingUsername = false;
 						}}
 					>
-						Annuler
+						{t('common.actions.cancel')}
 					</button>
 					<button
 						type="submit"
@@ -251,7 +271,7 @@
 							usernameStatus.available === false ||
 							usernameStatus.checking}
 					>
-						{isSubmittingUsername ? 'Enregistrement...' : 'Enregistrer'}
+						{isSubmittingUsername ? t('settings.general.saving') : t('settings.general.save')}
 					</button>
 				</div>
 			</form>
@@ -261,16 +281,16 @@
 	<!-- 2. Adresse e-mail du compte -->
 	{#if !isEditingEmail}
 		<SettingsRow
-			title="Adresse e-mail du compte"
+			title={t('settings.general.emailLabel')}
 			value={user.email}
-			description="Utilisée pour votre connexion et la récupération de mot de passe."
+			description={t('settings.general.emailDesc')}
 		>
 			{#snippet action()}
 				<button
 					type="button"
 					class="edit-icon-btn"
-					title="Modifier l'adresse e-mail"
-					aria-label="Modifier l'adresse e-mail"
+					title={t('settings.general.editEmailTitle')}
+					aria-label={t('settings.general.editEmailTitle')}
 					onclick={() => {
 						isEditingEmail = true;
 						emailInput = user.email || '';
@@ -298,7 +318,7 @@
 				})}
 			>
 				<div class="edit-header">
-					<span class="edit-title">Modifier l'adresse e-mail du compte</span>
+					<span class="edit-title">{t('settings.general.editAccountEmailTitle')}</span>
 				</div>
 
 				<input
@@ -306,14 +326,12 @@
 					name="email"
 					type="email"
 					bind:value={emailInput}
-					placeholder="nouvelle.adresse@exemple.com"
+					placeholder={t('settings.general.emailPlaceholder')}
 					class="text-input"
 					required
 					autocomplete="email"
 				/>
-				<span class="field-hint">
-					Cette adresse sera immédiatement effective pour vos prochaines connexions.
-				</span>
+				<span class="field-hint">{t('settings.general.emailHint')}</span>
 
 				<div class="edit-actions">
 					<button
@@ -324,7 +342,7 @@
 							isEditingEmail = false;
 						}}
 					>
-						Annuler
+						{t('common.actions.cancel')}
 					</button>
 					<button
 						type="submit"
@@ -333,7 +351,7 @@
 							!emailInput.trim() ||
 							emailInput.trim().toLowerCase() === initialEmail.toLowerCase()}
 					>
-						{isSubmittingEmail ? 'Enregistrement...' : 'Enregistrer'}
+						{isSubmittingEmail ? t('settings.general.saving') : t('settings.general.save')}
 					</button>
 				</div>
 			</form>
@@ -343,31 +361,33 @@
 
 {#if vitrineCalendrierUrl}
 	<SettingsCard
-		title="À propos & Avancement"
-		description="Suivez l'avancement du projet et découvrez les prochaines nouveautés prévues."
+		title={t('settings.general.aboutTitle')}
+		description={t('settings.general.aboutDesc')}
 	>
 		<SettingsButton href={vitrineCalendrierUrl} external variant="secondary">
-			Voir la feuille de route
+			{t('settings.general.viewRoadmap')}
 		</SettingsButton>
 	</SettingsCard>
 {/if}
 
 {#if user?.role === 'admin'}
 	<SettingsCard
-		title="Administration"
-		description="Accédez à l'interface de gestion de l'instance."
+		title={t('settings.general.adminTitle')}
+		description={t('settings.general.adminDesc')}
 	>
 		<SettingsButton href={resolve('admin')} variant="info">
-			Ouvrir le panneau d'administration
+			{t('settings.general.openAdminPanel')}
 		</SettingsButton>
 	</SettingsCard>
 {/if}
 
 <SettingsCard
-	title="Déconnexion"
-	description="Vous pourrez vous reconnecter à tout moment avec vos identifiants."
+	title={t('settings.general.logoutTitle')}
+	description={t('settings.general.logoutDesc')}
 >
-	<SettingsButton variant="danger" onclick={handleLogout}>Se déconnecter</SettingsButton>
+	<SettingsButton variant="danger" onclick={handleLogout}>
+		{t('settings.general.logoutButton')}
+	</SettingsButton>
 </SettingsCard>
 
 <style>

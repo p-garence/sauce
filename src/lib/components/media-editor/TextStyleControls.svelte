@@ -11,6 +11,7 @@
 <script lang="ts">
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { EDITOR_FONTS, EDITOR_COLORS, type EditorFont } from '#lib/constants.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { TextItem } from './types';
 
 	/**
@@ -72,7 +73,7 @@
 			onclick={onToggleColorPicker}
 		>
 			<span class="color-dot" style="background-color: {activeText.color}"></span>
-			<span class="btn-label">Couleur</span>
+			<span class="btn-label">{t('publish.mediaEditor.colorLabel')}</span>
 			<span class="caret">{showColorPicker ? '▴' : '▾'}</span>
 		</button>
 	</div>
@@ -106,7 +107,7 @@
 					style="background-color: {color};"
 					onpointerdown={(e) => e.preventDefault()}
 					onclick={() => onSelectColor(color)}
-					aria-label={`Couleur ${color}`}
+					aria-label={t('publish.mediaEditor.colorAria', { color })}
 				></button>
 			{/each}
 		</div>

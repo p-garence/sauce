@@ -1,0 +1,103 @@
+{
+	"languages": {
+		"auto": "Automatic (browser)",
+		"instanceDefault": "Network default language ({language})"
+	},
+	"nav": {
+		"feed": "Feed",
+		"publish": "Publish",
+		"messages": "Messages",
+		"explore": "Explore",
+		"settings": "Settings",
+		"publicFeed": "Public feed",
+		"login": "Sign in"
+	},
+	"actions": {
+		"confirm": "Confirm",
+		"cancel": "Cancel",
+		"delete": "Delete",
+		"close": "Close",
+		"closeMessage": "Close message",
+		"closeNotification": "Close notification",
+		"clear": "Clear",
+		"loading": "Loading...",
+		"loadingInProgress": "Loading...",
+		"searchPlaceholder": "Search...",
+		"sortPosts": "Sort posts"
+	},
+	"status": {
+		"loading": "Loading..."
+	},
+	"pagination": {
+		"defaultItems": "items",
+		"loadMore": "Show more {items} ({loaded} of {total})",
+		"allLoaded": "All {items} loaded ({loaded} total)"
+	},
+	"emojiPicker": {
+		"ariaLabel": "Emoji picker",
+		"title": "Emojis",
+		"loading": "Loading emojis...",
+		"empty": "No active emoji pack.",
+		"managePacks": "Enable a pack in Settings",
+		"favorites": "Your favorites",
+		"allTab": "All ({count})",
+		"allEmojis": "All emojis ({count})"
+	},
+	"dates": {
+		"months": [
+			"January",
+			"February",
+			"March",
+			"April",
+			"May",
+			"June",
+			"July",
+			"August",
+			"September",
+			"October",
+			"November",
+			"December"
+		],
+		"shortMonths": [
+			"Jan",
+			"Feb",
+			"Mar",
+			"Apr",
+			"May",
+			"Jun",
+			"Jul",
+			"Aug",
+			"Sep",
+			"Oct",
+			"Nov",
+			"Dec"
+		],
+		"weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+		"fullDate": "{month} {day}, {year}",
+		"fullDateWithWeekday": "{weekday}, {month} {day}, {year}",
+		"fullDateWithTime": "{date} at {time}",
+		"shortDate": "{shortMonth} {day}",
+		"shortDateWithYear": "{shortMonth} {day}, {year}",
+		"now": "just now",
+		"fewSecondsAgo": "a few seconds ago",
+		"minutesAgo": {
+			"one": "1 minute ago",
+			"other": "{count} minutes ago"
+		},
+		"compactMinutes": "{count}m",
+		"hoursAgo": {
+			"one": "1 hour ago",
+			"other": "{count} hours ago"
+		},
+		"compactHours": "{count}h",
+		"yesterday": "yesterday",
+		"dayBeforeYesterday": "2 days ago",
+		"daysAgo": "{count} days ago",
+		"compactDays": "{count}d",
+		"monthsAgo": {
+			"one": "1 month ago",
+			"other": "{count} months ago"
+		},
+		"compactMonths": "{count}mo"
+	}
+}

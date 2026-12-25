@@ -13,6 +13,7 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Identifiant de la conversation */
@@ -65,28 +66,32 @@
 	{#if !encryptionKey}
 		<a href={resolve(`chat/${chatId}/infos`)} class="encrypted-missing-key-banner">
 			<Icon name="status.lock" size={16} />
-			<span>Le Chat est chiffré, clique ici pour ajouter la clefs de déchiffrement</span>
+			<span>{t('chat.encryption.missingKeyBanner')}</span>
 		</a>
 	{:else if !hasReceivedMessages && !isDismissed}
-		<div class="encrypted-share-key-banner" role="region" aria-label="Partage de la clé secrète">
+		<div
+			class="encrypted-share-key-banner"
+			role="region"
+			aria-label={t('chat.encryption.shareBannerAria')}
+		>
 			<div class="share-banner-main">
 				<div class="share-banner-icon">
 					<Icon name="status.lock" size={18} />
 				</div>
 				<div class="share-banner-text">
-					<strong>Transmettez la clé sur un canal sécurisé</strong>
+					<strong>{t('chat.encryption.shareBannerTitle')}</strong>
 					<p>
-						Partagez cette clé avec {chatType === 'group' ? 'les membres du groupe' : title} en dehors
-						de l'application pour qu'{chatType === 'group' ? 'ils puissent' : 'il puisse'} déchiffrer
-						vos messages.
+						{chatType === 'group'
+							? t('chat.encryption.shareBannerGroupBody')
+							: t('chat.encryption.shareBannerDirectBody', { title })}
 					</p>
 				</div>
 				<button
 					type="button"
 					class="btn-banner-dismiss"
 					onclick={() => (isDismissed = true)}
-					title="Masquer ce rappel"
-					aria-label="Masquer ce rappel"
+					title={t('chat.encryption.dismissBannerTitle')}
+					aria-label={t('chat.encryption.dismissBannerTitle')}
 				>
 					✕
 				</button>
@@ -95,11 +100,11 @@
 			<div class="share-banner-actions">
 				<button type="button" class="btn-banner-copy-key" onclick={handleCopyKey}>
 					<Icon name={keyCopied ? 'action.check' : 'action.copy_link'} size={15} />
-					<span>{keyCopied ? 'Clé copiée !' : 'Copier la clé'}</span>
+					<span>{keyCopied ? t('chat.encryption.keyCopied') : t('chat.encryption.copyKey')}</span>
 				</button>
 
 				<a href={resolve(`chat/${chatId}/infos`)} class="btn-banner-infos">
-					<span>Gérer dans les infos</span>
+					<span>{t('chat.encryption.manageInInfos')}</span>
 				</a>
 			</div>
 		</div>

@@ -13,6 +13,8 @@ import type {
 	StreamEvent
 } from '#lib/types/index.ts';
 import { sendPushNotification } from '#lib/server/push.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { resolveRecipientLocale, tServer } from '#lib/server/i18nContext.ts';
 
 export type { NotificationPayload };
 
@@ -21,12 +23,14 @@ function sendPushForNotification(
 	actorInfos: NotificationActorData | null,
 	fallbackTagId: string
 ) {
-	db.query.user
-		.findFirst({
+	Promise.all([
+		db.query.user.findFirst({
 			where: eq(userTable.id, payload.recipientId),
-			columns: { notificationSettings: true, username: true }
-		})
-		.then((recipientUser) => {
+			columns: { notificationSettings: true, username: true, locale: true }
+		}),
+		getInstanceSettings().catch(() => null)
+	])
+		.then(([recipientUser, instanceSettings]) => {
 			const settings = recipientUser?.notificationSettings;
 			if (settings?.all === false) return;
 
@@ -36,9 +40,15 @@ function sendPushForNotification(
 			if (payload.type === 'follow' && settings?.follow === false) return;
 			if (payload.type === 'message' && settings?.message === false) return;
 
+			const locale = resolveRecipientLocale(
+				recipientUser?.locale,
+				instanceSettings?.generalSettings?.defaultLocale
+			);
+
 			const actorName =
-				actorInfos?.name || (actorInfos?.username ? `@${actorInfos.username}` : 'Quelqu’un');
-			let title = 'Nouvelle notification';
+				actorInfos?.name ||
+				(actorInfos?.username ? `@${actorInfos.username}` : tServer(locale, 'server.push.someone'));
+			let title = tServer(locale, 'server.push.defaultTitle');
 			let body = payload.content || '';
 			let targetUrl = '/flux';
 
@@ -46,28 +56,30 @@ function sendPushForNotification(
 				case 'like': {
 					const isStory = payload.content?.includes('story');
 					title = isStory
-						? `${actorName} a aimé votre story`
-						: `${actorName} a aimé votre publication`;
-					body = payload.content || 'A aimé votre publication.';
+						? tServer(locale, 'server.push.likeStoryTitle', { actor: actorName })
+						: tServer(locale, 'server.push.likePostTitle', { actor: actorName });
+					body = payload.content || tServer(locale, 'server.push.likeDefaultBody');
 					if (payload.entityId) {
 						targetUrl = isStory ? `/story/${payload.entityId}` : `/post/${payload.entityId}`;
 					}
 					break;
 				}
 				case 'comment':
-					title = `${actorName} a commenté`;
-					body = payload.content || 'Nouveau commentaire sur votre publication.';
+					title = tServer(locale, 'server.push.commentTitle', { actor: actorName });
+					body = payload.content || tServer(locale, 'server.push.commentDefaultBody');
 					if (payload.entityId) targetUrl = `/post/${payload.entityId}`;
 					break;
 				case 'follow': {
 					const isPending =
 						payload.actionState === 'pending' || payload.content?.includes('demandé');
 					title = isPending
-						? `Demande d'abonnement de ${actorName}`
-						: `${actorName} a commencé à vous suivre`;
+						? tServer(locale, 'server.push.followPendingTitle', { actor: actorName })
+						: tServer(locale, 'server.push.followTitle', { actor: actorName });
 					body =
 						payload.content ||
-						(isPending ? 'a demandé à vous suivre.' : `${actorName} est désormais abonné.`);
+						(isPending
+							? tServer(locale, 'server.push.followPendingBody')
+							: tServer(locale, 'server.push.followBody', { actor: actorName }));
 					if (isPending && recipientUser?.username) {
 						targetUrl = `/profil/${recipientUser.username}/invites`;
 					} else if (actorInfos?.username) {
@@ -76,8 +88,10 @@ function sendPushForNotification(
 					break;
 				}
 				case 'mention': {
-					title = `${actorName} vous a mentionné`;
-					body = payload.content || `${actorName} vous a mentionné.`;
+					title = tServer(locale, 'server.push.mentionTitle', { actor: actorName });
+					body =
+						payload.content ||
+						tServer(locale, 'server.push.mentionDefaultBody', { actor: actorName });
 					const isChatMention =
 						payload.content?.includes('message') ||
 						payload.content?.includes('conversation') ||
@@ -88,13 +102,13 @@ function sendPushForNotification(
 					break;
 				}
 				case 'message':
-					title = `Message de ${actorName}`;
-					body = payload.content || 'Nouveau message reçu.';
+					title = tServer(locale, 'server.push.messageTitle', { actor: actorName });
+					body = payload.content || tServer(locale, 'server.push.messageDefaultBody');
 					if (payload.entityId) targetUrl = `/chat/${payload.entityId}`;
 					break;
 				case 'system':
-					title = 'Le serveur';
-					body = payload.content || 'Nouvelle notification système.';
+					title = tServer(locale, 'server.push.systemTitle');
+					body = payload.content || tServer(locale, 'server.push.systemDefaultBody');
 					if (payload.entityId) targetUrl = `/post/${payload.entityId}`;
 					break;
 			}
@@ -273,9 +287,19 @@ export async function removeUnreadNotification(payload: {
  * Diffuse une notification système liée à un post à l'ensemble des utilisateurs enregistrés.
  */
 export async function broadcastSystemNotification(payload: { postId: string; message: string }) {
-	const allUsers = await db.select({ id: userTable.id }).from(userTable);
+	const [allUsers, instanceSettings] = await Promise.all([
+		db.select({ id: userTable.id, locale: userTable.locale }).from(userTable),
+		getInstanceSettings().catch(() => null)
+	]);
 
 	if (allUsers.length === 0) return;
+
+	const localeByUserId = new Map(
+		allUsers.map((u) => [
+			u.id,
+			resolveRecipientLocale(u.locale, instanceSettings?.generalSettings?.defaultLocale)
+		])
+	);
 
 	const notifsToInsert = allUsers.map((u) => ({
 		recipientId: u.id,
@@ -309,8 +333,9 @@ export async function broadcastSystemNotification(payload: { postId: string; mes
 		const channelName = `events_user_${notif.recipientId.replace(/-/g, '_')}`;
 		client.notify(channelName, JSON.stringify(streamEvent)).catch(console.error);
 
+		const recipientLocale = localeByUserId.get(notif.recipientId) ?? 'fr';
 		sendPushNotification(notif.recipientId, {
-			title: 'Le serveur',
+			title: tServer(recipientLocale, 'server.push.systemTitle'),
 			body: payload.message,
 			url: `/post/${payload.postId}`,
 			tag: `notif-system-${payload.postId}`,

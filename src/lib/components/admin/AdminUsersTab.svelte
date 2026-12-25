@@ -15,6 +15,7 @@
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import type { MenuAction } from '#lib/types/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	export interface AdminUserItem {
 		id: string;
@@ -66,45 +67,38 @@
 	}
 
 	function getUserActions(u: AdminUserItem): MenuAction[] {
+		const userLabel = u.username || u.name || t('admin.users.fallbackUser');
 		const list: MenuAction[] = [
 			{
-				label: 'Mail de reset',
+				label: t('admin.users.actionResetMail'),
 				onClick: () => {
 					submitAction(
 						'sendResetPassword',
 						u.id,
-						`Envoyer un email de réinitialisation de mot de passe à ${u.username || u.name || 'cet utilisateur'} (${u.email}) ?`
+						t('admin.users.confirmResetMail', { user: userLabel, email: u.email })
 					);
 				}
 			},
 			{
-				label: `Ajouter des clés (+5)`,
+				label: t('admin.users.actionAddInvites'),
 				onClick: () => {
-					submitAction(
-						'addInvites',
-						u.id,
-						`Augmenter le quota de ${u.username || u.name || 'cet utilisateur'} de 5 clés d'invitation ?`
-					);
+					submitAction('addInvites', u.id, t('admin.users.confirmAddInvites', { user: userLabel }));
 				}
 			}
 		];
 
 		if (u.role !== 'admin') {
 			list.push({
-				label: 'Nommer admin',
+				label: t('admin.users.actionMakeAdmin'),
 				onClick: () => {
-					submitAction(
-						'makeAdmin',
-						u.id,
-						`Accorder les droits administrateur à ${u.username || u.name || 'cet utilisateur'} ?`
-					);
+					submitAction('makeAdmin', u.id, t('admin.users.confirmMakeAdmin', { user: userLabel }));
 				}
 			});
 		}
 
 		if (!currentUserId || currentUserId !== u.id) {
 			list.push({
-				label: u.isBanned ? 'Débannir' : 'Bannir',
+				label: u.isBanned ? t('admin.users.actionUnban') : t('admin.users.actionBan'),
 				variant: u.isBanned ? 'default' : 'danger',
 				dividerBelow: false,
 				onClick: () => {
@@ -112,8 +106,8 @@
 						'toggleBan',
 						u.id,
 						u.isBanned
-							? `Débannir et réactiver le compte de ${u.username || u.name || 'cet utilisateur'} ?`
-							: `Bannir le compte de ${u.username || u.name || 'cet utilisateur'} ? Ses sessions seront immédiatement révoquées.`
+							? t('admin.users.confirmUnban', { user: userLabel })
+							: t('admin.users.confirmBan', { user: userLabel })
 					);
 				}
 			});
@@ -129,7 +123,10 @@
 		formElement: HTMLFormElement
 	) {
 		e.preventDefault();
-		const newName = prompt(`Entrez le nouveau nom pour ${currentUsername} :`, currentName);
+		const newName = prompt(
+			t('admin.users.promptRename', { username: currentUsername }),
+			currentName
+		);
 		if (newName) {
 			const input = formElement.querySelector('input[name="newName"]') as HTMLInputElement;
 			input.value = newName;
@@ -145,10 +142,7 @@
 	) {
 		e.preventDefault();
 		const currentGB = (currentQuotaBytes / (1024 * 1024 * 1024)).toFixed(1);
-		const newQuota = prompt(
-			`Nouveau quota d'upload pour @${currentUsername} en Go (ex: 2, 5, 10) :`,
-			currentGB
-		);
+		const newQuota = prompt(t('admin.users.promptQuota', { username: currentUsername }), currentGB);
 		if (newQuota !== null && newQuota.trim() !== '') {
 			const num = parseFloat(newQuota);
 			if (!isNaN(num) && num >= 0) {
@@ -156,7 +150,7 @@
 				input.value = num.toString();
 				formElement.requestSubmit();
 			} else {
-				alert('Veuillez entrer un nombre valide supérieur ou égal à 0.');
+				alert(t('admin.users.quotaInvalidAlert'));
 			}
 		}
 	}
@@ -184,11 +178,11 @@
 			return async ({ result, update }) => {
 				if (result.type === 'success') {
 					const resData = result.data as { message?: string } | undefined;
-					feedbackMessage = resData?.message || 'Action exécutée avec succès.';
+					feedbackMessage = resData?.message || t('admin.users.actionSuccessFallback');
 					feedbackType = 'success';
 				} else if (result.type === 'failure') {
 					const resData = result.data as { message?: string } | undefined;
-					feedbackMessage = resData?.message || 'Une erreur est survenue lors du traitement.';
+					feedbackMessage = resData?.message || t('admin.users.actionErrorFallback');
 					feedbackType = 'error';
 				}
 				await update();
@@ -202,22 +196,24 @@
 	<div class="section-toolbar">
 		<input
 			type="search"
-			placeholder="Filtrer par pseudo, nom ou email..."
+			placeholder={t('admin.users.searchPlaceholder')}
 			bind:value={userSearch}
 			class="search-input"
 		/>
-		<span class="results-count">{filteredUsers.length} utilisateur(s)</span>
+		<span class="results-count">
+			{t('admin.users.resultsCount', { count: filteredUsers.length })}
+		</span>
 	</div>
 
 	<div class="table-container">
 		<table class="admin-table">
 			<thead>
 				<tr>
-					<th>Utilisateur</th>
-					<th>Statut</th>
-					<th>Quota Médias</th>
-					<th>Parrain</th>
-					<th class="actions-header">Actions</th>
+					<th>{t('admin.users.colUser')}</th>
+					<th>{t('admin.users.colStatus')}</th>
+					<th>{t('admin.users.colQuota')}</th>
+					<th>{t('admin.users.colInviter')}</th>
+					<th class="actions-header">{t('admin.users.colActions')}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -237,7 +233,7 @@
 											u.name || '',
 											e.currentTarget.closest('form')!
 										)}
-									title="Modifier le Nom"
+									title={t('admin.users.editNameTitle')}
 								>
 									<strong>{u.username} ({u.name})</strong>
 								</button>
@@ -245,14 +241,14 @@
 							<br />
 							<span class="sub-text">{u.email}</span>
 							{#if u.role === 'admin'}
-								<span class="badge badge-admin">Admin</span>
+								<span class="badge badge-admin">{t('admin.users.badgeAdmin')}</span>
 							{/if}
 						</td>
 						<td>
 							{#if u.isBanned}
-								<span class="badge badge-banned">Banni</span>
+								<span class="badge badge-banned">{t('admin.users.badgeBanned')}</span>
 							{:else}
-								<span class="badge badge-active">Actif</span>
+								<span class="badge badge-active">{t('admin.users.badgeActive')}</span>
 							{/if}
 						</td>
 						<td>
@@ -269,10 +265,12 @@
 											u.storageQuotaBytes ?? 2147483648,
 											e.currentTarget.closest('form')!
 										)}
-									title="Modifier le quota d'upload"
+									title={t('admin.users.editQuotaTitle')}
 								>
 									<strong>
-										{((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)} Go
+										{t('admin.users.quotaGbValue', {
+											gb: ((u.storageQuotaBytes ?? 2147483648) / (1024 * 1024 * 1024)).toFixed(1)
+										})}
 									</strong>
 								</button>
 							</form>
@@ -281,7 +279,7 @@
 							{#if u.inviter}
 								{formatUserHandle(u.inviter.username, page.url.host)}
 							{:else}
-								<span class="sub-text italic">Racine (Aucun)</span>
+								<span class="sub-text italic">{t('admin.users.inviterRoot')}</span>
 							{/if}
 						</td>
 						<td class="actions-cell">

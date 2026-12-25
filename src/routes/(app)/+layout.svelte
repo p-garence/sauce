@@ -10,6 +10,7 @@
 	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 	import { themeStore } from '#lib/client/stores/theme.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 	let { data, children } = $props();
 
 	$effect(() => {
@@ -114,14 +115,14 @@
 				}}
 			>
 				<span class="icon"><Icon name="nav.feed" size={24} /></span>
-				<span class="label">Flux</span>
+				<span class="label">{t('common.nav.feed')}</span>
 			</a>
 			<a
 				href={resolve('publier')}
 				class={['nav-item', { active: page.url.pathname === '/publier' }]}
 			>
 				<span class="icon"><Icon name="nav.publish" size={24} /></span>
-				<span class="label">Publier</span>
+				<span class="label">{t('common.nav.publish')}</span>
 			</a>
 			<a
 				href={resolve('chat')}
@@ -133,30 +134,30 @@
 						<span class="badge" transition:fade={{ duration: 150 }}>{unreadMessagesCount}</span>
 					{/if}
 				</div>
-				<span class="label">Messages</span>
+				<span class="label">{t('common.nav.messages')}</span>
 			</a>
 			<a
 				href={resolve('explorer')}
 				class={['nav-item', { active: page.url.pathname === '/explorer' }]}
 			>
 				<span class="icon"><Icon name="nav.explore" size={24} /></span>
-				<span class="label">Explorer</span>
+				<span class="label">{t('common.nav.explore')}</span>
 			</a>
 			<a
 				href={resolve('parametres')}
 				class={['nav-item', { active: page.url.pathname === '/parametres' }]}
 			>
 				<span class="icon"><Icon name="nav.settings" size={24} /></span>
-				<span class="label">Réglages</span>
+				<span class="label">{t('common.nav.settings')}</span>
 			</a>
 		{:else}
 			<a href={resolve('public')} class={['nav-item', { active: page.url.pathname === '/public' }]}>
 				<span class="icon"><Icon name="nav.feed" size={22} /></span>
-				<span class="label">Flux public</span>
+				<span class="label">{t('common.nav.publicFeed')}</span>
 			</a>
 			<a href={resolve('login')} class="nav-item">
 				<span class="icon"><Icon name="status.lock" size={22} /></span>
-				<span class="label">Connexion</span>
+				<span class="label">{t('common.nav.login')}</span>
 			</a>
 		{/if}
 	</nav>

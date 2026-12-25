@@ -29,6 +29,31 @@ import { notBlockedSql } from '#lib/server/permissions/index.ts';
 import { parseFederatedHandle } from '#lib/server/federation/helpers.ts';
 import { deleteMediaFiles } from '#lib/server/media/index.ts';
 import { sendFederatedActorUpdate } from '#lib/server/federation/index.ts';
+import {
+	getServerRequestLocale,
+	resolveRecipientLocale,
+	tServer
+} from '#lib/server/i18nContext.ts';
+
+function localizeDefaultGroupName(
+	name: string,
+	locale: ReturnType<typeof resolveRecipientLocale>
+): string {
+	if (locale !== 'fr' && name === 'Amis proches') {
+		return tServer(locale, 'server.defaults.closeFriends');
+	}
+	return name;
+}
+
+function localizeDefaultFeedName(
+	name: string,
+	locale: ReturnType<typeof resolveRecipientLocale>
+): string {
+	if (locale !== 'fr' && name === 'Chronologique') {
+		return tServer(locale, 'server.defaults.chronological');
+	}
+	return name;
+}
 
 /**
  * Recherche ou liste les utilisateurs du réseau (locaux et distants publics) avec score relationnel
@@ -243,7 +268,11 @@ export async function updateUserProfile(
 		!input.avatarUrl.startsWith('/media/') &&
 		input.avatarUrl !== currentUser?.image
 	) {
-		return { ok: false, status: 400, message: "URL d'avatar invalide." };
+		return {
+			ok: false,
+			status: 400,
+			message: tServer(getServerRequestLocale(), 'server.errors.invalidAvatarUrl')
+		};
 	}
 
 	const currentVisibility = currentUser?.profileVisibility || {
@@ -313,6 +342,12 @@ export async function ensureDefaultUserGroupsAndList(userId: string): Promise<Us
 		.limit(1);
 
 	if (existingGroups.length === 0) {
+		const [u] = await db
+			.select({ locale: userTable.locale })
+			.from(userTable)
+			.where(eq(userTable.id, userId))
+			.limit(1);
+		const targetLocale = resolveRecipientLocale(u?.locale, settings.generalSettings.defaultLocale);
 		const defaultGroups =
 			settings.contentDefaults.defaultGroups && settings.contentDefaults.defaultGroups.length > 0
 				? settings.contentDefaults.defaultGroups
@@ -326,7 +361,7 @@ export async function ensureDefaultUserGroupsAndList(userId: string): Promise<Us
 		await db.insert(userGroups).values(
 			defaultGroups.map((g) => ({
 				ownerId: userId,
-				name: g.name,
+				name: localizeDefaultGroupName(g.name, targetLocale),
 				color: g.color || '#10b981'
 			}))
 		);
@@ -370,13 +405,18 @@ export async function completeUserSetup(
 		.select({
 			profileVisibility: userTable.profileVisibility,
 			hasCompletedSetup: userTable.hasCompletedSetup,
-			activeFeedId: userTable.activeFeedId
+			activeFeedId: userTable.activeFeedId,
+			locale: userTable.locale
 		})
 		.from(userTable)
 		.where(eq(userTable.id, userId));
 
 	if (currentUser?.hasCompletedSetup) {
-		return { ok: false, status: 400, error: 'La configuration initiale a déjà été effectuée.' };
+		return {
+			ok: false,
+			status: 400,
+			error: tServer(getServerRequestLocale(), 'server.errors.setupAlreadyCompleted')
+		};
 	}
 
 	const newVisibility = {
@@ -390,6 +430,10 @@ export async function completeUserSetup(
 	};
 
 	const settings = await getInstanceSettings();
+	const targetLocale = resolveRecipientLocale(
+		currentUser?.locale,
+		settings.generalSettings.defaultLocale
+	);
 
 	await db.transaction(async (tx) => {
 		const [existingGroup] = await tx
@@ -412,7 +456,7 @@ export async function completeUserSetup(
 			await tx.insert(userGroups).values(
 				defaultGroups.map((g) => ({
 					ownerId: userId,
-					name: g.name,
+					name: localizeDefaultGroupName(g.name, targetLocale),
 					color: g.color || '#10b981'
 				}))
 			);
@@ -442,7 +486,7 @@ export async function completeUserSetup(
 				.values(
 					defaultFeeds.map((feed) => ({
 						userId,
-						name: feed.name,
+						name: localizeDefaultFeedName(feed.name, targetLocale),
 						source: (feed.source as FeedSource) || 'public',
 						sortMode: (feed.sortMode as FeedSortMode) || 'chrono',
 						timeWindow: (feed.timeWindow as FeedTimeWindow) || '7d',
@@ -504,12 +548,18 @@ export async function registerUserWithInviteKey(params: {
 		.from(userTable)
 		.where(or(eq(userTable.email, email), eq(userTable.username, username)));
 
+	const locale = getServerRequestLocale();
+
 	if (existingUser) {
 		if (existingUser.email === email) {
-			return { ok: false, status: 400, message: 'Cet email est déjà utilisé par un autre compte.' };
+			return { ok: false, status: 400, message: tServer(locale, 'server.errors.emailAlreadyUsed') };
 		}
 		if (existingUser.username === username) {
-			return { ok: false, status: 400, message: "Ce nom d'utilisateur est déjà pris." };
+			return {
+				ok: false,
+				status: 400,
+				message: tServer(locale, 'server.errors.usernameAlreadyTaken')
+			};
 		}
 	}
 
@@ -522,7 +572,7 @@ export async function registerUserWithInviteKey(params: {
 		return {
 			ok: false,
 			status: 400,
-			message: "Clé d'invitation invalide ou déjà utilisée.",
+			message: tServer(locale, 'server.errors.inviteKeyInvalid'),
 			invalidKey: true
 		};
 	}
@@ -533,7 +583,11 @@ export async function registerUserWithInviteKey(params: {
 	});
 
 	if (!newUser || !newUser.user) {
-		return { ok: false, status: 500, message: 'Erreur lors de la création du compte.' };
+		return {
+			ok: false,
+			status: 500,
+			message: tServer(locale, 'server.errors.accountCreationError')
+		};
 	}
 
 	const updatedKey = await db
@@ -547,7 +601,7 @@ export async function registerUserWithInviteKey(params: {
 		return {
 			ok: false,
 			status: 400,
-			message: "Clé d'invitation invalide ou déjà utilisée.",
+			message: tServer(locale, 'server.errors.inviteKeyInvalid'),
 			invalidKey: true
 		};
 	}

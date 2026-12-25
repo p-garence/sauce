@@ -6,6 +6,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		masterKey: string;
@@ -31,40 +32,34 @@
 <div class="card security-card">
 	<div class="card-header">
 		<div>
-			<h2>Clé de déchiffrement des sauvegardes (AES-256)</h2>
+			<h2>{t('admin.backups.key.title')}</h2>
 			<p>
-				Cette clé maîtresse chiffre toutes les archives envoyées vers vos espaces Cloud distants.
+				{t('admin.backups.key.desc')}
 			</p>
 		</div>
 	</div>
 
 	<div class="security-warning">
-		<strong>Conservation obligatoire en lieu sûr</strong>
+		<strong>{t('admin.backups.key.warningTitle')}</strong>
 		<p>
-			La clé n'est jamais transmise au serveur distant. Sans elle, il sera strictement impossible de
-			déchiffrer ou restaurer vos données depuis une sauvegarde Cloud. Copiez-la et conservez-la
-			dans votre gestionnaire de mots de passe.
+			{t('admin.backups.key.warningDesc')}
 		</p>
 	</div>
 
 	<div class="key-container">
 		<div class="key-status-text">
-			<span class="key-badge">Clé maîtresse active</span>
-			<span class="key-subtext">32 octets (AES-256-GCM) • Masquée pour sécurité</span>
+			<span class="key-badge">{t('admin.backups.key.statusBadge')}</span>
+			<span class="key-subtext">{t('admin.backups.key.statusSubtext')}</span>
 		</div>
 		<div class="key-actions">
 			<button type="button" class="btn btn-secondary" onclick={copyKeyToClipboard}>
-				{keyCopied ? 'Clé copiée dans le presse-papier !' : 'Copier la clé de déchiffrement'}
+				{keyCopied ? t('admin.backups.key.copied') : t('admin.backups.key.copyButton')}
 			</button>
 			<form
 				method="POST"
 				action="?/rotateKey"
 				{@attach enhance(({ cancel }) => {
-					if (
-						!confirm(
-							'Voulez-vous vraiment recycler la clé de chiffrement ?\n\nLes futures sauvegardes utiliseront cette nouvelle clé. Pensez à immédiatement copier la nouvelle clé.'
-						)
-					) {
+					if (!confirm(t('admin.backups.key.rotateConfirm'))) {
 						cancel();
 						return;
 					}
@@ -76,7 +71,7 @@
 				})}
 			>
 				<button type="submit" class="btn btn-danger-outline" disabled={isRotatingKey}>
-					{isRotatingKey ? 'Génération...' : 'Recycler la clé'}
+					{isRotatingKey ? t('admin.backups.key.rotating') : t('admin.backups.key.rotateButton')}
 				</button>
 			</form>
 		</div>

@@ -4,6 +4,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
 	import { splitUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		currentStory: StoryItem;
@@ -70,7 +71,7 @@
 					class="feedback-chat-link"
 					onclick={onClose}
 				>
-					Voir la discussion ↗
+					{t('publish.stories.viewConversation')}
 				</a>
 			{/if}
 		</div>
@@ -87,7 +88,7 @@
 						e.stopPropagation();
 						onOpenInteractions?.();
 					}}
-					title="Voir qui a aimé votre story"
+					title={t('publish.stories.seeWhoLikedTitle')}
 				>
 					<Icon name="action.like" size={16} color="#ef4444" />
 					<span>{currentStory.likesCount}</span>
@@ -101,7 +102,7 @@
 				<input
 					type="text"
 					class={['reply-input', { 'has-send': Boolean(replyText.trim()) }]}
-					placeholder="Répondre à {authorDisplayLabel}..."
+					placeholder={t('publish.stories.replyPlaceholder', { user: authorDisplayLabel })}
 					bind:value={replyText}
 					onfocus={onInputFocus}
 					onblur={onInputBlur}
@@ -120,7 +121,7 @@
 					/>
 					{#if replyText.trim()}
 						<button type="button" class="btn-send" onclick={onSendReply} disabled={isSendingReply}>
-							Envoyer
+							{t('publish.stories.send')}
 						</button>
 					{/if}
 				</div>
@@ -131,8 +132,10 @@
 				type="button"
 				class={['btn-like', { liked: currentStory.isLiked }]}
 				onclick={onToggleLike}
-				title={currentStory.isLiked ? 'Ne plus aimer' : 'Aimer la story'}
-				aria-label="Aimer la story"
+				title={currentStory.isLiked
+					? t('publish.stories.unlikeTitle')
+					: t('publish.stories.likeTitle')}
+				aria-label={t('publish.stories.likeTitle')}
 			>
 				<span class="like-heart">
 					<Icon
@@ -148,8 +151,8 @@
 				<a
 					href={resolve(`api/chat/direct/${authorUsername}`)}
 					class="btn-message"
-					title="Envoyer un message à {authorDisplayLabel}"
-					aria-label="Envoyer un message"
+					title={t('publish.stories.sendMessageToTitle', { user: authorDisplayLabel })}
+					aria-label={t('publish.stories.sendMessageAria')}
 					onclick={onClose}
 				>
 					<Icon name="action.comment" size={22} color="white" />

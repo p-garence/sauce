@@ -6,6 +6,7 @@
 	 */
 
 	import { enhance } from '$app/forms';
+	import { t } from '#lib/i18n/index.ts';
 	import { formatBackupDate, type BackupConfigItem } from './types';
 
 	interface Props {
@@ -26,22 +27,21 @@
 <div class="card">
 	<div class="section-header-row">
 		<div>
-			<h2>Sauvegardes automatiques chiffrées dans le Cloud (WebDAV)</h2>
+			<h2>{t('admin.backups.webdavSection.title')}</h2>
 			<p>
-				Chaque sauvegarde est isolée dans son propre sous-dossier dédié (avec ses fragments
-				chiffrés) pour un import simplifié.
+				{t('admin.backups.webdavSection.desc')}
 			</p>
 		</div>
 		<button type="button" class="btn btn-primary" onclick={onCreate}>
-			Créer une configuration
+			{t('admin.backups.webdavSection.createButton')}
 		</button>
 	</div>
 
 	{#if configs.length === 0}
 		<div class="empty-state">
-			<p>Aucune configuration de sauvegarde automatique n'a été créée pour le moment.</p>
+			<p>{t('admin.backups.webdavSection.emptyText')}</p>
 			<button type="button" class="btn btn-primary mt-12" onclick={onCreate}>
-				Créer ma première configuration WebDAV
+				{t('admin.backups.webdavSection.createFirstButton')}
 			</button>
 		</div>
 	{:else}
@@ -53,48 +53,61 @@
 							<h3 class="config-name">{cfg.name}</h3>
 							<div class="badges-row">
 								<span class="badge {cfg.enabled ? 'badge-success' : 'badge-neutral'}">
-									{cfg.enabled ? 'Active' : 'En pause'}
+									{cfg.enabled
+										? t('admin.backups.webdavSection.statusActive')
+										: t('admin.backups.webdavSection.statusPaused')}
 								</span>
 								<span class="badge badge-outline">
 									{#if cfg.frequency === 'daily'}
-										Quotidienne
+										{t('admin.backups.webdavSection.freqDaily')}
 									{:else if cfg.frequency === 'weekly'}
-										Hebdomadaire
+										{t('admin.backups.webdavSection.freqWeekly')}
 									{:else}
-										Manuelle
+										{t('admin.backups.webdavSection.freqManual')}
 									{/if}
 								</span>
 								<span class="badge badge-outline">
-									Rétention : {cfg.retentionCount} dossiers
+									{t('admin.backups.webdavSection.retentionBadge', { count: cfg.retentionCount })}
 								</span>
 								{#if cfg.chunkSizeMb > 0}
 									<span class="badge badge-info">
-										Fragments {cfg.chunkSizeMb} Mo
+										{t('admin.backups.webdavSection.chunksBadge', { size: cfg.chunkSizeMb })}
 									</span>
 								{:else}
-									<span class="badge badge-outline"> Archive unique </span>
+									<span class="badge badge-outline">
+										{t('admin.backups.webdavSection.singleArchiveBadge')}
+									</span>
 								{/if}
 							</div>
 						</div>
 
 						<div class="config-url">
-							<code>{cfg.webdavUrl || 'URL non configurée'}</code>
+							<code>{cfg.webdavUrl || t('admin.backups.webdavSection.urlMissing')}</code>
 						</div>
 
 						<div class="config-meta">
-							<span>Dernière sauvegarde : <strong>{formatBackupDate(cfg.lastRunAt)}</strong></span>
+							<span>
+								{t('admin.backups.webdavSection.lastRunLabel')}
+								<strong>{formatBackupDate(cfg.lastRunAt)}</strong>
+							</span>
 							{#if cfg.lastRunStatus === 'running'}
-								<span class="status-indicator status-running">Sauvegarde en cours...</span>
+								<span class="status-indicator status-running">
+									{t('admin.backups.webdavSection.runStatusRunning')}
+								</span>
 							{:else if cfg.lastRunStatus === 'success'}
-								<span class="status-indicator status-ok">Succès</span>
+								<span class="status-indicator status-ok">
+									{t('admin.backups.webdavSection.runStatusSuccess')}
+								</span>
 							{:else if cfg.lastRunStatus === 'error'}
-								<span class="status-indicator status-err">Échec</span>
+								<span class="status-indicator status-err">
+									{t('admin.backups.webdavSection.runStatusError')}
+								</span>
 							{/if}
 						</div>
 
 						{#if cfg.lastRunError}
 							<div class="error-box">
-								<strong>Dernière erreur :</strong>
+								<strong>{t('admin.backups.webdavSection.lastErrorLabel')}</strong>
 								<span>{cfg.lastRunError}</span>
 							</div>
 						{/if}
@@ -127,8 +140,8 @@
 								disabled={cfg.lastRunStatus === 'running' || !cfg.webdavUrl}
 							>
 								{cfg.lastRunStatus === 'running'
-									? 'Traitement en cours...'
-									: 'Sauvegarder maintenant'}
+									? t('admin.backups.webdavSection.processing')
+									: t('admin.backups.webdavSection.backupNow')}
 							</button>
 						</form>
 
@@ -153,7 +166,9 @@
 									loadingAction === `test_${cfg.id}` ||
 									!cfg.webdavUrl}
 							>
-								{loadingAction === `test_${cfg.id}` ? 'Test...' : 'Tester'}
+								{loadingAction === `test_${cfg.id}`
+									? t('admin.backups.webdavSection.testing')
+									: t('admin.backups.webdavSection.testButton')}
 							</button>
 						</form>
 
@@ -176,7 +191,9 @@
 								class="btn btn-sm {cfg.enabled ? 'btn-toggle-active' : 'btn-toggle-paused'}"
 								disabled={cfg.lastRunStatus === 'running' || loadingAction === `toggle_${cfg.id}`}
 							>
-								{cfg.enabled ? 'Désactiver' : 'Activer'}
+								{cfg.enabled
+									? t('admin.backups.webdavSection.disable')
+									: t('admin.backups.webdavSection.enable')}
 							</button>
 						</form>
 
@@ -187,7 +204,7 @@
 							onclick={() => onEdit(cfg)}
 							disabled={cfg.lastRunStatus === 'running'}
 						>
-							Modifier
+							{t('admin.backups.webdavSection.edit')}
 						</button>
 
 						<!-- 5. SUPPRIMER -->
@@ -195,7 +212,7 @@
 							method="POST"
 							action="?/deleteConfig"
 							{@attach enhance(({ cancel }) => {
-								if (!confirm(`Supprimer définitivement la configuration "${cfg.name}" ?`)) {
+								if (!confirm(t('admin.backups.webdavSection.deleteConfirm', { name: cfg.name }))) {
 									cancel();
 									return;
 								}
@@ -208,7 +225,7 @@
 							<button
 								type="submit"
 								class="btn btn-icon-danger btn-sm"
-								title="Supprimer cette configuration"
+								title={t('admin.backups.webdavSection.deleteTitle')}
 								disabled={cfg.lastRunStatus === 'running'}
 							>
 								✕

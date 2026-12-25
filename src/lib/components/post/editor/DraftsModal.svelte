@@ -10,6 +10,8 @@
 <script lang="ts">
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PostDraftSummary } from '#lib/types/index.ts';
 
 	interface Props {
@@ -41,12 +43,7 @@
 
 	function formatDate(iso: string): string {
 		try {
-			return new Date(iso).toLocaleString('fr-FR', {
-				day: '2-digit',
-				month: '2-digit',
-				hour: '2-digit',
-				minute: '2-digit'
-			});
+			return formatFullDate(iso, { withTime: true });
 		} catch {
 			return '';
 		}
@@ -69,13 +66,16 @@
 	}
 </script>
 
-<Modal isOpen={open} title="Mes brouillons" maxWidth="520px" bodyPadding="0" onclose={handleClose}>
+<Modal
+	isOpen={open}
+	title={t('publish.drafts.modalTitle')}
+	maxWidth="520px"
+	bodyPadding="0"
+	onclose={handleClose}
+>
 	{#if pendingOpenDraftId}
 		<div class="conflict-box">
-			<p>
-				Vous avez déjà un post en cours dans l'éditeur. Que souhaitez-vous faire avant d'ouvrir ce
-				brouillon ?
-			</p>
+			<p>{t('publish.drafts.conflictPrompt')}</p>
 			<div class="conflict-actions">
 				<button
 					type="button"
@@ -87,7 +87,7 @@
 						if (id) onSelectDraft(id, true);
 					}}
 				>
-					Sauvegarder l'actuel puis ouvrir
+					{t('publish.drafts.conflictSaveAndOpen')}
 				</button>
 				<button
 					type="button"
@@ -99,7 +99,7 @@
 						if (id) onSelectDraft(id, false);
 					}}
 				>
-					Remplacer sans sauvegarder
+					{t('publish.drafts.conflictReplace')}
 				</button>
 				<button
 					type="button"
@@ -107,7 +107,7 @@
 					disabled={isBusy}
 					onclick={() => (pendingOpenDraftId = null)}
 				>
-					Annuler
+					{t('common.actions.cancel')}
 				</button>
 			</div>
 		</div>
@@ -115,16 +115,16 @@
 
 	<div class="drafts-body">
 		{#if isLoadingList}
-			<p class="empty-state">Chargement des brouillons...</p>
+			<p class="empty-state">{t('publish.drafts.loading')}</p>
 		{:else if drafts.length === 0}
-			<p class="empty-state">Aucun brouillon enregistré pour le moment.</p>
+			<p class="empty-state">{t('publish.drafts.empty')}</p>
 		{:else}
 			<ul class="drafts-list">
 				{#each drafts as draft (draft.id)}
 					<li class={['draft-item', { 'is-active': draft.id === activeDraftId }]}>
 						<div class="draft-thumb">
 							{#if draft.thumbnailUrl}
-								<img src={draft.thumbnailUrl} alt="Aperçu du brouillon" />
+								<img src={draft.thumbnailUrl} alt={t('publish.drafts.thumbAlt')} />
 							{:else}
 								<div class="thumb-placeholder">
 									<Icon name="media.text" size={20} />
@@ -134,12 +134,12 @@
 
 						<div class="draft-info">
 							<div class="draft-preview">
-								{draft.previewText || 'Brouillon sans texte'}
+								{draft.previewText || t('publish.drafts.untitled')}
 							</div>
 							<div class="draft-meta">
-								<span>{draft.slidesCount} panneau{draft.slidesCount > 1 ? 'x' : ''}</span>
+								<span>{t('publish.drafts.slidesCount', { count: draft.slidesCount })}</span>
 								{#if draft.mediaCount > 0}
-									<span>• {draft.mediaCount} média{draft.mediaCount > 1 ? 's' : ''}</span>
+									<span>• {t('publish.drafts.mediaCount', { count: draft.mediaCount })}</span>
 								{/if}
 								<span>• {formatDate(draft.updatedAt)}</span>
 							</div>
@@ -156,7 +156,7 @@
 										onDeleteDraft(draft.id);
 									}}
 								>
-									Confirmer
+									{t('publish.drafts.confirmDelete')}
 								</button>
 								<button
 									type="button"
@@ -164,7 +164,7 @@
 									disabled={isBusy}
 									onclick={() => (pendingDeleteDraftId = null)}
 								>
-									Non
+									{t('publish.drafts.cancelDelete')}
 								</button>
 							{:else}
 								<button
@@ -173,13 +173,13 @@
 									disabled={isBusy}
 									onclick={() => handleOpenClick(draft.id)}
 								>
-									Ouvrir
+									{t('publish.drafts.open')}
 								</button>
 								<button
 									type="button"
 									class="btn-icon-delete"
 									disabled={isBusy}
-									aria-label="Supprimer ce brouillon"
+									aria-label={t('publish.drafts.deleteAria')}
 									onclick={() => {
 										pendingOpenDraftId = null;
 										pendingDeleteDraftId = draft.id;

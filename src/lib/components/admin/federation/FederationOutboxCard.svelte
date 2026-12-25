@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { t } from '#lib/i18n/index.ts';
 	import type { FederationOutboxStats } from '#lib/types/index.ts';
 
 	interface Props {
@@ -22,10 +23,9 @@
 <section class="fed-card">
 	<div class="card-header">
 		<div>
-			<h2>File d'envoi inter-instances (Outbox)</h2>
+			<h2>{t('admin.federation.outbox.title')}</h2>
 			<p class="subtitle">
-				Suivi des événements signés envoyés aux autres serveurs (abonnements, publications,
-				interactions, messages).
+				{t('admin.federation.outbox.subtitle')}
 			</p>
 		</div>
 		{#if outboxStats.failed > 0}
@@ -41,7 +41,9 @@
 				})}
 			>
 				<button type="submit" class="btn-retry" disabled={isRetrying || !federationActive}>
-					{isRetrying ? 'Relance...' : `Relancer les échecs (${outboxStats.failed})`}
+					{isRetrying
+						? t('admin.federation.outbox.retrying')
+						: t('admin.federation.outbox.retryButton', { count: outboxStats.failed })}
 				</button>
 			</form>
 		{/if}
@@ -49,29 +51,31 @@
 
 	<div class="stats-grid">
 		<div class="stat-box">
-			<span class="stat-label">En attente</span>
+			<span class="stat-label">{t('admin.federation.outbox.pending')}</span>
 			<strong class="stat-value">{outboxStats.pending + outboxStats.processing}</strong>
 		</div>
 		<div class="stat-box ok">
-			<span class="stat-label">Envoyés</span>
+			<span class="stat-label">{t('admin.federation.outbox.sent')}</span>
 			<strong class="stat-value">{outboxStats.sent}</strong>
 		</div>
 		<div class={['stat-box', { err: outboxStats.failed > 0 }]}>
-			<span class="stat-label">En échec</span>
+			<span class="stat-label">{t('admin.federation.outbox.failed')}</span>
 			<strong class="stat-value">{outboxStats.failed}</strong>
 		</div>
 	</div>
 
 	{#if outboxStats.recentFailures.length > 0}
 		<div class="failures-list">
-			<h3>Derniers échecs</h3>
+			<h3>{t('admin.federation.outbox.recentFailures')}</h3>
 			<ul>
 				{#each outboxStats.recentFailures as item (item.id)}
 					<li>
 						<div class="failure-meta">
 							<strong>{item.eventType}</strong>
 							<span>→ {item.targetDomain}</span>
-							<span class="attempts">({item.attempts} essais)</span>
+							<span class="attempts">
+								{t('admin.federation.outbox.attempts', { count: item.attempts })}
+							</span>
 						</div>
 						{#if item.lastError}
 							<p class="failure-error">{item.lastError}</p>

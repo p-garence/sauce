@@ -11,6 +11,7 @@
 	import type { UserGroup } from '#lib/types/index.ts';
 	import GroupCreateCard from './groups/GroupCreateCard.svelte';
 	import GroupItemCard from './groups/GroupItemCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant SettingsGroups
@@ -26,18 +27,17 @@
 </script>
 
 <div class="settings-section">
-	<h2>Mes groupes de visibilité</h2>
+	<h2>{t('settings.groups.title')}</h2>
 	<p class="description">
-		Créez des groupes pour partager vos publications avec des personnes spécifiques ou pour filtrer
-		vos flux personnalisés.
+		{t('settings.groups.description')}
 	</p>
 
 	<!-- LISTE DES GROUPES -->
 	<div class="groups-list">
-		<h3>Vos groupes existants ({groups.length})</h3>
+		<h3>{t('settings.groups.existingHeading', { count: groups.length })}</h3>
 
 		{#if groups.length === 0}
-			<div class="empty-state">Vous n'avez pas encore de groupe.</div>
+			<div class="empty-state">{t('settings.groups.empty')}</div>
 		{/if}
 
 		{#each groups as group (group.id)}

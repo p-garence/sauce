@@ -9,6 +9,7 @@
 <script lang="ts">
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { UserFeed } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		idPrefix: string;
@@ -44,24 +45,24 @@
 
 	function getFeedName(id?: string | null): string {
 		if (!id) return '';
-		return allFeeds.find((f) => f.id === id)?.name || 'Flux';
+		return allFeeds.find((f) => f.id === id)?.name || t('settings.feeds.fallbackFeedName');
 	}
 </script>
 
 <div class="blend-section">
 	<div class="blend-header">
 		<Icon name="media.carousel" size={16} />
-		<span>Configuration du mixage (Fusion)</span>
+		<span>{t('settings.feeds.blendHeader')}</span>
 	</div>
 
 	{#if candidateFeeds.length < 2}
 		<div class="blend-warning">
-			Vous devez avoir au moins 2 flux standards (non fusionnés) pour pouvoir créer une fusion.
+			{t('settings.feeds.blendWarning')}
 		</div>
 	{:else}
 		<div class="blend-selectors-grid">
 			<div class="blend-selector-item">
-				<label for={`${idPrefix}_blend_feed_a`}>Flux A</label>
+				<label for={`${idPrefix}_blend_feed_a`}>{t('settings.feeds.blendFeedALabel')}</label>
 				<select
 					id={`${idPrefix}_blend_feed_a`}
 					name="blendFeedAId"
@@ -77,7 +78,7 @@
 			</div>
 
 			<div class="blend-selector-item">
-				<label for={`${idPrefix}_blend_feed_b`}>Flux B</label>
+				<label for={`${idPrefix}_blend_feed_b`}>{t('settings.feeds.blendFeedBLabel')}</label>
 				<select
 					id={`${idPrefix}_blend_feed_b`}
 					name="blendFeedBId"
@@ -95,7 +96,7 @@
 
 		<div class="blend-ratio-control">
 			<div class="blend-ratio-header">
-				<span class="ratio-title">Dosage du mix :</span>
+				<span class="ratio-title">{t('settings.feeds.blendRatioTitle')}</span>
 				<span class="ratio-indicator">
 					{blendRatio}% {getFeedName(blendFeedAId) || 'A'} / {100 - blendRatio}%
 					{getFeedName(blendFeedBId) || 'B'}

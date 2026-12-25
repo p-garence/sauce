@@ -27,6 +27,7 @@
 		StoreAlgorithmEntry
 	} from '#lib/types/index.ts';
 	import { clearMainFeedState } from '#lib/client/stores/feedMemory.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		feed?: UserFeed | null;
@@ -54,28 +55,28 @@
 		Boolean(page.data.instanceSettings?.federationSettings?.enabled)
 	);
 
-	const SOURCE_DESCRIPTIONS: Record<FeedSource, string> = {
-		public: 'Toutes les publications visibles sur votre instance (et vos abonnements distants).',
-		friends_network: 'Publications de votre instance et des instances amies de la fédération.',
-		following: 'Uniquement les publications des comptes que vous suivez (locaux et distants).',
-		groups: 'Uniquement les publications des membres des groupes sélectionnés.',
-		blend: 'Mélange deux de vos flux existants selon le dosage de votre choix.',
-		rss: 'Agrège des flux RSS ou Atom externes dans votre fil.',
-		recommended: 'Flux personnalisé piloté par un algorithme de recommandation du Store.'
-	};
+	const SOURCE_DESCRIPTIONS = $derived<Record<FeedSource, string>>({
+		public: t('settings.feeds.sourceDescPublic'),
+		friends_network: t('settings.feeds.sourceDescFederation'),
+		following: t('settings.feeds.sourceDescFollowing'),
+		groups: t('settings.feeds.sourceDescGroups'),
+		blend: t('settings.feeds.sourceDescBlend'),
+		rss: t('settings.feeds.sourceDescRss'),
+		recommended: t('settings.feeds.sourceDescRecommended')
+	});
 
-	const AVAILABLE_CONTENT_TYPES = [
-		{ id: 'text', label: 'Texte' },
-		{ id: 'image', label: 'Image' },
-		{ id: 'video', label: 'Vidéo' },
-		{ id: 'carousel', label: 'Carrousel' }
-	];
+	const AVAILABLE_CONTENT_TYPES = $derived([
+		{ id: 'text', label: t('settings.feeds.contentTypeText') },
+		{ id: 'image', label: t('settings.feeds.contentTypeImage') },
+		{ id: 'video', label: t('settings.feeds.contentTypeVideo') },
+		{ id: 'carousel', label: t('settings.feeds.contentTypeCarousel') }
+	]);
 
-	const CAROUSEL_CHILD_TYPES = [
-		{ id: 'image', label: 'Image' },
-		{ id: 'video', label: 'Vidéo' },
-		{ id: 'text', label: 'Texte' }
-	];
+	const CAROUSEL_CHILD_TYPES = $derived([
+		{ id: 'image', label: t('settings.feeds.contentTypeImage') },
+		{ id: 'video', label: t('settings.feeds.contentTypeVideo') },
+		{ id: 'text', label: t('settings.feeds.contentTypeText') }
+	]);
 
 	let feedActionLoading = $state(false);
 	let currentSource = $state<FeedSource>(untrack(() => feed?.source || 'public'));
@@ -191,35 +192,35 @@
 	<input type="hidden" name="includeTags" value={JSON.stringify(currentTags)} />
 
 	<div class="input-group">
-		<label for={`${idPrefix}_feed_name`}>Nom du flux</label>
+		<label for={`${idPrefix}_feed_name`}>{t('settings.feeds.nameLabel')}</label>
 		<input
 			id={`${idPrefix}_feed_name`}
 			type="text"
 			name="name"
 			value={feed?.name || ''}
-			placeholder={isEditing ? undefined : 'Mes abonnements'}
+			placeholder={isEditing ? undefined : t('settings.feeds.namePlaceholder')}
 			required
 			maxlength="50"
 		/>
 	</div>
 
 	<div class="input-group">
-		<label for={`${idPrefix}_feed_source`}>Source des posts</label>
+		<label for={`${idPrefix}_feed_source`}>{t('settings.feeds.sourceLabel')}</label>
 		<select id={`${idPrefix}_feed_source`} name="source" bind:value={currentSource}>
-			<optgroup label="Sources sociales">
-				<option value="public">Mon instance</option>
+			<optgroup label={t('settings.feeds.sourceGroupSocial')}>
+				<option value="public">{t('settings.feeds.sourcePublic')}</option>
 				{#if isFederationEnabled || currentSource === 'friends_network'}
-					<option value="friends_network">Fédération</option>
+					<option value="friends_network">{t('settings.feeds.sourceFederation')}</option>
 				{/if}
-				<option value="following">Mes abonnements</option>
-				<option value="groups">Groupe(s) d'utilisateurice(s)</option>
+				<option value="following">{t('settings.feeds.sourceFollowing')}</option>
+				<option value="groups">{t('settings.feeds.sourceGroups')}</option>
 			</optgroup>
-			<optgroup label="Flux spéciaux">
+			<optgroup label={t('settings.feeds.sourceGroupSpecial')}>
 				{#if storeAlgorithms.length > 0 || currentSource === 'recommended'}
-					<option value="recommended">Algorithme de recommandation</option>
+					<option value="recommended">{t('settings.feeds.sourceRecommended')}</option>
 				{/if}
-				<option value="blend">Fusion de flux</option>
-				<option value="rss">Flux RSS externes</option>
+				<option value="blend">{t('settings.feeds.sourceBlend')}</option>
+				<option value="rss">{t('settings.feeds.sourceRss')}</option>
 			</optgroup>
 		</select>
 		<span class="input-hint">{SOURCE_DESCRIPTIONS[currentSource]}</span>
@@ -227,10 +228,10 @@
 
 	{#if currentSource === 'groups'}
 		<div class="groups-checkbox-section">
-			<span class="section-subtitle">Sélectionnez les groupes sources :</span>
+			<span class="section-subtitle">{t('settings.feeds.selectSourceGroups')}</span>
 			{#if groups.length === 0}
 				<div class="empty-hint">
-					Vous n'avez pas encore créé de groupe. Vous pouvez en créer dans l'onglet « Mes groupes ».
+					{t('settings.feeds.noGroupsHint')}
 				</div>
 			{:else}
 				<div class="groups-grid">
@@ -281,7 +282,7 @@
 		<div class="algo-config-section">
 			{#if storeAlgorithms.length > 0}
 				<div class="input-group">
-					<label for={`${idPrefix}_reco_algo`}>Algorithme choisi</label>
+					<label for={`${idPrefix}_reco_algo`}>{t('settings.feeds.algoSelectedLabel')}</label>
 					<select
 						id={`${idPrefix}_reco_algo`}
 						value={currentRecoKey}
@@ -316,8 +317,9 @@
 				<input type="hidden" name="recoAlgoId" value={feed?.recoAlgoId || ''} />
 				<input type="hidden" name="recoParams" value={JSON.stringify(currentRecoParams)} />
 				<span class="input-hint">
-					Ce flux utilise l'algorithme <code>{feed?.recoAlgoId || 'inconnu'}</code> (aucun serveur d'algorithme
-					n'est actuellement actif sur l'instance, le mode de repli local sera utilisé).
+					{t('settings.feeds.algoFallbackHintPrefix')}
+					<code>{feed?.recoAlgoId || t('settings.feeds.algoUnknown')}</code>
+					{t('settings.feeds.algoFallbackHintSuffix')}
 				</span>
 			{/if}
 		</div>
@@ -334,45 +336,49 @@
 		/>
 
 		<div class="input-group">
-			<label for={`${idPrefix}_sort_mode`}>Tri des posts</label>
+			<label for={`${idPrefix}_sort_mode`}>{t('settings.feeds.sortLabel')}</label>
 			<select id={`${idPrefix}_sort_mode`} name="sortMode" bind:value={currentSortMode}>
-				<option value="chrono">Chronologique (Plus récents)</option>
-				<option value="oldest">Chronologique inversé (Plus anciens)</option>
-				<option value="trending">Tendance (Score d'engagement)</option>
-				<option value="discussed">Les plus discutés (Commentaires)</option>
-				<option value="random">Aléatoire (Découverte)</option>
+				<option value="chrono">{t('settings.feeds.sortChrono')}</option>
+				<option value="oldest">{t('settings.feeds.sortOldest')}</option>
+				<option value="trending">{t('settings.feeds.sortTrending')}</option>
+				<option value="discussed">{t('settings.feeds.sortDiscussed')}</option>
+				<option value="random">{t('settings.feeds.sortRandom')}</option>
 			</select>
 		</div>
 
 		{#if currentSortMode !== 'chrono'}
 			<div class="input-group">
-				<label for={`${idPrefix}_time_window`}>Période considérée</label>
+				<label for={`${idPrefix}_time_window`}>{t('settings.feeds.timeWindowLabel')}</label>
 				<select id={`${idPrefix}_time_window`} name="timeWindow" value={feed?.timeWindow || '7d'}>
-					<option value="24h">Dernières 24 heures</option>
-					<option value="7d">7 derniers jours</option>
-					<option value="30d">30 derniers jours</option>
-					<option value="all">Tout les temps</option>
+					<option value="24h">{t('settings.feeds.timeWindow24h')}</option>
+					<option value="7d">{t('settings.feeds.timeWindow7d')}</option>
+					<option value="30d">{t('settings.feeds.timeWindow30d')}</option>
+					<option value="all">{t('settings.feeds.timeWindowAll')}</option>
 				</select>
 			</div>
 		{/if}
 
 		<div class="input-group">
-			<label for={`${idPrefix}_content_type_mode`}>Filtre par type de contenu</label>
+			<label for={`${idPrefix}_content_type_mode`}>
+				{t('settings.feeds.contentTypeFilterLabel')}
+			</label>
 			<select
 				id={`${idPrefix}_content_type_mode`}
 				name="contentTypeFilterMode"
 				bind:value={currentContentTypeFilterMode}
 			>
-				<option value="all">Tous les types de contenus</option>
-				<option value="include">Afficher uniquement les types sélectionnés</option>
-				<option value="exclude">Exclure les types sélectionnés</option>
+				<option value="all">{t('settings.feeds.contentTypeAll')}</option>
+				<option value="include">{t('settings.feeds.contentTypeInclude')}</option>
+				<option value="exclude">{t('settings.feeds.contentTypeExclude')}</option>
 			</select>
 		</div>
 
 		{#if currentContentTypeFilterMode !== 'all'}
 			<div class="groups-checkbox-section">
 				<span class="section-subtitle">
-					Types de posts {currentContentTypeFilterMode === 'include' ? 'à inclure' : 'à exclure'} :
+					{currentContentTypeFilterMode === 'include'
+						? t('settings.feeds.contentTypeToInclude')
+						: t('settings.feeds.contentTypeToExclude')}
 				</span>
 				<div class="groups-grid">
 					{#each AVAILABLE_CONTENT_TYPES as ctype (ctype.id)}
@@ -396,16 +402,16 @@
 							{#if ctype.id === 'carousel' && ((currentContentTypeFilterMode === 'include' && currentContentTypes.includes('carousel')) || currentContentTypeFilterMode === 'exclude')}
 								<div class="carousel-subfilter-section">
 									<label for={`${idPrefix}_carousel_sub`}>
-										Sous-filtrer les carrousels par contenu interne :
+										{t('settings.feeds.carouselSubfilterLabel')}
 									</label>
 									<select
 										id={`${idPrefix}_carousel_sub`}
 										name="carouselContentTypeFilterMode"
 										bind:value={currentCarouselContentTypeFilterMode}
 									>
-										<option value="all">Tous les carrousels</option>
-										<option value="include">Carrousels contenant au moins un...</option>
-										<option value="exclude">Carrousels ne contenant aucun...</option>
+										<option value="all">{t('settings.feeds.carouselSubAll')}</option>
+										<option value="include">{t('settings.feeds.carouselSubInclude')}</option>
+										<option value="exclude">{t('settings.feeds.carouselSubExclude')}</option>
 									</select>
 
 									{#if currentCarouselContentTypeFilterMode !== 'all'}
@@ -439,9 +445,9 @@
 
 		{#if groups.length > 0}
 			<div class="groups-checkbox-section">
-				<span class="section-subtitle">Exclure des groupes :</span>
+				<span class="section-subtitle">{t('settings.feeds.excludeGroupsTitle')}</span>
 				<span class="input-hint" style="margin-bottom: 8px;">
-					Ne pas afficher les publications des membres de ces groupes.
+					{t('settings.feeds.excludeGroupsHint')}
 				</span>
 				<div class="groups-grid">
 					{#each groups as group (group.id)}
@@ -480,7 +486,7 @@
 				value="true"
 				checked={feed?.hideSeen}
 			/>
-			<label for={`${idPrefix}_hideSeen`}>Masquer les posts déjà vus</label>
+			<label for={`${idPrefix}_hideSeen`}>{t('settings.feeds.hideSeenLabel')}</label>
 		</div>
 	{/if}
 
@@ -492,14 +498,16 @@
 			value="true"
 			checked={feed ? feed.showStories !== false : currentSource !== 'rss'}
 		/>
-		<label for={`${idPrefix}_showStories`}>Afficher les stories sur ce flux</label>
+		<label for={`${idPrefix}_showStories`}>{t('settings.feeds.showStoriesLabel')}</label>
 	</div>
 
 	<div class="form-actions">
 		<SettingsButton type="submit" disabled={feedActionLoading}>
-			{isEditing ? 'Enregistrer' : 'Créer'}
+			{isEditing ? t('settings.feeds.saveButton') : t('settings.feeds.createButton')}
 		</SettingsButton>
-		<SettingsButton variant="secondary" onclick={onCancel}>Annuler</SettingsButton>
+		<SettingsButton variant="secondary" onclick={onCancel}>
+			{t('settings.feeds.cancelButton')}
+		</SettingsButton>
 	</div>
 </form>
 

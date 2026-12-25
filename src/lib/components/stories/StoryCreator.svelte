@@ -22,6 +22,7 @@
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import VisibilitySelect from '#lib/components/post/VisibilitySelect.svelte';
 	import type { VideoEditResult } from '#lib/components/post/editor/VideoCropModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let videoCropModalPromise: Promise<
 		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
@@ -109,10 +110,10 @@
 	let storyVideoEditBadge = $derived.by(() => {
 		if (!storyMedia || storyMedia.type !== 'video') return '';
 		const parts: string[] = [];
-		if (storyMedia.videoCrop) parts.push('Recadrée 4:5');
+		if (storyMedia.videoCrop) parts.push(t('publish.slide.cropped45Badge'));
 		if (storyMedia.videoTrim) {
 			const dur = Math.max(0, storyMedia.videoTrim.end - storyMedia.videoTrim.start);
-			parts.push(`Coupée (${dur.toFixed(1)}s)`);
+			parts.push(t('publish.stories.trimmedBadge', { duration: dur.toFixed(1) }));
 		}
 		return parts.join(' · ');
 	});
@@ -167,7 +168,7 @@
 			const maxMb = page.data.instanceSettings?.mediaSettings?.maxMediaSizeMb || 1000;
 			const maxBytes = maxMb * 1024 * 1024;
 			if (file.size > maxBytes) {
-				errorMessage = `Le fichier "${file.name}" dépasse la limite de ${maxMb} Mo.`;
+				errorMessage = t('publish.stories.fileTooLarge', { name: file.name, maxMb });
 				target.value = '';
 				return;
 			}
@@ -283,7 +284,7 @@
 						ontimeupdate={handleStoryVideoTimeUpdate}
 					></video>
 				{:else}
-					<img src={storyMedia.url} alt="Aperçu Story" />
+					<img src={storyMedia.url} alt={t('publish.stories.previewAlt')} />
 				{/if}
 			</div>
 
@@ -311,7 +312,8 @@
 						}
 					}}
 				>
-					<Icon name="action.edit" size={14} /> Modifier
+					<Icon name="action.edit" size={14} />
+					{t('publish.slide.editButton')}
 				</button>
 				<button
 					type="button"
@@ -321,7 +323,8 @@
 						storyMedia = null;
 					}}
 				>
-					<Icon name="action.close" size={14} /> Retirer
+					<Icon name="action.close" size={14} />
+					{t('publish.slide.removeButton')}
 				</button>
 			</div>
 		{:else}
@@ -333,8 +336,8 @@
 						onclick={() => storyCameraInput?.click()}
 					>
 						<span class="choice-icon"><Icon name="media.camera" size={32} /></span>
-						<span class="choice-title">Prendre une photo ou vidéo</span>
-						<span class="choice-desc">Ouvrir la caméra en direct</span>
+						<span class="choice-title">{t('publish.stories.takePhotoOrVideo')}</span>
+						<span class="choice-desc">{t('publish.stories.openLiveCamera')}</span>
 					</button>
 
 					<button
@@ -343,8 +346,8 @@
 						onclick={() => storyFileInput?.click()}
 					>
 						<span class="choice-icon"><Icon name="media.image" size={32} /></span>
-						<span class="choice-title">Choisir dans la galerie</span>
-						<span class="choice-desc">Parcourir vos fichiers</span>
+						<span class="choice-title">{t('publish.stories.chooseFromGallery')}</span>
+						<span class="choice-desc">{t('publish.stories.browseFiles')}</span>
 					</button>
 				</div>
 			</div>
@@ -376,7 +379,7 @@
 			<RichTextInput
 				bind:this={storyCaptionRichInputRef}
 				bind:value={storyCaption}
-				placeholder="Ajouter une légende (optionnelle)..."
+				placeholder={t('publish.stories.captionPlaceholder')}
 				class="caption-rich-input"
 			/>
 			<div class="caption-toolbar">
@@ -389,7 +392,7 @@
 			<div class="setting-row">
 				<span class="label-title">
 					<Icon name="status.visibility" size={16} />
-					<span>Visibilité</span>
+					<span>{t('publish.page.visibilityLabel')}</span>
 				</span>
 				<VisibilitySelect
 					initialVisibility={storyVisibility}
@@ -404,17 +407,14 @@
 			{#if isOwnPrivateProfile && storyVisibility === 'public'}
 				<div class="private-profile-warning">
 					<Icon name="status.lock" size={14} />
-					<span>
-						Votre profil est privé : cette story publique ne sera visible que par vos abonnés tant
-						que votre profil reste privé.
-					</span>
+					<span>{t('publish.stories.privateProfileWarning')}</span>
 				</div>
 			{/if}
 
 			<div class="setting-row duration-row">
 				<span class="label-title">
 					<Icon name="status.time" size={16} />
-					<span>Durée</span>
+					<span>{t('publish.stories.durationLabel')}</span>
 				</span>
 				<div class="duration-selector">
 					<button
@@ -438,7 +438,7 @@
 						class={['btn-duration', { active: storyDuration === 'custom' }]}
 						onclick={() => (storyDuration = 'custom')}
 					>
-						Autre
+						{t('publish.stories.durationOther')}
 					</button>
 
 					<button
@@ -446,14 +446,14 @@
 						class={['btn-duration', { active: storyDuration === 'never' }]}
 						onclick={() => (storyDuration = 'never')}
 					>
-						Permanente
+						{t('publish.stories.durationPermanent')}
 					</button>
 				</div>
 			</div>
 
 			{#if storyDuration === 'custom'}
 				<div class="custom-hours-box">
-					<label for="story_custom_hours_input">Durée en heures :</label>
+					<label for="story_custom_hours_input">{t('publish.stories.durationHoursLabel')}</label>
 					<input
 						id="story_custom_hours_input"
 						type="number"
@@ -463,11 +463,9 @@
 						class="custom-hours-input"
 					/>
 					<span class="custom-hours-hint">
-						({Math.max(1, Math.round(storyCustomHours / 24))} jour{Math.round(
-							storyCustomHours / 24
-						) > 1
-							? 's'
-							: ''})
+						({t('publish.stories.daysCount', {
+							count: Math.max(1, Math.round(storyCustomHours / 24))
+						})})
 					</span>
 				</div>
 			{/if}
@@ -477,10 +475,8 @@
 					<label class="archive-checkbox-label">
 						<input type="checkbox" bind:checked={storyAutoArchive} />
 						<div class="archive-text">
-							<span class="label-title">Conserver l'archive</span>
-							<span class="archive-desc">
-								La story n'est pas supprimée définitivement après expiration
-							</span>
+							<span class="label-title">{t('publish.stories.keepArchiveTitle')}</span>
+							<span class="archive-desc">{t('publish.stories.keepArchiveDesc')}</span>
 						</div>
 					</label>
 				</div>
@@ -488,7 +484,7 @@
 
 			<div class="submit-section">
 				<button type="button" class="btn-publish" disabled={loading} onclick={submitStory}>
-					{loading ? 'Publication...' : 'Publier'}
+					{loading ? t('publish.page.publishing') : t('publish.page.publish')}
 				</button>
 			</div>
 		</div>

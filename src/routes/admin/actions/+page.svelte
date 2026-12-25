@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminGlobalActionsTab from '#lib/components/admin/AdminGlobalActionsTab.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -17,10 +18,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Actions globales et maintenance</h1>
+			<h1 class="page-title">{t('admin.actions.pageTitle')}</h1>
 			<p class="page-desc">
-				Statistiques générales de l'instance et outils de génération de données de test pour le
-				développement.
+				{t('admin.actions.pageDesc')}
 			</p>
 		</div>
 	</header>

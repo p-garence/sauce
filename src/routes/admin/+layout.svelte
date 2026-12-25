@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { i18nStore, t, type MessageTree } from '#lib/i18n/index.ts';
 	import type { Snippet } from 'svelte';
 	import '#lib/styles/admin.css';
 
@@ -13,10 +14,22 @@
 				username: string;
 				image?: string | null;
 			};
+			i18nAdminMessages?: MessageTree;
 		};
 	}
 
 	let { children, data }: Props = $props();
+
+	// svelte-ignore state_referenced_locally
+	if (data.i18nAdminMessages) {
+		i18nStore.mergeNamespace(data.i18nAdminMessages, true);
+	}
+
+	$effect(() => {
+		if (data.i18nAdminMessages) {
+			i18nStore.mergeNamespace(data.i18nAdminMessages, true);
+		}
+	});
 
 	let isMobileMenuOpen = $state(false);
 
@@ -51,103 +64,110 @@
 		exact?: boolean;
 	}
 	interface AdminNavGroup {
+		id: string;
 		title: string;
 		items: AdminNavItem[];
 	}
 
-	const navGroups: AdminNavGroup[] = [
+	const navGroups = $derived<AdminNavGroup[]>([
 		{
-			title: 'Vue générale',
+			id: 'overview',
+			title: t('admin.layout.groupOverview'),
 			items: [
 				{
 					href: '/admin',
-					label: 'Tableau de bord',
+					label: t('admin.layout.navDashboard'),
 					exact: true
 				}
 			]
 		},
 		{
-			title: 'Gestion et accès',
+			id: 'access',
+			title: t('admin.layout.groupAccess'),
 			items: [
 				{
 					href: '/admin/users',
-					label: 'Utilisateurs'
+					label: t('admin.layout.navUsers')
 				},
 				{
 					href: '/admin/permissions',
-					label: 'Permissions et rôles'
+					label: t('admin.layout.navPermissions')
 				}
 			]
 		},
 		{
-			title: 'Contenu et diffusion',
+			id: 'content',
+			title: t('admin.layout.groupContent'),
 			items: [
 				{
 					href: '/admin/posts',
-					label: 'Publications'
+					label: t('admin.layout.navPosts')
 				},
 				{
 					href: '/admin/stories',
-					label: 'Stories'
+					label: t('admin.layout.navStories')
 				},
 				{
 					href: '/admin/system-post',
-					label: 'Post système'
+					label: t('admin.layout.navSystemPost')
 				}
 			]
 		},
 		{
-			title: 'Configuration',
+			id: 'config',
+			title: t('admin.layout.groupConfig'),
 			items: [
 				{
 					href: '/admin/settings',
-					label: 'Paramètres du serveur'
+					label: t('admin.layout.navSettings')
 				},
 				{
 					href: '/admin/federation',
-					label: 'Fédération'
+					label: t('admin.layout.navFederation')
 				},
 				{
 					href: '/admin/algorithms',
-					label: 'Algorithmes'
+					label: t('admin.layout.navAlgorithms')
 				},
 				{
 					href: '/admin/appearance',
-					label: 'Apparence et packs'
+					label: t('admin.layout.navAppearance')
 				}
 			]
 		},
 		{
-			title: 'Système et maintenance',
+			id: 'system',
+			title: t('admin.layout.groupSystem'),
 			items: [
 				{
 					href: '/admin/updates',
-					label: 'Mises à jour'
+					label: t('admin.layout.navUpdates')
 				},
 				{
 					href: '/admin/storage',
-					label: 'Stockage et médias'
+					label: t('admin.layout.navStorage')
 				},
 				{
 					href: '/admin/backups',
-					label: 'Sauvegardes'
+					label: t('admin.layout.navBackups')
 				},
 				{
 					href: '/admin/actions',
-					label: 'Actions globales'
+					label: t('admin.layout.navActions')
 				}
 			]
 		},
 		{
-			title: 'Aide',
+			id: 'help',
+			title: t('admin.layout.groupHelp'),
 			items: [
 				{
 					href: '/admin/docs',
-					label: 'Documentation'
+					label: t('admin.layout.navDocs')
 				}
 			]
 		}
-	];
+	]);
 
 	function isItemActive(itemHref: string, exact?: boolean): boolean {
 		const currentPath = page.url.pathname;
@@ -175,7 +195,7 @@
 			type="button"
 			class="burger-btn"
 			onclick={toggleMobileMenu}
-			aria-label="Ouvrir le menu d'administration"
+			aria-label={t('admin.layout.openMenuAria')}
 			aria-expanded={isMobileMenuOpen}
 		>
 			<svg
@@ -193,9 +213,11 @@
 			</svg>
 		</button>
 
-		<div class="mobile-brand"><span class="brand-title">Administration</span></div>
+		<div class="mobile-brand"><span class="brand-title">{t('admin.layout.mobileBrand')}</span></div>
 
-		<a href={resolve('flux')} class="mobile-exit-btn" title="Retour au réseau">Quitter</a>
+		<a href={resolve('flux')} class="mobile-exit-btn" title={t('admin.layout.exitTitle')}>
+			{t('admin.layout.exitLabel')}
+		</a>
 	</header>
 
 	<!-- OVERLAY SOMBRE SUR MOBILE -->
@@ -213,21 +235,21 @@
 	<aside class={['admin-sidebar', { open: isMobileMenuOpen }]}>
 		<div class="sidebar-header">
 			<div class="brand-badge-group">
-				<span class="brand-name">Console Admin</span>
-				<span class="badge-role">Instance</span>
+				<span class="brand-name">{t('admin.layout.sidebarBrand')}</span>
+				<span class="badge-role">{t('admin.layout.sidebarRole')}</span>
 			</div>
 			<button
 				type="button"
 				class="sidebar-close-btn"
 				onclick={closeMobileMenu}
-				aria-label="Fermer le menu"
+				aria-label={t('admin.layout.closeMenuAria')}
 			>
 				✕
 			</button>
 		</div>
 
 		<nav class="sidebar-nav">
-			{#each navGroups as group (group.title)}
+			{#each navGroups as group (group.id)}
 				<div class="nav-group">
 					<h3 class="nav-group-title">{group.title}</h3>
 					<ul class="nav-list">
@@ -262,7 +284,7 @@
 					<line x1="19" y1="12" x2="5" y2="12"></line>
 					<polyline points="12 19 5 12 12 5"></polyline>
 				</svg>
-				<span>Retour au réseau</span>
+				<span>{t('admin.layout.returnToNetwork')}</span>
 			</a>
 
 			<div class="admin-user-profile">

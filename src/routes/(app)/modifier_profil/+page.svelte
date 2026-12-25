@@ -6,6 +6,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
 	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	let { data, form } = $props();
 	let isSaving = $state(false);
 
@@ -68,14 +69,14 @@
 			{#if isSaving}
 				<Icon name="status.time" size={18} />
 			{:else}
-				Enregistrer
+				{t('feed.editProfile.save')}
 			{/if}
 		</button>
 	</PageHeader>
 
 	<main class="form-container">
 		{#if form?.success}
-			<div class="success-banner">Profil mis à jour avec succès !</div>
+			<div class="success-banner">{t('feed.editProfile.success')}</div>
 		{/if}
 		{#if form?.message}
 			<div class="error-banner">{form.message}</div>
@@ -125,7 +126,7 @@
 						disabled={isUploading}
 					>
 						<span class="btn-icon"><Icon name="media.camera" size={14} /></span>
-						<span class="btn-text">Changer</span>
+						<span class="btn-text">{t('feed.editProfile.changeAvatar')}</span>
 					</button>
 				</div>
 
@@ -140,7 +141,7 @@
 			</div>
 
 			<div class="input-group">
-				<label for="username">Nom d'utilisateur (Pseudo)</label>
+				<label for="username">{t('feed.editProfile.usernameLabel')}</label>
 				<input
 					id="username"
 					type="text"
@@ -150,28 +151,28 @@
 				/>
 
 				<span class="field-hint" style="font-size: 0.8rem; color: #71717a; margin-top: 4px;">
-					Pour modifier votre pseudo, rendez-vous dans
+					{t('feed.editProfile.usernameHintPrefix')}
 
 					<a
 						href={resolve('parametres?tab=general')}
 						style="color: #2563eb; text-decoration: underline;"
 					>
-						Paramètres &gt; Général
+						{t('feed.editProfile.usernameHintLink')}
 					</a>.
 				</span>
 			</div>
 
 			<div class="input-group">
-				<label for="name">Nom complet</label>
+				<label for="name">{t('feed.editProfile.fullNameLabel')}</label>
 				<input id="name" name="name" type="text" value={data.profile.name} />
 			</div>
 
 			<div class="input-group">
 				<div class="label-row">
-					<label for="bio">Bio</label>
+					<label for="bio">{t('feed.editProfile.bioLabel')}</label>
 					<label class="toggle-label">
 						<input type="checkbox" name="show_bio" checked={data.profile.visibility.bio} />
-						Afficher
+						{t('feed.editProfile.showToggle')}
 					</label>
 				</div>
 				<textarea id="bio" name="bio" rows="3">{data.profile.bio}</textarea>
@@ -179,31 +180,31 @@
 
 			<div class="input-group">
 				<div class="label-row">
-					<label for="contactEmail">Email de contact (Public)</label>
+					<label for="contactEmail">{t('feed.editProfile.contactEmailLabel')}</label>
 					<label class="toggle-label">
 						<input
 							type="checkbox"
 							name="show_contactEmail"
 							checked={data.profile.visibility.contactEmail}
 						/>
-						Afficher
+						{t('feed.editProfile.showToggle')}
 					</label>
 				</div>
 				<input
 					id="contactEmail"
 					name="contactEmail"
 					type="text"
-					placeholder="contact@mondomaine.com"
+					placeholder={t('feed.editProfile.contactEmailPlaceholder')}
 					value={data.profile.contactEmail}
 				/>
 			</div>
 
 			<div class="input-group">
 				<div class="label-row">
-					<label for="site">Site web</label>
+					<label for="site">{t('feed.editProfile.websiteLabel')}</label>
 					<label class="toggle-label">
 						<input type="checkbox" name="show_site" checked={data.profile.visibility.site} />
-						Afficher
+						{t('feed.editProfile.showToggle')}
 					</label>
 				</div>
 				<input
@@ -218,7 +219,7 @@
 			<div class="input-group row-group">
 				<div class="half-group">
 					<div class="label-row">
-						<label for="age">Âge</label>
+						<label for="age">{t('feed.editProfile.ageLabel')}</label>
 						<label class="toggle-label">
 							<input type="checkbox" name="show_age" checked={data.profile.visibility.age} />
 							<Icon name="status.visibility" size={14} />
@@ -229,7 +230,7 @@
 
 				<div class="half-group">
 					<div class="label-row">
-						<label for="genre">Pronom(s)</label>
+						<label for="genre">{t('feed.editProfile.pronounsLabel')}</label>
 						<label class="toggle-label">
 							<input type="checkbox" name="show_genre" checked={data.profile.visibility.genre} />
 							<Icon name="status.visibility" size={14} />
@@ -240,7 +241,7 @@
 			</div>
 
 			<div class="info-text">
-				<p>Inscrit le : {formatFullDate(data.profile.createdAt)}</p>
+				<p>{t('feed.editProfile.joinedOn', { date: formatFullDate(data.profile.createdAt) })}</p>
 			</div>
 		</form>
 	</main>

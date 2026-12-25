@@ -18,6 +18,7 @@ import {
 	updateInstanceSettingsSection
 } from '#lib/server/instance/instanceSettings.ts';
 import { saveInstanceIcon } from '#lib/server/instance/instanceIcon.ts';
+import { normalizeInstanceDefaultLocale } from '#lib/i18n/config.ts';
 import { sendFriendRequest } from '#lib/server/federation/index.ts';
 import { saveBackupConfigItem } from '#lib/server/backup/index.ts';
 import { addRecoServer } from '#lib/server/reco/index.ts';
@@ -108,6 +109,9 @@ export async function applyInitialInstanceConfig(
 		const rawName = ((formData.get('instanceName') as string) || '').trim();
 		const rawDescription = ((formData.get('instanceDescription') as string) || '').trim();
 		const rawRules = ((formData.get('instanceRules') as string) || '').trim();
+		const defaultLocale = normalizeInstanceDefaultLocale(
+			(formData.get('defaultLocale') as string) || currentGeneral.defaultLocale
+		);
 		const iconFile = formData.get('instanceIcon');
 
 		let instanceIconUrl = currentGeneral.instanceIconUrl ?? null;
@@ -127,6 +131,7 @@ export async function applyInitialInstanceConfig(
 				? rawDescription.slice(0, 300)
 				: currentGeneral.instanceDescription,
 			instanceRules: rawRules.slice(0, 8000),
+			defaultLocale,
 			instanceIconUrl
 		});
 	} catch (err) {

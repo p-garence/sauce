@@ -13,6 +13,8 @@ import nodeCrypto from 'node:crypto';
 import { db } from '#lib/server/db/index.ts';
 import * as schema from './db/schema';
 import { sendPasswordResetEmail } from '#lib/server/email.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { resolveRecipientLocale } from '#lib/server/i18nContext.ts';
 
 export const auth = betterAuth({
 	baseURL: ORIGIN,
@@ -25,10 +27,16 @@ export const auth = betterAuth({
 		async sendResetPassword({ user, token }) {
 			const baseOrigin = (ORIGIN || '').replace(/\/+$/, '');
 			const resetUrl = `${baseOrigin}/reinitialiser-mot-de-passe?token=${encodeURIComponent(token)}`;
+			const settings = await getInstanceSettings().catch(() => null);
+			const recipientLocale = resolveRecipientLocale(
+				(user as { locale?: string | null }).locale,
+				settings?.generalSettings?.defaultLocale
+			);
 			await sendPasswordResetEmail({
 				to: user.email,
 				name: user.name || (user as { username?: string }).username || undefined,
-				resetUrl
+				resetUrl,
+				locale: recipientLocale
 			});
 		}
 	},
@@ -46,7 +54,8 @@ export const auth = betterAuth({
 			isBanned: { type: 'boolean', required: false, defaultValue: false, input: false },
 			doubleTap: { type: 'boolean', required: false, defaultValue: false, input: false },
 			theme: { type: 'string', required: false, defaultValue: 'system', input: false },
-			themeColors: { type: 'string', required: false, input: false }
+			themeColors: { type: 'string', required: false, input: false },
+			locale: { type: 'string', required: false, input: false }
 		}
 	}
 });

@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		isOpen = $bindable(false),
@@ -68,7 +69,12 @@
 					{:else if title}
 						<h3 id="modal-title" class="modal-title">{title}</h3>
 					{/if}
-					<button type="button" class="modal-close-btn" onclick={handleClose} aria-label="Fermer">
+					<button
+						type="button"
+						class="modal-close-btn"
+						onclick={handleClose}
+						aria-label={t('common.actions.close')}
+					>
 						<Icon name="action.close" size={18} />
 					</button>
 				</header>

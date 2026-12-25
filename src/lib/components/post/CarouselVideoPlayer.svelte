@@ -8,6 +8,7 @@
   - Rester compatible avec DoubleTapDetector (ne bloque pas le double-tap sur la zone vidéo).
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		detectVideoHasAudio,
 		videoSoundState
@@ -181,8 +182,8 @@
 					type="button"
 					class="mute-btn"
 					onclick={restartVideo}
-					aria-label="Revenir au début"
-					title="Revenir au début"
+					aria-label={t('feed.carousel.restartVideo')}
+					title={t('feed.carousel.restartVideo')}
 				>
 					<svg
 						width="15"
@@ -204,8 +205,8 @@
 						type="button"
 						class="mute-btn"
 						onclick={toggleMute}
-						aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
-						title={isMuted ? 'Activer le son' : 'Couper le son'}
+						aria-label={isMuted ? t('publish.slide.unmuteAria') : t('publish.slide.muteAria')}
+						title={isMuted ? t('publish.slide.unmuteAria') : t('publish.slide.muteAria')}
 					>
 						{#if isMuted}
 							<svg
@@ -247,7 +248,7 @@
 			class="progress-hitarea"
 			role="slider"
 			tabindex="0"
-			aria-label="Progression de la vidéo"
+			aria-label={t('feed.carousel.videoProgressAria')}
 			aria-valuemin={0}
 			aria-valuemax={Math.round(duration)}
 			aria-valuenow={Math.round(currentTime)}

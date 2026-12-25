@@ -20,6 +20,7 @@
 	import AssetPackLibrary from './assets/AssetPackLibrary.svelte';
 	import EmojiFavoritesCard from './emojis/EmojiFavoritesCard.svelte';
 	import EmojiSetEditorModal from './emojis/EmojiSetEditorModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let library = $state<AssetPackLibraryResponse<'emoji'> | null>(null);
 	let userFavoriteEmojiIds = $state<string[]>(
@@ -74,7 +75,12 @@
 		for (const p of library.instanceDefaults) {
 			const ems = packEmojis(p);
 			if (ems.length > 0) {
-				result.push({ id: p.id, name: `${p.name} (Instance)`, isOwned: false, emojis: ems });
+				result.push({
+					id: p.id,
+					name: t('settings.emojis.instanceSuffix', { name: p.name }),
+					isOwned: false,
+					emojis: ems
+				});
 			}
 		}
 		for (const p of library.owned) {
@@ -108,7 +114,7 @@
 				emojiStore.loadActiveEmojis();
 			} else {
 				const d = await res.json().catch(() => ({}));
-				alert(d.error || 'Erreur lors de la sélection du favori.');
+				alert(d.error || t('settings.emojis.favoriteSelectError'));
 			}
 		} catch (err) {
 			console.error('Erreur sélection favori:', err);
@@ -128,7 +134,7 @@
 				emojiStore.loadActiveEmojis();
 			} else {
 				const d = await res.json().catch(() => ({}));
-				alert(d.error || 'Erreur lors de la suppression du favori.');
+				alert(d.error || t('settings.emojis.favoriteRemoveError'));
 			}
 		} catch (err) {
 			console.error('Erreur suppression favori:', err);

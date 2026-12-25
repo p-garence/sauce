@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n/index.ts';
 	import { untrack } from 'svelte';
 	import InfiniteFeed from '#lib/components/post/InfiniteFeed.svelte';
 	import type { PostData } from '#lib/types/index.ts';
@@ -54,7 +55,7 @@
 <div class="public-feed-page">
 	<header class="public-banner">
 		<div class="banner-text">
-			<span class="public-pill">Partie publique</span>
+			<span class="public-pill">{t('feed.publicFeed.pill')}</span>
 			<h1>{data.instanceName || 'Instance Sauce'}</h1>
 			{#if data.instanceDescription}
 				<p>{data.instanceDescription}</p>
@@ -62,16 +63,16 @@
 		</div>
 		<div class="banner-actions">
 			{#if data.isLoggedIn}
-				<a href={resolve('flux')} class="btn-banner-primary">Mon flux</a>
+				<a href={resolve('flux')} class="btn-banner-primary">{t('feed.publicFeed.myFeed')}</a>
 			{:else}
-				<a href={resolve('login')} class="btn-banner-primary">Se connecter</a>
+				<a href={resolve('login')} class="btn-banner-primary">{t('feed.publicFeed.login')}</a>
 			{/if}
 		</div>
 	</header>
 
 	{#if posts.length === 0}
 		<div class="empty-public-feed">
-			<p>Aucune publication publique pour le moment.</p>
+			<p>{t('feed.publicFeed.empty')}</p>
 		</div>
 	{:else}
 		<InfiniteFeed
@@ -79,7 +80,7 @@
 			hasMore={Boolean(nextCursor)}
 			{isLoadingMore}
 			onLoadMore={loadMore}
-			endMessage="Vous avez vu toutes les publications publiques."
+			endMessage={t('feed.publicFeed.endMessage')}
 		/>
 	{/if}
 </div>

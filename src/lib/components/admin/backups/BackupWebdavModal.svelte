@@ -7,6 +7,7 @@
 
 	import { enhance } from '$app/forms';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { BackupConfigItem } from './types';
 
 	interface Props {
@@ -20,7 +21,7 @@
 
 	let isSaving = $state(false);
 	let editingId = $state('');
-	let formName = $state('Sauvegarde Cloud');
+	let formName = $state('');
 	let formWebdavUrl = $state('');
 	let formWebdavUsername = $state('');
 	let formWebdavPassword = $state('');
@@ -45,7 +46,7 @@
 			formEnabled = config.enabled;
 		} else {
 			editingId = '';
-			formName = 'Sauvegarde Cloud';
+			formName = t('admin.backups.webdavModal.defaultName');
 			formWebdavUrl = '';
 			formWebdavUsername = '';
 			formWebdavPassword = '';
@@ -60,7 +61,9 @@
 
 <Modal
 	isOpen={open}
-	title={mode === 'create' ? 'Créer une configuration Cloud' : 'Modifier la configuration'}
+	title={mode === 'create'
+		? t('admin.backups.webdavModal.createTitle')
+		: t('admin.backups.webdavModal.editTitle')}
 	maxWidth="600px"
 	bodyPadding="20px 24px 24px"
 	onclose={onClose}
@@ -80,12 +83,12 @@
 		<input type="hidden" name="id" value={editingId} />
 
 		<div class="form-group">
-			<label for="cfg_name">Nom de la configuration</label>
+			<label for="cfg_name">{t('admin.backups.webdavModal.nameLabel')}</label>
 			<input
 				type="text"
 				id="cfg_name"
 				name="name"
-				placeholder="Ex: Mon Nextcloud personnel, Sauvegarde kDrive..."
+				placeholder={t('admin.backups.webdavModal.namePlaceholder')}
 				bind:value={formName}
 				required
 				class="input"
@@ -95,29 +98,29 @@
 		<input type="hidden" name="enabled" value={formEnabled ? 'true' : 'false'} />
 
 		<div class="form-group">
-			<label for="cfg_url">URL du dossier Cloud WebDAV</label>
+			<label for="cfg_url">{t('admin.backups.webdavModal.urlLabel')}</label>
 			<input
 				type="url"
 				id="cfg_url"
 				name="webdavUrl"
-				placeholder="https://nuage.exemple.com/remote.php/dav/files/user/sauvegardes/"
+				placeholder={t('admin.backups.webdavModal.urlPlaceholder')}
 				bind:value={formWebdavUrl}
 				required
 				class="input"
 			/>
 			<span class="field-hint">
-				Le dossier parent distant doit être préalablement créé sur votre serveur Cloud.
+				{t('admin.backups.webdavModal.urlHint')}
 			</span>
 		</div>
 
 		<div class="form-grid">
 			<div class="form-group">
-				<label for="cfg_user">Nom d'utilisateur Cloud</label>
+				<label for="cfg_user">{t('admin.backups.webdavModal.userLabel')}</label>
 				<input
 					type="text"
 					id="cfg_user"
 					name="webdavUsername"
-					placeholder="admin ou castagne"
+					placeholder={t('admin.backups.webdavModal.userPlaceholder')}
 					bind:value={formWebdavUsername}
 					required
 					class="input"
@@ -125,28 +128,30 @@
 			</div>
 
 			<div class="form-group">
-				<label for="cfg_pass">Mot de passe ou Jeton d'application</label>
+				<label for="cfg_pass">{t('admin.backups.webdavModal.passLabel')}</label>
 				<input
 					type="password"
 					id="cfg_pass"
 					name="webdavPassword"
-					placeholder={formHasPassword ? '•••••••••••• (inchangé)' : 'Mot de passe ou App Token'}
+					placeholder={formHasPassword
+						? t('admin.backups.webdavModal.passUnchanged')
+						: t('admin.backups.webdavModal.passPlaceholder')}
 					bind:value={formWebdavPassword}
 					class="input"
 				/>
 			</div>
 
 			<div class="form-group">
-				<label for="cfg_freq">Fréquence de sauvegarde</label>
+				<label for="cfg_freq">{t('admin.backups.webdavModal.freqLabel')}</label>
 				<select id="cfg_freq" name="frequency" bind:value={formFrequency} class="select">
-					<option value="daily">Quotidienne (toutes les 24h)</option>
-					<option value="weekly">Hebdomadaire (tous les 7 jours)</option>
-					<option value="manual">Manuelle uniquement</option>
+					<option value="daily">{t('admin.backups.webdavModal.freqDaily')}</option>
+					<option value="weekly">{t('admin.backups.webdavModal.freqWeekly')}</option>
+					<option value="manual">{t('admin.backups.webdavModal.freqManual')}</option>
 				</select>
 			</div>
 
 			<div class="form-group">
-				<label for="cfg_ret">Nombre de sauvegardes conservées (Rétention)</label>
+				<label for="cfg_ret">{t('admin.backups.webdavModal.retentionLabel')}</label>
 				<input
 					type="number"
 					id="cfg_ret"
@@ -159,27 +164,31 @@
 			</div>
 
 			<div class="form-group full-width">
-				<label for="cfg_chunk">Découpage en fragments (Solution anti-rejet Nginx 413)</label>
+				<label for="cfg_chunk">{t('admin.backups.webdavModal.chunkLabel')}</label>
 				<select id="cfg_chunk" name="chunkSizeMb" bind:value={formChunkSizeMb} class="select">
-					<option value={5}>Fragments de 5 Mo (Recommandé si Nginx est très restrictif)</option>
-					<option value={10}>Fragments de 10 Mo (Standard sécurisé)</option>
-					<option value={25}>Fragments de 25 Mo</option>
-					<option value={50}>Fragments de 50 Mo</option>
-					<option value={100}>Fragments de 100 Mo</option>
+					<option value={5}>{t('admin.backups.webdavModal.chunk5')}</option>
+					<option value={10}>{t('admin.backups.webdavModal.chunk10')}</option>
+					<option value={25}>{t('admin.backups.webdavModal.chunk25')}</option>
+					<option value={50}>{t('admin.backups.webdavModal.chunk50')}</option>
+					<option value={100}>{t('admin.backups.webdavModal.chunk100')}</option>
 					<option value={0}>
-						Archive unique sans découpage (Nécessite client_max_body_size élevé)
+						{t('admin.backups.webdavModal.chunk0')}
 					</option>
 				</select>
 				<span class="field-hint">
-					Si le serveur Nginx rejette l'envoi avec l'erreur HTTP 413, sélectionnez 5 Mo ou 10 Mo.
+					{t('admin.backups.webdavModal.chunkHint')}
 				</span>
 			</div>
 		</div>
 
 		<div class="modal-actions">
-			<button type="button" class="btn btn-secondary" onclick={onClose}> Annuler </button>
+			<button type="button" class="btn btn-secondary" onclick={onClose}>
+				{t('admin.backups.webdavModal.cancel')}
+			</button>
 			<button type="submit" class="btn btn-primary" disabled={isSaving}>
-				{isSaving ? 'Enregistrement...' : 'Enregistrer la configuration'}
+				{isSaving
+					? t('admin.backups.webdavModal.saving')
+					: t('admin.backups.webdavModal.saveButton')}
 			</button>
 		</div>
 	</form>

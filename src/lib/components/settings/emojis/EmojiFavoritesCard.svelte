@@ -12,6 +12,7 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import type { EmojiItem } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant EmojiFavoritesCard
@@ -84,8 +85,8 @@
 	}
 </script>
 
-<SettingsCard title="Mes émojis favoris">
-	<p class="editor-desc">6 émojis personnels en accès rapide.</p>
+<SettingsCard title={t('settings.emojis.favoritesTitle')}>
+	<p class="editor-desc">{t('settings.emojis.favoritesDesc')}</p>
 
 	<div class="fav-slots-grid">
 		{#each favoriteSlots as slot, idx (idx)}
@@ -95,17 +96,21 @@
 						type="button"
 						class="fav-slot-btn"
 						onclick={() => slot.id && openEmojiPicker(slot.id)}
-						title="Cliquer pour remplacer cet émoji"
+						title={t('settings.emojis.replaceTitle')}
 					>
 						{#if slot.emoji.url}
-							<img src={slot.emoji.url} alt="Émoji favori" class="fav-slot-img" />
+							<img
+								src={slot.emoji.url}
+								alt={t('settings.emojis.favoriteAlt')}
+								class="fav-slot-img"
+							/>
 						{/if}
-						<span class="fav-slot-replace-hint">Remplacer</span>
+						<span class="fav-slot-replace-hint">{t('settings.emojis.replaceHint')}</span>
 					</button>
 					<button
 						type="button"
 						class="btn-remove-slot"
-						title="Retirer des favoris"
+						title={t('settings.emojis.removeFavoriteTitle')}
 						onclick={() => slot.id && onFavoriteRemoved(slot.id)}
 					>
 						✕
@@ -116,11 +121,11 @@
 					type="button"
 					class="fav-slot-card empty"
 					onclick={() => openEmojiPicker(null)}
-					title="Ajouter un émoji favori"
+					title={t('settings.emojis.addFavoriteTitle')}
 				>
 					<span class="empty-slot-plus">+</span>
-					<span class="empty-slot-label">Emplacement {idx + 1}</span>
-					<span class="empty-slot-sub">Ajouter</span>
+					<span class="empty-slot-label">{t('settings.emojis.slotLabel', { index: idx + 1 })}</span>
+					<span class="empty-slot-sub">{t('settings.emojis.slotAdd')}</span>
 				</button>
 			{/if}
 		{/each}
@@ -132,16 +137,16 @@
 		<div>
 			<h3 class="picker-modal-title">
 				{#if targetReplacingEmoji}
-					Remplacer l'émoji favori
+					{t('settings.emojis.pickerReplaceTitle')}
 				{:else}
-					Choisir un émoji favori
+					{t('settings.emojis.pickerChooseTitle')}
 				{/if}
 			</h3>
 			<p class="picker-modal-subtitle">
 				{#if targetReplacingEmoji}
-					Sélectionnez un nouvel émoji parmi vos collections pour remplacer cet emplacement.
+					{t('settings.emojis.pickerReplaceSubtitle')}
 				{:else}
-					Sélectionnez un émoji parmi vos collections pour l'ajouter à vos favoris rapides.
+					{t('settings.emojis.pickerChooseSubtitle')}
 				{/if}
 			</p>
 		</div>
@@ -150,14 +155,18 @@
 	<div class="picker-body-scroll">
 		{#if pickerCollections.length === 0}
 			<div class="picker-empty-hint">
-				Aucune collection d'émojis disponible dans votre bibliothèque.
+				{t('settings.emojis.pickerEmpty')}
 			</div>
 		{:else}
 			{#each pickerCollections as col (col.id)}
 				<div class="picker-collection-group">
 					<div class="picker-group-header">
 						<span class="picker-group-title">{col.name}</span>
-						<span class="picker-group-badge">{col.isOwned ? 'Ma collection' : 'Sauvegardée'}</span>
+						<span class="picker-group-badge">
+							{col.isOwned
+								? t('settings.emojis.pickerBadgeOwned')
+								: t('settings.emojis.pickerBadgeSaved')}
+						</span>
 						<span class="picker-group-count">({col.emojis.length})</span>
 					</div>
 
@@ -167,12 +176,18 @@
 							<button
 								type="button"
 								class={['picker-item-btn', { 'is-already-fav': isCurrentFav }]}
-								title={isCurrentFav ? 'Actuellement en favori' : 'Choisir cet émoji'}
+								title={isCurrentFav
+									? t('settings.emojis.pickerAlreadyFavTitle')
+									: t('settings.emojis.pickerSelectTitle')}
 								onclick={() => handleSelectEmoji(emoji.id)}
 							>
-								<img src={emoji.url} alt="Émoji" class="picker-item-img" />
+								<img
+									src={emoji.url}
+									alt={t('settings.emojis.pickerItemAlt')}
+									class="picker-item-img"
+								/>
 								{#if isCurrentFav}
-									<span class="picker-item-badge">Favori</span>
+									<span class="picker-item-badge">{t('settings.emojis.pickerFavBadge')}</span>
 								{/if}
 							</button>
 						{/each}
@@ -183,7 +198,9 @@
 	</div>
 
 	{#snippet footer()}
-		<button type="button" class="btn-action-secondary" onclick={closeEmojiPicker}> Annuler </button>
+		<button type="button" class="btn-action-secondary" onclick={closeEmojiPicker}>
+			{t('settings.emojis.pickerCancel')}
+		</button>
 	{/snippet}
 </Modal>
 

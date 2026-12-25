@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		idPrefix: string;
@@ -27,11 +28,11 @@
 		try {
 			const parsed = new URL(trimmed);
 			if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-				rssInputError = "L'URL doit commencer par http:// ou https://";
+				rssInputError = t('settings.feeds.rssErrorProtocol');
 				return;
 			}
 		} catch {
-			rssInputError = 'URL de flux RSS invalide';
+			rssInputError = t('settings.feeds.rssErrorInvalid');
 			return;
 		}
 
@@ -47,9 +48,9 @@
 </script>
 
 <div class="rss-config-section">
-	<label for={`${idPrefix}_rss_url_input`}>URLs des flux RSS ou Atom externes</label>
+	<label for={`${idPrefix}_rss_url_input`}>{t('settings.feeds.rssLabel')}</label>
 	<span class="input-hint">
-		Ajoutez une ou plusieurs adresses de flux RSS (ex: https://lemonde.fr/rss/une.xml).
+		{t('settings.feeds.rssHint')}
 	</span>
 
 	<div class="tag-input-row">
@@ -57,7 +58,7 @@
 			id={`${idPrefix}_rss_url_input`}
 			type="url"
 			class="tag-input"
-			placeholder="https://exemple.com/feed.xml"
+			placeholder={t('settings.feeds.rssPlaceholder')}
 			bind:value={rssUrlInput}
 			onkeydown={(e) => {
 				if (e.key === 'Enter') {
@@ -67,7 +68,7 @@
 			}}
 		/>
 		<button type="button" class="btn-add-tag" onclick={addRssUrl} disabled={!rssUrlInput.trim()}>
-			Ajouter
+			{t('settings.feeds.rssAddButton')}
 		</button>
 	</div>
 
@@ -85,7 +86,7 @@
 						type="button"
 						class="btn-remove-rss"
 						onclick={() => removeRssUrl(url)}
-						aria-label="Supprimer ce flux RSS"
+						aria-label={t('settings.feeds.rssRemoveAria')}
 					>
 						<Icon name="action.close" size={12} />
 					</button>

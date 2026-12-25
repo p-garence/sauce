@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import type { TrendingTagItem } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		tags = [],
@@ -56,8 +57,10 @@
 					type="button"
 					class={['trending-tag-chip', { selected: isSelected }]}
 					onclick={() => onTagClick(tag.name)}
-					title="{isSelected ? 'Retirer' : 'Ajouter'} #{tag.name}{tag.count !== undefined
-						? ` (${tag.count} post${tag.count > 1 ? 's' : ''})`
+					title="{isSelected
+						? t('feed.trendingTags.removeTag')
+						: t('feed.trendingTags.addTag')} #{tag.name}{tag.count !== undefined
+						? ` (${t('feed.trendingTags.postsCount', { count: tag.count })})`
 						: ''}"
 				>
 					#{tag.name}

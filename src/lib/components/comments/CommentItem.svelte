@@ -15,6 +15,7 @@
 	import type { CommentData } from '#lib/types/index.ts';
 	import CommentBaseItem from '#lib/components/comments/CommentBaseItem.svelte';
 	import CommentReplyItem from '#lib/components/comments/CommentReplyItem.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Données du commentaire racine (bindable) */
@@ -111,7 +112,9 @@
 	{#if (comment.repliesCount || 0) > 0}
 		<button type="button" class="toggle-replies-btn" onclick={toggleReplies}>
 			<span class="arrow">{comment.showReplies ? '▼' : '▶'}</span>
-			{comment.showReplies ? 'Masquer les réponses' : `Voir les ${comment.repliesCount} réponses`}
+			{comment.showReplies
+				? t('feed.comments.hideReplies')
+				: t('feed.comments.viewReplies', { count: comment.repliesCount })}
 		</button>
 
 		{#if comment.showReplies}
@@ -128,7 +131,7 @@
 				{/if}
 
 				{#if comment.isLoadingReplies}
-					<div class="loading-state-small">Chargement des réponses...</div>
+					<div class="loading-state-small">{t('feed.comments.loadingReplies')}</div>
 				{/if}
 
 				{#if comment.hasMoreReplies && !comment.isLoadingReplies}
@@ -137,7 +140,7 @@
 						class="load-more-replies-btn"
 						onclick={() => loadReplies((comment.repliesPage || 1) + 1)}
 					>
-						Afficher plus de réponses
+						{t('feed.comments.loadMoreReplies')}
 					</button>
 				{/if}
 			</div>

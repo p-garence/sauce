@@ -5,6 +5,7 @@
 	import UserSearch from '#lib/components/profile/UserSearch.svelte';
 	import PostSearch from '#lib/components/post/PostSearch.svelte';
 	import TopNav from '#lib/components/navigation/TopNav.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let activeTab = $state<'posts' | 'users'>('posts');
 
@@ -21,21 +22,21 @@
 </script>
 
 <div class="explorer-page">
-	<TopNav title="Explorer" />
+	<TopNav title={t('feed.explorer.title')} />
 
 	<div class="tabs">
 		<button
 			class={['tab', { active: activeTab === 'posts' }]}
 			onclick={() => (activeTab = 'posts')}
 		>
-			Publications
+			{t('feed.explorer.tabPosts')}
 		</button>
 
 		<button
 			class={['tab', { active: activeTab === 'users' }]}
 			onclick={() => (activeTab = 'users')}
 		>
-			Personnes
+			{t('feed.explorer.tabUsers')}
 		</button>
 	</div>
 

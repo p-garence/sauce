@@ -18,6 +18,7 @@
 	import { apiPostComment } from '#lib/client/api/api.ts';
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Identifiant de la publication ciblée */
@@ -181,12 +182,12 @@
 <div class="comment-footer">
 	{#if replyTo}
 		<div class="reply-indicator">
-			<span>En réponse à <strong>{replyTo.username}</strong></span>
+			<span>{t('feed.comments.replyingTo')} <strong>{replyTo.username}</strong></span>
 			<button
 				type="button"
 				class="cancel-reply"
 				onclick={cancelReply}
-				aria-label="Annuler la réponse"
+				aria-label={t('feed.comments.cancelReplyAria')}
 			>
 				✕
 			</button>
@@ -215,7 +216,7 @@
 					role="textbox"
 					tabindex="0"
 					aria-multiline="true"
-					data-placeholder="Ajouter un commentaire..."
+					data-placeholder={t('feed.comments.placeholder')}
 					oninput={handleRichEditorInput}
 					onkeyup={saveEditorSelection}
 					onmouseup={saveEditorSelection}
@@ -233,13 +234,15 @@
 			<EmojiButton onSelect={insertEmoji} disabled={isSubmitting} variant="inline" align="right" />
 
 			<button type="submit" class="btn-submit" disabled={isSubmitting || newComment.trim() === ''}>
-				Publier
+				{t('feed.comments.publish')}
 			</button>
 		</form>
 	{:else}
 		<div class="login-to-comment">
-			<a href={resolve('login')} class="login-comment-link">Connectez-vous</a>
-			pour laisser un commentaire.
+			<a href={resolve('login')} class="login-comment-link">
+				{t('feed.comments.loginPromptLink')}
+			</a>
+			{t('feed.comments.loginPromptRest')}
 		</div>
 	{/if}
 </div>

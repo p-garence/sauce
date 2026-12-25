@@ -12,6 +12,7 @@
 	import { fade } from 'svelte/transition';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { IconId } from '#lib/types/index.ts';
 
 	interface Props {
@@ -72,7 +73,7 @@
 <div class="dropdown-menu" transition:fade={{ duration: 150 }}>
 	{#if page.data?.userGroups && page.data.userGroups.length > 0}
 		<div class="groups-section">
-			<span class="section-title">Ajouter aux groupes :</span>
+			<span class="section-title">{t('feed.profilePage.addToGroupsTitle')}</span>
 
 			{#if isLoadingGroups}
 				<div class="loader-wrapper">
@@ -98,14 +99,14 @@
 		</div>
 	{:else}
 		<div class="groups-empty-state">
-			<p class="empty-text">Vous n'avez pas de groupes d'utilisateurs</p>
+			<p class="empty-text">{t('feed.profilePage.noUserGroups')}</p>
 			<a
 				href={resolve('parametres?tab=groups')}
 				class="btn-create-group"
 				onclick={() => onClose?.()}
 			>
 				<Icon name="action.add" size={14} />
-				<span>Créer un groupe</span>
+				<span>{t('feed.profilePage.createGroup')}</span>
 			</a>
 		</div>
 	{/if}

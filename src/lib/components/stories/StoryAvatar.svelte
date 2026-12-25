@@ -4,6 +4,8 @@
   @description Avatar utilisateur entouré d'un anneau indiquant la présence de stories actives/non-vues.
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
+
 	interface Props {
 		image?: string | null;
 		username?: string | null;
@@ -58,12 +60,15 @@
 		style={containerStyle}
 		{onclick}
 		{title}
-		aria-label={title || (hasStory ? `Voir la story de ${username}` : `Avatar de ${username}`)}
+		aria-label={title ||
+			(hasStory
+				? t('publish.stories.viewUserStoryAria', { user: username || '?' })
+				: t('publish.stories.userAvatarAria', { user: username || '?' }))}
 	>
 		<div class="avatar-ring" style={ringStyle}>
 			<div class="avatar-inner">
 				{#if image}
-					<img src={image} alt="Avatar de {username}" />
+					<img src={image} alt={t('publish.stories.userAvatarAria', { user: username || '?' })} />
 				{:else}
 					<div class="avatar-placeholder">
 						{username?.charAt(0).toUpperCase() || '?'}
@@ -86,12 +91,12 @@
 		style={containerStyle}
 		{title}
 		role="img"
-		aria-label={title || `Avatar de ${username}`}
+		aria-label={title || t('publish.stories.userAvatarAria', { user: username || '?' })}
 	>
 		<div class="avatar-ring" style={ringStyle}>
 			<div class="avatar-inner">
 				{#if image}
-					<img src={image} alt="Avatar de {username}" />
+					<img src={image} alt={t('publish.stories.userAvatarAria', { user: username || '?' })} />
 				{:else}
 					<div class="avatar-placeholder">
 						{username?.charAt(0).toUpperCase() || '?'}

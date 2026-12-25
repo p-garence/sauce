@@ -13,6 +13,7 @@
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import type { IconId } from '#lib/icons/types.ts';
 	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface IconEntry {
 		id: IconId;
@@ -50,7 +51,7 @@
 
 <Modal
 	isOpen={true}
-	title={`Modifier l'icône : ${icon.label}`}
+	title={t('settings.icons.itemModalTitle', { label: icon.label })}
 	maxWidth="360px"
 	bodyPadding="24px 16px"
 	onclose={onClose}
@@ -61,11 +62,11 @@
 		</div>
 
 		{#if iconTheme.pack === 'sauce' && iconTheme.getCustomIcon(icon.id)}
-			<span class="status-pill custom">✓ Personnalisée (Active)</span>
+			<span class="status-pill custom">{t('settings.icons.statusCustomActive')}</span>
 		{:else if iconTheme.getCustomIcon(icon.id)}
-			<span class="status-pill in-memory">En mémoire (Active en mode Custom)</span>
+			<span class="status-pill in-memory">{t('settings.icons.statusInMemory')}</span>
 		{:else}
-			<span class="status-pill default">Rendu par défaut</span>
+			<span class="status-pill default">{t('settings.icons.statusDefault')}</span>
 		{/if}
 
 		<input
@@ -83,7 +84,7 @@
 				disabled={isUploading}
 				onclick={() => fileInputRef?.click()}
 			>
-				{isUploading ? 'Téléversement...' : 'Choisir un SVG ou une image'}
+				{isUploading ? t('settings.icons.uploading') : t('settings.icons.chooseSvgOrImage')}
 			</button>
 
 			{#if iconTheme.pack !== 'sauce' && iconTheme.getCustomIcon(icon.id)}
@@ -92,13 +93,13 @@
 					class="btn-action-switch-custom"
 					onclick={() => iconTheme.setPack('sauce')}
 				>
-					Basculer sur le thème custom
+					{t('settings.icons.switchToCustom')}
 				</button>
 			{/if}
 
 			{#if iconTheme.getCustomIcon(icon.id)}
 				<button type="button" class="btn-action-secondary" onclick={() => onReset(icon.id)}>
-					Rétablir le défaut
+					{t('settings.icons.resetDefault')}
 				</button>
 			{/if}
 		</div>

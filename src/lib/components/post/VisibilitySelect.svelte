@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import type { PostVisibility, UserGroup } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		postId = null as string | null,
@@ -92,7 +93,7 @@
 				if (onToggle) onToggle(newVisibility, newGroupId);
 			} else {
 				optimisticValue = null;
-				alert('Erreur lors de la mise à jour de la visibilité');
+				alert(t('feed.visibility.updateError'));
 			}
 		} catch (err) {
 			console.error(err);
@@ -112,19 +113,19 @@
 		onchange={handleChange}
 		disabled={isLoading}
 		class="visibility-select"
-		aria-label="Visibilité de la publication"
+		aria-label={t('feed.visibility.ariaLabel')}
 	>
 		{#if isPublicInstance}
-			<option value="public">Publique</option>
+			<option value="public">{t('feed.visibility.public')}</option>
 		{:else if postId && initialVisibility === 'public'}
-			<option value="public" disabled>Publique (restreinte)</option>
+			<option value="public" disabled>{t('feed.visibility.publicRestricted')}</option>
 		{/if}
-		<option value="network">Instance</option>
-		<option value="followers">Abonné(e)s</option>
-		<option value="private">Moi uniquement</option>
+		<option value="network">{t('feed.visibility.network')}</option>
+		<option value="followers">{t('feed.visibility.followers')}</option>
+		<option value="private">{t('feed.visibility.private')}</option>
 
 		{#if groups.length > 0}
-			<option disabled>Mes Groupes</option>
+			<option disabled>{t('feed.visibility.myGroups')}</option>
 
 			{#each groups as group (group.id)}
 				<option value="group:{group.id}">
@@ -132,8 +133,8 @@
 				</option>
 			{/each}
 		{:else}
-			<option disabled>Mes Groupes</option>
-			<option value="__create_group__"> ➕ Créer un groupe... </option>
+			<option disabled>{t('feed.visibility.myGroups')}</option>
+			<option value="__create_group__">{t('feed.visibility.createGroup')}</option>
 		{/if}
 	</select>
 

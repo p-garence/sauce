@@ -12,23 +12,24 @@
 	import { enhance } from '$app/forms';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { IconId } from '#lib/icons/types.ts';
+	import { t } from '#lib/i18n/index.ts';
 
-	const GROUP_ICON_OPTIONS: { id: IconId | ''; label: string }[] = [
-		{ id: '', label: 'Aucune' },
-		{ id: 'status.users', label: 'Groupe' },
-		{ id: 'action.like', label: 'Cœur' },
-		{ id: 'status.lock', label: 'Privé' },
-		{ id: 'status.visibility', label: 'Vue' },
-		{ id: 'action.message', label: 'Message' },
-		{ id: 'status.tag', label: 'Tag' },
-		{ id: 'status.palette', label: 'Palette' },
-		{ id: 'media.camera', label: 'Photo' },
-		{ id: 'media.video', label: 'Vidéo' },
-		{ id: 'nav.feed', label: 'Maison' },
-		{ id: 'nav.explore', label: 'Boussole' },
-		{ id: 'nav.notifications', label: 'Cloche' },
-		{ id: 'action.check', label: 'Check' }
-	];
+	const GROUP_ICON_OPTIONS = $derived<{ id: IconId | ''; label: string }[]>([
+		{ id: '', label: t('settings.groups.iconNone') },
+		{ id: 'status.users', label: t('settings.groups.iconGroup') },
+		{ id: 'action.like', label: t('settings.groups.iconHeart') },
+		{ id: 'status.lock', label: t('settings.groups.iconPrivate') },
+		{ id: 'status.visibility', label: t('settings.groups.iconEye') },
+		{ id: 'action.message', label: t('settings.groups.iconMessage') },
+		{ id: 'status.tag', label: t('settings.groups.iconTag') },
+		{ id: 'status.palette', label: t('settings.groups.iconPalette') },
+		{ id: 'media.camera', label: t('settings.groups.iconPhoto') },
+		{ id: 'media.video', label: t('settings.groups.iconVideo') },
+		{ id: 'nav.feed', label: t('settings.groups.iconHome') },
+		{ id: 'nav.explore', label: t('settings.groups.iconCompass') },
+		{ id: 'nav.notifications', label: t('settings.groups.iconBell') },
+		{ id: 'action.check', label: t('settings.groups.iconCheck') }
+	]);
 
 	let isSubmitting = $state(false);
 	let errorMessage = $state('');
@@ -45,7 +46,7 @@
 </script>
 
 <div class="create-box">
-	<h3>Créer un nouveau groupe</h3>
+	<h3>{t('settings.groups.createTitle')}</h3>
 	<form
 		method="POST"
 		action="?/createGroup"
@@ -57,7 +58,7 @@
 				if (result.type === 'success') {
 					resetForm();
 				} else if (result.type === 'failure') {
-					errorMessage = (result.data?.error as string) || 'Erreur lors de la création';
+					errorMessage = (result.data?.error as string) || t('settings.groups.createErrorFallback');
 				}
 				await update({ reset: false });
 			};
@@ -66,13 +67,13 @@
 		<input type="hidden" name="icon" value={selectedIcon} />
 
 		<div class="form-row">
-			<label for="create_group_name" class="label-text">Nom du groupe</label>
+			<label for="create_group_name" class="label-text">{t('settings.groups.nameLabel')}</label>
 			<input
 				id="create_group_name"
 				type="text"
 				name="name"
 				bind:value={groupName}
-				placeholder="Nom du groupe (ex: Amis proches, Veille...)"
+				placeholder={t('settings.groups.namePlaceholder')}
 				required
 				maxlength="50"
 			/>
@@ -80,7 +81,7 @@
 
 		<div class="form-row">
 			<label class="color-picker-label">
-				<span class="label-text">Couleur</span>
+				<span class="label-text">{t('settings.groups.colorLabel')}</span>
 				<div class="color-input-wrapper">
 					<input type="color" name="color" bind:value={selectedColor} class="color-input" />
 					<span class="color-hex">{selectedColor.toUpperCase()}</span>
@@ -89,7 +90,7 @@
 		</div>
 
 		<div class="form-row">
-			<span class="label-text">Icône du groupe (optionnelle)</span>
+			<span class="label-text">{t('settings.groups.iconOptionalLabel')}</span>
 			<div class="icon-selector-grid">
 				{#each GROUP_ICON_OPTIONS as opt (opt.id)}
 					<button
@@ -114,7 +115,7 @@
 		{/if}
 
 		<button type="submit" class="btn-create" disabled={isSubmitting || !groupName.trim()}>
-			{isSubmitting ? 'Création...' : 'Créer le groupe'}
+			{isSubmitting ? t('settings.groups.creating') : t('settings.groups.createButton')}
 		</button>
 	</form>
 </div>

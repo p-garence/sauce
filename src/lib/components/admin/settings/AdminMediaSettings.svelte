@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { InstanceMediaSettings } from '#lib/types/index.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Paramètres médias actuels de l'instance */
@@ -41,10 +42,9 @@
 
 <div class="settings-card">
 	<div class="card-header">
-		<h2 class="card-title">Stockage et gestion des médias</h2>
+		<h2 class="card-title">{t('admin.media.cardTitle')}</h2>
 		<p class="card-description">
-			Configurez les plafonds de transfert et les règles d'expiration des fichiers hébergés sur le
-			serveur.
+			{t('admin.media.cardDesc')}
 		</p>
 	</div>
 
@@ -63,7 +63,7 @@
 		<div class="form-grid">
 			<div class="form-group">
 				<label for="maxMediaSizeMb" class="form-label">
-					Poids brut maximal par fichier envoyé (Mo)
+					{t('admin.media.maxMediaSizeLabel')}
 				</label>
 				<input
 					type="number"
@@ -76,14 +76,13 @@
 					required
 				/>
 				<span class="field-hint">
-					Poids maximal accepté à l'envoi HTTP (avant compression serveur WebP / MP4). Protège la
-					mémoire et le processeur contre les transferts géants.
+					{t('admin.media.maxMediaSizeHint')}
 				</span>
 			</div>
 
 			<div class="form-group">
 				<label for="defaultStorageQuotaGb" class="form-label">
-					Quota de stockage par défaut par compte (Go)
+					{t('admin.media.defaultQuotaLabel')}
 				</label>
 				<input
 					type="number"
@@ -97,14 +96,13 @@
 					required
 				/>
 				<span class="field-hint">
-					Espace disque cumulé alloué par compte. Calculé sur la taille finale des fichiers réels
-					compressés conservés sur le disque.
+					{t('admin.media.defaultQuotaHint')}
 				</span>
 			</div>
 
 			<div class="form-group">
 				<label for="orphanGracePeriodHours" class="form-label">
-					Période de grâce des fichiers orphelins (heures)
+					{t('admin.media.orphanGraceLabel')}
 				</label>
 				<input
 					type="number"
@@ -117,14 +115,13 @@
 					required
 				/>
 				<span class="field-hint">
-					Délai avant qu'un fichier non rattaché soit éligible à la purge (protège les brouillons en
-					cours).
+					{t('admin.media.orphanGraceHint')}
 				</span>
 			</div>
 
 			<div class="form-group">
 				<label for="storyDurationHours" class="form-label">
-					Durée de validité des stories (heures)
+					{t('admin.media.storyDurationLabel')}
 				</label>
 				<input
 					type="number"
@@ -137,14 +134,14 @@
 					required
 				/>
 				<span class="field-hint">
-					Durée avant l'archivage ou l'expiration automatique d'une story standard (24h par défaut).
+					{t('admin.media.storyDurationHint')}
 				</span>
 			</div>
 		</div>
 
 		<div class="form-actions">
 			<button type="submit" class="btn-save" disabled={isSaving}>
-				{isSaving ? 'Enregistrement...' : 'Enregistrer les paramètres des médias'}
+				{isSaving ? t('admin.media.saving') : t('admin.media.saveButton')}
 			</button>
 		</div>
 	</form>

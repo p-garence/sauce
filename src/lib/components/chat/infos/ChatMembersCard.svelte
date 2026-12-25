@@ -15,6 +15,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import UserSearch from '#lib/components/profile/UserSearch.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserSearchResult } from '#lib/types/index.ts';
 
 	interface Participant {
@@ -55,14 +56,14 @@
 </script>
 
 <section class="participants-section">
-	<h3>Membres ({participants.length})</h3>
+	<h3>{t('chat.infos.membersTitle', { count: participants.length })}</h3>
 
 	{#if isAdmin}
 		<div class="add-member-box">
-			<h4>Ajouter un membre</h4>
+			<h4>{t('chat.infos.addMemberTitle')}</h4>
 			<label class="checkbox-label small-checkbox">
 				<input type="checkbox" bind:checked={inviteAsAdmin} />
-				L'ajouter en tant qu'administrateur
+				{t('chat.infos.addAsAdmin')}
 			</label>
 			<UserSearch
 				id={`add_group_${chatId}`}
@@ -78,7 +79,7 @@
 					errorMessage = '';
 					return async ({ result, update }) => {
 						if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
-							errorMessage = (result.data?.error as string) || "Erreur lors de l'ajout";
+							errorMessage = (result.data?.error as string) || t('chat.infos.addMemberError');
 						}
 						await update();
 					};
@@ -111,7 +112,7 @@
 					<div class="member-text">
 						<span class="username">{p.user?.name || p.user?.username}</span>
 						{#if p.isAdmin}
-							<span class="badge admin">Admin</span>
+							<span class="badge admin">{t('chat.infos.adminBadge')}</span>
 						{/if}
 					</div>
 				</a>
@@ -126,11 +127,10 @@
 									type="submit"
 									class="btn-text"
 									onclick={(e) => {
-										if (!confirm('Voulez-vous vraiment nommer ce membre administrateur ?'))
-											e.preventDefault();
+										if (!confirm(t('chat.infos.confirmPromoteAdmin'))) e.preventDefault();
 									}}
 								>
-									Nommer Admin
+									{t('chat.infos.promoteAdmin')}
 								</button>
 							</form>
 						{/if}
@@ -140,9 +140,9 @@
 							<button
 								type="submit"
 								class="btn-remove"
-								aria-label="Exclure"
+								aria-label={t('chat.infos.excludeAria')}
 								onclick={(e) => {
-									if (!confirm('Voulez-vous exclure ce membre ?')) e.preventDefault();
+									if (!confirm(t('chat.infos.confirmExcludeMember'))) e.preventDefault();
 								}}
 							>
 								<Icon name="action.close" size={14} />

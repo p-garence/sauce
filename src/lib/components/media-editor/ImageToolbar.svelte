@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { ImageOverlayItem } from './types';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		activeImage: ImageOverlayItem;
@@ -24,23 +25,28 @@
 			type="button"
 			class="btn-tool"
 			onclick={onCycleShape}
-			title="Changer la forme (Bords arrondis / Cercle / Carré)"
+			title={t('publish.mediaEditor.cycleShapeTitle')}
 		>
 			<span class="shape-indicator {activeImage.shape}"></span>
 			<span class="tool-label">
 				{#if activeImage.shape === 'rounded'}
-					Arrondi
+					{t('publish.mediaEditor.shapeRounded')}
 				{:else if activeImage.shape === 'circle'}
-					Cercle
+					{t('publish.mediaEditor.shapeCircle')}
 				{:else}
-					Carré
+					{t('publish.mediaEditor.shapeSquare')}
 				{/if}
 			</span>
 		</button>
 
 		<div class="tools-spacer"></div>
 
-		<button type="button" class="btn-icon danger" onclick={onDelete} title="Supprimer l'image">
+		<button
+			type="button"
+			class="btn-icon danger"
+			onclick={onDelete}
+			title={t('publish.mediaEditor.deleteImageTitle')}
+		>
 			<span><Icon name="action.delete" size={16} /></span>
 		</button>
 
@@ -48,17 +54,17 @@
 			type="button"
 			class="btn-validate"
 			onclick={onValidate}
-			title="Valider la position de l'image"
+			title={t('publish.mediaEditor.validateImageTitle')}
 		>
 			<span class="validate-icon"><Icon name="action.check" size={16} color="currentColor" /></span>
-			<span class="validate-label">Valider</span>
+			<span class="validate-label">{t('publish.mediaEditor.validate')}</span>
 		</button>
 	</div>
 
 	<!-- Ligne 2 : Curseurs superposés (Rotation & Taille) -->
 	<div class="adjustments-column">
-		<div class="slider-box" title="Rotation de l'image">
-			<span class="slider-tag">Rotation</span>
+		<div class="slider-box" title={t('publish.mediaEditor.imageRotationTitle')}>
+			<span class="slider-tag">{t('publish.mediaEditor.rotationLabel')}</span>
 			<input
 				type="range"
 				min="-180"
@@ -75,14 +81,14 @@
 				onclick={() => {
 					activeImage.rotation = 0;
 				}}
-				title="Remettre à 0°"
+				title={t('publish.mediaEditor.resetZeroTitle')}
 			>
 				{activeImage.rotation}°
 			</button>
 		</div>
 
-		<div class="slider-box" title="Taille de l'image">
-			<span class="slider-tag">Taille</span>
+		<div class="slider-box" title={t('publish.mediaEditor.imageSizeTitle')}>
+			<span class="slider-tag">{t('publish.mediaEditor.sizeLabel')}</span>
 			<input
 				type="range"
 				min="0.15"

@@ -11,6 +11,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { VideoCropRect, VideoTrimRange } from '#lib/types/index.ts';
 	import {
 		clamp,
@@ -390,7 +391,7 @@
 		class="video-crop-backdrop"
 		role="dialog"
 		aria-modal="true"
-		aria-label="Recadrer et couper la vidéo"
+		aria-label={t('publish.videoCrop.dialogAria')}
 		tabindex="-1"
 		onclick={(e) => {
 			if (e.target === e.currentTarget) onCancel();
@@ -399,15 +400,19 @@
 	>
 		<div class="video-crop-modal">
 			<header class="modal-header">
-				<button type="button" class="btn-header cancel" onclick={onCancel}>Annuler</button>
+				<button type="button" class="btn-header cancel" onclick={onCancel}>
+					{t('common.actions.cancel')}
+				</button>
 				<div class="header-title-group">
-					<h3>Recadrer & couper</h3>
+					<h3>{t('publish.videoCrop.title')}</h3>
 					<span class="dimensions-badge">
-						Format 4:5{#if outputPixels}
+						{t('publish.videoCrop.format45')}{#if outputPixels}
 							· {outputPixels.w} × {outputPixels.h} px{/if}
 					</span>
 				</div>
-				<button type="button" class="btn-header apply" onclick={handleApply}>Appliquer</button>
+				<button type="button" class="btn-header apply" onclick={handleApply}>
+					{t('publish.videoCrop.apply')}
+				</button>
 			</header>
 
 			<div class="video-stage" bind:clientWidth={stageW} bind:clientHeight={stageH}>
@@ -434,7 +439,7 @@
 						class="crop-selection"
 						style={`left: ${crop.x * 100}%; top: ${crop.y * 100}%; width: ${crop.width * 100}%; height: ${crop.height * 100}%;`}
 						role="application"
-						aria-label="Zone de recadrage vidéo 4:5"
+						aria-label={t('publish.videoCrop.cropAreaAria')}
 						onpointerdown={(e) => startCropDrag('move', e)}
 						onpointermove={onCropDragMove}
 						onpointerup={endCropDrag}
@@ -450,7 +455,7 @@
 						<button
 							type="button"
 							class="crop-handle handle-nw"
-							aria-label="Redimensionner depuis le coin supérieur gauche"
+							aria-label={t('publish.videoCrop.resizeNwAria')}
 							onpointerdown={(e) => startCropDrag('nw', e)}
 							onpointermove={onCropDragMove}
 							onpointerup={endCropDrag}
@@ -459,7 +464,7 @@
 						<button
 							type="button"
 							class="crop-handle handle-ne"
-							aria-label="Redimensionner depuis le coin supérieur droit"
+							aria-label={t('publish.videoCrop.resizeNeAria')}
 							onpointerdown={(e) => startCropDrag('ne', e)}
 							onpointermove={onCropDragMove}
 							onpointerup={endCropDrag}
@@ -468,7 +473,7 @@
 						<button
 							type="button"
 							class="crop-handle handle-sw"
-							aria-label="Redimensionner depuis le coin inférieur gauche"
+							aria-label={t('publish.videoCrop.resizeSwAria')}
 							onpointerdown={(e) => startCropDrag('sw', e)}
 							onpointermove={onCropDragMove}
 							onpointerup={endCropDrag}
@@ -477,7 +482,7 @@
 						<button
 							type="button"
 							class="crop-handle handle-se"
-							aria-label="Redimensionner depuis le coin inférieur droit"
+							aria-label={t('publish.videoCrop.resizeSeAria')}
 							onpointerdown={(e) => startCropDrag('se', e)}
 							onpointermove={onCropDragMove}
 							onpointerup={endCropDrag}
@@ -493,7 +498,9 @@
 						type="button"
 						class="btn-playback"
 						onclick={togglePlay}
-						aria-label={isPlaying ? 'Mettre en pause' : 'Lire la vidéo'}
+						aria-label={isPlaying
+							? t('publish.slide.pauseVideoAria')
+							: t('publish.slide.playVideoAria')}
 					>
 						{isPlaying ? '⏸' : '▶'}
 					</button>
@@ -521,7 +528,7 @@
 							class="trim-handle start"
 							style={`left: ${startPercent}%;`}
 							role="slider"
-							aria-label="Début de l'extrait"
+							aria-label={t('publish.videoCrop.trimStartAria')}
 							aria-valuemin={0}
 							aria-valuemax={Number(Math.max(0, trimEnd - effectiveMinTrim).toFixed(1))}
 							aria-valuenow={Number(trimStart.toFixed(1))}
@@ -537,7 +544,7 @@
 							class="trim-handle end"
 							style={`left: ${endPercent}%;`}
 							role="slider"
-							aria-label="Fin de l'extrait"
+							aria-label={t('publish.videoCrop.trimEndAria')}
 							aria-valuemin={Number(Math.min(duration, trimStart + effectiveMinTrim).toFixed(1))}
 							aria-valuemax={Number(duration.toFixed(1))}
 							aria-valuenow={Number(trimEnd.toFixed(1))}
@@ -553,24 +560,37 @@
 						type="button"
 						class={['btn-playback', { 'muted-active': isMuted }]}
 						onclick={toggleMute}
-						title={isMuted ? 'Son coupé à la publication' : 'Couper le son à la publication'}
-						aria-label={isMuted ? 'Activer le son' : 'Couper le son'}
+						title={isMuted
+							? t('publish.videoCrop.mutedOnPublishTitle')
+							: t('publish.videoCrop.muteOnPublishTitle')}
+						aria-label={isMuted ? t('publish.slide.unmuteAria') : t('publish.slide.muteAria')}
 					>
 						<Icon name="status.mute" size={16} />
-						<span class="mute-state">{isMuted ? 'Muet' : 'Son'}</span>
+						<span class="mute-state">
+							{isMuted ? t('publish.videoCrop.mutedLabel') : t('publish.videoCrop.soundLabel')}
+						</span>
 					</button>
 				</div>
 
 				<div class="trim-meta-bar">
 					<div class="trim-times">
-						<span class="time-chip">Début : <strong>{formatTime(trimStart, true)}</strong></span>
-						<span class="time-chip highlight">
-							Durée : <strong>{trimDuration.toFixed(1)} s</strong>
+						<span class="time-chip">
+							{t('publish.videoCrop.startLabel')}
+							<strong>{formatTime(trimStart, true)}</strong>
 						</span>
-						<span class="time-chip">Fin : <strong>{formatTime(trimEnd, true)}</strong></span>
+						<span class="time-chip highlight">
+							{t('publish.videoCrop.durationLabel')}
+							<strong>{trimDuration.toFixed(1)} {t('publish.videoCrop.secondsUnit')}</strong>
+						</span>
+						<span class="time-chip">
+							{t('publish.videoCrop.endLabel')}
+							<strong>{formatTime(trimEnd, true)}</strong>
+						</span>
 					</div>
 
-					<button type="button" class="btn-reset" onclick={resetAll}>Réinitialiser</button>
+					<button type="button" class="btn-reset" onclick={resetAll}>
+						{t('publish.videoCrop.reset')}
+					</button>
 				</div>
 			</div>
 		</div>

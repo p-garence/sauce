@@ -274,7 +274,12 @@ test.describe.serial("Sécurité, Contrôle d'accès et Permissions négatives",
 		await pageA.goto(`/profil/${userA.username}/invites`);
 		const requestRow = pageA.locator(`.request-row:has-text("${userB.username}")`);
 		await expect(requestRow).toBeVisible({ timeout: 10000 });
-		await requestRow.locator('button.btn.accept:has-text("Confirmer")').click();
+		await Promise.all([
+			pageA.waitForResponse(
+				(res) => res.url().includes('/api/follow/manage') && res.request().method() === 'POST'
+			),
+			requestRow.locator('button.btn.accept:has-text("Confirmer")').click()
+		]);
 		await expect(pageA.locator('.empty-state')).toBeVisible({ timeout: 10000 });
 
 		// Inès recharge le profil de Victor et accède désormais à ses posts publics

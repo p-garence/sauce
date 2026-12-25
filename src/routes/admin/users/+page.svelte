@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminUsersTab from '#lib/components/admin/AdminUsersTab.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -17,10 +18,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Gestion des utilisateurs</h1>
+			<h1 class="page-title">{t('admin.users.pageTitle')}</h1>
 			<p class="page-desc">
-				Administrez les comptes de l'instance ({data.users.length} membres) : modération, rôles, quotas
-				de stockage et parrainage.
+				{t('admin.users.pageDesc', { count: data.users.length })}
 			</p>
 		</div>
 	</header>

@@ -18,6 +18,7 @@
 	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 	import type { TextItem } from './types';
 	import TextStyleControls from './TextStyleControls.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant TextEditOverlay
@@ -185,9 +186,13 @@
 <div class="insta-text-overlay" style={vvHeight ? `height: ${vvHeight}px; top: ${vvTop}px;` : ''}>
 	<!-- Header principal -->
 	<header class="insta-header">
-		<button type="button" class="btn-nav cancel" onclick={onCancel}> Annuler </button>
-		<span class="header-title">Édition du texte</span>
-		<button type="button" class="btn-nav done" onclick={onDone}> Terminé </button>
+		<button type="button" class="btn-nav cancel" onclick={onCancel}>
+			{t('common.actions.cancel')}
+		</button>
+		<span class="header-title">{t('publish.mediaEditor.textEditTitle')}</span>
+		<button type="button" class="btn-nav done" onclick={onDone}>
+			{t('publish.mediaEditor.done')}
+		</button>
 	</header>
 
 	<!-- Barre d'outils tactile en haut -->
@@ -226,7 +231,7 @@
 						loadEmojis();
 					}
 				}}
-				title="Émojis"
+				title={t('publish.mediaEditor.emojisLabel')}
 			>
 				<span class="btn-icon">
 					<svg
@@ -245,7 +250,7 @@
 						<line x1="15" y1="9" x2="15.01" y2="9" />
 					</svg>
 				</span>
-				<span class="btn-label">Émojis</span>
+				<span class="btn-label">{t('publish.mediaEditor.emojisLabel')}</span>
 				<span class="caret">{showEmojiPicker ? '▴' : '▾'}</span>
 			</button>
 
@@ -257,7 +262,7 @@
 					class="btn-icon-only danger"
 					onpointerdown={(e) => e.preventDefault()}
 					onclick={onDelete}
-					title="Supprimer ce texte"
+					title={t('publish.mediaEditor.deleteThisTextTitle')}
 				>
 					<span><Icon name="action.delete" size={16} /></span>
 				</button>
@@ -284,7 +289,7 @@
 			<div class="editor-emoji-panel">
 				{#if userFavorites.length > 0}
 					<div class="panel-section favorites-section">
-						<span class="section-label">Vos favoris</span>
+						<span class="section-label">{t('publish.mediaEditor.yourFavorites')}</span>
 						<div class="favorites-row">
 							{#each userFavorites as emoji (emoji.id || emoji.name)}
 								<button
@@ -312,7 +317,7 @@
 							onpointerdown={(e) => e.preventDefault()}
 							onclick={() => (selectedSetId = 'all')}
 						>
-							Tous ({allEmojis.length})
+							{t('publish.mediaEditor.allEmojis', { count: allEmojis.length })}
 						</button>
 						{#each activeEmojiSets as set (set.id)}
 							<button
@@ -329,7 +334,7 @@
 
 				<div class="emojis-grid-container">
 					{#if displayedEmojis.length === 0}
-						<div class="empty-emojis-msg">Chargement ou aucun émoji actif...</div>
+						<div class="empty-emojis-msg">{t('publish.mediaEditor.emptyEmojis')}</div>
 					{:else}
 						<div class="emojis-grid">
 							{#each displayedEmojis as emoji (emoji.id || emoji.name)}
@@ -388,7 +393,7 @@
 				bind:this={richInputRef}
 				bind:value={activeText.text}
 				align={activeAlign}
-				placeholder="Tapez votre texte..."
+				placeholder={t('publish.mediaEditor.typeTextPlaceholder')}
 				class="editor-rich-input"
 			/>
 		</div>

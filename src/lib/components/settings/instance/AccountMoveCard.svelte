@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Indique si la fédération est activée sur cette instance */
@@ -86,10 +87,10 @@
 	);
 
 	function formatSize(bytes: number): string {
-		if (!bytes || bytes <= 0) return '0 Mo';
+		if (!bytes || bytes <= 0) return `0 ${t('settings.instance.sizeUnitMb')}`;
 		const mb = bytes / (1024 * 1024);
-		if (mb >= 1024) return `${(mb / 1024).toFixed(2)} Go`;
-		return `${mb.toFixed(1)} Mo`;
+		if (mb >= 1024) return `${(mb / 1024).toFixed(2)} ${t('settings.instance.sizeUnitGb')}`;
+		return `${mb.toFixed(1)} ${t('settings.instance.sizeUnitMb')}`;
 	}
 
 	async function handleCheckInvite() {
@@ -110,11 +111,12 @@
 			});
 			const data = (await res.json()) as { preflight?: InvitePreflight; error?: string };
 			if (!res.ok || !data.preflight) {
-				throw new Error(data.error || 'Impossible de vérifier la compatibilité.');
+				throw new Error(data.error || t('settings.instance.moveCheckError'));
 			}
 			preflight = data.preflight;
 		} catch (err) {
-			inviteError = err instanceof Error ? err.message : 'Erreur lors de la vérification.';
+			inviteError =
+				err instanceof Error ? err.message : t('settings.instance.moveCheckErrorGeneric');
 		} finally {
 			isCheckingInvite = false;
 		}
@@ -153,7 +155,7 @@
 				error?: string;
 			};
 			if (!res.ok || !data.targetHandle) {
-				throw new Error(data.error || 'Erreur lors de la migration du compte.');
+				throw new Error(data.error || t('settings.instance.moveError'));
 			}
 			activeMovedTo = data.targetHandle;
 			newPassword = '';
@@ -162,9 +164,14 @@
 			const postsCount = data.importReport?.importedPosts ?? 0;
 			const localFollowers = data.moveReport?.localFollowersTransferred ?? 0;
 			const remoteDomains = data.moveReport?.notifiedRemoteDomains ?? 0;
-			inviteSuccess = `Migration terminée vers @${data.targetHandle} (${postsCount} publication(s) importée(s), ${localFollowers} abonné(s) locaux transférés, ${remoteDomains} instance(s) notifiée(s)).`;
+			inviteSuccess = t('settings.instance.moveInviteSuccess', {
+				handle: data.targetHandle,
+				posts: postsCount,
+				localFollowers,
+				remoteDomains
+			});
 		} catch (err) {
-			inviteError = err instanceof Error ? err.message : 'Erreur lors de la migration.';
+			inviteError = err instanceof Error ? err.message : t('settings.instance.moveErrorGeneric');
 		} finally {
 			isMigratingInvite = false;
 		}
@@ -182,10 +189,11 @@
 				body: JSON.stringify({})
 			});
 			const data = (await res.json()) as { token?: string; error?: string };
-			if (!res.ok || !data.token) throw new Error(data.error || 'Erreur génération jeton.');
+			if (!res.ok || !data.token)
+				throw new Error(data.error || t('settings.instance.moveTokenError'));
 			generatedToken = data.token;
 		} catch (err) {
-			tokenError = err instanceof Error ? err.message : 'Erreur.';
+			tokenError = err instanceof Error ? err.message : t('settings.instance.moveGenericError');
 		} finally {
 			isGeneratingToken = false;
 		}
@@ -218,46 +226,49 @@
 				error?: string;
 			};
 			if (!res.ok || !data.movedToHandle) {
-				throw new Error(data.error || 'Erreur lors de la migration.');
+				throw new Error(data.error || t('settings.instance.moveErrorGeneric'));
 			}
 			activeMovedTo = data.movedToHandle;
 			existingPasswordInput = '';
-			moveSuccess = `Migration déclenchée vers @${data.movedToHandle} (${data.localFollowersTransferred ?? 0} abonné(s) locaux transférés, ${data.notifiedRemoteDomains ?? 0} instance(s) notifiée(s)).`;
+			moveSuccess = t('settings.instance.moveExecuteSuccess', {
+				handle: data.movedToHandle,
+				localFollowers: data.localFollowersTransferred ?? 0,
+				remoteDomains: data.notifiedRemoteDomains ?? 0
+			});
 		} catch (err) {
-			moveError = err instanceof Error ? err.message : 'Erreur lors de la migration.';
+			moveError = err instanceof Error ? err.message : t('settings.instance.moveErrorGeneric');
 		} finally {
 			isExecuting = false;
 		}
 	}
 
 	async function handleCancelMove() {
-		if (!confirm('Annuler la redirection de votre compte ?')) return;
+		if (!confirm(t('settings.instance.moveCancelConfirm'))) return;
 		isCancelling = true;
 		moveError = '';
 		inviteError = '';
 		try {
 			const res = await fetch('/api/account/move/cancel', { method: 'POST' });
-			if (!res.ok) throw new Error("Impossible d'annuler la redirection.");
+			if (!res.ok) throw new Error(t('settings.instance.moveCancelError'));
 			activeMovedTo = '';
-			moveSuccess = 'Redirection annulée.';
+			moveSuccess = t('settings.instance.moveCancelSuccess');
 		} catch (err) {
-			moveError = err instanceof Error ? err.message : 'Erreur.';
+			moveError = err instanceof Error ? err.message : t('settings.instance.moveGenericError');
 		} finally {
 			isCancelling = false;
 		}
 	}
 </script>
 
-<SettingsCard title="Migration de compte">
+<SettingsCard title={t('settings.instance.moveTitle')}>
 	{#if !federationEnabled}
 		<p class="card-hint">
-			Cette instance est en mode privé (isolée) : la migration directe vers une autre instance n'est
-			pas disponible. Utilisez l'export d'archive (.tar.gz) ci-dessus pour déplacer vos données.
+			{t('settings.instance.moveDisabledHint')}
 		</p>
 	{:else if currentMovedTo}
 		<div class="moved-banner">
 			<p>
-				Ce compte est actuellement redirigé vers <strong>@{currentMovedTo}</strong>.
+				{t('settings.instance.moveRedirectedPrefix')} <strong>@{currentMovedTo}</strong>.
 			</p>
 			{#if inviteSuccess}
 				<p class="msg-success" role="status">{inviteSuccess}</p>
@@ -271,7 +282,7 @@
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						Se connecter sur votre nouvelle instance
+						{t('settings.instance.moveTargetLoginLink')}
 					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</p>
@@ -282,75 +293,74 @@
 				disabled={isCancelling}
 				onclick={handleCancelMove}
 			>
-				{isCancelling ? 'Annulation...' : 'Annuler la redirection'}
+				{isCancelling
+					? t('settings.instance.moveCancelling')
+					: t('settings.instance.moveCancelButton')}
 			</button>
 		</div>
 	{:else}
 		<p class="card-hint">
-			Pour transférer automatiquement vos contenus, vos abonnements et vos abonnés vers une autre
-			instance, munissez-vous d'une clé d'invitation fournie par l'instance cible. Vos anciens likes
-			et commentaires resteront visibles sur votre ancien profil avec un lien vers votre nouveau
-			compte.
+			{t('settings.instance.moveHint')}
 		</p>
 
 		<div class="move-block">
 			<div class="field-grid">
 				<label class="field">
-					<span class="field-label">Instance cible</span>
+					<span class="field-label">{t('settings.instance.moveTargetInstanceLabel')}</span>
 					<input
 						type="text"
 						class="text-input"
-						placeholder="nouvelle-instance.org"
+						placeholder={t('settings.instance.moveTargetInstancePlaceholder')}
 						bind:value={inviteTargetDomain}
 					/>
 				</label>
 
 				<label class="field">
-					<span class="field-label">Clé d'invitation</span>
+					<span class="field-label">{t('settings.instance.moveInviteCodeLabel')}</span>
 					<input
 						type="text"
 						class="text-input"
-						placeholder="Clé d'invitation de l'instance cible"
+						placeholder={t('settings.instance.moveInviteCodePlaceholder')}
 						bind:value={inviteCode}
 					/>
 				</label>
 
 				<label class="field">
-					<span class="field-label">Pseudo sur la nouvelle instance</span>
+					<span class="field-label">{t('settings.instance.moveNewUsernameLabel')}</span>
 					<input
 						type="text"
 						class="text-input"
-						placeholder="votre_pseudo"
+						placeholder={t('settings.instance.moveNewUsernamePlaceholder')}
 						bind:value={newUsername}
 					/>
 				</label>
 
 				<label class="field">
-					<span class="field-label">Adresse e-mail</span>
+					<span class="field-label">{t('settings.instance.moveEmailLabel')}</span>
 					<input
 						type="email"
 						class="text-input"
-						placeholder="vous@exemple.org"
+						placeholder={t('settings.instance.moveEmailPlaceholder')}
 						bind:value={newEmail}
 					/>
 				</label>
 
 				<label class="field">
-					<span class="field-label">Mot de passe du nouveau compte</span>
+					<span class="field-label">{t('settings.instance.moveNewPasswordLabel')}</span>
 					<input
 						type="password"
 						class="text-input"
-						placeholder="8 caractères minimum"
+						placeholder={t('settings.instance.moveNewPasswordPlaceholder')}
 						bind:value={newPassword}
 					/>
 				</label>
 
 				<label class="field">
-					<span class="field-label">Votre mot de passe actuel</span>
+					<span class="field-label">{t('settings.instance.moveCurrentPasswordLabel')}</span>
 					<input
 						type="password"
 						class="text-input"
-						placeholder="Pour confirmer la migration"
+						placeholder={t('settings.instance.moveCurrentPasswordPlaceholder')}
 						bind:value={currentPassword}
 					/>
 				</label>
@@ -368,7 +378,9 @@
 						isMigratingInvite}
 					onclick={handleCheckInvite}
 				>
-					{isCheckingInvite ? 'Vérification...' : 'Vérifier la compatibilité'}
+					{isCheckingInvite
+						? t('settings.instance.moveChecking')
+						: t('settings.instance.moveCheckButton')}
 				</button>
 
 				<button
@@ -384,11 +396,11 @@
 					onclick={handleMigrateWithInvite}
 				>
 					{#if isMigratingInvite}
-						Migration en cours...
+						{t('settings.instance.moveMigrating')}
 					{:else if cleanInviteDomain}
-						Migrer vers {cleanInviteDomain}
+						{t('settings.instance.moveMigrateToDomain', { domain: cleanInviteDomain })}
 					{:else}
-						Migrer mon compte
+						{t('settings.instance.moveMigrateMyAccount')}
 					{/if}
 				</button>
 			</div>
@@ -396,16 +408,17 @@
 			{#if preflight}
 				<div class={['preview-box', { 'preview-warn': !preflight.ok }]}>
 					{#if preflight.ok}
-						<strong>Compatible avec {preflight.targetDomain}</strong>
+						<strong>
+							{t('settings.instance.movePreflightOkTitle', { domain: preflight.targetDomain })}
+						</strong>
 						<p>
-							Clé d'invitation valide, pseudo disponible et espace disque suffisant ({formatSize(
-								preflight.requiredBytes
-							)} utilisés pour un quota par défaut de {formatSize(
-								preflight.defaultStorageQuotaBytes
-							)}).
+							{t('settings.instance.movePreflightOkDesc', {
+								used: formatSize(preflight.requiredBytes),
+								quota: formatSize(preflight.defaultStorageQuotaBytes)
+							})}
 						</p>
 					{:else}
-						<strong>Migration directe impossible pour le moment</strong>
+						<strong>{t('settings.instance.movePreflightFailTitle')}</strong>
 						<p>{preflight.reason}</p>
 					{/if}
 				</div>
@@ -420,22 +433,21 @@
 		</div>
 
 		<details class="existing-accordion">
-			<summary class="accordion-summary">J'ai déjà un compte sur l'instance cible</summary>
+			<summary class="accordion-summary">{t('settings.instance.moveExistingAccordion')}</summary>
 			<div class="accordion-content">
 				<p class="small-note">
-					Utilisez cette option si vous avez déjà créé votre compte sur l'instance cible (par
-					exemple pour demander à son administrateur d'augmenter votre quota disque avant d'importer
-					votre archive).
+					{t('settings.instance.moveExistingNote')}
 				</p>
 
 				<div class="move-block">
-					<h4 class="sub-title">Sur l'instance cible</h4>
+					<h4 class="sub-title">{t('settings.instance.moveOnTargetTitle')}</h4>
 					{#if authorizedMoveFromHandle}
 						<p class="small-note">
 							{#if authorizedMoveFromHandle === '*'}
-								Ce compte est actuellement prêt à recevoir une migration.
+								{t('settings.instance.moveAuthorizedAny')}
 							{:else}
-								Ancien compte actuellement autorisé : <strong>@{authorizedMoveFromHandle}</strong>
+								{t('settings.instance.moveAuthorizedPrefix')}
+								<strong>@{authorizedMoveFromHandle}</strong>
 							{/if}
 						</p>
 					{/if}
@@ -445,7 +457,9 @@
 						disabled={isGeneratingToken}
 						onclick={handleGenerateToken}
 					>
-						{isGeneratingToken ? 'Génération...' : 'Générer un jeton de migration'}
+						{isGeneratingToken
+							? t('settings.instance.moveGeneratingToken')
+							: t('settings.instance.moveGenerateTokenButton')}
 					</button>
 					{#if tokenError}
 						<p class="msg-error" role="alert">{tokenError}</p>
@@ -454,7 +468,9 @@
 						<div class="token-box">
 							<code class="token-code">{generatedToken}</code>
 							<button type="button" class="btn-secondary" onclick={copyToken}>
-								{copiedToken ? 'Copié' : 'Copier le jeton'}
+								{copiedToken
+									? t('settings.instance.moveTokenCopied')
+									: t('settings.instance.moveTokenCopy')}
 							</button>
 						</div>
 					{/if}
@@ -463,33 +479,33 @@
 				<hr class="divider" />
 
 				<div class="move-block">
-					<h4 class="sub-title">Sur l'instance que vous quittez</h4>
+					<h4 class="sub-title">{t('settings.instance.moveOnSourceTitle')}</h4>
 
 					<label class="field">
-						<span class="field-label">Domaine de l'instance cible</span>
+						<span class="field-label">{t('settings.instance.moveExistingDomainLabel')}</span>
 						<input
 							type="text"
 							class="text-input"
-							placeholder="nouvelle-instance.org"
+							placeholder={t('settings.instance.moveTargetInstancePlaceholder')}
 							bind:value={existingTargetDomain}
 						/>
 					</label>
 
 					<label class="field">
-						<span class="field-label">Jeton de migration</span>
+						<span class="field-label">{t('settings.instance.moveTokenLabel')}</span>
 						<textarea
 							class="text-input"
 							rows="2"
-							placeholder="Collez ici le jeton de migration généré sur l'instance cible"
+							placeholder={t('settings.instance.moveTokenPlaceholder')}
 							bind:value={moveTokenInput}></textarea>
 					</label>
 
 					<label class="field">
-						<span class="field-label">Confirmez votre mot de passe</span>
+						<span class="field-label">{t('settings.instance.moveConfirmPasswordLabel')}</span>
 						<input
 							type="password"
 							class="text-input"
-							placeholder="Mot de passe actuel"
+							placeholder={t('settings.instance.moveConfirmPasswordPlaceholder')}
 							bind:value={existingPasswordInput}
 						/>
 					</label>
@@ -504,11 +520,11 @@
 						onclick={handleExecuteExistingMove}
 					>
 						{#if isExecuting}
-							Migration en cours...
+							{t('settings.instance.moveMigrating')}
 						{:else if cleanExistingDomain}
-							Migrer vers {cleanExistingDomain}
+							{t('settings.instance.moveMigrateToDomain', { domain: cleanExistingDomain })}
 						{:else}
-							Migrer vers l'instance cible
+							{t('settings.instance.moveMigrateToTarget')}
 						{/if}
 					</button>
 

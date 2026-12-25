@@ -8,6 +8,8 @@
     - Déclencher le changement d'onglet actif
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
+
 	/**
 	 * Propriétés du composant AssetLibraryTabs
 	 */
@@ -24,7 +26,8 @@
 		onTabChange: (tab: 'owned' | 'saved') => void;
 	}
 
-	let { activeTab, ownedCount, savedCount, itemLabel = 'Packs', onTabChange }: Props = $props();
+	let { activeTab, ownedCount, savedCount, itemLabel, onTabChange }: Props = $props();
+	const resolvedLabel = $derived(itemLabel ?? t('settings.icons.libraryItemLabelPlural'));
 </script>
 
 <div class="asset-tabs-bar">
@@ -33,7 +36,7 @@
 		class={['tab-btn', { active: activeTab === 'owned' }]}
 		onclick={() => onTabChange('owned')}
 	>
-		Mes {itemLabel}
+		{t('settings.assets.tabOwned', { label: resolvedLabel })}
 		<span class="count-badge">{ownedCount}</span>
 	</button>
 	<button
@@ -41,7 +44,7 @@
 		class={['tab-btn', { active: activeTab === 'saved' }]}
 		onclick={() => onTabChange('saved')}
 	>
-		Sauvegardés
+		{t('settings.assets.tabSaved')}
 		<span class="count-badge">{savedCount}</span>
 	</button>
 </div>

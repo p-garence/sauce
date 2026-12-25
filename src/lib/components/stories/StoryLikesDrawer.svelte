@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		isOpen: boolean;
@@ -50,19 +51,24 @@
 		<div class="interactions-drawer" role="dialog" aria-modal="true" tabindex="-1">
 			<header class="drawer-header">
 				<h3 class="drawer-title">
-					<Icon name="action.like" size={16} color="#ef4444" /> J’aime ({likes?.length ??
-						likesCount})
+					<Icon name="action.like" size={16} color="#ef4444" />
+					{t('publish.stories.likesDrawerTitle', { count: likes?.length ?? likesCount })}
 				</h3>
-				<button type="button" class="btn-close-drawer" onclick={onClose} aria-label="Fermer">
+				<button
+					type="button"
+					class="btn-close-drawer"
+					onclick={onClose}
+					aria-label={t('common.actions.close')}
+				>
 					<Icon name="action.close" size={18} color="white" />
 				</button>
 			</header>
 
 			<div class="drawer-body">
 				{#if isLoading}
-					<div class="drawer-loading">Chargement...</div>
+					<div class="drawer-loading">{t('common.status.loading')}</div>
 				{:else if !likes || likes.length === 0}
-					<div class="drawer-empty">Aucune mention J’aime pour le moment.</div>
+					<div class="drawer-empty">{t('publish.stories.likesEmpty')}</div>
 				{:else}
 					<ul class="drawer-users-list">
 						{#each likes as u (u.id)}

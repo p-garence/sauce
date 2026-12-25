@@ -20,6 +20,7 @@
 	import { trackView } from '#lib/client/utils/viewTracker.ts';
 	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
 
 	import { togglePostHide } from '#lib/client/api/postActions.ts';
@@ -99,7 +100,7 @@
 	}
 
 	async function handleDelete() {
-		if (!confirm('Voulez-vous vraiment supprimer ce post ?')) return;
+		if (!confirm(t('feed.post.deleteConfirm'))) return;
 
 		try {
 			const res = await fetch(`/api/posts/${post.id}`, { method: 'DELETE' });
@@ -107,20 +108,16 @@
 				isDeleted = true;
 				removePostFromMainFeedMemory(post.id);
 			} else {
-				alert('Erreur lors de la suppression.');
+				alert(t('feed.post.deleteError'));
 			}
 		} catch (e) {
 			console.error('Erreur réseau lors de la suppression:', e);
-			alert('Erreur réseau lors de la suppression.');
+			alert(t('feed.post.deleteNetworkError'));
 		}
 	}
 
 	async function handleBlockAuthor() {
-		if (
-			!confirm(
-				`Voulez-vous vraiment bloquer @${post.author.username} ? Vous ne verrez plus ses publications ni ses messages.`
-			)
-		) {
+		if (!confirm(t('feed.post.blockConfirm', { username: post.author.username }))) {
 			return;
 		}
 
@@ -139,27 +136,27 @@
 				removePostFromMainFeedMemory(post.id);
 				await invalidateAll();
 			} else {
-				alert('Erreur lors du blocage de cet utilisateur.');
+				alert(t('feed.post.blockError'));
 			}
 		} catch (e) {
 			console.error('Erreur réseau lors du blocage:', e);
-			alert('Erreur réseau lors du blocage.');
+			alert(t('feed.post.blockNetworkError'));
 		}
 	}
 
 	let postActions = $derived.by<MenuAction[]>(() => {
 		const actions: MenuAction[] = [
-			{ label: 'Masquer', onClick: () => togglePostHide(post, true) },
+			{ label: t('feed.post.actionHide'), onClick: () => togglePostHide(post, true) },
 			{
-				label: 'Signaler',
+				label: t('feed.post.actionReport'),
 				dividerBelow: isOwnPost || (!isOwnPost && !isSystemPost),
-				onClick: () => alert('Bientôt disponible !')
+				onClick: () => alert(t('feed.post.comingSoon'))
 			}
 		];
 
 		if (!isOwnPost && !isSystemPost && isLoggedIn) {
 			actions.push({
-				label: `Bloquer @${post.author.username}`,
+				label: t('feed.post.actionBlock', { username: post.author.username }),
 				variant: 'danger',
 				dividerBelow: isAdmin,
 				onClick: handleBlockAuthor
@@ -169,12 +166,12 @@
 		if (isOwnPost || (isSystemPost && isAdmin)) {
 			if (!isSystemPost) {
 				actions.push({
-					label: 'Modifier',
+					label: t('feed.post.actionEdit'),
 					onClick: () => goto(resolve(`modifier_post/${post.id}`), { state: { showBack: true } })
 				});
 			}
 			actions.push({
-				label: 'Supprimer',
+				label: t('feed.post.actionDelete'),
 				variant: 'danger',
 				onClick: handleDelete
 			});
@@ -186,18 +183,22 @@
 {#if isDeleted}
 	<div class="deleted-message">
 		<span class="icon"><Icon name="action.delete" size={24} /></span>
-		<p>Post supprimé</p>
+		<p>{t('feed.post.deleted')}</p>
 	</div>
 {:else if isBlockedAuthor}
 	<div class="deleted-message">
 		<span class="icon"><Icon name="status.lock" size={24} /></span>
-		<p>Utilisateur {formatUserHandle(post.author.username, page.url.host)} bloqué</p>
+		<p>
+			{t('feed.post.blockedUser', {
+				handle: formatUserHandle(post.author.username, page.url.host)
+			})}
+		</p>
 	</div>
 {:else if isHidden}
 	<div class="hidden-post">
-		<p>Post masqué.</p>
+		<p>{t('feed.post.hidden')}</p>
 		<button type="button" onclick={() => togglePostHide(post, false)} class="btn-undo">
-			Annuler
+			{t('feed.post.undo')}
 		</button>
 	</div>
 {:else if isRssPost}
@@ -239,7 +240,7 @@
 					<div class="text-fade-overlay"></div>
 
 					<button type="button" class="see-more-btn" onclick={() => (isTextExpanded = true)}>
-						Voir plus
+						{t('feed.post.seeMore')}
 					</button>
 				{/if}
 			</div>
@@ -273,9 +274,10 @@
 		{#if !isLoggedIn && isEphemeralRemote}
 			<div class="remote-post-footer">
 				<span class="remote-stats">
-					{post.likesCount} j'aime · {post.commentsCount} commentaire{post.commentsCount > 1
-						? 's'
-						: ''}
+					{t('feed.post.remoteStats', {
+						likes: post.likesCount,
+						count: post.commentsCount
+					})}
 				</span>
 				{#if post.remoteUrl}
 					<!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -285,7 +287,7 @@
 						rel="noopener noreferrer"
 						class="remote-origin-link"
 					>
-						Voir sur {post.remoteDomain} ↗
+						{t('feed.post.viewOnRemote', { domain: post.remoteDomain })}
 					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/if}

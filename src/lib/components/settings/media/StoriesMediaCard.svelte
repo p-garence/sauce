@@ -12,6 +12,8 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserMediaStoryItem } from '#lib/types/index.ts';
 	import type { UserGroup } from '#lib/types/index.ts';
 
@@ -47,18 +49,13 @@
 	let storiesLimit = $state(4);
 
 	function formatDate(d: Date | string): string {
-		const date = new Date(d);
-		return date.toLocaleDateString('fr-FR', {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
+		return formatFullDate(d);
 	}
 
 	function getGroupName(groupId: string | null): string {
-		if (!groupId) return 'Groupe';
+		if (!groupId) return t('settings.media.groupFallback');
 		const grp = userGroups.find((g) => g.id === groupId);
-		return grp ? grp.name : 'Groupe';
+		return grp ? grp.name : t('settings.media.groupFallback');
 	}
 
 	const filteredStories = $derived.by(() => {
@@ -85,8 +82,8 @@
 </script>
 
 <SettingsCard
-	title="Stories"
-	description="Consultez et gérez vos stories enregistrées ou archivées."
+	title={t('settings.media.storiesTitle')}
+	description={t('settings.media.storiesDesc')}
 >
 	<div class="posts-controls">
 		<div class="stories-tabs">
@@ -95,38 +92,42 @@
 				class={['filter-chip', { active: storyFilter === 'all' }]}
 				onclick={() => (storyFilter = 'all')}
 			>
-				Toutes ({stories.length})
+				{t('settings.media.storiesTabAll', { count: stories.length })}
 			</button>
 			<button
 				type="button"
 				class={['filter-chip', { active: storyFilter === 'archived' }]}
 				onclick={() => (storyFilter = 'archived')}
 			>
-				Archivées ({stories.filter((s) => s.isExpired && s.isArchived).length})
+				{t('settings.media.storiesTabArchived', {
+					count: stories.filter((s) => s.isExpired && s.isArchived).length
+				})}
 			</button>
 			<button
 				type="button"
 				class={['filter-chip', { active: storyFilter === 'active' }]}
 				onclick={() => (storyFilter = 'active')}
 			>
-				En cours ({stories.filter((s) => !s.isExpired).length})
+				{t('settings.media.storiesTabActive', {
+					count: stories.filter((s) => !s.isExpired).length
+				})}
 			</button>
 		</div>
 
 		<div class="sort-selector">
-			<label for="story-sort">Trier par :</label>
+			<label for="story-sort">{t('settings.media.sortByLabel')}</label>
 			<select id="story-sort" bind:value={storySortBy}>
-				<option value="date_desc">Plus récent d'abord</option>
-				<option value="date_asc">Plus ancien d'abord</option>
-				<option value="size_desc">Plus lourd d'abord</option>
-				<option value="size_asc">Plus léger d'abord</option>
+				<option value="date_desc">{t('settings.media.sortDateDesc')}</option>
+				<option value="date_asc">{t('settings.media.sortDateAsc')}</option>
+				<option value="size_desc">{t('settings.media.sortSizeDesc')}</option>
+				<option value="size_asc">{t('settings.media.sortSizeAsc')}</option>
 			</select>
 		</div>
 	</div>
 
 	{#if filteredStories.length === 0}
 		<div class="empty-state">
-			<p>Aucune story trouvée pour ce filtre.</p>
+			<p>{t('settings.media.storiesEmpty')}</p>
 		</div>
 	{:else}
 		<div class="media-stories-list">
@@ -139,7 +140,7 @@
 						role="button"
 						tabindex="0"
 						onkeydown={(e) => e.key === 'Enter' && onOpenStoryViewer(index)}
-						title="Visualiser la story"
+						title={t('settings.media.viewStoryTitle')}
 					>
 						{#if story.mediaType === 'video'}
 							<video
@@ -151,7 +152,12 @@
 							></video>
 							<span class="story-type-badge">▶</span>
 						{:else}
-							<img src={story.mediaUrl} alt="Aperçu story" class="story-thumb-img" loading="lazy" />
+							<img
+								src={story.mediaUrl}
+								alt={t('settings.media.storyPreviewAlt')}
+								class="story-thumb-img"
+								loading="lazy"
+							/>
 						{/if}
 					</div>
 
@@ -161,7 +167,7 @@
 							{#if story.caption}
 								{story.caption.length > 90 ? story.caption.slice(0, 90) + '...' : story.caption}
 							{:else}
-								<em class="no-text">Story sans légende</em>
+								<em class="no-text">{t('settings.media.storyNoCaption')}</em>
 							{/if}
 						</p>
 
@@ -172,30 +178,36 @@
 							<span class="meta-dot">•</span>
 
 							{#if !story.isExpired}
-								<span class="status-chip active-chip">En cours</span>
+								<span class="status-chip active-chip">{t('settings.media.storyStatusActive')}</span>
 							{:else if story.isArchived}
-								<span class="status-chip archived-chip">Archivée</span>
+								<span class="status-chip archived-chip">
+									{t('settings.media.storyStatusArchived')}
+								</span>
 							{:else}
-								<span class="status-chip expired-chip">Expirée</span>
+								<span class="status-chip expired-chip">
+									{t('settings.media.storyStatusExpired')}
+								</span>
 							{/if}
 
 							<span class="visibility-chip">
 								{#if story.visibility === 'public'}
-									Public
+									{t('settings.media.visPublic')}
 								{:else if story.visibility === 'network'}
-									<Icon name="status.users" size={12} /> Instance
+									<Icon name="status.users" size={12} /> {t('settings.media.visInstance')}
 								{:else if story.visibility === 'followers'}
-									<Icon name="status.users" size={12} /> Abonnés
+									<Icon name="status.users" size={12} /> {t('settings.media.visFollowers')}
 								{:else if story.visibility === 'private'}
-									<Icon name="status.lock" size={12} /> Privé
+									<Icon name="status.lock" size={12} /> {t('settings.media.visPrivate')}
 								{:else if story.visibility === 'group'}
 									<Icon name="status.tag" size={12} /> {getGroupName(story.groupId)}
 								{/if}
 							</span>
 
 							{#if !story.isExpired}
-								<span class="retention-chip" title="Conservation après expiration">
-									{story.isArchived ? 'Archive active' : 'Non archivée'}
+								<span class="retention-chip" title={t('settings.media.retentionTitle')}>
+									{story.isArchived
+										? t('settings.media.retentionArchived')
+										: t('settings.media.retentionNotArchived')}
 								</span>
 							{/if}
 						</div>
@@ -207,18 +219,18 @@
 							type="button"
 							class="btn-action btn-edit"
 							onclick={() => onOpenEditStory(story)}
-							title="Modifier la visibilité ou l'archivage"
+							title={t('settings.media.editStoryTitle')}
 						>
-							Modifier
+							{t('settings.media.editButton')}
 						</button>
 
 						<button
 							type="button"
 							class="btn-action btn-view"
 							onclick={() => onOpenStoryViewer(index)}
-							title="Visualiser la story"
+							title={t('settings.media.viewStoryTitle')}
 						>
-							Voir
+							{t('settings.media.viewButton')}
 						</button>
 
 						<button
@@ -226,12 +238,12 @@
 							class="btn-action btn-delete"
 							disabled={deletingStoryId === story.id}
 							onclick={() => onDeleteStory(story.id)}
-							title="Supprimer définitivement"
+							title={t('settings.media.deletePermanentTitle')}
 						>
 							{#if deletingStoryId === story.id}
 								...
 							{:else}
-								Supprimer
+								{t('settings.media.deleteButton')}
 							{/if}
 						</button>
 					</div>
@@ -242,17 +254,13 @@
 		{#if filteredStories.length > storiesLimit}
 			<div class="pagination-footer">
 				<button type="button" class="btn-show-more" onclick={() => (storiesLimit += 4)}>
-					Afficher plus ({filteredStories.length - storiesLimit} restante{filteredStories.length -
-						storiesLimit >
-					1
-						? 's'
-						: ''})
+					{t('settings.media.showMoreFem', { count: filteredStories.length - storiesLimit })}
 				</button>
 			</div>
 		{:else if storiesLimit > 4 && filteredStories.length > 4}
 			<div class="pagination-footer">
 				<button type="button" class="btn-show-less" onclick={() => (storiesLimit = 4)}>
-					Réduire
+					{t('settings.media.showLess')}
 				</button>
 			</div>
 		{/if}

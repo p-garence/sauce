@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminPostsTab from '#lib/components/admin/AdminPostsTab.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -17,9 +18,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Modération des publications</h1>
+			<h1 class="page-title">{t('admin.posts.pageTitle')}</h1>
 			<p class="page-desc">
-				Surveillez et modérez les publications de l'instance ({data.totalPosts} posts au total).
+				{t('admin.posts.pageDesc', { count: data.totalPosts })}
 			</p>
 		</div>
 	</header>

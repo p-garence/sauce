@@ -1,0 +1,72 @@
+{
+	"errors": {
+		"invalidLocale": "Langue non prise en charge.",
+		"tooManyAttempts": "Trop de tentatives. Veuillez réessayer dans quelques minutes.",
+		"inviteKeyRequired": "La clé d'invitation est requise.",
+		"inviteKeyInvalid": "Clé d'invitation invalide ou déjà utilisée.",
+		"usernameTooShort": "Le nom d'utilisateur doit contenir au moins 3 caractères.",
+		"usernameInvalidChars": "Le nom d'utilisateur ne peut contenir que des lettres, chiffres, points, tirets et underscores.",
+		"emailInvalid": "Veuillez saisir une adresse email valide.",
+		"passwordTooShort": "Le mot de passe doit comporter au moins 8 caractères.",
+		"emailAlreadyUsed": "Cet email est déjà utilisé par un autre compte.",
+		"usernameAlreadyTaken": "Ce nom d'utilisateur est déjà pris.",
+		"accountCreationError": "Erreur lors de la création du compte.",
+		"accountCreationFailed": "Impossible de créer le compte.",
+		"setupAlreadyCompleted": "La configuration initiale a déjà été effectuée.",
+		"invalidAvatarUrl": "URL d'avatar invalide."
+	},
+	"defaults": {
+		"closeFriends": "Amis proches",
+		"chronological": "Chronologique"
+	},
+	"email": {
+		"resetPassword": {
+			"subject": "Réinitialisation de votre mot de passe",
+			"title": "Réinitialisation de mot de passe",
+			"appName": "Réseau Social",
+			"greetingNamed": "Bonjour {name},",
+			"greetingGeneric": "Bonjour,",
+			"textIntro": "Une demande de réinitialisation de mot de passe a été effectuée pour votre compte sur {appName}.",
+			"textLinkIntro": "Pour choisir un nouveau mot de passe, ouvrez le lien ci-dessous dans votre navigateur :",
+			"textExpiry": "Ce lien est strictement confidentiel et reste valable pendant 15 minutes.",
+			"textIgnore": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail en toute sécurité. Votre mot de passe actuel ne sera pas modifié.",
+			"htmlIntro": "Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe :",
+			"htmlCta": "Réinitialiser mon mot de passe",
+			"htmlExpiryPrefix": "Ce lien expire dans",
+			"htmlExpiryBold": "15 minutes",
+			"htmlExpirySuffix": "et ne peut être utilisé qu'une seule fois.",
+			"htmlFallback": "Si le bouton ne s'affiche pas correctement, vous pouvez copier et coller ce lien dans votre navigateur :",
+			"htmlIgnore": "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message en toute sécurité. Votre mot de passe actuel demeure inchangé."
+		}
+	},
+	"push": {
+		"someone": "Quelqu’un",
+		"defaultTitle": "Nouvelle notification",
+		"likeStoryTitle": "{actor} a aimé votre story",
+		"likePostTitle": "{actor} a aimé votre publication",
+		"likeDefaultBody": "A aimé votre publication.",
+		"commentTitle": "{actor} a commenté",
+		"commentDefaultBody": "Nouveau commentaire sur votre publication.",
+		"followPendingTitle": "Demande d'abonnement de {actor}",
+		"followTitle": "{actor} a commencé à vous suivre",
+		"followPendingBody": "a demandé à vous suivre.",
+		"followBody": "{actor} est désormais abonné.",
+		"mentionTitle": "{actor} vous a mentionné",
+		"mentionDefaultBody": "{actor} vous a mentionné.",
+		"messageTitle": "Message de {actor}",
+		"messageDefaultBody": "Nouveau message reçu.",
+		"systemTitle": "Le serveur",
+		"systemDefaultBody": "Nouvelle notification système.",
+		"chatNewMessage": "Nouveau message",
+		"chatEncrypted": "Nouveau message chiffré",
+		"chatPhoto": "Photo",
+		"chatVideo": "Vidéo",
+		"chatAudio": "Message vocal",
+		"chatFile": "Fichier : {name}",
+		"chatAttachment": "Pièce jointe",
+		"chatGroupFallback": "Groupe",
+		"testTitle": "🔔 Notification de test",
+		"testBody": "Les notifications Push fonctionnent parfaitement sur votre appareil ! 🎉",
+		"testSuccess": "Notification de test envoyée !"
+	}
+}

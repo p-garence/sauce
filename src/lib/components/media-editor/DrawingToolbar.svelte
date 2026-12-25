@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { EDITOR_COLORS } from '#lib/constants.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		brushColor: string;
@@ -37,7 +38,7 @@
 <div class="controls draw-toolbar">
 	<!-- Ligne 1 : Épaisseur du pinceau -->
 	<div class="slider-row">
-		<span class="slider-tag">Taille</span>
+		<span class="slider-tag">{t('publish.mediaEditor.sizeLabel')}</span>
 		<input
 			type="range"
 			min="0.004"
@@ -56,10 +57,10 @@
 				type="button"
 				class="btn-tool"
 				onclick={() => (showColorPicker = !showColorPicker)}
-				title="Couleur du pinceau"
+				title={t('publish.mediaEditor.brushColorTitle')}
 			>
 				<span class="color-bullet" style="background-color: {brushColor}"></span>
-				<span class="tool-label">Couleur</span>
+				<span class="tool-label">{t('publish.mediaEditor.colorLabel')}</span>
 				<span class="caret">▾</span>
 			</button>
 			{#if showColorPicker}
@@ -74,7 +75,7 @@
 									onColorChange(color);
 									showColorPicker = false;
 								}}
-								aria-label={`Couleur ${color}`}
+								aria-label={t('publish.mediaEditor.colorAria', { color })}
 							></button>
 						{/each}
 					</div>
@@ -87,10 +88,10 @@
 			class="btn-tool"
 			onclick={onUndo}
 			disabled={!canUndo}
-			title="Annuler le dernier trait"
+			title={t('publish.mediaEditor.undoStrokeTitle')}
 		>
 			<span class="tool-icon"><Icon name="media.prev" size={16} /></span>
-			<span class="tool-label">Annuler</span>
+			<span class="tool-label">{t('publish.mediaEditor.undoLabel')}</span>
 		</button>
 
 		<button
@@ -98,17 +99,22 @@
 			class="btn-tool"
 			onclick={onClear}
 			disabled={!canClear}
-			title="Tout effacer"
+			title={t('publish.mediaEditor.clearAllTitle')}
 		>
 			<span class="tool-icon"><Icon name="action.delete" size={16} /></span>
-			<span class="tool-label">Effacer</span>
+			<span class="tool-label">{t('publish.mediaEditor.clearLabel')}</span>
 		</button>
 
 		<div class="tools-spacer"></div>
 
-		<button type="button" class="btn-validate" onclick={onFinish} title="Terminer le dessin">
+		<button
+			type="button"
+			class="btn-validate"
+			onclick={onFinish}
+			title={t('publish.mediaEditor.finishDrawingTitle')}
+		>
 			<span class="validate-icon"><Icon name="action.check" size={16} color="currentColor" /></span>
-			<span class="validate-label">Terminer</span>
+			<span class="validate-label">{t('publish.mediaEditor.finishLabel')}</span>
 		</button>
 	</div>
 </div>

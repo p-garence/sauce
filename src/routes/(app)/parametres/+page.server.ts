@@ -32,12 +32,14 @@ import {
 	updateUserBehaviorToggles,
 	updateUserConsentLevel,
 	updateUserEmail,
+	updateUserLocale,
 	updateUserNotificationToggles,
 	updateUserPrivacyToggles,
 	updateUserTheme,
 	updateUserThemeColors,
 	updateUserUsername
 } from '#lib/server/accountSettings.ts';
+import { LOCALE_COOKIE_NAME } from '#lib/i18n/config.ts';
 import type { ConsentLevel, PostVisibility } from '#lib/types/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -255,6 +257,25 @@ export const actions: Actions = {
 		});
 		if (!res.ok) return fail(res.status, { message: res.message });
 		return { success: true, themeColors: res.themeColors };
+	},
+
+	updateLocale: async ({ request, cookies }) => {
+		const session = await requireSession(request);
+		const data = await request.formData();
+		const res = await updateUserLocale(session.user.id, data.get('locale')?.toString() ?? null);
+		if (!res.ok) return fail(res.status, { message: res.message });
+
+		if (res.locale) {
+			cookies.set(LOCALE_COOKIE_NAME, res.locale, {
+				path: '/',
+				httpOnly: false,
+				sameSite: 'lax',
+				maxAge: 60 * 60 * 24 * 365
+			});
+		} else {
+			cookies.delete(LOCALE_COOKIE_NAME, { path: '/' });
+		}
+		return { success: true, locale: res.locale };
 	},
 
 	updatePrivacyToggles: async ({ request }) => {

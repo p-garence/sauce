@@ -20,11 +20,14 @@ import {
 	SMTP_PASS,
 	SMTP_FROM
 } from '$app/env/private';
+import { DEFAULT_LOCALE, type SupportedLocale } from '#lib/i18n/config.ts';
+import { tServer } from '#lib/server/i18nContext.ts';
 
 export interface SendResetPasswordEmailParams {
 	to: string;
 	name?: string;
 	resetUrl: string;
+	locale?: SupportedLocale;
 }
 
 // Cache du transporteur pour réutilisation
@@ -123,62 +126,70 @@ export function getMailTransporter(): Transporter | null {
 /**
  * Génère le modèle HTML et texte pour l'e-mail de réinitialisation de mot de passe.
  */
-export function buildResetPasswordEmailTemplate(name: string | undefined, resetUrl: string) {
-	const greeting = name ? `Bonjour ${name},` : 'Bonjour,';
-	const appName = 'Réseau Social';
+export function buildResetPasswordEmailTemplate(
+	name: string | undefined,
+	resetUrl: string,
+	locale: SupportedLocale = DEFAULT_LOCALE
+) {
+	const greeting = name
+		? tServer(locale, 'server.email.resetPassword.greetingNamed', { name })
+		: tServer(locale, 'server.email.resetPassword.greetingGeneric');
+	const appName = tServer(locale, 'server.email.resetPassword.appName');
+	const title = tServer(locale, 'server.email.resetPassword.title');
+	const subject = tServer(locale, 'server.email.resetPassword.subject');
 
 	const text = `${greeting}
 
-Une demande de réinitialisation de mot de passe a été effectuée pour votre compte sur ${appName}.
+${tServer(locale, 'server.email.resetPassword.textIntro', { appName })}
 
-Pour choisir un nouveau mot de passe, ouvrez le lien ci-dessous dans votre navigateur :
+${tServer(locale, 'server.email.resetPassword.textLinkIntro')}
 ${resetUrl}
 
-Ce lien est strictement confidentiel et reste valable pendant 15 minutes.
-Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail en toute sécurité. Votre mot de passe actuel ne sera pas modifié.
+${tServer(locale, 'server.email.resetPassword.textExpiry')}
+${tServer(locale, 'server.email.resetPassword.textIgnore')}
 
 ---
 ${appName}`;
 
 	const html = `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${locale}">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Réinitialisation de mot de passe</title>
+	<title>${title}</title>
 </head>
 <body style="margin: 0; padding: 24px 12px; background-color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #18181b;">
 	<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e4e4e7; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
 		<tr>
 			<td style="padding: 32px 28px; text-align: left;">
 				<h1 style="margin: 0 0 20px 0; font-size: 20px; font-weight: 700; color: #09090b; letter-spacing: -0.02em;">
-					Réinitialisation de mot de passe
+					${title}
 				</h1>
 				<p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6; color: #3f3f46;">
 					${greeting}
 				</p>
 				<p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #3f3f46;">
-					Une demande de réinitialisation de mot de passe a été effectuée pour votre compte. Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe :
+					${tServer(locale, 'server.email.resetPassword.htmlIntro')}
 				</p>
 				<table border="0" cellpadding="0" cellspacing="0" style="margin: 0 0 24px 0;">
 					<tr>
 						<td align="center" style="border-radius: 8px; background-color: #18181b;">
 							<a href="${resetUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 12px 24px; font-size: 14px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">
-								Réinitialiser mon mot de passe
+								${tServer(locale, 'server.email.resetPassword.htmlCta')}
 							</a>
 						</td>
 					</tr>
 				</table>
 				<p style="margin: 0 0 16px 0; font-size: 13px; line-height: 1.5; color: #71717a;">
-					Ce lien expire dans <strong>15 minutes</strong> et ne peut être utilisé qu'une seule fois.
+					${tServer(locale, 'server.email.resetPassword.htmlExpiryPrefix')} <strong>${tServer(locale, 'server.email.resetPassword.htmlExpiryBold')}</strong> ${tServer(locale, 'server.email.resetPassword.htmlExpirySuffix')}
 				</p>
 				<p style="margin: 0 0 24px 0; font-size: 13px; line-height: 1.5; color: #71717a;">
-					Si le bouton ne s'affiche pas correctement, vous pouvez copier et coller ce lien dans votre navigateur :<br>
+					${tServer(locale, 'server.email.resetPassword.htmlFallback')}<br>
 					<a href="${resetUrl}" style="color: #2563eb; word-break: break-all; text-decoration: underline;">${resetUrl}</a>
 				</p>
 				<hr style="border: none; border-top: 1px solid #e4e4e7; margin: 24px 0 20px 0;">
 				<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #a1a1aa;">
-					Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message en toute sécurité. Votre mot de passe actuel demeure inchangé.
+					${tServer(locale, 'server.email.resetPassword.htmlIgnore')}
 				</p>
 			</td>
 		</tr>
@@ -186,7 +197,7 @@ ${appName}`;
 </body>
 </html>`;
 
-	return { text, html };
+	return { subject, text, html };
 }
 
 /**
@@ -196,7 +207,8 @@ ${appName}`;
 export async function sendPasswordResetEmail({
 	to,
 	name,
-	resetUrl
+	resetUrl,
+	locale = DEFAULT_LOCALE
 }: SendResetPasswordEmailParams): Promise<boolean> {
 	// 1. Contrôle du rate-limiting anti-spam / anti-brute-force
 	if (!checkEmailRateLimit(to)) {
@@ -205,7 +217,7 @@ export async function sendPasswordResetEmail({
 		return true;
 	}
 
-	const { text, html } = buildResetPasswordEmailTemplate(name, resetUrl);
+	const { subject, text, html } = buildResetPasswordEmailTemplate(name, resetUrl, locale);
 	const fromAddress = SMTP_FROM || 'Réseau Social <noreply@social.local>';
 
 	// 2. Mode local / développement sans SMTP
@@ -214,6 +226,7 @@ export async function sendPasswordResetEmail({
 		console.log('📧 [EMAIL DEV / FALLBACK] Réinitialisation de mot de passe');
 		console.log(`   Destinataire : ${to}`);
 		console.log(`   Nom          : ${name || '(non renseigné)'}`);
+		console.log(`   Langue       : ${locale}`);
 		console.log(`   Lien direct  : ${resetUrl}`);
 		console.log("   (Configurez SMTP_HOST dans votre .env pour activer l'envoi réel)");
 		console.log('━'.repeat(72) + '\n');
@@ -228,7 +241,7 @@ export async function sendPasswordResetEmail({
 		await transporter.sendMail({
 			from: fromAddress,
 			to,
-			subject: 'Réinitialisation de votre mot de passe',
+			subject,
 			text,
 			html
 		});

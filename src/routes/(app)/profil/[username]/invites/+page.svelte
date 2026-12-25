@@ -6,6 +6,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	let { data } = $props();
 
 	// 1. Vérité serveur (réactive si data change)
@@ -38,14 +39,14 @@
 
 <div class="page-container">
 	<PageHeader
-		title="En attente"
-		subtitle="{requests.length} demande(s)"
+		title={t('feed.profilePage.pendingTitle')}
+		subtitle={t('feed.profilePage.pendingSubtitle', { count: requests.length })}
 		back_location="/profil/{data.profile.username}"
 	/>
 
 	<div class="list-container">
 		{#if requests.length === 0}
-			<EmptyState icon="status.users" message="Vous n'avez aucune demande en attente." />
+			<EmptyState icon="status.users" message={t('feed.profilePage.pendingEmpty')} />
 		{/if}
 
 		{#each requests as req (req.id)}
@@ -65,10 +66,10 @@
 				</a>
 				<div class="actions">
 					<button class="btn accept" onclick={() => handleAction(req.id, 'accept')}>
-						Confirmer
+						{t('feed.profilePage.confirmRequest')}
 					</button>
 					<button class="btn refuse" onclick={() => handleAction(req.id, 'refuse')}>
-						Supprimer
+						{t('common.actions.delete')}
 					</button>
 				</div>
 			</div>

@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import StoryViewerModal from '#lib/components/stories/StoryViewerModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -34,13 +35,13 @@
 	<div class="story-unavailable-page">
 		<div class="card">
 			<span class="icon">⌛</span>
-			<h2>Story indisponible</h2>
+			<h2>{t('publish.stories.unavailableTitle')}</h2>
 
 			<p>
-				{data.message || 'Cette story a expiré ou n’est plus disponible.'}
+				{data.message || t('publish.stories.unavailableFallback')}
 			</p>
 
-			<a href={resolve('flux')} class="btn-home">Retour au flux</a>
+			<a href={resolve('flux')} class="btn-home">{t('publish.single.backToFeed')}</a>
 		</div>
 	</div>
 {/if}

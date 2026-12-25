@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EmojiItem, EmojiSet, IconSet } from '#lib/types/index.ts';
 
 	interface Props {
@@ -42,7 +43,13 @@
 	let activeTab = $state<'icons' | 'emojis'>('icons');
 </script>
 
-<Modal {isOpen} title="Joindre un pack" maxWidth="500px" bodyPadding="0" onclose={onClose}>
+<Modal
+	{isOpen}
+	title={t('publish.assetPicker.modalTitle')}
+	maxWidth="500px"
+	bodyPadding="0"
+	onclose={onClose}
+>
 	<div class="modal-tabs">
 		<button
 			type="button"
@@ -50,7 +57,7 @@
 			onclick={() => (activeTab = 'icons')}
 		>
 			<Icon name="status.palette" size={16} />
-			<span>Packs d'icônes ({userOwnedIconSets.length})</span>
+			<span>{t('publish.assetPicker.tabIcons', { count: userOwnedIconSets.length })}</span>
 		</button>
 		<button
 			type="button"
@@ -58,7 +65,7 @@
 			onclick={() => (activeTab = 'emojis')}
 		>
 			<Icon name="status.tag" size={16} />
-			<span>Packs d'emojis ({userOwnedEmojiSets.length})</span>
+			<span>{t('publish.assetPicker.tabEmojis', { count: userOwnedEmojiSets.length })}</span>
 		</button>
 	</div>
 
@@ -66,9 +73,11 @@
 		{#if activeTab === 'icons'}
 			{#if userOwnedIconSets.length === 0}
 				<div class="empty-packs-notice">
-					<p>Vous n'avez pas encore créé de pack d'icônes.</p>
+					<p>{t('publish.assetPicker.emptyIcons')}</p>
 
-					<a href={resolve('parametres?tab=icons')} class="link-settings">Gérer mes icônes</a>
+					<a href={resolve('parametres?tab=icons')} class="link-settings">
+						{t('publish.assetPicker.manageIcons')}
+					</a>
 				</div>
 			{:else}
 				<div class="packs-picker-list">
@@ -77,7 +86,9 @@
 						<div class="picker-item-card">
 							<div class="picker-item-info">
 								<strong class="picker-item-name">{set.name}</strong>
-								<span class="picker-item-meta">{iconsCount} icône{iconsCount > 1 ? 's' : ''}</span>
+								<span class="picker-item-meta">
+									{t('publish.assetPicker.iconsCount', { count: iconsCount })}
+								</span>
 								{#if set.description}
 									<p class="picker-item-desc">{set.description}</p>
 								{/if}
@@ -88,7 +99,7 @@
 								</div>
 							</div>
 							<button type="button" class="btn-select-pack" onclick={() => onSelectIconSet(set)}>
-								Choisir
+								{t('publish.assetPicker.choose')}
 							</button>
 						</div>
 					{/each}
@@ -96,9 +107,11 @@
 			{/if}
 		{:else if userOwnedEmojiSets.length === 0}
 			<div class="empty-packs-notice">
-				<p>Vous n'avez pas encore créé de collection d'emojis.</p>
+				<p>{t('publish.assetPicker.emptyEmojis')}</p>
 
-				<a href={resolve('parametres?tab=emojis')} class="link-settings">Gérer mes emojis</a>
+				<a href={resolve('parametres?tab=emojis')} class="link-settings">
+					{t('publish.assetPicker.manageEmojis')}
+				</a>
 			</div>
 		{:else}
 			<div class="packs-picker-list">
@@ -108,7 +121,7 @@
 						<div class="picker-item-info">
 							<strong class="picker-item-name">{set.name}</strong>
 							<span class="picker-item-meta">
-								{emList.length} emoji{emList.length > 1 ? 's' : ''}
+								{t('publish.assetPicker.emojisCount', { count: emList.length })}
 							</span>
 							{#if set.description}
 								<p class="picker-item-desc">{set.description}</p>
@@ -120,7 +133,7 @@
 							</div>
 						</div>
 						<button type="button" class="btn-select-pack" onclick={() => onSelectEmojiSet(set)}>
-							Choisir
+							{t('publish.assetPicker.choose')}
 						</button>
 					</div>
 				{/each}

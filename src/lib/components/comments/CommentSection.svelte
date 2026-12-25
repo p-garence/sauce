@@ -15,6 +15,7 @@
 	import type { CommentData } from '#lib/types/index.ts';
 	import CommentItem from '#lib/components/comments/CommentItem.svelte';
 	import CommentComposer from '#lib/components/comments/CommentComposer.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Identifiant de la publication ciblée */
@@ -179,24 +180,24 @@
 {#if isOpen}
 	<section class="comment-section" transition:slide={{ duration: 300 }}>
 		<div class="comment-filters">
-			<span class="filter-label">Trier par :</span>
+			<span class="filter-label">{t('feed.comments.sortLabel')}</span>
 			<select
 				bind:value={sortBy}
 				onchange={() => loadComments(true)}
 				class="sort-select"
-				aria-label="Trier les commentaires"
+				aria-label={t('feed.comments.sortAria')}
 			>
-				<option value="newest">Plus récents</option>
-				<option value="top">Plus pertinents</option>
-				<option value="oldest">Plus anciens</option>
+				<option value="newest">{t('feed.comments.sortNewest')}</option>
+				<option value="top">{t('feed.comments.sortTop')}</option>
+				<option value="oldest">{t('feed.comments.sortOldest')}</option>
 			</select>
 		</div>
 
 		<div class="comments-scroll-area">
 			{#if isLoading}
-				<div class="loading-state">Chargement des commentaires...</div>
+				<div class="loading-state">{t('feed.comments.loading')}</div>
 			{:else if commentsList.length === 0}
-				<div class="empty-comments">Aucun commentaire pour l'instant. Soyez le premier !</div>
+				<div class="empty-comments">{t('feed.comments.empty')}</div>
 			{:else}
 				{#each commentsList as comment, i (comment.id)}
 					<CommentItem
@@ -218,7 +219,7 @@
 							loadComments(false);
 						}}
 					>
-						{isLoadingMore ? 'Chargement...' : 'Afficher plus de commentaires'}
+						{isLoadingMore ? t('common.actions.loading') : t('feed.comments.loadMore')}
 					</button>
 				{/if}
 			{/if}

@@ -14,6 +14,7 @@
 		subscribeToPush,
 		unsubscribeFromPush
 	} from '#lib/client/api/pushNotifications.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	type FormResult = { success?: boolean; message?: string } | null;
 	let {
@@ -77,12 +78,12 @@
 					pushSubscribed = false;
 					pushFeedback = {
 						type: 'info',
-						message: res.message || 'Notifications désactivées sur cet appareil.'
+						message: res.message || t('settings.notifications.disabledFallback')
 					};
 				} else {
 					pushFeedback = {
 						type: 'error',
-						message: res.message || 'Erreur lors de la désactivation.'
+						message: res.message || t('settings.notifications.disableErrorFallback')
 					};
 				}
 			} else {
@@ -92,12 +93,12 @@
 					pushPermission = 'granted';
 					pushFeedback = {
 						type: 'success',
-						message: res.message || 'Notifications activées avec succès !'
+						message: res.message || t('settings.notifications.enabledFallback')
 					};
 				} else {
 					pushFeedback = {
 						type: 'error',
-						message: res.message || 'Erreur lors de l’activation.'
+						message: res.message || t('settings.notifications.enableErrorFallback')
 					};
 				}
 			}
@@ -115,8 +116,8 @@
 
 <!-- SECTION 1 : Activation Push sur cet appareil -->
 <SettingsCard
-	title="Notifications sur cet appareil"
-	description="Activez les alertes directes sur cet appareil (téléphone ou ordinateur), même lorsque l'application est fermée."
+	title={t('settings.notifications.deviceCardTitle')}
+	description={t('settings.notifications.deviceCardDesc')}
 >
 	{#if pushFeedback}
 		<div
@@ -137,29 +138,29 @@
 		<div class="ios-install-box">
 			<span class="ios-icon">📲</span>
 			<div class="ios-content">
-				<strong>Installation requise sur iPhone / iPad</strong>
+				<strong>{t('settings.notifications.iosInstallTitle')}</strong>
 				<p>
-					Apple impose d’ajouter l’application à l’écran d’accueil pour autoriser les notifications.
-					Appuyez sur <strong>Partager ⎋</strong> dans Safari puis sur
-					<strong>« Sur l'écran d'accueil »</strong>.
+					{t('settings.notifications.iosInstallPrefix')}
+					<strong>{t('settings.notifications.iosShareButton')}</strong>
+					{t('settings.notifications.iosInstallMiddle')}
+					<strong>{t('settings.notifications.iosAddToHome')}</strong>.
 				</p>
 			</div>
 		</div>
 	{:else if !pushSupported}
 		<div class="alert-box error">
-			Votre navigateur ne prend pas en charge les notifications Web Push.
+			{t('settings.notifications.unsupportedError')}
 		</div>
 	{:else if pushPermission === 'denied'}
 		<div class="alert-box error">
-			⚠️ Les notifications sont bloquées dans les paramètres de votre navigateur. Veuillez les
-			autoriser pour ce site dans les préférences de votre navigateur.
+			{t('settings.notifications.deniedError')}
 		</div>
 	{:else}
 		<SettingsToggle
-			title="Activer les notifications sur cet appareil"
+			title={t('settings.notifications.enableOnDeviceTitle')}
 			description={pushSubscribed
-				? 'Cet appareil est configuré pour recevoir les notifications Push en temps réel.'
-				: 'Autorisez les alertes pour recevoir les notifications sur cet appareil.'}
+				? t('settings.notifications.enableOnDeviceDescOn')
+				: t('settings.notifications.enableOnDeviceDescOff')}
 			checked={pushSubscribed}
 			onchange={handlePushToggle}
 		/>
@@ -191,12 +192,12 @@
 	})}
 >
 	<SettingsCard
-		title="Préférences des notifications"
-		description="Choisissez les catégories d'alertes que vous souhaitez recevoir pour votre compte."
+		title={t('settings.notifications.categoriesCardTitle')}
+		description={t('settings.notifications.categoriesCardDesc')}
 	>
 		<SettingsToggle
-			title="Messages"
-			description="Alertes lors de la réception d’un nouveau message privé."
+			title={t('settings.notifications.messagesTitle')}
+			description={t('settings.notifications.messagesDesc')}
 			checked={message}
 			onchange={(e: Event) => {
 				optMessage = (e.target as HTMLInputElement).checked;
@@ -205,8 +206,8 @@
 		/>
 
 		<SettingsToggle
-			title="Nouveaux abonnés"
-			description="Alerte lorsqu’un utilisateur s’abonne à votre compte."
+			title={t('settings.notifications.followsTitle')}
+			description={t('settings.notifications.followsDesc')}
 			checked={follow}
 			onchange={(e: Event) => {
 				optFollow = (e.target as HTMLInputElement).checked;
@@ -215,8 +216,8 @@
 		/>
 
 		<SettingsToggle
-			title="Commentaires"
-			description="Alerte lors d’un nouveau commentaire ou d’une réponse sur vos posts."
+			title={t('settings.notifications.commentsTitle')}
+			description={t('settings.notifications.commentsDesc')}
 			checked={comment}
 			onchange={(e: Event) => {
 				optComment = (e.target as HTMLInputElement).checked;
@@ -225,8 +226,8 @@
 		/>
 
 		<SettingsToggle
-			title="Mentions J’aime"
-			description="Alerte lorsqu’un membre aime vos publications ou vos stories."
+			title={t('settings.notifications.likesTitle')}
+			description={t('settings.notifications.likesDesc')}
 			checked={like}
 			onchange={(e: Event) => {
 				optLike = (e.target as HTMLInputElement).checked;

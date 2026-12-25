@@ -2,6 +2,7 @@
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -22,9 +23,9 @@
 <div class="dashboard-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Tableau de bord</h1>
+			<h1 class="page-title">{t('admin.dashboard.title')}</h1>
 			<p class="page-desc">
-				Vue d'ensemble de l'activité, des ressources et de la santé de votre instance.
+				{t('admin.dashboard.desc')}
 			</p>
 		</div>
 	</header>
@@ -32,35 +33,41 @@
 	<!-- CARTES DE MÉTRIQUES PRINCIPALES -->
 	<div class="metrics-grid">
 		<div class="metric-card">
-			<span class="metric-label">Membres inscrits</span>
+			<span class="metric-label">{t('admin.dashboard.metricUsers')}</span>
 			<div class="metric-value-row">
 				<span class="metric-value">{data.totalUsers}</span>
 			</div>
-			<span class="metric-subtext">Comptes enregistrés sur l'instance</span>
-			<a href={resolve('admin/users')} class="metric-link">Gérer les utilisateurs →</a>
+			<span class="metric-subtext">{t('admin.dashboard.metricUsersSub')}</span>
+			<a href={resolve('admin/users')} class="metric-link">
+				{t('admin.dashboard.metricUsersLink')}
+			</a>
 		</div>
 
 		<div class="metric-card">
-			<span class="metric-label">Publications</span>
+			<span class="metric-label">{t('admin.dashboard.metricPosts')}</span>
 			<div class="metric-value-row">
 				<span class="metric-value">{data.stats.totalPosts}</span>
 			</div>
-			<span class="metric-subtext">Posts publics, abonnés ou groupes</span>
-			<a href={resolve('admin/posts')} class="metric-link">Modérer les posts →</a>
+			<span class="metric-subtext">{t('admin.dashboard.metricPostsSub')}</span>
+			<a href={resolve('admin/posts')} class="metric-link">
+				{t('admin.dashboard.metricPostsLink')}
+			</a>
 		</div>
 
 		<div class="metric-card">
-			<span class="metric-label">Stories actives</span>
+			<span class="metric-label">{t('admin.dashboard.metricStories')}</span>
 			<div class="metric-value-row">
 				<span class="metric-value">{data.stats.totalStories}</span>
 			</div>
-			<span class="metric-subtext">Publications éphémères en cours</span>
+			<span class="metric-subtext">{t('admin.dashboard.metricStoriesSub')}</span>
 
-			<a href={resolve('admin/stories')} class="metric-link">Modérer les stories →</a>
+			<a href={resolve('admin/stories')} class="metric-link">
+				{t('admin.dashboard.metricStoriesLink')}
+			</a>
 		</div>
 
 		<div class="metric-card">
-			<span class="metric-label">Espace multimédia</span>
+			<span class="metric-label">{t('admin.dashboard.metricStorage')}</span>
 			<div class="metric-value-row">
 				<span class="metric-value">
 					{formatBytes(
@@ -72,18 +79,25 @@
 			</div>
 			<span class="metric-subtext">
 				{#if data.serverStorage.quotaSource === 'managed_unconfigured'}
-					Quota hébergeur non configuré ({data.serverStorage.uploadsCount ?? 0} fichiers)
+					{t('admin.dashboard.metricStorageManagedUnconfigured', {
+						count: data.serverStorage.uploadsCount ?? 0
+					})}
 				{:else if data.serverStorage.quotaBytes !== null}
-					sur {formatBytes(data.serverStorage.quotaBytes)} alloués ({formatBytes(
-						data.serverStorage.freeDiskBytes
-					)} libres)
+					{t('admin.dashboard.metricStorageQuota', {
+						quota: formatBytes(data.serverStorage.quotaBytes),
+						free: formatBytes(data.serverStorage.freeDiskBytes)
+					})}
 				{:else}
-					{formatBytes(data.serverStorage.freeDiskBytes ?? 0)} restants sur le disque ({data
-						.serverStorage.uploadsCount ?? 0} fichiers)
+					{t('admin.dashboard.metricStorageDisk', {
+						free: formatBytes(data.serverStorage.freeDiskBytes ?? 0),
+						count: data.serverStorage.uploadsCount ?? 0
+					})}
 				{/if}
 			</span>
 
-			<a href={resolve('admin/storage')} class="metric-link">Détails du stockage →</a>
+			<a href={resolve('admin/storage')} class="metric-link">
+				{t('admin.dashboard.metricStorageLink')}
+			</a>
 		</div>
 	</div>
 
@@ -91,55 +105,58 @@
 	{#if data.orphans && data.orphans.orphanCount > 0}
 		<div class="alert-banner warning">
 			<div class="alert-content">
-				<strong>Fichiers orphelins détectés</strong>
+				<strong>{t('admin.dashboard.orphansTitle')}</strong>
 				<p>
-					{data.orphans.orphanCount} fichier(s) sur le disque ({formatBytes(
-						data.orphans.totalOrphanBytes
-					)}) ne sont plus référencés dans la base de données.
+					{t('admin.dashboard.orphansDesc', {
+						count: data.orphans.orphanCount,
+						size: formatBytes(data.orphans.totalOrphanBytes)
+					})}
 				</p>
 			</div>
 
-			<a href={resolve('admin/storage')} class="alert-action-btn">Nettoyer le stockage</a>
+			<a href={resolve('admin/storage')} class="alert-action-btn">
+				{t('admin.dashboard.orphansAction')}
+			</a>
 		</div>
 	{/if}
 
 	<!-- NAVIGATION RAPIDE PAR GROUPES -->
 	<div class="quick-access-section">
-		<h2 class="section-title">Sections d'administration</h2>
+		<h2 class="section-title">{t('admin.dashboard.sectionsTitle')}</h2>
 		<div class="quick-cards-grid">
 			<a href={resolve('admin/users')} class="quick-card">
-				<h3>Utilisateurs</h3>
-				<p>Gestion des rôles, bannissements, quotas de stockage et clés d'invitation.</p>
+				<h3>{t('admin.layout.navUsers')}</h3>
+				<p>{t('admin.dashboard.cardUsersDesc')}</p>
 			</a>
 
 			<a href={resolve('admin/permissions')} class="quick-card">
-				<h3>Permissions et rôles</h3>
-				<p>Configuration des privilèges d'accès, permissions des groupes et modérateurs.</p>
+				<h3>{t('admin.layout.navPermissions')}</h3>
+				<p>{t('admin.dashboard.cardPermissionsDesc')}</p>
 			</a>
 
 			<a href={resolve('admin/system-post')} class="quick-card">
-				<h3>Post système</h3>
-				<p>Diffuser un message officiel avec notification push à tous les membres.</p>
+				<h3>{t('admin.layout.navSystemPost')}</h3>
+				<p>{t('admin.dashboard.cardSystemPostDesc')}</p>
 			</a>
 
 			<a href={resolve('admin/appearance')} class="quick-card">
-				<h3>Apparence et packs</h3>
-				<p>Gestion des packs d'icônes et d'émojis officiels de l'instance.</p>
+				<h3>{t('admin.layout.navAppearance')}</h3>
+				<p>{t('admin.dashboard.cardAppearanceDesc')}</p>
 			</a>
 
 			<a href={resolve('admin/backups')} class="quick-card">
-				<h3>Sauvegardes</h3>
-				<p>Sauvegardes de la base de données PostgreSQL et snapshots médias.</p>
+				<h3>{t('admin.layout.navBackups')}</h3>
+				<p>{t('admin.dashboard.cardBackupsDesc')}</p>
 			</a>
 
 			<a href={resolve('admin/updates')} class="quick-card">
-				<h3>Mises à jour</h3>
-				<p>Vérification des nouvelles versions sur le registre Docker et mise à jour en un clic.</p>
+				<h3>{t('admin.layout.navUpdates')}</h3>
+				<p>{t('admin.dashboard.cardUpdatesDesc')}</p>
 			</a>
 
 			<a href={resolve('admin/actions')} class="quick-card">
-				<h3>Actions globales</h3>
-				<p>Maintenance, purge, outils de test et génération de données.</p>
+				<h3>{t('admin.layout.navActions')}</h3>
+				<p>{t('admin.dashboard.cardActionsDesc')}</p>
 			</a>
 		</div>
 	</div>

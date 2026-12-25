@@ -22,6 +22,7 @@
 	import IconItemEditModal from './icons/IconItemEditModal.svelte';
 	import IconSetEditorModal from './icons/IconSetEditorModal.svelte';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	let instanceSettings = $derived(page.data.instanceSettings);
 	let allowedBuiltinPacks = $derived(
@@ -33,50 +34,50 @@
 		label: string;
 	}
 
-	const icons: IconEntry[] = [
+	const icons = $derived<IconEntry[]>([
 		// 1. Navigation
-		{ id: 'nav.feed', label: 'Flux' },
-		{ id: 'nav.publish', label: 'Publier' },
-		{ id: 'nav.chat', label: 'Messages' },
-		{ id: 'nav.explore', label: 'Explorer' },
-		{ id: 'nav.notifications', label: 'Notifications' },
-		{ id: 'nav.settings', label: 'Paramètres' },
+		{ id: 'nav.feed', label: t('settings.icons.names.navFeed') },
+		{ id: 'nav.publish', label: t('settings.icons.names.navPublish') },
+		{ id: 'nav.chat', label: t('settings.icons.names.navChat') },
+		{ id: 'nav.explore', label: t('settings.icons.names.navExplore') },
+		{ id: 'nav.notifications', label: t('settings.icons.names.navNotifications') },
+		{ id: 'nav.settings', label: t('settings.icons.names.navSettings') },
 
 		// 2. Actions
-		{ id: 'action.like', label: 'J’aime' },
-		{ id: 'action.like_outline', label: 'J’aime (contour)' },
-		{ id: 'action.comment', label: 'Commentaires' },
-		{ id: 'action.menu', label: 'Menu' },
-		{ id: 'action.edit', label: 'Modifier' },
-		{ id: 'action.delete', label: 'Supprimer' },
-		{ id: 'action.close', label: 'Fermer' },
-		{ id: 'action.back', label: 'Retour' },
-		{ id: 'action.search', label: 'Recherche' },
-		{ id: 'action.add', label: 'Ajouter' },
-		{ id: 'action.check', label: 'Valider' },
-		{ id: 'action.copy_link', label: 'Lien' },
-		{ id: 'action.message', label: 'Contact' },
-		{ id: 'action.up', label: 'Haut' },
-		{ id: 'action.mic', label: 'Micro / Vocal' },
+		{ id: 'action.like', label: t('settings.icons.names.actionLike') },
+		{ id: 'action.like_outline', label: t('settings.icons.names.actionLikeOutline') },
+		{ id: 'action.comment', label: t('settings.icons.names.actionComment') },
+		{ id: 'action.menu', label: t('settings.icons.names.actionMenu') },
+		{ id: 'action.edit', label: t('settings.icons.names.actionEdit') },
+		{ id: 'action.delete', label: t('settings.icons.names.actionDelete') },
+		{ id: 'action.close', label: t('settings.icons.names.actionClose') },
+		{ id: 'action.back', label: t('settings.icons.names.actionBack') },
+		{ id: 'action.search', label: t('settings.icons.names.actionSearch') },
+		{ id: 'action.add', label: t('settings.icons.names.actionAdd') },
+		{ id: 'action.check', label: t('settings.icons.names.actionCheck') },
+		{ id: 'action.copy_link', label: t('settings.icons.names.actionCopyLink') },
+		{ id: 'action.message', label: t('settings.icons.names.actionMessage') },
+		{ id: 'action.up', label: t('settings.icons.names.actionUp') },
+		{ id: 'action.mic', label: t('settings.icons.names.actionMic') },
 
 		// 3. Médias
-		{ id: 'media.camera', label: 'Caméra' },
-		{ id: 'media.image', label: 'Image' },
-		{ id: 'media.video', label: 'Vidéo' },
-		{ id: 'media.carousel', label: 'Carrousel' },
-		{ id: 'media.text', label: 'Texte' },
-		{ id: 'media.prev', label: 'Précédent' },
-		{ id: 'media.next', label: 'Suivant' },
+		{ id: 'media.camera', label: t('settings.icons.names.mediaCamera') },
+		{ id: 'media.image', label: t('settings.icons.names.mediaImage') },
+		{ id: 'media.video', label: t('settings.icons.names.mediaVideo') },
+		{ id: 'media.carousel', label: t('settings.icons.names.mediaCarousel') },
+		{ id: 'media.text', label: t('settings.icons.names.mediaText') },
+		{ id: 'media.prev', label: t('settings.icons.names.mediaPrev') },
+		{ id: 'media.next', label: t('settings.icons.names.mediaNext') },
 
 		// 4. Statuts
-		{ id: 'status.mute', label: 'Sourdine' },
-		{ id: 'status.visibility', label: 'Visibilité' },
-		{ id: 'status.lock', label: 'Privé' },
-		{ id: 'status.tag', label: 'Tag' },
-		{ id: 'status.palette', label: 'Icônes' },
-		{ id: 'status.users', label: 'Membres' },
-		{ id: 'status.time', label: 'Durée' }
-	];
+		{ id: 'status.mute', label: t('settings.icons.names.statusMute') },
+		{ id: 'status.visibility', label: t('settings.icons.names.statusVisibility') },
+		{ id: 'status.lock', label: t('settings.icons.names.statusLock') },
+		{ id: 'status.tag', label: t('settings.icons.names.statusTag') },
+		{ id: 'status.palette', label: t('settings.icons.names.statusPalette') },
+		{ id: 'status.users', label: t('settings.icons.names.statusUsers') },
+		{ id: 'status.time', label: t('settings.icons.names.statusTime') }
+	]);
 
 	let activeModalIcon = $state<IconEntry | null>(null);
 
@@ -239,7 +240,7 @@
 	async function handleSaveSet(payload: { name: string; description?: string }) {
 		const currentCustomMap = iconTheme.customIcons || {};
 		if (Object.keys(currentCustomMap).length === 0) {
-			throw new Error('Veuillez personnaliser au moins une icône avant de sauvegarder le pack.');
+			throw new Error(t('settings.icons.saveMinOneError'));
 		}
 
 		const body = {
@@ -279,7 +280,7 @@
 	}
 
 	async function handleDeleteSet(set: IconSet) {
-		if (!confirm(`Supprimer définitivement le pack "${set.name}" ?`)) return;
+		if (!confirm(t('settings.icons.deleteConfirm', { name: set.name }))) return;
 
 		try {
 			await deletePack('icon', set.id);
@@ -334,7 +335,7 @@
 			const data = await res.json();
 
 			if (!res.ok || !data.success || !data.media?.[0]?.url) {
-				throw new Error(data.message || 'Échec du téléversement.');
+				throw new Error(data.message || t('settings.icons.uploadError'));
 			}
 
 			const uploadedUrl = data.media[0].url;
@@ -344,7 +345,7 @@
 				iconTheme.setPack('sauce');
 			}
 		} catch (err: unknown) {
-			const msg = err instanceof Error ? err.message : "Erreur lors de l'envoi de l'image.";
+			const msg = err instanceof Error ? err.message : t('settings.icons.uploadFallbackError');
 			alert(msg);
 		} finally {
 			target.value = '';
@@ -374,16 +375,16 @@
 	{#if activeServerSetId || iconTheme.activeIconSetName}
 		<div class="active-pack-banner">
 			<div class="banner-info">
-				<span class="banner-badge">Pack d'icônes actif</span>
-				<strong>{iconTheme.activeIconSetName || 'Pack personnalisé'}</strong>
+				<span class="banner-badge">{t('settings.icons.activeBannerBadge')}</span>
+				<strong>{iconTheme.activeIconSetName || t('settings.icons.customPackFallback')}</strong>
 			</div>
 			<button type="button" class="btn-deactivate-banner" onclick={handleDeactivateActiveSet}>
-				Désactiver (revenir par défaut)
+				{t('settings.icons.deactivateBanner')}
 			</button>
 		</div>
 	{/if}
 
-	<SettingsCard title="Thème des Icônes">
+	<SettingsCard title={t('settings.icons.themeCardTitle')}>
 		<div class="theme-options-column">
 			{#if allowedBuiltinPacks.includes('lucide')}
 				<button
@@ -392,7 +393,7 @@
 					onclick={selectLucide}
 				>
 					<span class={['radio-indicator', { checked: isLucideActive }]}></span>
-					<span class="theme-name">vectoriel</span>
+					<span class="theme-name">{t('settings.icons.packVector')}</span>
 				</button>
 			{/if}
 
@@ -403,7 +404,7 @@
 					onclick={selectOriginal}
 				>
 					<span class={['radio-indicator', { checked: isOriginalActive }]}></span>
-					<span class="theme-name">emojis</span>
+					<span class="theme-name">{t('settings.icons.packEmojis')}</span>
 				</button>
 			{/if}
 
@@ -420,10 +421,12 @@
 					<span class={['radio-indicator', { checked: isSetSelected }]}></span>
 					<span class="theme-name">
 						<span>{set.name}</span>
-						<span class="community-pill">Pack commu</span>
+						<span class="community-pill">{t('settings.icons.communityPill')}</span>
 						{#if set.owner?.username}
 							<small class="community-author">
-								par {formatUserHandle(set.owner.username, page.url.host)}
+								{t('settings.icons.byAuthor', {
+									author: formatUserHandle(set.owner.username, page.url.host)
+								})}
 							</small>
 						{/if}
 					</span>
@@ -436,13 +439,13 @@
 				onclick={selectCustom}
 			>
 				<span class={['radio-indicator', { checked: isCustomActive }]}></span>
-				<span class="theme-name">custom</span>
+				<span class="theme-name">{t('settings.icons.packCustom')}</span>
 			</button>
 		</div>
 
 		{#if isCustomActive || editingSetId}
 			<div class="fallback-section">
-				<span class="fallback-title">Repli si non personnalisé :</span>
+				<span class="fallback-title">{t('settings.icons.fallbackLabel')}</span>
 				<div class="fallback-options">
 					{#if allowedBuiltinPacks.includes('lucide')}
 						<button
@@ -450,7 +453,7 @@
 							class={['fallback-btn', { active: iconTheme.fallback === 'lucide' }]}
 							onclick={() => iconTheme.setFallback('lucide')}
 						>
-							vectoriel
+							{t('settings.icons.packVector')}
 						</button>
 					{/if}
 					{#if allowedBuiltinPacks.includes('original')}
@@ -459,7 +462,7 @@
 							class={['fallback-btn', { active: iconTheme.fallback === 'original' }]}
 							onclick={() => iconTheme.setFallback('original')}
 						>
-							emojis
+							{t('settings.icons.packEmojis')}
 						</button>
 					{/if}
 				</div>
@@ -482,21 +485,21 @@
 	{/if}
 
 	<!-- Bibliothèque de packs -->
-	<SettingsCard title="Bibliothèque de Sets d'icônes">
+	<SettingsCard title={t('settings.icons.libraryTitle')}>
 		{#if isLoadingLibrary}
-			<p class="loading-hint">Chargement de votre bibliothèque...</p>
+			<p class="loading-hint">{t('settings.icons.libraryLoading')}</p>
 		{:else}
 			<AssetLibraryTabs
 				activeTab={libraryTab}
 				ownedCount={ownedSets.length}
 				savedCount={savedSets.length}
-				itemLabel="Packs"
+				itemLabel={t('settings.icons.libraryItemLabelPlural')}
 				onTabChange={(tab) => (libraryTab = tab)}
 			/>
 
 			{#if libraryTab === 'owned'}
 				{#if ownedSets.length === 0}
-					<p class="empty-hint">Vous n'avez pas encore créé de pack d'icônes.</p>
+					<p class="empty-hint">{t('settings.icons.ownedEmpty')}</p>
 				{:else}
 					<div class="packs-list">
 						{#each ownedSets as set (set.id)}
@@ -506,7 +509,7 @@
 								name={set.name}
 								description={set.description}
 								itemCount={iconCount}
-								itemLabel="icône"
+								itemLabel={t('settings.icons.libraryItemLabelSingular')}
 								previews={Object.values(set.icons || {})}
 								isActive={activeServerSetId === set.id}
 								isEditing={editingSetId === set.id}
@@ -526,7 +529,7 @@
 				{/if}
 			{:else if savedSets.length === 0}
 				<p class="empty-hint">
-					Aucun pack d'autres utilisateurs sauvegardé dans votre bibliothèque.
+					{t('settings.icons.savedEmpty')}
 				</p>
 			{:else}
 				<div class="packs-list">
@@ -537,7 +540,7 @@
 							name={set.name}
 							description={set.description}
 							itemCount={iconCount}
-							itemLabel="icône"
+							itemLabel={t('settings.icons.libraryItemLabelSingular')}
 							previews={Object.values(set.icons || {})}
 							isActive={activeServerSetId === set.id}
 							isOwned={false}

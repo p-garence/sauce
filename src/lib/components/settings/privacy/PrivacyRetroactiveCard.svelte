@@ -15,6 +15,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserGroup } from '#lib/types/index.ts';
 
 	/**
@@ -38,32 +39,34 @@
 	let bulkFormRef = $state<HTMLFormElement | undefined>();
 
 	let selectedVisibilityLabel = $derived.by(() => {
-		if (selectedVisibility === 'public') return 'Public (Tout le monde)';
-		if (selectedVisibility === 'network') return "Instance (Membres de l'instance)";
-		if (selectedVisibility === 'followers') return 'Abonné(e)s uniquement';
-		if (selectedVisibility === 'private') return 'Moi uniquement (Privé)';
+		if (selectedVisibility === 'public') return t('settings.privacy.visibilityPublicLabel');
+		if (selectedVisibility === 'network') return t('settings.privacy.visibilityNetwork');
+		if (selectedVisibility === 'followers') return t('settings.privacy.visibilityFollowers');
+		if (selectedVisibility === 'private') return t('settings.privacy.visibilityPrivate');
 		if (selectedVisibility.startsWith('group:')) {
 			const gId = selectedVisibility.split(':')[1];
 			const grp = userGroups.find((g) => g.id === gId);
-			return grp ? `Groupe : ${grp.name}` : 'Groupe';
+			return grp
+				? t('settings.privacy.visibilityGroupPrefix', { name: grp.name })
+				: t('settings.privacy.visibilityGroupFallback');
 		}
 		return selectedVisibility;
 	});
 
 	let selectedTargetsText = $derived.by(() => {
-		if (updatePosts && updateStories) return 'publications et stories';
-		if (updatePosts) return 'publications';
-		if (updateStories) return 'stories';
-		return 'contenus';
+		if (updatePosts && updateStories) return t('settings.privacy.targetsBoth');
+		if (updatePosts) return t('settings.privacy.targetsPostsOnly');
+		if (updateStories) return t('settings.privacy.targetsStoriesOnly');
+		return t('settings.privacy.targetsFallback');
 	});
 </script>
 
-<SettingsCard title="Modifier la visibilité de toutes les publications">
+<SettingsCard title={t('settings.privacy.retroCardTitle')}>
 	<div class="bulk-panel">
 		<div class="bulk-field">
 			<label for="bulk-visibility" class="field-label">
 				<span class="label-icon"><Icon name="status.visibility" size={16} /></span>
-				<span>Nouvelle visibilité cible :</span>
+				<span>{t('settings.privacy.retroTargetLabel')}</span>
 			</label>
 			<div class="select-container">
 				<select
@@ -78,24 +81,24 @@
 					}}
 				>
 					{#if isPublicInstance}
-						<option value="public">Publique (Tout le monde)</option>
+						<option value="public">{t('settings.privacy.visibilityPublicOption')}</option>
 					{/if}
-					<option value="network">Instance (Membres de l'instance)</option>
-					<option value="followers">Abonné(e)s uniquement</option>
-					<option value="private">Moi uniquement (Privé)</option>
+					<option value="network">{t('settings.privacy.visibilityNetwork')}</option>
+					<option value="followers">{t('settings.privacy.visibilityFollowers')}</option>
+					<option value="private">{t('settings.privacy.visibilityPrivate')}</option>
 
 					{#if userGroups.length > 0}
-						<optgroup label="Mes Groupes">
+						<optgroup label={t('settings.privacy.myGroupsOptgroup')}>
 							{#each userGroups as group (group.id)}
 								<option value="group:{group.id}">
-									Groupe : {group.name}
+									{t('settings.privacy.visibilityGroupPrefix', { name: group.name })}
 								</option>
 							{/each}
 						</optgroup>
 					{:else}
-						<optgroup label="Mes Groupes">
+						<optgroup label={t('settings.privacy.myGroupsOptgroup')}>
 							<option value="__create_group__">
-								Vous n'avez pas de groupes (Créer un groupe...)
+								{t('settings.privacy.noGroupsOption')}
 							</option>
 						</optgroup>
 					{/if}
@@ -104,15 +107,15 @@
 		</div>
 
 		<div class="targets-container">
-			<span class="targets-title">Contenus concernés :</span>
+			<span class="targets-title">{t('settings.privacy.targetsTitle')}</span>
 			<div class="targets-list">
 				<label class="target-card">
 					<input type="checkbox" bind:checked={updatePosts} disabled={isSubmittingBulk} />
-					<span class="target-text">Toutes mes publications passées</span>
+					<span class="target-text">{t('settings.privacy.targetPosts')}</span>
 				</label>
 				<label class="target-card">
 					<input type="checkbox" bind:checked={updateStories} disabled={isSubmittingBulk} />
-					<span class="target-text">Toutes mes stories passées</span>
+					<span class="target-text">{t('settings.privacy.targetStories')}</span>
 				</label>
 			</div>
 		</div>
@@ -124,7 +127,7 @@
 				disabled={(!updatePosts && !updateStories) || isSubmittingBulk}
 				onclick={() => (isConfirmModalOpen = true)}
 			>
-				Modifier la visibilité de tout mon historique
+				{t('settings.privacy.retroSubmitButton')}
 			</SettingsButton>
 		</div>
 	</div>
@@ -152,7 +155,7 @@
 <!-- Modal de confirmation claire -->
 <Modal
 	isOpen={isConfirmModalOpen}
-	title="Confirmation de modification globale"
+	title={t('settings.privacy.retroModalTitle')}
 	onclose={() => (isConfirmModalOpen = false)}
 >
 	<div class="confirm-content">
@@ -161,16 +164,13 @@
 				<Icon name="status.lock" size={22} />
 			</div>
 			<div class="warning-body">
-				<strong>Attention</strong>
-				<p>
-					La visibilité de l'intégralité de vos
-					{selectedTargetsText} passées va être modifiée.
-				</p>
+				<strong>{t('settings.privacy.retroWarningTitle')}</strong>
+				<p>{t('settings.privacy.retroWarningBody', { targets: selectedTargetsText })}</p>
 			</div>
 		</div>
 
 		<div class="confirm-detail">
-			<span class="detail-label">Nouvelle visibilité appliquée :</span>
+			<span class="detail-label">{t('settings.privacy.retroDetailLabel')}</span>
 			<div class="detail-value">
 				<Icon name="status.visibility" size={16} />
 				<span>{selectedVisibilityLabel}</span>
@@ -178,7 +178,9 @@
 		</div>
 
 		<p class="confirm-prompt">
-			Confirmez-vous vouloir passer toutes vos <strong>{selectedTargetsText}</strong> en
+			{t('settings.privacy.retroConfirmPromptPrefix')}
+			<strong>{selectedTargetsText}</strong>
+			{t('settings.privacy.retroConfirmPromptMiddle')}
 			<em>"{selectedVisibilityLabel}"</em> ?
 		</p>
 	</div>
@@ -191,7 +193,7 @@
 				onclick={() => (isConfirmModalOpen = false)}
 				disabled={isSubmittingBulk}
 			>
-				Annuler
+				{t('common.actions.cancel')}
 			</button>
 			<button
 				type="button"
@@ -201,7 +203,9 @@
 					bulkFormRef?.requestSubmit();
 				}}
 			>
-				{isSubmittingBulk ? 'Modification en cours...' : 'Oui, appliquer à tout mon historique'}
+				{isSubmittingBulk
+					? t('settings.privacy.retroSubmitting')
+					: t('settings.privacy.retroConfirmButton')}
 			</button>
 		</div>
 	{/snippet}

@@ -6,6 +6,7 @@
 	 */
 
 	import type { StoryReplyData } from '#lib/stories.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		story: StoryReplyData;
@@ -20,7 +21,7 @@
 	type="button"
 	class={['story-reply-preview', { sent: isSent, received: !isSent }]}
 	onclick={() => onOpen(story)}
-	title="Cliquer pour voir la story"
+	title={t('chat.media.clickToViewStory')}
 >
 	<div class="story-preview-media">
 		{#if story.mediaType === 'video'}
@@ -37,7 +38,7 @@
 		{#if story.caption}
 			<span class="story-preview-caption">{story.caption}</span>
 		{:else}
-			<span class="story-preview-action">Cliquer pour voir la story ↗</span>
+			<span class="story-preview-action">{t('chat.media.clickToViewStoryArrow')}</span>
 		{/if}
 	</div>
 </button>

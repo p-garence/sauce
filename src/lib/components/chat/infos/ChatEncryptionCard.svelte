@@ -14,6 +14,7 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		getStoredChatKey,
 		setStoredChatKey,
@@ -63,8 +64,7 @@
 
 		const cleaned = keyInput.trim();
 		if (!isValidChatKeyFormat(cleaned)) {
-			errorMessage =
-				'Clé invalide. Veuillez coller la clé complète de 64 caractères transmise par votre correspondant.';
+			errorMessage = t('chat.encryption.invalidKeyError');
 			return;
 		}
 
@@ -72,9 +72,9 @@
 			currentKey = cleaned.toLowerCase();
 			keyInput = '';
 			keyJustAdded = true;
-			successMessage = 'Clé enregistrée sur cet appareil. Les messages sont maintenant déchiffrés.';
+			successMessage = t('chat.encryption.keySavedSuccess');
 		} else {
-			errorMessage = "Impossible d'enregistrer la clé dans le stockage local.";
+			errorMessage = t('chat.encryption.keySaveError');
 		}
 	}
 
@@ -87,32 +87,24 @@
 				keyCopied = false;
 			}, 2500);
 		} catch {
-			errorMessage = 'Impossible de copier automatiquement la clé.';
+			errorMessage = t('chat.encryption.copyError');
 		}
 	}
 
 	function handleDeleteLocalKey() {
-		if (
-			!confirm(
-				'Voulez-vous supprimer la clé de déchiffrement de cet appareil ?\n\nVous ne pourrez plus lire ni envoyer de messages tant que vous ne la ressaisirez pas.'
-			)
-		) {
+		if (!confirm(t('chat.encryption.confirmDeleteKey'))) {
 			return;
 		}
 		removeStoredChatKey(chatId);
 		currentKey = null;
 		showKey = false;
 		keyJustAdded = false;
-		successMessage = 'Clé supprimée de cet appareil.';
+		successMessage = t('chat.encryption.keyDeletedSuccess');
 		errorMessage = '';
 	}
 
 	function handleGenerateNewKey() {
-		if (
-			!confirm(
-				'Voulez-vous vraiment générer une nouvelle clé de chiffrement ?\n\n• Les anciens messages chiffrés avec la clé précédente ne pourront plus être lus avec cette nouvelle clé.\n• Vous devrez transmettre cette nouvelle clé à votre correspondant pour vos prochains échanges.'
-			)
-		) {
+		if (!confirm(t('chat.encryption.confirmGenerateNewKey'))) {
 			return;
 		}
 		const newKey = generateSecureChatKey();
@@ -121,10 +113,9 @@
 			showKey = false;
 			keyJustAdded = true;
 			errorMessage = '';
-			successMessage =
-				'Nouvelle clé générée sur cet appareil. Copiez-la et transmettez-la à votre correspondant.';
+			successMessage = t('chat.encryption.newKeyGeneratedSuccess');
 		} else {
-			errorMessage = "Impossible d'enregistrer la nouvelle clé dans le stockage local.";
+			errorMessage = t('chat.encryption.newKeySaveError');
 		}
 	}
 </script>
@@ -136,11 +127,8 @@
 				<Icon name="status.lock" size={20} />
 			</div>
 			<div class="header-titles">
-				<h3>Chiffrement de bout en bout</h3>
-				<p>
-					Les messages sont chiffrés localement sur votre appareil (AES-256-GCM). Le serveur ne
-					détient jamais la clé.
-				</p>
+				<h3>{t('chat.encryption.title')}</h3>
+				<p>{t('chat.encryption.subtitle')}</p>
 			</div>
 		</div>
 
@@ -151,7 +139,9 @@
 			<div class="alert alert-success">
 				<span>{successMessage}</span>
 				{#if keyJustAdded}
-					<a href={resolve(`chat/${chatId}`)} class="btn-return-chat">Retourner à la discussion</a>
+					<a href={resolve(`chat/${chatId}`)} class="btn-return-chat">
+						{t('chat.encryption.returnToChat')}
+					</a>
 				{/if}
 			</div>
 		{/if}
@@ -160,7 +150,7 @@
 			<div class="key-active-box">
 				<div class="key-status-row">
 					<span class="status-dot active"></span>
-					<span class="status-text">Clé enregistrée sur cet appareil</span>
+					<span class="status-text">{t('chat.encryption.keyPresentStatus')}</span>
 				</div>
 
 				<div class="secret-key-display">
@@ -173,26 +163,23 @@
 						type="button"
 						class="btn-icon-small"
 						onclick={() => (showKey = !showKey)}
-						title={showKey ? 'Masquer la clé' : 'Afficher la clé'}
+						title={showKey ? t('chat.encryption.hideKeyTitle') : t('chat.encryption.showKeyTitle')}
 					>
 						<Icon name="status.visibility" size={16} />
 					</button>
 				</div>
 
-				<p class="key-help">
-					Copiez et transmettez cette clé à votre correspondant via un canal externe sécurisé pour
-					qu'il puisse lire vos messages.
-				</p>
+				<p class="key-help">{t('chat.encryption.shareKeyHelp')}</p>
 
 				<div class="key-actions">
 					<button type="button" class="btn-copy" onclick={handleCopyKey}>
 						<Icon name={keyCopied ? 'action.check' : 'action.copy_link'} size={16} />
-						<span>{keyCopied ? 'Clé copiée !' : 'Copier la clé'}</span>
+						<span>{keyCopied ? t('chat.encryption.keyCopied') : t('chat.encryption.copyKey')}</span>
 					</button>
 
 					<button type="button" class="btn-remove-key" onclick={handleDeleteLocalKey}>
 						<Icon name="action.delete" size={16} />
-						<span>Supprimer la clé de cet appareil</span>
+						<span>{t('chat.encryption.removeKeyButton')}</span>
 					</button>
 				</div>
 			</div>
@@ -200,26 +187,23 @@
 			<form class="key-missing-box" onsubmit={handleAddKey}>
 				<div class="key-status-row">
 					<span class="status-dot missing"></span>
-					<span class="status-text">Clé absente sur cet appareil</span>
+					<span class="status-text">{t('chat.encryption.keyMissingStatus')}</span>
 				</div>
 
-				<p class="key-help">
-					Collez ci-dessous la clé secrète transmise par votre correspondant pour déchiffrer cette
-					conversation.
-				</p>
+				<p class="key-help">{t('chat.encryption.pasteKeyHelp')}</p>
 
 				<div class="key-input-row">
 					<input
 						type="text"
 						bind:value={keyInput}
-						placeholder="Coller la clé de déchiffrement (64 caractères)..."
+						placeholder={t('chat.encryption.pasteKeyPlaceholder')}
 						class="key-input"
 						required
 						autocomplete="off"
 						spellcheck="false"
 					/>
 					<button type="submit" class="btn-add-key" disabled={!keyInput.trim()}>
-						Ajouter la clé
+						{t('chat.encryption.addKeyButton')}
 					</button>
 				</div>
 			</form>
@@ -227,15 +211,12 @@
 
 		<div class="reset-section">
 			<div class="reset-info">
-				<strong>Clé compromise ou perdue ?</strong>
-				<span>
-					Générer une nouvelle clé remplacera la clé sur votre appareil. Les messages précédents
-					(chiffrés avec l'ancienne clé) ne pourront plus être déchiffrés avec cette nouvelle clé.
-				</span>
+				<strong>{t('chat.encryption.compromisedTitle')}</strong>
+				<span>{t('chat.encryption.compromisedDesc')}</span>
 			</div>
 
 			<button type="button" class="btn-reset" onclick={handleGenerateNewKey}>
-				Générer une nouvelle clé
+				{t('chat.encryption.generateNewKeyButton')}
 			</button>
 		</div>
 	</section>

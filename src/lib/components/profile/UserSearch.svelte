@@ -11,6 +11,7 @@
 	import type { UserSearchResult } from '#lib/types/index.ts';
 	import SearchInput from '#lib/components/ui/SearchInput.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		onSelect,
@@ -96,15 +97,15 @@
 		bind:value={query}
 		oninput={handleInput}
 		onclear={handleInput}
-		placeholder="Rechercher par pseudo ou nom..."
+		placeholder={t('feed.search.usersPlaceholder')}
 		{isLoading}
 	/>
 
 	<div class="search-results">
 		{#if query.trim() !== '' && displayedResults.length === 0 && !isLoading}
-			<div class="no-results">Aucun utilisateur trouvé pour "{query}".</div>
+			<div class="no-results">{t('feed.search.noUserFound', { query })}</div>
 		{:else if query.trim() === '' && displayedResults.length === 0 && !isLoading}
-			<div class="no-results">Aucune suggestion disponible.</div>
+			<div class="no-results">{t('feed.search.noSuggestions')}</div>
 		{/if}
 
 		{#each displayedResults as user, i (user.id)}
@@ -124,12 +125,16 @@
 			<!-- Si on change de groupe, on affiche un titre -->
 			{#if currentGroup !== prevGroup}
 				{#if currentGroup === 'abonnements'}
-					<div class="section-title {i > 0 ? 'separator' : ''}">Abonnements</div>
+					<div class="section-title {i > 0 ? 'separator' : ''}">
+						{t('feed.search.sectionFollowing')}
+					</div>
 				{:else if currentGroup === 'abonnes'}
-					<div class="section-title {i > 0 ? 'separator' : ''}">Abonnés</div>
+					<div class="section-title {i > 0 ? 'separator' : ''}">
+						{t('feed.search.sectionFollowers')}
+					</div>
 				{:else if currentGroup === 'autres' && i > 0}
 					<!-- "Autres personnes" ne s'affiche QUE s'il y a eu des abonnements/abonnés avant (i > 0) -->
-					<div class="section-title separator">Autres personnes</div>
+					<div class="section-title separator">{t('feed.search.sectionOthers')}</div>
 				{/if}
 			{/if}
 
@@ -142,11 +147,11 @@
 				</div>
 
 				{#if user.is_following && user.is_follower}
-					<span class="relation-badge mutual">Amis</span>
+					<span class="relation-badge mutual">{t('feed.search.badgeMutual')}</span>
 				{:else if user.is_following}
-					<span class="relation-badge">Abonné(e)</span>
+					<span class="relation-badge">{t('feed.search.badgeFollowing')}</span>
 				{:else if user.is_follower}
-					<span class="relation-badge">Vous suit</span>
+					<span class="relation-badge">{t('feed.search.badgeFollower')}</span>
 				{/if}
 			</button>
 		{/each}
@@ -154,7 +159,7 @@
 		<!-- Bouton Charger plus -->
 		{#if nextCursor}
 			<button class="load-more-btn" onclick={() => fetchUsers(false)} disabled={isLoadingMore}>
-				{isLoadingMore ? 'Chargement...' : 'Voir plus'}
+				{isLoadingMore ? t('common.actions.loading') : t('feed.search.seeMore')}
 			</button>
 		{/if}
 	</div>

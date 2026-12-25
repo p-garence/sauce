@@ -6,6 +6,7 @@
 	 */
 
 	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n/index.ts';
 
 	let isDownloading = $state(false);
 </script>
@@ -13,24 +14,22 @@
 <div class="card export-card">
 	<div class="card-header">
 		<div>
-			<h2>Exporter les données brutes de l'instance</h2>
+			<h2>{t('admin.backups.export.title')}</h2>
 			<p>
-				Générez et téléchargez immédiatement une archive complète au format <code>.tar.gz</code>.
+				{t('admin.backups.export.descPrefix')} <code>.tar.gz</code>.
 			</p>
 		</div>
 	</div>
 
 	<div class="archive-contents-info">
-		<span class="info-title">Contenu inclus dans l'archive :</span>
+		<span class="info-title">{t('admin.backups.export.contentsTitle')}</span>
 		<ul class="file-list">
-			<li><strong>database.sql</strong> : Dump SQL intégral de toutes les tables PostgreSQL.</li>
+			<li><strong>database.sql</strong> : {t('admin.backups.export.dbItem')}</li>
 			<li>
-				<strong>uploads/</strong> : L'ensemble des médias du serveur (photos, vidéos, audio, bannières,
-				avatars).
+				<strong>uploads/</strong> : {t('admin.backups.export.uploadsItem')}
 			</li>
 			<li>
-				<strong>manifest.json</strong> : Métadonnées d'intégrité (date, version de l'instance, sommes
-				de contrôle SHA-256).
+				<strong>manifest.json</strong> : {t('admin.backups.export.manifestItem')}
 			</li>
 		</ul>
 	</div>
@@ -46,13 +45,13 @@
 			}}
 		>
 			{#if isDownloading}
-				Génération de l'archive en cours...
+				{t('admin.backups.export.generating')}
 			{:else}
-				Exporter les données (.tar.gz)
+				{t('admin.backups.export.button')}
 			{/if}
 		</a>
 		<span class="help-text">
-			Le téléchargement démarre dès que la base et les médias sont compressés.
+			{t('admin.backups.export.helpText')}
 		</span>
 	</div>
 </div>

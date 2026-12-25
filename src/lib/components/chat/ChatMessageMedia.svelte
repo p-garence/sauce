@@ -8,6 +8,7 @@
 	import { formatBytes } from '#lib/utils/format.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import VoiceMessagePlayer from '#lib/components/chat/VoiceMessagePlayer.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		mediaUrl: string;
@@ -24,7 +25,7 @@
 {#if compact}
 	<div class="message-media-container">
 		{#if mediaType === 'image'}
-			<img src={mediaUrl} alt={mediaName || 'Photo'} class="message-media-img" />
+			<img src={mediaUrl} alt={mediaName || t('chat.media.photoAlt')} class="message-media-img" />
 		{:else if mediaType === 'video'}
 			<video src={mediaUrl} controls playsinline class="message-media-video">
 				<track kind="captions" />
@@ -39,7 +40,12 @@
 			rel="noopener noreferrer external"
 			class="message-media-link"
 		>
-			<img src={mediaUrl} alt={mediaName || 'Photo'} loading="lazy" class="message-media-img" />
+			<img
+				src={mediaUrl}
+				alt={mediaName || t('chat.media.photoAlt')}
+				loading="lazy"
+				class="message-media-img"
+			/>
 		</a>
 	</div>
 {:else if mediaType === 'video'}
@@ -50,7 +56,7 @@
 	</div>
 {:else if mediaType === 'audio'}
 	<div class="message-media-container message-voice-container">
-		<VoiceMessagePlayer src={mediaUrl} {isSent} name={mediaName || 'Message vocal'} />
+		<VoiceMessagePlayer src={mediaUrl} {isSent} name={mediaName || t('chat.media.voiceMessage')} />
 	</div>
 {:else}
 	<a
@@ -64,12 +70,12 @@
 			<Icon name="action.attachment" size={20} />
 		</div>
 		<div class="file-card-info">
-			<span class="file-name">{mediaName || 'Fichier'}</span>
+			<span class="file-name">{mediaName || t('chat.media.fileFallback')}</span>
 			{#if mediaSize}
 				<span class="file-size">{formatBytes(mediaSize)}</span>
 			{/if}
 		</div>
-		<span class="file-download-badge">Télécharger</span>
+		<span class="file-download-badge">{t('chat.media.download')}</span>
 	</a>
 {/if}
 

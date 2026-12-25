@@ -69,6 +69,7 @@ export const user = pgTable('user', {
 		.$type<{ accent?: string | null; bg?: string | null }>()
 		.default({})
 		.notNull(),
+	locale: text('locale'),
 	invitedById: text('invited_by_id'),
 	activeFeedId: uuid('active_feed_id'),
 	favoriteEmojiIds: jsonb('favorite_emoji_ids').$type<string[]>().default([]).notNull(),

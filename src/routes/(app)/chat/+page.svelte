@@ -24,6 +24,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import ChatConversationRow from '#lib/components/chat/inbox/ChatConversationRow.svelte';
 	import ChatRequestRow from '#lib/components/chat/inbox/ChatRequestRow.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -46,10 +47,10 @@
 				updatedContact.lastMessageTime = new Date(msg.createdAt).getTime();
 				let contentText = msg.content;
 				if (msg.mediaUrl && !contentText) {
-					if (msg.mediaType === 'audio') contentText = '🎤 Message vocal';
-					else if (msg.mediaType === 'image') contentText = '📷 Photo';
-					else if (msg.mediaType === 'video') contentText = '🎥 Vidéo';
-					else contentText = '📎 Fichier';
+					if (msg.mediaType === 'audio') contentText = t('chat.inbox.previewAudio');
+					else if (msg.mediaType === 'image') contentText = t('chat.inbox.previewImage');
+					else if (msg.mediaType === 'video') contentText = t('chat.inbox.previewVideo');
+					else contentText = t('chat.inbox.previewFile');
 				}
 				updatedContact.lastMessageContent = contentText;
 				updatedContact.isLastMessageFromMe = msg.senderId === data.currentUserId;
@@ -118,7 +119,7 @@
 		const isMuted = contact.isMuted ?? false;
 		return [
 			{
-				label: isMuted ? 'Rétablir le son' : 'Mettre en sourdine',
+				label: isMuted ? t('chat.inbox.unmuteAction') : t('chat.inbox.muteAction'),
 				onClick: async () => {
 					globalStream.setChatMuted(contact.id, !isMuted);
 					const formData = new FormData();
@@ -129,7 +130,7 @@
 				}
 			},
 			{
-				label: 'Supprimer',
+				label: t('common.actions.delete'),
 				variant: 'danger',
 				onClick: async () => {
 					if (!confirm(getDeleteChatConfirmMessage(Boolean(contact.isEncrypted)))) return;
@@ -152,15 +153,15 @@
 </script>
 
 <div class="chat-index-page">
-	<TopNav title="Discussions">
+	<TopNav title={t('chat.inbox.title')}>
 		{#snippet rightAction()}
 			<a
 				href={resolve('creer_discussion')}
 				class="new-chat-btn-header"
-				aria-label="Nouveau message"
+				aria-label={t('chat.inbox.newMessageAria')}
 			>
 				<span class="icon"><Icon name="action.add" size={16} /></span>
-				<span class="btn-text">Nouveau</span>
+				<span class="btn-text">{t('chat.inbox.newButton')}</span>
 			</a>
 		{/snippet}
 	</TopNav>
@@ -171,7 +172,7 @@
 			class={['tab', { active: currentTab === 'active' }]}
 			onclick={() => (currentTab = 'active')}
 		>
-			Messages
+			{t('chat.inbox.tabMessages')}
 		</button>
 
 		<button
@@ -179,7 +180,7 @@
 			class={['tab', { active: currentTab === 'pending' }]}
 			onclick={() => (currentTab = 'pending')}
 		>
-			Invitations
+			{t('chat.inbox.tabInvitations')}
 			{#if pendingContacts.length > 0}
 				<span class="pending-badge">{pendingContacts.length}</span>
 			{/if}
@@ -189,7 +190,7 @@
 	<div class="contacts-list">
 		{#if currentTab === 'active'}
 			{#if activeContacts.length === 0}
-				<div class="empty-state"><p>Aucune discussion pour l'instant.</p></div>
+				<div class="empty-state"><p>{t('chat.inbox.emptyActive')}</p></div>
 			{/if}
 			{#each activeContacts as contact (contact.id)}
 				<ChatConversationRow {contact} actions={getChatActions(contact)} />
@@ -198,7 +199,7 @@
 			<div class="pending-header">
 				<a href={resolve('parametres?tab=privacy')} class="blocked-settings-link">
 					<Icon name="status.lock" size={14} />
-					<span>Gérer les comptes bloqués</span>
+					<span>{t('chat.inbox.manageBlockedLink')}</span>
 				</a>
 				<button
 					type="button"
@@ -206,8 +207,8 @@
 					onclick={() => (showRefused = !showRefused)}
 				>
 					{showRefused
-						? '← Voir les demandes en attente'
-						: `Voir les demandes refusées et chats bloqués (${refusedContacts.length})`}
+						? t('chat.inbox.viewPendingRequests')
+						: t('chat.inbox.viewRefusedAndBlocked', { count: refusedContacts.length })}
 				</button>
 			</div>
 
@@ -216,7 +217,7 @@
 			{#if displayedList.length === 0}
 				<div class="empty-state">
 					<p>
-						{showRefused ? 'Aucune demande refusée.' : "Vous n'avez aucune demande de message."}
+						{showRefused ? t('chat.inbox.emptyRefused') : t('chat.inbox.emptyPending')}
 					</p>
 				</div>
 			{/if}

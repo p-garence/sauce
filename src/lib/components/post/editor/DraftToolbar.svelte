@@ -9,6 +9,7 @@
 -->
 <script lang="ts">
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		draftsCount: number;
@@ -27,7 +28,7 @@
 	<div class="draft-buttons">
 		<button type="button" class="btn-draft-open" onclick={onOpenDrafts}>
 			<span class="btn-icon"><Icon name="action.edit" size={16} /></span>
-			<span class="btn-text">Ouvrir un brouillon</span>
+			<span class="btn-text">{t('publish.drafts.openButton')}</span>
 			{#if draftsCount > 0}
 				<span class="draft-count">{draftsCount}</span>
 			{/if}
@@ -39,13 +40,15 @@
 			onclick={onSaveDraft}
 			disabled={!canSave || isSaving}
 		>
-			<span class="btn-text">{isSaving ? 'Sauvegarde...' : 'Sauvegarder le brouillon'}</span>
+			<span class="btn-text">
+				{isSaving ? t('publish.drafts.saving') : t('publish.drafts.saveButton')}
+			</span>
 		</button>
 	</div>
 
 	{#if activeDraftId}
 		<div class="active-draft-row">
-			<span class="active-draft-badge">Brouillon ouvert</span>
+			<span class="active-draft-badge">{t('publish.drafts.activeBadge')}</span>
 		</div>
 	{/if}
 </div>

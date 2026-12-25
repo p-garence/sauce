@@ -18,6 +18,7 @@
 	}
 
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		zoom,
@@ -60,9 +61,14 @@
 
 	<!-- Ligne 2 : Boutons d'outils positionnés en dessous du slider -->
 	<div class="tools-under-slider">
-		<button type="button" class="btn-tool" onclick={onAddText} title="Ajouter du texte">
+		<button
+			type="button"
+			class="btn-tool"
+			onclick={onAddText}
+			title={t('publish.mediaEditor.addTextTitle')}
+		>
 			<span class="tool-icon"><Icon name="media.text" size={16} /></span>
-			<span class="tool-label">Texte</span>
+			<span class="tool-label">{t('publish.mediaEditor.textLabel')}</span>
 		</button>
 
 		{#if onAddImage}
@@ -70,10 +76,10 @@
 				type="button"
 				class="btn-tool"
 				onclick={() => fileInputRef?.click()}
-				title="Ajouter une image par-dessus"
+				title={t('publish.mediaEditor.addOverlayImageTitle')}
 			>
 				<span class="tool-icon"><Icon name="media.image" size={16} /></span>
-				<span class="tool-label">Image</span>
+				<span class="tool-label">{t('publish.mediaEditor.imageLabel')}</span>
 			</button>
 			<input
 				bind:this={fileInputRef}
@@ -84,9 +90,14 @@
 			/>
 		{/if}
 
-		<button type="button" class="btn-tool" onclick={onStartDrawing} title="Dessiner sur l'image">
+		<button
+			type="button"
+			class="btn-tool"
+			onclick={onStartDrawing}
+			title={t('publish.mediaEditor.drawOnImageTitle')}
+		>
 			<span class="tool-icon"><Icon name="action.edit" size={16} /></span>
-			<span class="tool-label">Dessiner</span>
+			<span class="tool-label">{t('publish.mediaEditor.drawLabel')}</span>
 		</button>
 
 		<div class="tools-spacer"></div>
@@ -96,10 +107,10 @@
 			class="btn-tool btn-undo"
 			onclick={onUndo}
 			disabled={!canUndo}
-			title="Revenir en arrière (Annuler)"
+			title={t('publish.mediaEditor.undoTitle')}
 		>
 			<span class="tool-icon"><Icon name="media.prev" size={16} /></span>
-			<span class="tool-label">Annuler</span>
+			<span class="tool-label">{t('publish.mediaEditor.undoLabel')}</span>
 		</button>
 
 		<button
@@ -107,10 +118,10 @@
 			class="btn-tool btn-redo"
 			onclick={onRedo}
 			disabled={!canRedo}
-			title="Revenir en avant (Rétablir)"
+			title={t('publish.mediaEditor.redoTitle')}
 		>
 			<span class="tool-icon"><Icon name="media.next" size={16} /></span>
-			<span class="tool-label">Rétablir</span>
+			<span class="tool-label">{t('publish.mediaEditor.redoLabel')}</span>
 		</button>
 	</div>
 </div>

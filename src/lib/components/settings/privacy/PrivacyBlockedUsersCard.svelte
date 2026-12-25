@@ -11,6 +11,7 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { formatUserHandle } from '#lib/utils/handle.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	type BlockedUserItem = {
 		id: string;
@@ -35,11 +36,11 @@
 
 <div class="blocked-section-wrapper">
 	<SettingsCard
-		title="Utilisateurs bloqués"
-		description="Les personnes bloquées ne peuvent plus voir votre profil, vos publications, vos stories, ni interagir ou discuter avec vous."
+		title={t('settings.privacy.blockedUsersTitle')}
+		description={t('settings.privacy.blockedUsersDesc')}
 	>
 		{#if blockedUsers.length === 0}
-			<p class="empty-blocked-text">Vous n'avez bloqué aucun utilisateur.</p>
+			<p class="empty-blocked-text">{t('settings.privacy.blockedUsersEmpty')}</p>
 		{:else}
 			<div class="blocked-users-list">
 				{#each blockedUsers as blocked (blocked.id)}
@@ -74,7 +75,9 @@
 						>
 							<input type="hidden" name="targetUserId" value={blocked.id} />
 							<button type="submit" class="btn-unblock" disabled={unblockingId === blocked.id}>
-								{unblockingId === blocked.id ? 'Déblocage...' : 'Débloquer'}
+								{unblockingId === blocked.id
+									? t('settings.privacy.unblocking')
+									: t('settings.privacy.unblock')}
 							</button>
 						</form>
 					</div>

@@ -9,6 +9,8 @@
     - Proposer les boutons d'action (Activer/Désactiver, Éditer, Publier, Supprimer ou Retirer des favoris)
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
+
 	/**
 	 * Propriétés du composant AssetPackCard
 	 */
@@ -58,7 +60,7 @@
 		name,
 		description,
 		itemCount,
-		itemLabel = 'élément',
+		itemLabel,
 		previews = [],
 		isActive = false,
 		isEditing = false,
@@ -74,6 +76,8 @@
 		isLiked = false,
 		onLike
 	}: Props = $props();
+
+	const resolvedItemLabel = $derived(itemLabel ?? t('settings.assets.defaultItemLabel'));
 </script>
 
 <div class={['pack-card', { 'is-active': isActive, 'is-editing': isEditing }]} data-pack-id={id}>
@@ -81,18 +85,18 @@
 		<div>
 			<strong class="pack-title">{name}</strong>
 			{#if isActive}
-				<span class="active-badge">Actif</span>
+				<span class="active-badge">{t('settings.assets.badgeActive')}</span>
 			{/if}
 			{#if isEditing}
-				<span class="editing-badge">En cours d'édition</span>
+				<span class="editing-badge">{t('settings.assets.badgeEditing')}</span>
 			{/if}
 			{#if isPublished}
-				<span class="published-badge">Publié</span>
+				<span class="published-badge">{t('settings.assets.badgePublished')}</span>
 			{/if}
 		</div>
 		<span class="pack-meta">
 			{itemCount}
-			{itemLabel}{itemCount > 1 ? 's' : ''}
+			{resolvedItemLabel}{itemCount > 1 ? 's' : ''}
 		</span>
 	</div>
 
@@ -103,7 +107,7 @@
 	{#if previews.length > 0}
 		<div class="pack-mini-preview">
 			{#each previews.slice(0, 10) as previewUrl, idx (`${previewUrl}_${idx}`)}
-				<img src={previewUrl} alt="Aperçu" class="mini-asset-img" />
+				<img src={previewUrl} alt={t('settings.assets.previewAlt')} class="mini-asset-img" />
 			{/each}
 			{#if itemCount > 10}
 				<span class="more-indicator">+{itemCount - 10}</span>
@@ -125,28 +129,36 @@
 		{/if}
 
 		{#if isActive && onDeactivate}
-			<button type="button" class="btn-pack-secondary" onclick={onDeactivate}> Désactiver </button>
+			<button type="button" class="btn-pack-secondary" onclick={onDeactivate}>
+				{t('settings.assets.deactivateButton')}
+			</button>
 		{:else if !isActive && onActivate}
-			<button type="button" class="btn-pack-primary" onclick={onActivate}> Activer </button>
+			<button type="button" class="btn-pack-primary" onclick={onActivate}>
+				{t('settings.assets.activateButton')}
+			</button>
 		{/if}
 
 		{#if isOwned && onEdit}
 			<button type="button" class={['btn-pack-edit', { editing: isEditing }]} onclick={onEdit}>
-				{isEditing ? 'Édition en cours' : 'Éditer'}
+				{isEditing ? t('settings.assets.editingButton') : t('settings.assets.editButton')}
 			</button>
 		{/if}
 
 		{#if isOwned && onPublish}
-			<button type="button" class="btn-pack-publish" onclick={onPublish}> Publier </button>
+			<button type="button" class="btn-pack-publish" onclick={onPublish}>
+				{t('settings.assets.publishButton')}
+			</button>
 		{/if}
 
 		{#if isOwned && onDelete}
-			<button type="button" class="btn-pack-delete" onclick={onDelete}> Supprimer </button>
+			<button type="button" class="btn-pack-delete" onclick={onDelete}>
+				{t('settings.assets.deleteButton')}
+			</button>
 		{/if}
 
 		{#if !isOwned && onRemoveSaved}
 			<button type="button" class="btn-pack-delete" onclick={onRemoveSaved}>
-				Retirer de la bibliothèque
+				{t('settings.assets.removeSavedButton')}
 			</button>
 		{/if}
 	</div>

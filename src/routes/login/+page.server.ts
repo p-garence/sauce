@@ -1,5 +1,6 @@
 import { redirect, fail } from '@sveltejs/kit';
 import { registerUserWithInviteKey } from '#lib/server/users.ts';
+import { tServer } from '#lib/server/i18nContext.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const REGISTER_RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -40,7 +41,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	// L'inscription via clé d'invitation
-	registerWithKey: async ({ request, getClientAddress }) => {
+	registerWithKey: async ({ request, getClientAddress, locals }) => {
+		const locale = locals.locale;
 		let clientIp = 'unknown';
 		try {
 			clientIp = getClientAddress();
@@ -50,7 +52,7 @@ export const actions: Actions = {
 
 		if (isRegisterRateLimited(clientIp)) {
 			return fail(429, {
-				message: 'Trop de tentatives. Veuillez réessayer dans quelques minutes.'
+				message: tServer(locale, 'server.errors.tooManyAttempts')
 			});
 		}
 
@@ -61,22 +63,21 @@ export const actions: Actions = {
 		const key = ((formData.get('inviteKey') as string) || '').trim();
 
 		if (!key) {
-			return fail(400, { message: "La clé d'invitation est requise." });
+			return fail(400, { message: tServer(locale, 'server.errors.inviteKeyRequired') });
 		}
 		if (!username || username.length < 3) {
-			return fail(400, { message: "Le nom d'utilisateur doit contenir au moins 3 caractères." });
+			return fail(400, { message: tServer(locale, 'server.errors.usernameTooShort') });
 		}
 		if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
 			return fail(400, {
-				message:
-					"Le nom d'utilisateur ne peut contenir que des lettres, chiffres, points, tirets et underscores."
+				message: tServer(locale, 'server.errors.usernameInvalidChars')
 			});
 		}
 		if (!email || !email.includes('@') || !email.includes('.')) {
-			return fail(400, { message: 'Veuillez saisir une adresse email valide.' });
+			return fail(400, { message: tServer(locale, 'server.errors.emailInvalid') });
 		}
 		if (!password || password.length < 8) {
-			return fail(400, { message: 'Le mot de passe doit comporter au moins 8 caractères.' });
+			return fail(400, { message: tServer(locale, 'server.errors.passwordTooShort') });
 		}
 
 		try {
@@ -98,16 +99,18 @@ export const actions: Actions = {
 			const err = error as { body?: { message?: string } };
 			const errorMessage =
 				err?.body?.message ||
-				(error instanceof Error ? error.message : 'Impossible de créer le compte.');
+				(error instanceof Error
+					? error.message
+					: tServer(locale, 'server.errors.accountCreationFailed'));
 
 			if (
 				errorMessage.includes('email') ||
 				(errorMessage.includes('unique constraint') && errorMessage.includes('email'))
 			) {
-				return fail(400, { message: 'Cet email est déjà utilisé par un autre compte.' });
+				return fail(400, { message: tServer(locale, 'server.errors.emailAlreadyUsed') });
 			}
 			if (errorMessage.includes('username') || errorMessage.includes('unique constraint')) {
-				return fail(400, { message: "Ce nom d'utilisateur est déjà pris." });
+				return fail(400, { message: tServer(locale, 'server.errors.usernameAlreadyTaken') });
 			}
 
 			return fail(400, { message: errorMessage });

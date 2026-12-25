@@ -19,6 +19,7 @@
 	import EmojiButton from '#lib/components/ui/EmojiButton.svelte';
 	import MentionSuggestions from '#lib/components/ui/MentionSuggestions.svelte';
 	import VoiceMessagePlayer from '#lib/components/chat/VoiceMessagePlayer.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	type ChatMessage = Message & {
 		sender?: { name: string | null; username: string | null; image: string | null } | null;
@@ -88,7 +89,7 @@
 				payloadToSubmit = await encryptChatMessage(messageContent.trim(), encryptionKey);
 			} catch {
 				isSubmitting = false;
-				alert('Erreur lors du chiffrement du message.');
+				alert(t('chat.encryption.encryptErrorAlert'));
 				return;
 			}
 		} else {
@@ -238,9 +239,13 @@
 	{#if selectedFile && !isRecording}
 		<div class={['file-preview-strip', { 'is-voice': isVoiceSelected }]}>
 			{#if isVoiceSelected && recordedAudioUrl}
-				<VoiceMessagePlayer src={recordedAudioUrl} isSent={false} name="Aperçu vocal" />
+				<VoiceMessagePlayer
+					src={recordedAudioUrl}
+					isSent={false}
+					name={t('chat.input.voicePreviewName')}
+				/>
 			{:else if selectedFilePreview}
-				<img src={selectedFilePreview} alt="Aperçu" class="strip-thumb" />
+				<img src={selectedFilePreview} alt={t('chat.input.previewAlt')} class="strip-thumb" />
 			{:else}
 				<div class="strip-icon">
 					<Icon name={isVoiceSelected ? 'action.mic' : 'action.attachment'} size={18} />
@@ -256,9 +261,9 @@
 				type="button"
 				class="strip-remove-btn"
 				onclick={clearSelectedFile}
-				title="Annuler la pièce jointe"
+				title={t('chat.input.cancelAttachmentTitle')}
 				disabled={isSubmitting}
-				aria-label="Supprimer la pièce jointe"
+				aria-label={t('chat.input.removeAttachmentAria')}
 			>
 				✕
 			</button>
@@ -270,10 +275,10 @@
 			<button
 				type="button"
 				class="toolbar-tool-btn"
-				title="Joindre un fichier ou une photo"
+				title={t('chat.input.attachFileTitle')}
 				onclick={() => fileInputRef?.click()}
 				disabled={isSubmitting || isRecording}
-				aria-label="Joindre un fichier"
+				aria-label={t('chat.input.attachFileAria')}
 			>
 				<Icon name="action.attachment" size={18} />
 			</button>
@@ -288,10 +293,10 @@
 			<button
 				type="button"
 				class={['toolbar-tool-btn mic-btn', { 'recording-active': isRecording }]}
-				title={isRecording ? "Arrêter l'enregistrement" : 'Enregistrer un message vocal'}
+				title={isRecording ? t('chat.input.stopRecordingTitle') : t('chat.input.recordVoiceTitle')}
 				onclick={onToggleVoiceRecording}
 				disabled={isSubmitting}
-				aria-label="Enregistrer un message vocal"
+				aria-label={t('chat.input.recordVoiceTitle')}
 			>
 				<Icon name="action.mic" size={18} />
 			</button>
@@ -361,10 +366,10 @@
 				aria-disabled={isSubmitting || isEncryptionLocked}
 				aria-multiline="false"
 				data-placeholder={isEncryptionLocked
-					? 'Entrez la clé dans les infos pour écrire...'
+					? t('chat.room.lockedInputPlaceholder')
 					: selectedFile
-						? 'Ajouter un message (optionnel)...'
-						: 'Écrire un message...'}
+						? t('chat.input.optionalMessagePlaceholder')
+						: t('chat.input.writeMessagePlaceholder')}
 				oninput={handleRichEditorInput}
 				onkeyup={saveEditorSelection}
 				onmouseup={saveEditorSelection}
@@ -390,7 +395,7 @@
 			}}
 			disabled={isSubmitting || isEncryptionLocked || (!messageContent.trim() && !selectedFile)}
 		>
-			Envoyer
+			{t('chat.room.send')}
 		</button>
 	</form>
 </div>

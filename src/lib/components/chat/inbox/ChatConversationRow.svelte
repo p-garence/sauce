@@ -18,6 +18,7 @@
 	import RichContent from '#lib/components/ui/RichContent.svelte';
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
 	import { getStoredChatKey, decryptChatMessage } from '#lib/client/utils/chatEncryption.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Contact / conversation à afficher */
@@ -65,22 +66,24 @@
 			<div class="contact-title-row">
 				<span class="username {contact.isUnread ? 'unread-text' : ''}">{contact.title}</span>
 				{#if contact.isEncrypted}
-					<span class="encrypted-badge" title="Discussion chiffrée">
+					<span class="encrypted-badge" title={t('chat.inbox.encryptedBadgeTitle')}>
 						<Icon name="status.lock" size={14} />
 					</span>
 				{/if}
 				{#if contact.isMuted}
-					<span class="mute-badge" title="En sourdine">
+					<span class="mute-badge" title={t('chat.inbox.mutedBadgeTitle')}>
 						<Icon name="status.mute" size={14} />
 					</span>
 				{/if}
 			</div>
 			<span class="last-message {contact.isUnread ? 'unread-text' : ''}">
 				{#if contact.isEncrypted && decryptedPreview === null}
-					<span class="encrypted-preview-placeholder">Message chiffré</span>
+					<span class="encrypted-preview-placeholder">
+						{t('chat.inbox.encryptedPreviewPlaceholder')}
+					</span>
 				{:else}
 					{#if contact.isLastMessageFromMe}
-						<span style="font-weight: 500; opacity: 0.7;">Vous : </span>
+						<span style="font-weight: 500; opacity: 0.7;">{t('chat.inbox.youPrefix')} </span>
 					{:else if contact.type === 'group' && contact.lastMessageSenderName}
 						<span style="font-weight: 500; opacity: 0.7;">
 							{contact.lastMessageSenderName} :

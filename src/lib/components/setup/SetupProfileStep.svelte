@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import { mediaEditor } from '#lib/client/stores/mediaEditorState.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant SetupProfileStep
@@ -65,7 +66,7 @@
 			}
 		} catch (error) {
 			console.error('Erreur upload avatar:', error);
-			alert("Erreur lors de l'upload de l'image");
+			alert(t('auth.setup.uploadError'));
 		} finally {
 			isUploading = false;
 		}
@@ -73,14 +74,14 @@
 </script>
 
 <div class="step-content">
-	<h2 class="title">Personnalisez votre profil</h2>
+	<h2 class="title">{t('auth.setup.profileTitle')}</h2>
 
 	<div class="avatar-section">
 		<div class="avatar-wrapper">
 			{#if isUploading}
 				<div class="avatar-placeholder loader">...</div>
 			{:else if avatarPreview}
-				<img src={avatarPreview} alt="Aperçu" class="avatar-img" />
+				<img src={avatarPreview} alt={t('auth.setup.avatarPreviewAlt')} class="avatar-img" />
 			{:else}
 				<div class="avatar-placeholder">
 					{(username || '?').charAt(0).toUpperCase()}
@@ -93,7 +94,7 @@
 			onclick={() => fileInput?.click()}
 			disabled={isUploading}
 		>
-			Choisir une photo
+			{t('auth.setup.choosePhoto')}
 		</button>
 		<input
 			type="file"
@@ -105,22 +106,30 @@
 	</div>
 
 	<div class="form-group">
-		<label for="name">Nom affiché <span class="required">*</span></label>
-		<input id="name" type="text" bind:value={name} placeholder="Votre nom" minlength="3" required />
+		<label for="name">{t('auth.setup.displayNameLabel')} <span class="required">*</span></label>
+		<input
+			id="name"
+			type="text"
+			bind:value={name}
+			placeholder={t('auth.setup.displayNamePlaceholder')}
+			minlength="3"
+			required
+		/>
 
 		{#if name.trim().length > 0 && name.trim().length < 3}
-			<span class="input-hint error">3 caractères minimum requis.</span>
+			<span class="input-hint error">{t('auth.setup.displayNameMinError')}</span>
 		{/if}
 	</div>
 
 	<div class="form-group">
-		<label for="bio">Bio</label>
-		<textarea id="bio" bind:value={bio} placeholder="Quelques mots sur vous..." rows="2"></textarea>
+		<label for="bio">{t('auth.setup.bioLabel')}</label>
+		<textarea id="bio" bind:value={bio} placeholder={t('auth.setup.bioPlaceholder')} rows="2"
+		></textarea>
 	</div>
 
 	<div class="actions end">
 		<button type="button" class="btn-primary" onclick={onNext} disabled={name.trim().length < 3}>
-			Suivant
+			{t('auth.setup.next')}
 		</button>
 	</div>
 </div>

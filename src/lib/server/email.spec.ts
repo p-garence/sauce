@@ -59,6 +59,18 @@ describe('Email Service', () => {
 			expect(text).toContain('Bonjour,');
 			expect(html).toContain('Bonjour,');
 		});
+
+		it('generates English HTML and text when locale is en', () => {
+			const { subject, text, html } = buildResetPasswordEmailTemplate(
+				'Alice',
+				'http://localhost:5173/reinitialiser-mot-de-passe?token=en-123',
+				'en'
+			);
+			expect(subject).toBe('Reset your password');
+			expect(text).toContain('Hello Alice,');
+			expect(html).toContain('<html lang="en">');
+			expect(html).toContain('Reset my password');
+		});
 	});
 
 	describe('Fallback Dev Mode', () => {

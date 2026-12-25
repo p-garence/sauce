@@ -5,6 +5,7 @@
 	import type { PostData } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import RichContent from '#lib/components/ui/RichContent.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let {
 		posts = [],
@@ -55,9 +56,9 @@
 			{#if isHidden}
 				<div class="grid-item hidden-grid-item">
 					<div class="hidden-grid-content">
-						<span>Masqué</span>
+						<span>{t('feed.grid.hidden')}</span>
 						<button class="btn-undo-grid" onclick={() => togglePostHide(post, false)}>
-							Annuler
+							{t('common.actions.cancel')}
 						</button>
 					</div>
 				</div>
@@ -95,7 +96,7 @@
 							{#if videoPoster && !failedPosters[post.id]}
 								<img
 									src={videoPoster}
-									alt="Aperçu vidéo"
+									alt={t('feed.grid.videoPreviewAlt')}
 									loading="lazy"
 									decoding="async"
 									onerror={() => (failedPosters[post.id] = true)}
@@ -104,7 +105,12 @@
 								<video src={firstMedia.content} muted playsinline preload="metadata"></video>
 							{/if}
 						{:else if firstMedia.type === 'image' || (!firstMedia.type && firstMedia.content)}
-							<img src={firstMedia.content} alt="Aperçu du post" loading="lazy" decoding="async" />
+							<img
+								src={firstMedia.content}
+								alt={t('feed.grid.postPreviewAlt')}
+								loading="lazy"
+								decoding="async"
+							/>
 						{:else}
 							<div class="grid-text-preview">
 								<p>
@@ -117,12 +123,15 @@
 						{/if}
 
 						{#if hasVideo}
-							<span class={['media-icon', { shifted: isCarousel }]} title="Vidéo">
+							<span
+								class={['media-icon', { shifted: isCarousel }]}
+								title={t('feed.grid.videoBadgeTitle')}
+							>
 								<Icon name="media.video" size={13} color="white" />
 							</span>
 						{/if}
 						{#if isCarousel}
-							<span class="carousel-icon" title="Carrousel">
+							<span class="carousel-icon" title={t('feed.grid.carouselBadgeTitle')}>
 								<Icon name="media.carousel" size={13} color="white" />
 							</span>
 						{/if}
@@ -140,13 +149,13 @@
 
 	{#if posts.length === 0}
 		<div class="empty-state">
-			<p>Aucune publication pour le moment.</p>
+			<p>{t('feed.grid.empty')}</p>
 		</div>
 	{/if}
 
 	{#if hasMore && onLoadMore}
 		<button class="load-more-btn" onclick={onLoadMore} disabled={isLoadingMore}>
-			{isLoadingMore ? 'Chargement...' : 'Voir plus'}
+			{isLoadingMore ? t('common.status.loading') : t('feed.grid.seeMore')}
 		</button>
 	{/if}
 </div>

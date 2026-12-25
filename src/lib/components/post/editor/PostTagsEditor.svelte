@@ -8,6 +8,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import TrendingTagsBar from '#lib/components/post/TrendingTagsBar.svelte';
 	import { parseTagTokens } from '#lib/client/stores/postEditor.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { TrendingTagItem } from '#lib/types/index.ts';
 
 	interface Props {
@@ -61,14 +62,14 @@
 <div class="tags-section">
 	<div class="tags-section-header">
 		<span class="tags-icon"><Icon name="status.tag" size={16} /></span>
-		<span class="tags-title">Tags</span>
+		<span class="tags-title">{t('publish.tags.title')}</span>
 	</div>
 
 	<div class="tag-input-row">
 		<input
 			type="text"
 			class="tag-input"
-			placeholder="Ajouter un tag"
+			placeholder={t('publish.tags.placeholder')}
 			bind:value={tagInputValue}
 			onkeydown={handleTagKeydown}
 		/>
@@ -78,7 +79,7 @@
 			onclick={() => addCustomTag(tagInputValue)}
 			disabled={!tagInputValue.trim()}
 		>
-			Ajouter
+			{t('publish.tags.add')}
 		</button>
 	</div>
 
@@ -91,7 +92,7 @@
 						type="button"
 						class="btn-remove-tag"
 						onclick={() => removeTag(tag)}
-						aria-label="Supprimer le tag {tag}"
+						aria-label={t('publish.tags.removeAria', { tag })}
 					>
 						✕
 					</button>

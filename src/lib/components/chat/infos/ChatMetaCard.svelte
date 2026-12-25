@@ -18,6 +18,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import FollowButton from '#lib/components/profile/FollowButton.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Métadonnées de la conversation */
@@ -51,8 +52,8 @@
 
 	let displayTitle = $derived(
 		chat.type === 'direct'
-			? otherUser?.name || otherUser?.username || 'Utilisateur'
-			: chat.name || 'Groupe'
+			? otherUser?.name || otherUser?.username || t('chat.infos.defaultUser')
+			: chat.name || t('chat.infos.defaultGroup')
 	);
 	let displayImage = $derived(chat.type === 'direct' ? otherUser?.image : null);
 </script>
@@ -77,7 +78,7 @@
 				return async ({ result, update }) => {
 					isSubmitting = false;
 					if (result.type === 'failure' || (result.type === 'success' && result.data?.error)) {
-						errorMessage = (result.data?.error as string) || 'Erreur lors de la modification';
+						errorMessage = (result.data?.error as string) || t('chat.infos.updateGroupError');
 					} else {
 						isEditingInfos = false;
 					}
@@ -86,11 +87,11 @@
 			})}
 		>
 			<label>
-				Nom du groupe
+				{t('chat.infos.groupNameLabel')}
 				<input type="text" name="name" value={chat.name || ''} required disabled={isSubmitting} />
 			</label>
 			<label>
-				Description
+				{t('chat.infos.descriptionLabel')}
 				<textarea name="description" rows="3" disabled={isSubmitting}
 					>{chat.description || ''}</textarea
 				>
@@ -104,7 +105,7 @@
 					checked={chat.adminOnlyMessaging}
 					disabled={isSubmitting}
 				/>
-				Seuls les admins peuvent envoyer des messages
+				{t('chat.infos.adminOnlyLabel')}
 			</label>
 
 			{#if errorMessage}
@@ -118,9 +119,11 @@
 					onclick={() => (isEditingInfos = false)}
 					disabled={isSubmitting}
 				>
-					Annuler
+					{t('common.actions.cancel')}
 				</button>
-				<button type="submit" class="btn-primary" disabled={isSubmitting}>Enregistrer</button>
+				<button type="submit" class="btn-primary" disabled={isSubmitting}>
+					{t('chat.infos.save')}
+				</button>
 			</div>
 		</form>
 	{:else}
@@ -128,9 +131,9 @@
 			<div class="title-row">
 				<h2 class="chat-name">{displayTitle}</h2>
 				{#if chat.isEncrypted}
-					<span class="encrypted-pill" title="Discussion chiffrée">
+					<span class="encrypted-pill" title={t('chat.inbox.encryptedBadgeTitle')}>
 						<Icon name="status.lock" size={14} />
-						<span>Chiffré</span>
+						<span>{t('chat.infos.encryptedPill')}</span>
 					</span>
 				{/if}
 			</div>
@@ -144,20 +147,20 @@
 				<div class="direct-actions-row">
 					<a href={resolve(`profil/${otherUser.username}`)} class="btn-profile">
 						<Icon name="action.external" size={15} />
-						<span>Voir le profil</span>
+						<span>{t('chat.infos.viewProfile')}</span>
 					</a>
 					<FollowButton targetId={otherUser.id} variant="profile" />
 				</div>
 			{:else}
-				<p class="chat-desc">{chat.description || 'Aucune description.'}</p>
+				<p class="chat-desc">{chat.description || t('chat.infos.noDescription')}</p>
 				{#if chat.adminOnlyMessaging}
-					<div class="readonly-badge">Lecture seule (Seuls les admins peuvent écrire)</div>
+					<div class="readonly-badge">{t('chat.infos.readonlyBadge')}</div>
 				{/if}
 
 				{#if isAdmin}
 					<button type="button" class="btn-edit" onclick={() => (isEditingInfos = true)}>
 						<span class="icon"><Icon name="action.edit" size={16} /></span>
-						Modifier les infos
+						{t('chat.infos.editInfos')}
 					</button>
 				{/if}
 			{/if}
@@ -184,22 +187,18 @@
 			</div>
 			<div class="mute-text-box">
 				<span class="mute-label">
-					{isMuted ? 'Sourdine activée' : 'Notifications normales'}
+					{isMuted ? t('chat.infos.muteActive') : t('chat.infos.notificationsNormal')}
 				</span>
 				<span class="mute-sublabel">
 					{#if chat.type === 'group'}
-						{isMuted
-							? 'Aucune alerte pour ce groupe sauf si vous êtes mentionné (@)'
-							: 'Vous recevez les alertes pour tous les messages du groupe'}
+						{isMuted ? t('chat.infos.muteGroupSublabelOn') : t('chat.infos.muteGroupSublabelOff')}
 					{:else}
-						{isMuted
-							? 'Aucune notification pour les messages de cette conversation'
-							: 'Vous recevez les notifications pour cette conversation'}
+						{isMuted ? t('chat.infos.muteDirectSublabelOn') : t('chat.infos.muteDirectSublabelOff')}
 					{/if}
 				</span>
 			</div>
 			<span class={['mute-action-pill', { 'is-muted': isMuted }]}>
-				{isMuted ? 'Rétablir' : 'Couper'}
+				{isMuted ? t('chat.infos.muteActionRestore') : t('chat.infos.muteActionMute')}
 			</span>
 		</button>
 	</form>

@@ -5,6 +5,7 @@
 	import FollowButton from '#lib/components/profile/FollowButton.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface LikerUser {
 		id: string;
@@ -19,7 +20,7 @@
 		onClose,
 		postId = '',
 		storyId = '',
-		title = 'Mentions J’aime'
+		title
 	}: {
 		isOpen: boolean;
 		onClose: () => void;
@@ -52,11 +53,11 @@
 				: `/api/stories/${storyId}/interactions`;
 
 			const res = await fetch(endpoint);
-			if (!res.ok) throw new Error('Impossible de charger les mentions J’aime');
+			if (!res.ok) throw new Error(t('feed.likesModal.loadError'));
 			const data = await res.json();
 			users = data.likes || [];
 		} catch (err: unknown) {
-			errorMsg = err instanceof Error ? err.message : 'Une erreur est survenue';
+			errorMsg = err instanceof Error ? err.message : t('feed.likesModal.genericError');
 		} finally {
 			isLoading = false;
 		}
@@ -69,11 +70,17 @@
   @description Modale affichant la liste des utilisateurs ayant aimé une publication.
 -->
 
-<Modal {isOpen} {title} maxWidth="440px" bodyPadding="8px 0" onclose={onClose}>
+<Modal
+	{isOpen}
+	title={title ?? t('feed.likesModal.defaultTitle')}
+	maxWidth="440px"
+	bodyPadding="8px 0"
+	onclose={onClose}
+>
 	{#if isLoading}
 		<div class="loading-state">
 			<span class="ui-spinner spinner"></span>
-			<p>Chargement...</p>
+			<p>{t('common.actions.loading')}</p>
 		</div>
 	{:else if errorMsg}
 		<div class="error-state">
@@ -81,7 +88,7 @@
 		</div>
 	{:else if users.length === 0}
 		<div class="empty-state">
-			<p>Aucune mention J’aime pour le moment.</p>
+			<p>{t('feed.likesModal.empty')}</p>
 		</div>
 	{:else}
 		<ul class="users-list">

@@ -12,6 +12,7 @@ import {
 	setInstancePublicStatus
 } from '#lib/server/instance/instanceSettings.ts';
 import { removeInstanceIcon, saveInstanceIcon } from '#lib/server/instance/instanceIcon.ts';
+import { normalizeInstanceDefaultLocale } from '#lib/i18n/config.ts';
 import { notifyRecoInstanceDomainPurge } from '#lib/server/reco/index.ts';
 import type {
 	InstancePrivacySettings,
@@ -47,6 +48,9 @@ export const actions: Actions = {
 			const instanceName = ((form.get('instanceName') as string) || '').trim();
 			const instanceDescription = ((form.get('instanceDescription') as string) || '').trim();
 			const instanceRules = ((form.get('instanceRules') as string) || '').trim();
+			const defaultLocale = normalizeInstanceDefaultLocale(
+				(form.get('defaultLocale') as string) || current.defaultLocale
+			);
 			const shouldRemoveIcon = form.get('removeInstanceIcon') === 'true';
 			const iconFile = form.get('instanceIcon');
 
@@ -69,6 +73,7 @@ export const actions: Actions = {
 				instanceName,
 				instanceDescription: instanceDescription.slice(0, 300),
 				instanceRules: instanceRules.slice(0, 8000),
+				defaultLocale,
 				instanceIconUrl
 			});
 

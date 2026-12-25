@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { InstanceSettingsData } from '#lib/types/index.ts';
 
 	interface InstanceSummaryItem {
@@ -39,7 +40,7 @@
     - Lister de manière transparente les instances amies et les instances bannies par l'administration
 -->
 
-<SettingsCard title="Informations sur cette instance">
+<SettingsCard title={t('settings.instance.infoTitle')}>
 	<div class="instance-header">
 		<div class="instance-brand">
 			{#if instanceIconUrl}
@@ -54,12 +55,14 @@
 			<span
 				class={['pill', { 'pill-public': isPublicInstance, 'pill-private': !isPublicInstance }]}
 			>
-				{isPublicInstance ? 'Instance publique' : 'Instance privée'}
+				{isPublicInstance ? t('settings.instance.publicPill') : t('settings.instance.privatePill')}
 			</span>
 			<span
 				class={['pill', { 'pill-fed': federationEnabled, 'pill-isolated': !federationEnabled }]}
 			>
-				{federationEnabled ? 'Fédération active' : 'Instance isolée'}
+				{federationEnabled
+					? t('settings.instance.federationActivePill')
+					: t('settings.instance.federationIsolatedPill')}
 			</span>
 		</div>
 	</div>
@@ -70,15 +73,17 @@
 
 	{#if hasInstanceRules}
 		<div class="rules-action">
-			<a href={resolve('regles')} class="btn-rules">Règles de l'instance</a>
+			<a href={resolve('regles')} class="btn-rules">{t('settings.instance.rulesButton')}</a>
 		</div>
 	{/if}
 
 	<div class="network-grid">
 		<div class="network-box">
-			<h4 class="network-title">Instances amies ({friendInstances.length})</h4>
+			<h4 class="network-title">
+				{t('settings.instance.friendsTitle', { count: friendInstances.length })}
+			</h4>
 			{#if friendInstances.length === 0}
-				<p class="network-empty">Aucune instance amie configurée pour le moment.</p>
+				<p class="network-empty">{t('settings.instance.friendsEmpty')}</p>
 			{:else}
 				<ul class="network-list">
 					{#each friendInstances as inst (inst.domain)}
@@ -92,12 +97,14 @@
 		</div>
 
 		<div class="network-box">
-			<h4 class="network-title">Instances bannies ({bannedInstances.length})</h4>
+			<h4 class="network-title">
+				{t('settings.instance.bannedTitle', { count: bannedInstances.length })}
+			</h4>
 			{#if bannedInstances.length === 0}
-				<p class="network-empty">Aucune instance bannie sur ce serveur.</p>
+				<p class="network-empty">{t('settings.instance.bannedEmpty')}</p>
 			{:else}
 				<p class="network-hint">
-					Aucune interaction ni transfert automatique d'abonnés n'est possible avec ces domaines.
+					{t('settings.instance.bannedHint')}
 				</p>
 				<ul class="network-list banned-list">
 					{#each bannedInstances as inst (inst.domain)}

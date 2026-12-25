@@ -12,6 +12,7 @@
 	import type { StoreAlgorithmEntry, UserGroup, UserFeed } from '#lib/types/index.ts';
 	import FeedConfigForm from './feeds/FeedConfigForm.svelte';
 	import FeedItemCard from './feeds/FeedItemCard.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du panneau SettingsFeeds
@@ -34,10 +35,7 @@
 	let editingFeedId = $state<string | null>(null);
 </script>
 
-<SettingsCard
-	title="Gérer mes flux"
-	description="Créez des flux personnalisés pour filtrer les sources, les tags, les tendances ou fusionner deux flux."
->
+<SettingsCard title={t('settings.feeds.cardTitle')} description={t('settings.feeds.cardDesc')}>
 	{#if form?.message}
 		<div class="error-box">{form.message}</div>
 	{/if}
@@ -72,11 +70,11 @@
 	<!-- FORMULAIRE DE CRÉATION -->
 	{#if editingFeedId !== 'new'}
 		<button class="btn-create" onclick={() => (editingFeedId = 'new')}>
-			+ Créer un nouveau flux
+			{t('settings.feeds.createNewButton')}
 		</button>
 	{:else}
 		<div class="feed-card new-feed">
-			<h3>Nouveau Flux</h3>
+			<h3>{t('settings.feeds.newFeedHeading')}</h3>
 			<FeedConfigForm
 				feed={null}
 				{feeds}

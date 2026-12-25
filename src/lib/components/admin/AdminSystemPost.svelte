@@ -26,6 +26,7 @@
 	import CarouselSlideEditor from '#lib/components/post/editor/CarouselSlideEditor.svelte';
 	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import type { VideoEditResult } from '#lib/components/post/editor/VideoCropModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let videoCropModalPromise: Promise<
 		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
@@ -93,7 +94,7 @@
 			const maxBytes = maxMb * 1024 * 1024;
 			const validFiles = Array.from(target.files).filter((file) => {
 				if (file.size > maxBytes) {
-					errorMessage = `Le fichier "${file.name}" dépasse la limite de ${maxMb} Mo.`;
+					errorMessage = t('admin.systemPost.fileTooLarge', { name: file.name, maxMb });
 					return false;
 				}
 				return true;
@@ -299,12 +300,12 @@
 	<div class="system-post-header">
 		<div class="header-badge">
 			<Icon name="status.server" size={20} />
-			<h2>Créer un Post Notification Système</h2>
+			<h2>{t('admin.systemPost.cardTitle')}</h2>
 		</div>
 		<p class="header-desc">
-			Ce post sera publié en tant que <strong>« Le serveur »</strong> (auteur non cliquable, sans profil
-			individuel). Tous les utilisateurs recevront une notification système en temps réel et web push
-			les redirigeant vers ce post.
+			{t('admin.systemPost.cardDescPrefix')}
+			<strong>{t('admin.systemPost.cardDescServer')}</strong>
+			{t('admin.systemPost.cardDescSuffix')}
 		</p>
 	</div>
 
@@ -313,16 +314,18 @@
 			<div class="success-content">
 				<span class="success-icon">✓</span>
 				<div>
-					<h3>Post système publié avec succès !</h3>
-					<p>La notification a été diffusée à tous les utilisateurs enregistrés.</p>
+					<h3>{t('admin.systemPost.successTitle')}</h3>
+					<p>{t('admin.systemPost.successDesc')}</p>
 				</div>
 			</div>
 			<div class="success-actions">
 				<a href={resolve(`post/${successPostId}`)} target="_blank" class="btn btn-view-post">
-					Voir la publication
+					{t('admin.systemPost.viewPost')}
 				</a>
 
-				<button type="button" class="btn btn-reset" onclick={resetForm}>Créer un autre post</button>
+				<button type="button" class="btn btn-reset" onclick={resetForm}>
+					{t('admin.systemPost.createAnother')}
+				</button>
 			</div>
 		</div>
 	{:else}
@@ -333,7 +336,7 @@
 			class="system-post-form"
 			{@attach enhance(({ formData, cancel }) => {
 				if (!notificationMessage.trim()) {
-					errorMessage = 'Le message de la notification est obligatoire.';
+					errorMessage = t('admin.systemPost.errNotifRequired');
 					cancel();
 					return;
 				}
@@ -343,7 +346,7 @@
 					: items.some((i) => i.type === 'text' && i.text.trim()) || caption.trim();
 				const hasMedia = items.some((i) => i.type !== 'text');
 				if (!hasText && !hasMedia) {
-					errorMessage = 'Veuillez saisir du texte ou ajouter un média pour la publication.';
+					errorMessage = t('admin.systemPost.errContentRequired');
 					cancel();
 					return;
 				}
@@ -380,7 +383,7 @@
 						successPostId = result.data.postId as string;
 					} else if (result.type === 'failure') {
 						errorMessage =
-							(result.data?.message as string) || 'Une erreur est survenue lors de la création.';
+							(result.data?.message as string) || t('admin.systemPost.errCreateFallback');
 					}
 				};
 			})}
@@ -390,7 +393,7 @@
 				<label for="notif-message-input">
 					<span class="label-title">
 						<Icon name="nav.notifications" size={16} />
-						Message de la notification (envoyé à tous les utilisateurs)
+						{t('admin.systemPost.notifLabel')}
 					</span>
 					<span class="required-star">*</span>
 				</label>
@@ -405,7 +408,7 @@
 						id="notif-message-input"
 						type="text"
 						class="notif-input"
-						placeholder=" Nouvelle mise à jour majeure disponible ! Cliquez pour en savoir plus."
+						placeholder={t('admin.systemPost.notifPlaceholder')}
 						bind:value={notificationMessage}
 						bind:this={notifInputElement}
 						onkeydown={(e) => notifMentionRef?.handleKeydown(e)}
@@ -413,8 +416,7 @@
 					/>
 				</div>
 				<span class="field-hint">
-					Ce message apparaîtra dans la bulle de notification et l'alerte push chez tous les
-					utilisateurs.
+					{t('admin.systemPost.notifHint')}
 				</span>
 			</div>
 
@@ -440,11 +442,11 @@
 					<div class="simple-actions">
 						<button type="button" class="btn-add-media" onclick={() => fileInput?.click()}>
 							<span class="btn-icon"><Icon name="media.camera" size={16} /></span>
-							<span class="btn-text">Ajouter Photo/Vidéo</span>
+							<span class="btn-text">{t('admin.systemPost.addMedia')}</span>
 						</button>
 						<button type="button" class="btn-add-text" onclick={addTextPanel}>
 							<span class="btn-icon"><Icon name="media.text" size={16} /></span>
-							<span class="btn-text">Ajouter panneau texte</span>
+							<span class="btn-text">{t('admin.systemPost.addTextPanel')}</span>
 						</button>
 					</div>
 				{/if}
@@ -467,7 +469,7 @@
 						<RichTextInput
 							bind:this={captionRichInputRef}
 							bind:value={caption}
-							placeholder="Ajouter une description globale (optionnelle)..."
+							placeholder={t('admin.systemPost.captionPlaceholder')}
 							class="caption-rich-input"
 							onkeydown={(e) => captionMentionRef?.handleKeydown(e)}
 						/>
@@ -481,14 +483,14 @@
 				<div class="tags-section">
 					<div class="tags-section-header">
 						<span class="tags-icon"><Icon name="status.tag" size={16} /></span>
-						<span class="tags-title">Tags & Mots-clés</span>
+						<span class="tags-title">{t('admin.systemPost.tagsTitle')}</span>
 					</div>
 
 					<div class="tag-input-row">
 						<input
 							type="text"
 							class="tag-input"
-							placeholder="Ajouter un tag"
+							placeholder={t('admin.systemPost.tagPlaceholder')}
 							bind:value={tagInputValue}
 							onkeydown={handleTagKeydown}
 						/>
@@ -498,7 +500,7 @@
 							onclick={() => addCustomTag(tagInputValue)}
 							disabled={!tagInputValue.trim()}
 						>
-							Ajouter
+							{t('admin.systemPost.tagAdd')}
 						</button>
 					</div>
 
@@ -511,7 +513,7 @@
 										type="button"
 										class="btn-remove-tag"
 										onclick={() => removeTag(tag)}
-										aria-label="Supprimer le tag {tag}"
+										aria-label={t('admin.systemPost.tagRemoveAria', { tag })}
 									>
 										✕
 									</button>
@@ -522,7 +524,7 @@
 
 					<TrendingTagsBar
 						tags={trendingTags}
-						onTagClick={(t: string) => addCustomTag(t)}
+						onTagClick={(tag: string) => addCustomTag(tag)}
 						selectedTags={allActiveTags}
 					/>
 				</div>
@@ -541,10 +543,10 @@
 				<button type="submit" class="btn btn-submit" disabled={loading}>
 					{#if loading}
 						<Icon name="status.time" size={18} />
-						<span>Publication et diffusion en cours...</span>
+						<span>{t('admin.systemPost.publishing')}</span>
 					{:else}
 						<Icon name="status.server" size={18} />
-						<span>Diffuser la notification système</span>
+						<span>{t('admin.systemPost.publishButton')}</span>
 					{/if}
 				</button>
 			</div>

@@ -12,6 +12,7 @@
 
 	import { enhance } from '$app/forms';
 	import { encryptChatMessage } from '#lib/client/utils/chatEncryption.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { Message } from '#lib/types/index.ts';
 
 	type ChatMessage = Message & {
@@ -75,7 +76,7 @@
 				encryptedIntroPayload = await encryptChatMessage(introText.trim(), encryptionKey);
 			} catch {
 				isSubmitting = false;
-				alert('Erreur lors du chiffrement du message.');
+				alert(t('chat.encryption.encryptErrorAlert'));
 				return;
 			}
 		} else {
@@ -86,22 +87,23 @@
 </script>
 
 {#if amIBlocked}
-	<div class="readonly-banner">Vous avez bloqué cet utilisateur.</div>
+	<div class="readonly-banner">{t('chat.room.blockedByMe')}</div>
 {:else if targetBlocked}
-	<div class="readonly-banner">Cet utilisateur est indisponible.</div>
+	<div class="readonly-banner">{t('chat.room.userUnavailable')}</div>
 {:else if amIRefused}
-	<div class="readonly-banner">Vous avez refusé cette demande de message.</div>
+	<div class="readonly-banner">{t('chat.room.refusedByMe')}</div>
 {:else if targetRefused}
-	<div class="readonly-banner">{title} n'a pas accepté votre demande.</div>
+	<div class="readonly-banner">{t('chat.room.refusedByTarget', { title })}</div>
 {:else if targetPending && !amIPending}
 	{#if hasSentMessages}
 		<div class="readonly-banner">
-			Demande envoyée. En attente de l'approbation de {title}.
+			{t('chat.room.pendingSent', { title })}
 		</div>
 	{:else}
 		<div class="intro-banner">
 			<p>
-				<strong>{title}</strong> doit accepter votre demande. Envoyez un message d'introduction :
+				<strong>{title}</strong>
+				{t('chat.room.introPromptPrefix')}
 			</p>
 		</div>
 		<form
@@ -132,8 +134,8 @@
 				type="text"
 				bind:value={introText}
 				placeholder={isEncryptionLocked
-					? 'Entrez la clé dans les infos pour écrire...'
-					: "Écrire votre message d'introduction..."}
+					? t('chat.room.lockedInputPlaceholder')
+					: t('chat.room.introPlaceholder')}
 				required
 				disabled={isSubmitting || isEncryptionLocked}
 				onkeydown={(e) => {
@@ -151,13 +153,13 @@
 				}}
 				disabled={isSubmitting || isEncryptionLocked || !introText.trim()}
 			>
-				Envoyer
+				{t('chat.room.send')}
 			</button>
 		</form>
 	{/if}
 {:else if amIPending}
 	<div class="pending-actions-banner">
-		<p><strong>{title}</strong> souhaite discuter avec vous.</p>
+		<p><strong>{title}</strong> {t('chat.room.wantsToChat')}</p>
 		<div class="pending-buttons">
 			<form
 				method="POST"
@@ -168,7 +170,7 @@
 					};
 				})}
 			>
-				<button type="submit" class="btn-accept-large">Accepter</button>
+				<button type="submit" class="btn-accept-large">{t('chat.inbox.accept')}</button>
 			</form>
 			<form
 				method="POST"
@@ -179,12 +181,12 @@
 					};
 				})}
 			>
-				<button type="submit" class="btn-reject-large">Refuser</button>
+				<button type="submit" class="btn-reject-large">{t('chat.room.reject')}</button>
 			</form>
 		</div>
 	</div>
 {:else if !canWrite}
-	<div class="readonly-banner">Seuls les administrateurs peuvent envoyer des messages.</div>
+	<div class="readonly-banner">{t('chat.room.adminOnlyBanner')}</div>
 {/if}
 
 <style>

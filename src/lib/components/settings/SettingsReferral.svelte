@@ -11,6 +11,7 @@
 	import { enhance } from '$app/forms';
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { InviteKey, FormResult } from '#lib/types/index.ts';
 
 	let {
@@ -42,11 +43,14 @@
 </script>
 
 <SettingsCard
-	title="Mes Clés de Parrainage"
-	description="Vous pouvez générer jusqu'à {maxInvites} clés pour inviter vos proches à rejoindre l'instance."
+	title={t('settings.referral.cardTitle')}
+	description={t('settings.referral.cardDesc', { max: maxInvites })}
 >
 	<div class="keys-stats">
-		<span><strong>{keys.length}</strong> / {maxInvites} clés générées</span>
+		<span>
+			<strong>{keys.length}</strong>
+			{t('settings.referral.keysGeneratedSuffix', { max: maxInvites })}
+		</span>
 	</div>
 
 	{#if form?.message && !form?.success}
@@ -67,7 +71,7 @@
 	>
 		<div class="button-wrapper">
 			<SettingsButton type="submit" disabled={loading || keys.length >= maxInvites}>
-				{loading ? 'Génération...' : '+ Générer une clé'}
+				{loading ? t('settings.referral.generating') : t('settings.referral.generateButton')}
 			</SettingsButton>
 		</div>
 	</form>
@@ -79,8 +83,8 @@
 					type="button"
 					class="key-code-btn"
 					onclick={() => copyKey(k.key, k.id)}
-					title="Cliquer pour copier la clé"
-					aria-label="Copier la clé de parrainage {k.key}"
+					title={t('settings.referral.copyKeyTitle')}
+					aria-label={t('settings.referral.copyKeyAria', { key: k.key })}
 				>
 					<span class="key-code">{k.key}</span>
 					<span class={['copy-badge', { copied: copiedKeyId === k.id }]}>
@@ -98,7 +102,7 @@
 							>
 								<polyline points="20 6 9 17 4 12"></polyline>
 							</svg>
-							<span>Copié !</span>
+							<span>{t('settings.referral.copied')}</span>
 						{:else}
 							<svg
 								viewBox="0 0 24 24"
@@ -114,20 +118,20 @@
 								<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
 								<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
 							</svg>
-							<span>Copier</span>
+							<span>{t('settings.referral.copy')}</span>
 						{/if}
 					</span>
 				</button>
 
 				{#if k.usedBy}
-					<span class="status used">Utilisée</span>
+					<span class="status used">{t('settings.referral.statusUsed')}</span>
 				{:else}
-					<span class="status active">En attente</span>
+					<span class="status active">{t('settings.referral.statusPending')}</span>
 				{/if}
 			</li>
 		{/each}
 		{#if keys.length === 0}
-			<p class="empty">Aucune clé générée pour le moment.</p>
+			<p class="empty">{t('settings.referral.empty')}</p>
 		{/if}
 	</ul>
 </SettingsCard>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n/index.ts';
 	import type { InstanceManifest } from '#lib/types/index.ts';
 
 	interface Props {
@@ -37,63 +38,69 @@
 <section class="fed-card">
 	<div class="card-header">
 		<div>
-			<h2>État de la fédération & identité du serveur</h2>
+			<h2>{t('admin.federation.identity.title')}</h2>
 			<p class="subtitle">
-				Permettez à votre serveur de se lier à des instances amies et d'échanger de façon signée
-				(Ed25519).
+				{t('admin.federation.identity.subtitle')}
 			</p>
 		</div>
 		<span class={['status-pill', { active: isPublicInstance && federationEnabled }]}>
-			{isPublicInstance && federationEnabled ? 'Fédération active' : 'Instance privée (isolée)'}
+			{isPublicInstance && federationEnabled
+				? t('admin.federation.identity.statusActive')
+				: t('admin.federation.identity.statusPrivate')}
 		</span>
 	</div>
 
 	{#if !isPublicInstance}
 		<div class="notice-warning">
-			Votre instance est actuellement en <strong>mode privé</strong> : elle reste isolée et
-			n'échange aucune donnée avec les autres serveurs. Passez en mode public dans
-
-			<a href={resolve('admin/settings')}>Paramètres du serveur</a>
-			pour activer automatiquement la fédération.
+			{t('admin.federation.identity.privateNoticeStart')}
+			<strong>{t('admin.federation.identity.privateMode')}</strong>
+			{t('admin.federation.identity.privateNoticeMid')}
+			<a href={resolve('admin/settings')}>{t('admin.federation.identity.settingsLink')}</a>
+			{t('admin.federation.identity.privateNoticeEnd')}
 		</div>
 	{:else}
 		<div class="notice-info">
-			La fédération est automatiquement active car votre instance est en <strong>
-				mode public
-			</strong>. Ajoutez des instances amies ci-dessous pour partager un flux fédéré commun, ou
-			bannissez un serveur indésirable. Pour isoler totalement cette instance, passez-la en mode
-			privé dans
-			<a href={resolve('admin/settings')}>Paramètres du serveur</a>.
+			{t('admin.federation.identity.publicNoticeStart')}
+			<strong>{t('admin.federation.identity.publicMode')}</strong>{t(
+				'admin.federation.identity.publicNoticeEnd'
+			)}
+			<a href={resolve('admin/settings')}>{t('admin.federation.identity.settingsLink')}</a>.
 		</div>
 	{/if}
 
 	<div class="identity-grid">
 		<div class="identity-item">
-			<span class="meta-label">Domaine canonique</span>
+			<span class="meta-label">{t('admin.federation.identity.canonicalDomain')}</span>
 			<div class="meta-value-row">
 				<code>{manifest.domain}</code>
 				<button type="button" class="btn-mini" onclick={copyDomain}>
-					{copied ? 'Copié' : 'Copier'}
+					{copied ? t('admin.federation.identity.copied') : t('admin.federation.identity.copy')}
 				</button>
 			</div>
 		</div>
 
 		<div class="identity-item">
-			<span class="meta-label">Protocole & logiciel</span>
+			<span class="meta-label">{t('admin.federation.identity.protocolLabel')}</span>
 			<div class="meta-value-row">
-				<code>{manifest.software} v{manifest.version} (protocole {manifest.protocolVersion})</code>
+				<code>
+					{t('admin.federation.identity.protocolValue', {
+						software: manifest.software,
+						version: manifest.version,
+						protocol: manifest.protocolVersion
+					})}
+				</code>
 			</div>
 		</div>
 
 		<div class="identity-item full">
-			<span class="meta-label">Empreinte clé publique Ed25519 (SHA-256)</span>
+			<span class="meta-label">{t('admin.federation.identity.fingerprintLabel')}</span>
 			<div class="meta-value-row">
 				<code class="fingerprint">{manifest.fingerprint}</code>
 			</div>
 		</div>
 
 		<div class="identity-item full">
-			<span class="meta-label">Manifeste public de découverte</span>
+			<span class="meta-label">{t('admin.federation.identity.manifestLabel')}</span>
 			<div class="meta-value-row">
 				<a
 					href={resolve('.well-known/sauce-instance.json')}

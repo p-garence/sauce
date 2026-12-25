@@ -11,6 +11,7 @@
 <script lang="ts">
 	import FeedItemCard from '#lib/components/settings/feeds/FeedItemCard.svelte';
 	import FeedConfigForm from '#lib/components/settings/feeds/FeedConfigForm.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserFeed, UserGroup } from '#lib/types/index.ts';
 
 	/**
@@ -37,10 +38,9 @@
 </script>
 
 <div class="step-content">
-	<h2 class="title">Gérer vos flux</h2>
+	<h2 class="title">{t('auth.setup.feedsTitle')}</h2>
 	<p class="subtitle">
-		Ici, aucun algorithme ne décide à votre place. Vous personnalisez vos propres flux : choisissez
-		les sources, les tags thématiques ou les critères de tri selon vos envies.
+		{t('auth.setup.feedsSubtitle')}
 	</p>
 
 	{#if feedError}
@@ -50,7 +50,7 @@
 	<div class="feeds-container">
 		{#if editingFeedId === 'new'}
 			<div class="feed-form-wrapper">
-				<h3 class="form-title">Nouveau flux</h3>
+				<h3 class="form-title">{t('auth.setup.newFeedTitle')}</h3>
 				<FeedConfigForm
 					feed={null}
 					{feeds}
@@ -64,7 +64,7 @@
 			{const currentEditingFeed = $derived(feeds.find((f) => f.id === editingFeedId))}
 			{#if currentEditingFeed}
 				<div class="feed-form-wrapper">
-					<h3 class="form-title">Modifier le flux</h3>
+					<h3 class="form-title">{t('auth.setup.editFeedTitle')}</h3>
 					<FeedConfigForm
 						feed={currentEditingFeed}
 						{feeds}
@@ -89,15 +89,15 @@
 			</div>
 
 			<button type="button" class="btn-add-feed" onclick={() => (editingFeedId = 'new')}>
-				+ Créer un nouveau flux
+				{t('auth.setup.addFeedButton')}
 			</button>
 		{/if}
 	</div>
 
 	{#if !editingFeedId}
 		<div class="actions space-between">
-			<button type="button" class="btn-secondary" onclick={onPrev}>Retour</button>
-			<button type="button" class="btn-primary" onclick={onNext}>Suivant</button>
+			<button type="button" class="btn-secondary" onclick={onPrev}>{t('auth.setup.back')}</button>
+			<button type="button" class="btn-primary" onclick={onNext}>{t('auth.setup.next')}</button>
 		</div>
 	{/if}
 </div>

@@ -13,6 +13,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 
 	interface Props {
@@ -127,34 +128,36 @@
 <div
 	class="emoji-picker-popover align-{align} placement-{placement}"
 	role="dialog"
-	aria-label="Sélecteur d'émojis"
+	aria-label={t('common.emojiPicker.ariaLabel')}
 >
 	<div class="emoji-picker-header">
 		<span class="picker-title">
 			{#if activeEmojiSets.length === 1}
 				{activeEmojiSets[0].name}
 			{:else}
-				Émojis
+				{t('common.emojiPicker.title')}
 			{/if}
 		</span>
-		<button type="button" class="btn-close" onclick={onClose} title="Fermer">✕</button>
+		<button type="button" class="btn-close" onclick={onClose} title={t('common.actions.close')}>
+			✕
+		</button>
 	</div>
 
 	{#if isLoading}
-		<div class="picker-empty">Chargement des émojis...</div>
+		<div class="picker-empty">{t('common.emojiPicker.loading')}</div>
 	{:else if activeEmojiSets.length === 0}
 		<div class="picker-empty">
-			<p>Aucun pack d'émojis actif.</p>
+			<p>{t('common.emojiPicker.empty')}</p>
 
 			<a href={resolve('parametres?tab=emojis')} class="btn-manage">
-				Activer un pack dans les Paramètres
+				{t('common.emojiPicker.managePacks')}
 			</a>
 		</div>
 	{:else}
 		<!-- 1. BARRE DE FAVORIS PROPRE À L'UTILISATEUR -->
 		{#if userFavorites.length > 0}
 			<div class="picker-section favorites-section">
-				<span class="section-label">Vos favoris</span>
+				<span class="section-label">{t('common.emojiPicker.favorites')}</span>
 				<div class="favorites-row">
 					{#each userFavorites as emoji (emoji.id || emoji.name)}
 						<button
@@ -178,7 +181,7 @@
 					class={['tab-btn', { active: selectedSetId === 'all' }]}
 					onclick={() => (selectedSetId = 'all')}
 				>
-					Tous ({allEmojis.length})
+					{t('common.emojiPicker.allTab', { count: allEmojis.length })}
 				</button>
 
 				{#each activeEmojiSets as set (set.id)}
@@ -197,9 +200,10 @@
 		<div class="picker-section full-section">
 			<span class="section-label">
 				{#if selectedSetId === 'all'}
-					Tous les émojis ({displayedEmojis.length})
+					{t('common.emojiPicker.allEmojis', { count: displayedEmojis.length })}
 				{:else}
-					{activeEmojiSets.find((s) => s.id === selectedSetId)?.name || 'Émojis'} ({displayedEmojis.length})
+					{activeEmojiSets.find((s) => s.id === selectedSetId)?.name ||
+						t('common.emojiPicker.title')} ({displayedEmojis.length})
 				{/if}
 			</span>
 			<div class="emojis-grid">

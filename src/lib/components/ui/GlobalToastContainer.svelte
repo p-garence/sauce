@@ -12,6 +12,7 @@
 	import { fly } from 'svelte/transition';
 	import { toastStore, type ToastItem } from '#lib/client/stores/toastStore.svelte.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	async function handleAction(toast: ToastItem) {
 		const action = toast.action;
@@ -59,7 +60,7 @@
 							<button
 								type="button"
 								class="toast-close-btn"
-								aria-label="Fermer la notification"
+								aria-label={t('common.actions.closeNotification')}
 								onclick={() => toastStore.dismiss(toast.id)}
 							>
 								<Icon name="action.close" size={14} />

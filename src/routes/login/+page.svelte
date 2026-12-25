@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
+	import { i18nStore, SUPPORTED_LOCALES, t, type SupportedLocale } from '#lib/i18n/index.ts';
 	import '#lib/styles/auth.css';
 
 	let { form } = $props();
@@ -45,13 +46,13 @@
 		const trimmedPassword = secretKey;
 
 		if (!trimmedIdentifier || !trimmedPassword) {
-			error = 'Veuillez renseigner votre email et votre mot de passe.';
+			error = t('auth.login.errorMissingCredentials');
 			return;
 		}
 
 		// Si l'utilisateur a saisi un nom d'utilisateur au lieu d'un email
 		if (!trimmedIdentifier.includes('@') || !trimmedIdentifier.includes('.')) {
-			error = 'Veuillez saisir une adresse email valide (ex: exemple@domaine.com).';
+			error = t('auth.login.errorInvalidEmail');
 			return;
 		}
 
@@ -65,7 +66,7 @@
 			});
 
 			if (res?.error) {
-				error = 'Identifiant ou mot de passe incorrect.';
+				error = t('auth.login.errorInvalidCredentials');
 			} else if (res?.data) {
 				const loggedUser = res.data.user as { isBanned?: boolean } | undefined;
 				if (loggedUser?.isBanned) {
@@ -80,11 +81,11 @@
 					}
 				}
 			} else {
-				error = 'Identifiant ou mot de passe incorrect.';
+				error = t('auth.login.errorInvalidCredentials');
 			}
 		} catch (err: unknown) {
 			console.error('Erreur lors de la connexion:', err);
-			error = 'Identifiant ou mot de passe incorrect.';
+			error = t('auth.login.errorInvalidCredentials');
 		} finally {
 			loading = false;
 		}
@@ -127,12 +128,27 @@
 				<p>{instanceDescription}</p>
 			{/if}
 			{#if hasInstanceRules}
-				<a href={resolve('regles')} class="rules-btn">Règles de l'instance</a>
+				<a href={resolve('regles')} class="rules-btn">{t('auth.login.rulesButton')}</a>
 			{/if}
 		</header>
 	{/if}
 
 	<div class="auth-box">
+		<div class="login-lang-bar">
+			<select
+				class="login-lang-select"
+				aria-label={t('auth.languageSelectorLabel')}
+				value={i18nStore.locale}
+				onchange={(e) =>
+					i18nStore.switchLocale((e.currentTarget as HTMLSelectElement).value as SupportedLocale, {
+						persistCookie: true
+					})}
+			>
+				{#each SUPPORTED_LOCALES as loc (loc.code)}
+					<option value={loc.code}>{loc.nativeLabel}</option>
+				{/each}
+			</select>
+		</div>
 		{#if mode !== 'forgot'}
 			<div class="tabs">
 				<button
@@ -143,7 +159,7 @@
 						error = '';
 					}}
 				>
-					Connexion
+					{t('auth.login.tabLogin')}
 				</button>
 				<button
 					type="button"
@@ -153,29 +169,29 @@
 						error = '';
 					}}
 				>
-					J'ai une clé
+					{t('auth.login.tabRegister')}
 				</button>
 			</div>
 		{/if}
 
 		{#if mode === 'login'}
 			<form onsubmit={handleLogin} class="auth-form" novalidate>
-				<h2>Bon retour</h2>
+				<h2>{t('auth.login.welcomeBack')}</h2>
 				{#if error}<div class="error-box">{error}</div>{/if}
 
 				<div class="input-group">
-					<label for="identifier">Email</label>
+					<label for="identifier">{t('auth.login.emailLabel')}</label>
 					<input
 						id="identifier"
 						type="text"
-						placeholder="nom@exemple.com"
+						placeholder={t('auth.login.emailPlaceholder')}
 						bind:value={identifier}
 						autocomplete="email"
 						required
 					/>
 				</div>
 				<div class="input-group">
-					<label for="secretKey">Mot de passe</label>
+					<label for="secretKey">{t('auth.login.passwordLabel')}</label>
 					<input
 						id="secretKey"
 						type="password"
@@ -196,25 +212,23 @@
 							forgotError = '';
 						}}
 					>
-						Mot de passe oublié ?
+						{t('auth.login.forgotPassword')}
 					</button>
 				</div>
 				<button type="submit" disabled={loading}>
-					{loading ? 'Connexion en cours...' : 'Se connecter'}
+					{loading ? t('auth.login.submittingLogin') : t('auth.login.submitLogin')}
 				</button>
 			</form>
 		{:else if mode === 'forgot'}
 			<form onsubmit={handleRequestReset} class="auth-form">
-				<h2>Mot de passe oublié</h2>
+				<h2>{t('auth.login.forgotTitle')}</h2>
 				<p class="desc-text">
-					Saisissez l'adresse e-mail associée à votre compte pour recevoir un lien de
-					réinitialisation.
+					{t('auth.login.forgotDesc')}
 				</p>
 
 				{#if forgotSuccess}
 					<div class="info-box">
-						Un e-mail vous a été envoyé si un compte correspond à cette adresse. Pensez à vérifier
-						vos spams.
+						{t('auth.login.forgotSuccess')}
 					</div>
 				{/if}
 				{#if forgotError}
@@ -223,11 +237,11 @@
 
 				{#if !forgotSuccess}
 					<div class="input-group">
-						<label for="forgotEmail">Email</label>
+						<label for="forgotEmail">{t('auth.login.emailLabel')}</label>
 						<input id="forgotEmail" type="email" bind:value={forgotEmail} required />
 					</div>
 					<button type="submit" disabled={forgotLoading}>
-						{forgotLoading ? 'Envoi en cours...' : 'Envoyer le lien de récupération'}
+						{forgotLoading ? t('auth.login.forgotSubmitting') : t('auth.login.forgotSubmit')}
 					</button>
 				{/if}
 
@@ -241,7 +255,7 @@
 							forgotError = '';
 						}}
 					>
-						← Revenir à la connexion
+						{t('auth.login.forgotBackToLogin')}
 					</button>
 				</div>
 			</form>
@@ -263,50 +277,50 @@
 					};
 				})}
 			>
-				<h2>Rejoindre le réseau</h2>
+				<h2>{t('auth.login.registerTitle')}</h2>
 
 				{#if form?.message}<div class="error-box">{form.message}</div>{/if}
 
 				<div class="input-group">
-					<label for="inviteKey">Clé d'invitation (Obligatoire)</label>
+					<label for="inviteKey">{t('auth.login.inviteKeyLabel')}</label>
 					<input id="inviteKey" name="inviteKey" type="text" placeholder="INV-XXXXX" required />
 				</div>
 				<div class="input-group">
-					<label for="username">Nom d'utilisateur</label>
+					<label for="username">{t('auth.login.usernameLabel')}</label>
 					<input
 						id="username"
 						name="username"
 						type="text"
-						placeholder="pseudo"
+						placeholder={t('auth.login.usernamePlaceholder')}
 						autocomplete="username"
 						required
 					/>
 				</div>
 				<div class="input-group">
-					<label for="email">Email</label>
+					<label for="email">{t('auth.login.emailLabel')}</label>
 					<input
 						id="email"
 						name="email"
 						type="email"
-						placeholder="exemple@domaine.com"
+						placeholder={t('auth.login.registerEmailPlaceholder')}
 						autocomplete="email"
 						required
 					/>
 				</div>
 				<div class="input-group">
-					<label for="password">Mot de passe (8 caractères minimum)</label>
+					<label for="password">{t('auth.login.registerPasswordLabel')}</label>
 					<input
 						id="password"
 						name="password"
 						type="password"
-						placeholder="Min. 8 caractères"
+						placeholder={t('auth.login.registerPasswordPlaceholder')}
 						autocomplete="new-password"
 						required
 					/>
 				</div>
 
 				<button type="submit" disabled={loading}>
-					{loading ? 'Création en cours...' : 'Créer mon compte'}
+					{loading ? t('auth.login.submittingRegister') : t('auth.login.submitRegister')}
 				</button>
 			</form>
 		{/if}
@@ -314,8 +328,8 @@
 
 	{#if isPublicInstance}
 		<div class="public-access-card">
-			<p>Découvrir les publications publiques sans compte</p>
-			<a href={resolve('public')} class="btn-public-access">Voir la partie publique</a>
+			<p>{t('auth.login.publicAccessPrompt')}</p>
+			<a href={resolve('public')} class="btn-public-access">{t('auth.login.publicAccessButton')}</a>
 		</div>
 	{/if}
 </main>
@@ -454,7 +468,6 @@
 		height: 64px;
 		border-radius: var(--radius-xl);
 		object-fit: cover;
-		border: 1px solid var(--border-subtle);
 		margin: 0 auto 10px;
 		display: block;
 	}
@@ -471,5 +484,20 @@
 		font-size: 0.82rem;
 		font-weight: 600;
 		text-decoration: none;
+	}
+	.login-lang-bar {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 10px;
+	}
+	.login-lang-select {
+		padding: 4px 10px;
+		border-radius: var(--radius-full);
+		border: 1px solid var(--border-default);
+		background: var(--bg-page);
+		color: var(--text-secondary);
+		font-size: 0.8rem;
+		font-weight: 600;
+		cursor: pointer;
 	}
 </style>

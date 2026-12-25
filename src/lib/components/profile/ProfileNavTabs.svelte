@@ -7,6 +7,7 @@
 	 * - Proposer l'alternance entre l'onglet Publications et Favoris
 	 * - Notifier le parent du changement d'onglet actif
 	 */
+	import { t } from '#lib/i18n/index.ts';
 	interface Props {
 		/** Onglet actif sélectionné */
 		activeTab: 'posts' | 'likes';
@@ -23,14 +24,14 @@
 		class="tab-btn {activeTab === 'posts' ? 'active' : ''}"
 		onclick={() => onTabChange('posts')}
 	>
-		Publications
+		{t('feed.profile.tabPosts')}
 	</button>
 	<button
 		type="button"
 		class="tab-btn {activeTab === 'likes' ? 'active' : ''}"
 		onclick={() => onTabChange('likes')}
 	>
-		Favoris
+		{t('feed.profile.tabLikes')}
 	</button>
 </div>
 

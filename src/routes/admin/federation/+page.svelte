@@ -12,6 +12,7 @@
 	import FederationCacheCard from '#lib/components/admin/federation/FederationCacheCard.svelte';
 	import FederationOutboxCard from '#lib/components/admin/federation/FederationOutboxCard.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -19,9 +20,9 @@
 
 <div class="admin-page admin-federation-page">
 	<header class="page-header">
-		<h1 class="page-title">Fédération</h1>
+		<h1 class="page-title">{t('admin.federation.pageTitle')}</h1>
 		<p class="page-desc">
-			Gérez l'identité publique de votre instance et vos connexions avec des serveurs amis.
+			{t('admin.federation.pageDesc')}
 		</p>
 	</header>
 

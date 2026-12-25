@@ -6,6 +6,7 @@
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import FollowButton from '#lib/components/profile/FollowButton.svelte';
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		author: StoryBundle['author'];
@@ -86,7 +87,7 @@
 			<button
 				type="button"
 				class="btn-icon"
-				title="Télécharger la story"
+				title={t('publish.stories.downloadTitle')}
 				disabled={isDownloading}
 				onclick={onDownload}
 			>
@@ -96,7 +97,7 @@
 			<button
 				type="button"
 				class="btn-icon"
-				title="Modifier la visibilité et l'archivage"
+				title={t('publish.stories.editVisibilityArchiveTitle')}
 				onclick={(e) => {
 					e.stopPropagation();
 					onOpenSettings?.();
@@ -105,7 +106,12 @@
 				<Icon name="action.edit" size={18} color="white" />
 			</button>
 
-			<button type="button" class="btn-icon" title="Supprimer la story" onclick={onDelete}>
+			<button
+				type="button"
+				class="btn-icon"
+				title={t('publish.stories.deleteTitle')}
+				onclick={onDelete}
+			>
 				<Icon name="action.delete" size={18} color="white" />
 			</button>
 		{:else if author.id}
@@ -116,7 +122,12 @@
 			</div>
 		{/if}
 
-		<button type="button" class="btn-close" aria-label="Fermer" onclick={onClose}>
+		<button
+			type="button"
+			class="btn-close"
+			aria-label={t('common.actions.close')}
+			onclick={onClose}
+		>
 			<Icon name="action.close" size={20} color="white" />
 		</button>
 	</div>

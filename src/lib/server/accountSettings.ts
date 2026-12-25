@@ -10,6 +10,7 @@ import { and, count, eq, ne, sql } from 'drizzle-orm';
 import { generateInviteCode } from '#lib/server/auth.ts';
 import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
 import { isValidUsername } from '#lib/utils/validation.ts';
+import { isSupportedLocale, normalizeUserLocale, type SupportedLocale } from '#lib/i18n/config.ts';
 import {
 	restoreExternalCommentsForPublicProfile,
 	revokeExternalCommentsForPrivateProfile,
@@ -320,6 +321,33 @@ export async function updateUserThemeColors(
 
 	await db.update(user).set({ themeColors }).where(eq(user.id, userId));
 	return { ok: true, themeColors };
+}
+
+/**
+ * Met à jour la langue préférée d'un utilisateur (`null` = suivre la langue par défaut de l'instance).
+ */
+export async function updateUserLocale(
+	userId: string,
+	rawLocale?: string | null
+): Promise<ServiceResult<{ locale: SupportedLocale | null }>> {
+	const trimmed = (rawLocale ?? '').trim().toLowerCase();
+	if (trimmed && trimmed !== 'default' && trimmed !== 'instance' && !isSupportedLocale(trimmed)) {
+		return { ok: false, status: 400, message: 'Langue non prise en charge.' };
+	}
+
+	const locale = normalizeUserLocale(trimmed);
+	const [currentUser] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(eq(user.id, userId))
+		.limit(1);
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	await db.update(user).set({ locale }).where(eq(user.id, userId));
+	return { ok: true, locale };
 }
 
 /**

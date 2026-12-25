@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		getPushSubscriptionState,
 		subscribeToPush,
@@ -76,12 +77,12 @@
 					pushSubscribed = false;
 					pushFeedback = {
 						type: 'info',
-						message: res.message || 'Notifications désactivées sur cet appareil.'
+						message: res.message || t('auth.setup.pushDisabledFeedback')
 					};
 				} else {
 					pushFeedback = {
 						type: 'error',
-						message: res.message || 'Erreur lors de la désactivation.'
+						message: res.message || t('auth.setup.pushDisableError')
 					};
 				}
 			} else {
@@ -91,12 +92,12 @@
 					pushPermission = 'granted';
 					pushFeedback = {
 						type: 'success',
-						message: res.message || 'Notifications activées avec succès !'
+						message: res.message || t('auth.setup.pushEnabledFeedback')
 					};
 				} else {
 					pushFeedback = {
 						type: 'error',
-						message: res.message || "Erreur lors de l'activation."
+						message: res.message || t('auth.setup.pushEnableError')
 					};
 				}
 			}
@@ -143,7 +144,7 @@
 	<input type="hidden" name="showFollowing" value={String(showFollowing)} />
 
 	<div class="step-content center-content">
-		<h2 class="title">Tout est prêt.</h2>
+		<h2 class="title">{t('auth.setup.finishTitle')}</h2>
 
 		<!-- Activation des notifications Push sur cet appareil -->
 		<div class="notification-setup-box">
@@ -166,28 +167,24 @@
 			{#if iosNeedsInstall}
 				<div class="ios-install-box">
 					<div class="ios-content">
-						<strong>Installation requise sur iPhone / iPad</strong>
-						<p>
-							Pour recevoir les alertes, appuyez sur <strong>Partager ⎋</strong> dans Safari puis
-							sur <strong>« Sur l'écran d'accueil »</strong>.
-						</p>
+						<strong>{t('auth.setup.iosInstallTitle')}</strong>
+						<p>{t('auth.setup.iosInstallBody')}</p>
 					</div>
 				</div>
 			{:else if !pushSupported}
 				<div class="push-unsupported-note">
-					Les notifications Web Push ne sont pas prises en charge par ce navigateur.
+					{t('auth.setup.pushUnsupported')}
 				</div>
 			{:else if pushPermission === 'denied'}
 				<div class="alert-box error mini">
-					Les notifications sont bloquées dans votre navigateur. Vous pouvez les autoriser dans les
-					paramètres de votre navigateur.
+					{t('auth.setup.pushDenied')}
 				</div>
 			{:else}
 				<SettingsToggle
-					title="Notifications sur cet appareil"
+					title={t('auth.setup.pushDeviceTitle')}
 					description={pushSubscribed
-						? 'Cet appareil recevra les notifications et messages en temps réel.'
-						: 'Soyez prévenu(e) en direct des nouveaux messages et mentions.'}
+						? t('auth.setup.pushDeviceEnabledDesc')
+						: t('auth.setup.pushDeviceDisabledDesc')}
 					checked={pushSubscribed}
 					onchange={handlePushToggle}
 				/>
@@ -195,9 +192,9 @@
 		</div>
 
 		<div class="actions space-between" style="width: 100%; margin-top: 32px;">
-			<button type="button" class="btn-secondary" onclick={onPrev}>Retour</button>
+			<button type="button" class="btn-secondary" onclick={onPrev}>{t('auth.setup.back')}</button>
 			<button type="submit" class="btn-primary" disabled={isLoadingForm}>
-				{isLoadingForm ? 'Enregistrement...' : 'Terminer'}
+				{isLoadingForm ? t('auth.setup.saving') : t('auth.setup.finishButton')}
 			</button>
 		</div>
 	</div>

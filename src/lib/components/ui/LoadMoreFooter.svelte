@@ -4,12 +4,13 @@
   @description Pied de liste avec bouton « Afficher plus » pour pagination par curseur et message de fin de liste.
 -->
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	let {
 		hasMore,
 		loading = false,
 		loadedCount,
 		totalCount,
-		itemLabel = 'éléments',
+		itemLabel,
 		allLoadedText,
 		onLoadMore
 	}: {
@@ -27,12 +28,20 @@
 	{#if hasMore}
 		<button type="button" class="btn-load-more" onclick={onLoadMore} disabled={loading}>
 			{loading
-				? 'Chargement en cours...'
-				: `Afficher plus de ${itemLabel} (${loadedCount} sur ${totalCount})`}
+				? t('common.actions.loadingInProgress')
+				: t('common.pagination.loadMore', {
+						items: itemLabel ?? t('common.pagination.defaultItems'),
+						loaded: loadedCount,
+						total: totalCount
+					})}
 		</button>
 	{:else}
 		<p class="all-loaded">
-			{allLoadedText || `Tous les ${itemLabel} sont chargés (${loadedCount} au total)`}
+			{allLoadedText ||
+				t('common.pagination.allLoaded', {
+					items: itemLabel ?? t('common.pagination.defaultItems'),
+					loaded: loadedCount
+				})}
 		</p>
 	{/if}
 </div>

@@ -8,13 +8,16 @@
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
 	import ActionMenu from '#lib/components/ui/ActionMenu.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let { post }: { post: PostData } = $props();
 
 	let item = $derived(post.rssItem);
 	let rawArticleUrl = $derived(item?.url || '');
 	let articleUrl = $derived(/^https?:\/\//i.test(rawArticleUrl) ? rawArticleUrl : '');
-	let feedTitle = $derived(item?.siteName || post.author.name || 'Flux RSS');
+	let feedTitle = $derived(
+		item?.siteName || post.author.name || t('feed.rssCard.defaultFeedTitle')
+	);
 	let summary = $derived(item?.summary || '');
 	let rawImageUrl = $derived(
 		item?.imageUrl || (post.mediaUrls && post.mediaUrls[0]?.content) || ''
@@ -46,11 +49,11 @@
 
 	let actions = $derived.by<MenuAction[]>(() => [
 		{
-			label: copied ? 'Lien copié !' : "Copier le lien de l'article",
+			label: copied ? t('feed.rssCard.linkCopied') : t('feed.rssCard.copyArticleLink'),
 			onClick: copyLink
 		},
 		{
-			label: 'Ouvrir dans un nouvel onglet',
+			label: t('feed.rssCard.openInNewTab'),
 			onClick: () => {
 				if (articleUrl) {
 					window.open(articleUrl, '_blank', 'noopener,noreferrer');
@@ -130,7 +133,7 @@
 			>
 				<img
 					src={imageUrl}
-					alt={item?.title || 'Illustration article'}
+					alt={item?.title || t('feed.rssCard.coverAlt')}
 					class="rss-cover-image"
 					loading="lazy"
 					decoding="async"
@@ -164,7 +167,7 @@
 				if (!articleUrl) e.preventDefault();
 			}}
 		>
-			<span>Lire l'article sur {domain || 'le site'}</span>
+			<span>{t('feed.rssCard.readOn', { domain: domain || t('feed.rssCard.defaultSite') })}</span>
 			<Icon name="action.external" size={14} />
 		</a>
 	</footer>

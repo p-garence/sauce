@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import type { PageData } from './$types';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -12,15 +13,35 @@
 
 	let { data }: Props = $props();
 
-	const permissionsMatrix = [
+	const permissionsMatrix = $derived([
 		{
-			category: 'Modération & Contenu',
+			id: 'moderation',
+			category: t('admin.permissions.catModeration'),
 			permissions: [
-				{ name: "Supprimer les publications d'autrui", admin: true, moderator: true, user: false },
-				{ name: "Supprimer les stories d'autrui", admin: true, moderator: true, user: false },
-				{ name: 'Supprimer les commentaires signalés', admin: true, moderator: true, user: false },
 				{
-					name: 'Bannir ou suspendre temporairement un compte',
+					id: 'deletePosts',
+					name: t('admin.permissions.permDeletePosts'),
+					admin: true,
+					moderator: true,
+					user: false
+				},
+				{
+					id: 'deleteStories',
+					name: t('admin.permissions.permDeleteStories'),
+					admin: true,
+					moderator: true,
+					user: false
+				},
+				{
+					id: 'deleteComments',
+					name: t('admin.permissions.permDeleteComments'),
+					admin: true,
+					moderator: true,
+					user: false
+				},
+				{
+					id: 'banAccounts',
+					name: t('admin.permissions.permBanAccounts'),
 					admin: true,
 					moderator: true,
 					user: false
@@ -28,58 +49,82 @@
 			]
 		},
 		{
-			category: 'Gestion des Membres & Comptes',
+			id: 'members',
+			category: t('admin.permissions.catMembers'),
 			permissions: [
-				{ name: "Modifier le rôle d'un utilisateur", admin: true, moderator: false, user: false },
-				{ name: "Ajuster les quotas d'upload disque", admin: true, moderator: false, user: false },
 				{
-					name: "Générer des clés d'invitation système",
+					id: 'changeRole',
+					name: t('admin.permissions.permChangeRole'),
 					admin: true,
 					moderator: false,
 					user: false
 				},
-				{ name: "Suppression définitive d'un compte", admin: true, moderator: false, user: false }
+				{
+					id: 'changeQuotas',
+					name: t('admin.permissions.permChangeQuotas'),
+					admin: true,
+					moderator: false,
+					user: false
+				},
+				{
+					id: 'generateInvites',
+					name: t('admin.permissions.permGenerateInvites'),
+					admin: true,
+					moderator: false,
+					user: false
+				},
+				{
+					id: 'deleteAccount',
+					name: t('admin.permissions.permDeleteAccount'),
+					admin: true,
+					moderator: false,
+					user: false
+				}
 			]
 		},
 		{
-			category: 'Système & Diffusion Globale',
+			id: 'system',
+			category: t('admin.permissions.catSystem'),
 			permissions: [
 				{
-					name: 'Publier un post système avec notification push',
+					id: 'systemPost',
+					name: t('admin.permissions.permSystemPost'),
 					admin: true,
 					moderator: false,
 					user: false
 				},
 				{
-					name: "Publier des packs d'icônes / émojis d'instance",
+					id: 'instancePacks',
+					name: t('admin.permissions.permInstancePacks'),
 					admin: true,
 					moderator: false,
 					user: false
 				},
 				{
-					name: 'Purge du stockage et fichiers orphelins',
+					id: 'purgeStorage',
+					name: t('admin.permissions.permPurgeStorage'),
 					admin: true,
 					moderator: false,
 					user: false
 				},
 				{
-					name: 'Gestion des sauvegardes de la base de données',
+					id: 'manageBackups',
+					name: t('admin.permissions.permManageBackups'),
 					admin: true,
 					moderator: false,
 					user: false
 				}
 			]
 		}
-	];
+	]);
 </script>
 
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Permissions et rôles</h1>
+			<h1 class="page-title">{t('admin.permissions.pageTitle')}</h1>
 			<p class="page-desc">
-				Définition des privilèges d'accès et matrice des rôles pour les administrateurs, modérateurs
-				et membres.
+				{t('admin.permissions.pageDesc')}
 			</p>
 		</div>
 	</header>
@@ -87,26 +132,32 @@
 	<!-- RÉPARTITION DES RÔLES -->
 	<div class="roles-summary-grid">
 		<div class="role-card">
-			<div class="role-badge admin">Administrateur</div>
-			<div class="role-count">{data.roleDistribution.admin} compte(s)</div>
+			<div class="role-badge admin">{t('admin.permissions.roleAdmin')}</div>
+			<div class="role-count">
+				{t('admin.permissions.accountCount', { count: data.roleDistribution.admin })}
+			</div>
 			<p class="role-desc">
-				Accès total à la console, configuration serveur, quotas et actions destructives.
+				{t('admin.permissions.roleAdminDesc')}
 			</p>
 		</div>
 
 		<div class="role-card">
-			<div class="role-badge moderator">Modérateur</div>
-			<div class="role-count">{data.roleDistribution.moderator} compte(s)</div>
+			<div class="role-badge moderator">{t('admin.permissions.roleModerator')}</div>
+			<div class="role-count">
+				{t('admin.permissions.accountCount', { count: data.roleDistribution.moderator })}
+			</div>
 			<p class="role-desc">
-				Modération des contenus inappropriés, gestion des signalements et suspensions.
+				{t('admin.permissions.roleModDesc')}
 			</p>
 		</div>
 
 		<div class="role-card">
-			<div class="role-badge user">Membre standard</div>
-			<div class="role-count">{data.roleDistribution.user} compte(s)</div>
+			<div class="role-badge user">{t('admin.permissions.roleUser')}</div>
+			<div class="role-count">
+				{t('admin.permissions.accountCount', { count: data.roleDistribution.user })}
+			</div>
 			<p class="role-desc">
-				Utilisation normale du réseau selon les règles de visibilité et quotas attribués.
+				{t('admin.permissions.roleUserDesc')}
 			</p>
 		</div>
 	</div>
@@ -114,47 +165,47 @@
 	<!-- MATRICE DES DROITS -->
 	<div class="matrix-card">
 		<div class="matrix-header">
-			<h2>Matrice des droits d'accès</h2>
-			<span class="info-tag">En lecture pour cette version</span>
+			<h2>{t('admin.permissions.matrixTitle')}</h2>
+			<span class="info-tag">{t('admin.permissions.readOnlyTag')}</span>
 		</div>
 
 		<div class="table-container">
 			<table class="permissions-table">
 				<thead>
 					<tr>
-						<th>Capacité</th>
-						<th class="col-center">Admin</th>
-						<th class="col-center">Modérateur</th>
-						<th class="col-center">Membre</th>
+						<th>{t('admin.permissions.colCapability')}</th>
+						<th class="col-center">{t('admin.permissions.colAdmin')}</th>
+						<th class="col-center">{t('admin.permissions.colModerator')}</th>
+						<th class="col-center">{t('admin.permissions.colMember')}</th>
 					</tr>
 				</thead>
 				<tbody>
-					{#each permissionsMatrix as section (section.category)}
+					{#each permissionsMatrix as section (section.id)}
 						<tr class="section-row">
 							<td colspan="4">{section.category}</td>
 						</tr>
-						{#each section.permissions as perm (perm.name)}
+						{#each section.permissions as perm (perm.id)}
 							<tr>
 								<td class="perm-name">{perm.name}</td>
 								<td class="col-center">
 									{#if perm.admin}
-										<span class="check-allowed" title="Autorisé">✓</span>
+										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
 									{:else}
-										<span class="check-denied" title="Refusé">—</span>
+										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
 									{/if}
 								</td>
 								<td class="col-center">
 									{#if perm.moderator}
-										<span class="check-allowed" title="Autorisé">✓</span>
+										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
 									{:else}
-										<span class="check-denied" title="Refusé">—</span>
+										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
 									{/if}
 								</td>
 								<td class="col-center">
 									{#if perm.user}
-										<span class="check-allowed" title="Autorisé">✓</span>
+										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
 									{:else}
-										<span class="check-denied" title="Refusé">—</span>
+										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
 									{/if}
 								</td>
 							</tr>

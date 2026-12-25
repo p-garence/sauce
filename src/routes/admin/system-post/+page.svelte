@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminSystemPost from '#lib/components/admin/AdminSystemPost.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -17,10 +18,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Post système et notification globale</h1>
+			<h1 class="page-title">{t('admin.systemPost.pageTitle')}</h1>
 			<p class="page-desc">
-				Rédigez un message officiel publié au nom du système et diffusé en temps réel par
-				notification push à tous les membres.
+				{t('admin.systemPost.pageDesc')}
 			</p>
 		</div>
 	</header>

@@ -11,6 +11,7 @@
 <script lang="ts">
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	/**
 	 * Propriétés du composant StorageQuotaCard
@@ -79,13 +80,10 @@
 	}
 </script>
 
-<SettingsCard
-	title="Stockage & Quota Médias"
-	description="Suivez votre consommation d'espace disque et gérez vos fichiers uploadés."
->
+<SettingsCard title={t('settings.media.quotaTitle')} description={t('settings.media.quotaDesc')}>
 	<div class="quota-container">
 		<div class="quota-header">
-			<span class="quota-label">Utilisation du quota</span>
+			<span class="quota-label">{t('settings.media.quotaUsageLabel')}</span>
 			<span class="quota-values">
 				<strong>{formatBytes(currentUsedBytes)}</strong> / {formatBytes(quotaBytes)}
 				<span class="percentage">({usedPercentage.toFixed(1)}%)</span>
@@ -101,34 +99,35 @@
 
 		<div class="quota-footer">
 			<span class="remaining-text">
-				Espace restant : <strong>{formatBytes(Math.max(0, quotaBytes - currentUsedBytes))}</strong>
+				{t('settings.media.quotaRemainingPrefix')}
+				<strong>{formatBytes(Math.max(0, quotaBytes - currentUsedBytes))}</strong>
 			</span>
-			<span class="quota-info">Limite par défaut : 2 Go (modifiable dans l'admin)</span>
+			<span class="quota-info">{t('settings.media.quotaDefaultLimit')}</span>
 		</div>
 
 		{#if deviceStorage}
 			<div class="device-storage-section">
 				<div class="device-storage-header">
-					<span class="device-storage-title">Stockage sur cet appareil</span>
+					<span class="device-storage-title">{t('settings.media.deviceStorageTitle')}</span>
 					<button
 						type="button"
 						class="btn-clear-cache"
 						onclick={handleClearAppCache}
 						disabled={isClearingCache}
-						title="Vider le cache hors-ligne et les données locales temporaires"
+						title={t('settings.media.clearCacheTitle')}
 					>
 						{isClearingCache
-							? 'Nettoyage...'
+							? t('settings.media.clearingCache')
 							: cacheClearedFeedback
-								? '✓ Cache vidé'
-								: 'Vider le cache local'}
+								? t('settings.media.cacheCleared')
+								: t('settings.media.clearCacheButton')}
 					</button>
 				</div>
 
 				<div class="stat-bubble compact">
-					<span class="bubble-label">Données de l'app en cache</span>
+					<span class="bubble-label">{t('settings.media.cachedAppData')}</span>
 					<strong class="bubble-value">{formatBytes(deviceStorage.usage)}</strong>
-					<span class="bubble-sub">Images et ressources locales</span>
+					<span class="bubble-sub">{t('settings.media.cachedAppDataSub')}</span>
 				</div>
 			</div>
 		{/if}

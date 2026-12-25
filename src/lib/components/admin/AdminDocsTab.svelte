@@ -8,6 +8,7 @@
 	 * - Résumer les points d'administration clés de l'instance
 	 */
 	import { PUBLIC_VITRINE_URL } from '$app/env/public';
+	import { t } from '#lib/i18n/index.ts';
 
 	const vitrineBase = (
 		PUBLIC_VITRINE_URL || 'https://sauce-et-ail.delicieux-squelette.xyz'
@@ -18,51 +19,47 @@
 <section class="tab-section docs-section">
 	<div class="docs-banner">
 		<div>
-			<h2>Documentation & Wiki Sauce Social</h2>
+			<h2>{t('admin.docs.bannerTitle')}</h2>
 			<p class="action-desc">
-				Guide d'utilisation, guide d'administration, auto-hébergement et documentation développeur
-				centralisés sur le Wiki officiel.
+				{t('admin.docs.bannerDesc')}
 			</p>
 		</div>
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<a href={wikiUrl} target="_blank" rel="noopener noreferrer" class="btn btn-blue">
-			Ouvrir le Wiki officiel ↗
+			{t('admin.docs.openWiki')}
 		</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</div>
 
 	<div class="docs-cards-grid">
 		<div class="doc-card">
-			<h3>Modération & Administration</h3>
+			<h3>{t('admin.docs.cardModTitle')}</h3>
 			<p>
-				Bannissement révoquant immédiatement toutes les sessions actives. Attribution des rôles
-				admin et gestion des suppressions en cascade avec purge des médias disque.
+				{t('admin.docs.cardModDesc')}
 			</p>
 		</div>
 
 		<div class="doc-card">
-			<h3>Médias & Quotas de Stockage</h3>
+			<h3>{t('admin.docs.cardMediaTitle')}</h3>
 			<p>
-				Quota par utilisateur (2 Go par défaut) modifiable depuis l'onglet Utilisateurs. Compression
-				automatique WebP / H.264 et scanner d'orphelins.
+				{t('admin.docs.cardMediaDesc')}
 			</p>
 		</div>
 
 		<div class="doc-card">
-			<h3>Sauvegardes & Migration</h3>
+			<h3>{t('admin.docs.cardBackupsTitle')}</h3>
 			<p>
-				Export complet PostgreSQL + médias en archive portable, sauvegardes automatiques WebDAV et
-				restauration en un clic depuis l'onglet Sauvegardes.
+				{t('admin.docs.cardBackupsDesc')}
 			</p>
 		</div>
 
 		<div class="doc-card">
-			<h3>Commandes Utiles (développeur)</h3>
+			<h3>{t('admin.docs.cardDevTitle')}</h3>
 			<ul class="code-list">
-				<li><code>npm run dev</code> : Serveur de développement SvelteKit</li>
-				<li><code>npm run check</code> : Diagnostic Svelte 5 / TypeScript</li>
-				<li><code>npm run lint</code> : Vérification Prettier & ESLint</li>
-				<li><code>npm run test:e2e</code> : Tests Playwright bout en bout</li>
+				<li><code>npm run dev</code> : {t('admin.docs.cmdDev')}</li>
+				<li><code>npm run check</code> : {t('admin.docs.cmdCheck')}</li>
+				<li><code>npm run lint</code> : {t('admin.docs.cmdLint')}</li>
+				<li><code>npm run test:e2e</code> : {t('admin.docs.cmdE2e')}</li>
 			</ul>
 		</div>
 	</div>

@@ -5,6 +5,7 @@
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import Emoji from '#lib/components/ui/Emoji.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EmojiItem, MessageReactionGroup, MessageReactionUser } from '#lib/types/index.ts';
 
 	interface Props {
@@ -76,7 +77,7 @@
 <Modal {isOpen} maxWidth="420px" bodyPadding="0" onclose={onClose}>
 	{#snippet header()}
 		<div class="header-title-box">
-			<h3>Réactions</h3>
+			<h3>{t('chat.message.reactionsTitle')}</h3>
 			{#if totalCount > 0}
 				<span class="total-badge">{totalCount}</span>
 			{/if}
@@ -90,7 +91,7 @@
 				class={['tab-btn', { active: selectedEmojiId === 'all' }]}
 				onclick={() => (selectedEmojiId = 'all')}
 			>
-				Tous <span class="tab-count">{totalCount}</span>
+				{t('chat.message.allTab')} <span class="tab-count">{totalCount}</span>
 			</button>
 
 			{#each reactions as g (g.emojiId)}
@@ -109,7 +110,7 @@
 	<div class="reactions-body">
 		{#if displayedUsers.length === 0}
 			<div class="empty-state">
-				<p>Aucune réaction trouvée.</p>
+				<p>{t('chat.message.noReactionsFound')}</p>
 			</div>
 		{:else}
 			<ul class="users-list">
@@ -132,7 +133,7 @@
 								<button
 									type="button"
 									class="btn-remove-reaction"
-									title="Cliquer pour retirer votre réaction"
+									title={t('chat.message.removeReactionTitle')}
 									onclick={() => {
 										onToggleReaction?.({
 											id: u.emojiId,
@@ -141,7 +142,7 @@
 										});
 									}}
 								>
-									Retirer
+									{t('chat.message.remove')}
 								</button>
 							{/if}
 						</div>
@@ -153,7 +154,7 @@
 
 	{#snippet footer()}
 		<div class="quick-react-section">
-			<span class="quick-react-label">Réagir :</span>
+			<span class="quick-react-label">{t('chat.message.reactLabel')}</span>
 			{#if favoriteEmojis && favoriteEmojis.length > 0}
 				<div class="quick-emojis-row">
 					{#each favoriteEmojis as emoji (emoji.id)}
@@ -172,7 +173,7 @@
 				</div>
 			{:else}
 				<a href={resolve('parametres?tab=emojis')} class="settings-emoji-link" onclick={onClose}>
-					Configurer mes favoris
+					{t('chat.message.configureFavorites')}
 				</a>
 			{/if}
 		</div>

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		src: string;
@@ -12,7 +13,8 @@
 		isSent?: boolean;
 	}
 
-	let { src, name = 'Message vocal', isSent = false }: Props = $props();
+	let { src, name, isSent = false }: Props = $props();
+	let resolvedName = $derived(name ?? t('chat.media.voiceMessage'));
 
 	let audioElement = $state<HTMLAudioElement | null>(null);
 	let isPlaying = $state(false);
@@ -149,8 +151,10 @@
 		type="button"
 		class="btn-play-pause"
 		onclick={togglePlay}
-		aria-label={isPlaying ? `Pause (${name})` : `Écouter (${name})`}
-		title={isPlaying ? 'Mettre en pause' : 'Écouter'}
+		aria-label={isPlaying
+			? t('chat.media.pauseAudioAria', { name: resolvedName })
+			: t('chat.media.playAudioAria', { name: resolvedName })}
+		title={isPlaying ? t('chat.media.pauseTitle') : t('chat.media.playTitle')}
 	>
 		{#if isPlaying}
 			<svg viewBox="0 0 24 24" class="play-icon" fill="currentColor">
@@ -168,7 +172,11 @@
 	<div class="voice-content">
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div class="waveform-container" onclick={handleWaveformClick} title="Naviguer dans le vocal">
+		<div
+			class="waveform-container"
+			onclick={handleWaveformClick}
+			title={t('chat.media.seekVoiceTitle')}
+		>
 			<div class="waveform-bars">
 				{#each WAVE_BARS as heightPercent, i (i)}
 					{const barProgress = $derived(((i + 1) / WAVE_BARS.length) * 100)}
@@ -187,7 +195,7 @@
 				type="button"
 				class="btn-speed"
 				onclick={toggleSpeed}
-				title="Modifier la vitesse de lecture"
+				title={t('chat.media.playbackSpeedTitle')}
 			>
 				{playbackRate}x
 			</button>

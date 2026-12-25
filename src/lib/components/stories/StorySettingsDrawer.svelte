@@ -13,6 +13,7 @@
 	import { page } from '$app/state';
 	import type { StoryItem, PostVisibility, UserGroup } from '#lib/types/index.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		isOpen: boolean;
@@ -64,18 +65,20 @@
 	function getStoryExpirationText(expiresAt: Date | string): string {
 		const d = new Date(expiresAt);
 		if (d.getFullYear() >= 3000) {
-			return "N'expire pas";
+			return t('publish.stories.doesNotExpire');
 		}
 		const diffMs = d.getTime() - Date.now();
 		if (diffMs <= 0) {
-			return 'Expirée';
+			return t('publish.stories.expired');
 		}
 		const hours = Math.round(diffMs / (1000 * 3600));
 		if (hours <= 1) {
 			const mins = Math.max(1, Math.round(diffMs / 60000));
-			return `Expire dans ${mins < 60 ? `${mins} minute${mins > 1 ? 's' : ''}` : '1 heure'}`;
+			return mins < 60
+				? t('publish.stories.expiresInMinutes', { count: mins })
+				: t('publish.stories.expiresInOneHour');
 		}
-		return `Expire dans ${hours} heures`;
+		return t('publish.stories.expiresInHours', { count: hours });
 	}
 
 	function handleSave() {
@@ -114,14 +117,14 @@
 			<header class="drawer-header">
 				<h3 class="drawer-title">
 					<Icon name="action.edit" size={16} />
-					Modifier la story
+					{t('publish.stories.settingsTitle')}
 				</h3>
 				<button
 					type="button"
 					class="btn-close-drawer"
 					onclick={onClose}
 					disabled={isSaving}
-					aria-label="Fermer"
+					aria-label={t('common.actions.close')}
 				>
 					<Icon name="action.close" size={18} color="currentColor" />
 				</button>
@@ -130,7 +133,8 @@
 			<div class="drawer-form">
 				<div class="form-field">
 					<label for="story-viewer-visibility" class="form-label">
-						<Icon name="status.visibility" size={16} /> Visibilité
+						<Icon name="status.visibility" size={16} />
+						{t('publish.page.visibilityLabel')}
 					</label>
 					<select
 						id="story-viewer-visibility"
@@ -144,47 +148,51 @@
 						}}
 					>
 						{#if isPublicInstance}
-							<option value="public">Publique (Tout le monde)</option>
+							<option value="public">{t('publish.stories.visibilityPublic')}</option>
 						{:else if currentStory.visibility === 'public'}
-							<option value="public" disabled>Publique (restreinte par l'instance)</option>
+							<option value="public" disabled>
+								{t('publish.stories.visibilityPublicRestricted')}
+							</option>
 						{/if}
-						<option value="network">Instance (Membres de l'instance)</option>
-						<option value="followers">Abonné(e)s uniquement</option>
-						<option value="private">Moi uniquement (Privé)</option>
+						<option value="network">{t('publish.stories.visibilityNetwork')}</option>
+						<option value="followers">{t('publish.stories.visibilityFollowers')}</option>
+						<option value="private">{t('publish.stories.visibilityPrivate')}</option>
 						{#if availableGroups.length > 0}
-							<optgroup label="Groupes d'utilisateurs">
+							<optgroup label={t('publish.stories.visibilityGroupsOptgroup')}>
 								{#each availableGroups as group (group.id)}
 									<option value="group:{group.id}">
-										Groupe : {group.name}
+										{t('publish.stories.visibilityGroupOption', { name: group.name })}
 									</option>
 								{/each}
 							</optgroup>
 						{:else}
-							<optgroup label="Groupes d'utilisateurs">
+							<optgroup label={t('publish.stories.visibilityGroupsOptgroup')}>
 								<option value="__create_group__">
-									Vous n'avez pas de groupes (Créer un groupe...)
+									{t('publish.stories.visibilityNoGroupsOption')}
 								</option>
 							</optgroup>
 						{/if}
 					</select>
 					<p class="form-help">
 						{#if editVisibilityComposite.startsWith('group:')}
-							Visible uniquement par les membres du groupe sélectionné.
+							{t('publish.stories.visibilityHelpGroup')}
 						{:else if editVisibilityComposite === 'public'}
-							Accessible à tout le monde (y compris hors instance et fédération).
+							{t('publish.stories.visibilityHelpPublic')}
 						{:else if editVisibilityComposite === 'network'}
-							Visible par les membres connectés de votre instance.
+							{t('publish.stories.visibilityHelpNetwork')}
 						{:else if editVisibilityComposite === 'followers'}
-							Visible uniquement par vos abonnés.
+							{t('publish.stories.visibilityHelpFollowers')}
 						{:else}
-							Visible uniquement par vous-même.
+							{t('publish.stories.visibilityHelpPrivate')}
 						{/if}
 					</p>
 				</div>
 
 				<div class="form-field">
 					<div class="drawer-expiration-box">
-						<span class="drawer-expiration-label">État d'expiration :</span>
+						<span class="drawer-expiration-label">
+							{t('publish.stories.expirationStatusLabel')}
+						</span>
 						<strong class="drawer-expiration-value">
 							<Icon name="status.time" size={14} color="var(--accent-text)" />
 							{getStoryExpirationText(currentStory.expiresAt)}
@@ -194,7 +202,8 @@
 
 				<div class="form-field">
 					<label for="story-viewer-duration" class="form-label">
-						<Icon name="status.time" size={16} /> Faire expirer dans :
+						<Icon name="status.time" size={16} />
+						{t('publish.stories.expireInLabel')}
 					</label>
 					<select
 						id="story-viewer-duration"
@@ -202,17 +211,17 @@
 						bind:value={editDuration}
 						disabled={isSaving}
 					>
-						<option value="keep">Ne pas changer</option>
-						<option value="24h">24 heures</option>
-						<option value="48h">48 heures</option>
-						<option value="custom">Personnalisé (heures)</option>
-						<option value="never">N'expire pas</option>
+						<option value="keep">{t('publish.stories.durationKeep')}</option>
+						<option value="24h">{t('publish.stories.duration24h')}</option>
+						<option value="48h">{t('publish.stories.duration48h')}</option>
+						<option value="custom">{t('publish.stories.durationCustomHours')}</option>
+						<option value="never">{t('publish.stories.doesNotExpire')}</option>
 					</select>
 
 					{#if editDuration === 'custom'}
 						<div class="drawer-custom-hours">
 							<label for="drawer_custom_hours_input" class="custom-hours-label">
-								Durée en heures :
+								{t('publish.stories.durationHoursLabel')}
 							</label>
 							<div class="custom-hours-row">
 								<input
@@ -225,11 +234,9 @@
 									class="drawer-custom-hours-input"
 								/>
 								<span class="custom-hours-hint">
-									({Math.max(1, Math.round(editCustomHours / 24))} jour{Math.round(
-										editCustomHours / 24
-									) > 1
-										? 's'
-										: ''})
+									({t('publish.stories.daysCount', {
+										count: Math.max(1, Math.round(editCustomHours / 24))
+									})})
 								</span>
 							</div>
 						</div>
@@ -245,12 +252,12 @@
 							disabled={isSaving}
 						/>
 						<div class="archive-toggle-content">
-							<span class="archive-toggle-title">Conserver dans les archives</span>
+							<span class="archive-toggle-title">{t('publish.stories.keepInArchiveTitle')}</span>
 							<span class="archive-toggle-desc">
 								{#if editIsArchived}
-									La story sera conservée dans vos archives après expiration.
+									{t('publish.stories.keepInArchiveDescOn')}
 								{:else}
-									La story sera définitivement supprimée après expiration.
+									{t('publish.stories.keepInArchiveDescOff')}
 								{/if}
 							</span>
 						</div>
@@ -265,13 +272,13 @@
 
 				<div class="drawer-actions-row">
 					<button type="button" class="btn-drawer-cancel" onclick={onClose} disabled={isSaving}>
-						Annuler
+						{t('common.actions.cancel')}
 					</button>
 					<button type="button" class="btn-drawer-save" onclick={handleSave} disabled={isSaving}>
 						{#if isSaving}
-							Enregistrement...
+							{t('publish.stories.saving')}
 						{:else}
-							Enregistrer
+							{t('publish.edit.save')}
 						{/if}
 					</button>
 				</div>

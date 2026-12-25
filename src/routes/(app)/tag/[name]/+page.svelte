@@ -5,6 +5,7 @@
 	import { SvelteURLSearchParams, SvelteDate } from 'svelte/reactivity';
 	import PageHeader from '#lib/components/navigation/PageHeader.svelte';
 	import PostGrid from '#lib/components/post/PostGrid.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PostData, PostSortMode, SerializedPost } from '#lib/types/index.ts';
 
 	let { data } = $props();
@@ -88,7 +89,7 @@
 		<div class="tag-details">
 			<h1 class="tag-title">#{data.tagName}</h1>
 			<p class="tag-stats">
-				{postCount} publication{postCount > 1 ? 's' : ''}
+				{t('feed.tagPage.postsCount', { count: postCount })}
 			</p>
 		</div>
 	</header>
@@ -98,13 +99,13 @@
 			class="tab-btn {sortMode === 'chrono' ? 'active' : ''}"
 			onclick={() => changeSort('chrono')}
 		>
-			Plus récents
+			{t('feed.tagPage.sortNewest')}
 		</button>
 		<button
 			class="tab-btn {sortMode === 'popular' ? 'active' : ''}"
 			onclick={() => changeSort('popular')}
 		>
-			Plus populaires
+			{t('feed.tagPage.sortPopular')}
 		</button>
 	</div>
 

@@ -15,6 +15,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import FormattedDate from '#lib/components/ui/FormattedDate.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	export interface GroupedNotification {
 		id: string;
@@ -67,76 +68,88 @@
 
 	function getMessage(notifItem: GroupedNotification): string {
 		const isStory = notifItem.content?.includes('story');
-		const names = notifItem.actors.map((a) => a.name || a.username || "Quelqu'un");
-		const firstName =
+		const someone = t('feed.notifications.someone');
+		const anotherPerson = t('feed.notifications.anotherPerson');
+		const names = notifItem.actors.map((a) => a.name || a.username || someone);
+		const first =
 			names[0] ||
 			notifItem.singleNotif.actor?.name ||
 			notifItem.singleNotif.actor?.username ||
-			"Quelqu'un";
+			someone;
 
 		switch (notifItem.type) {
 			case 'like': {
-				const target = isStory ? 'votre story' : 'votre publication';
+				const target = isStory
+					? t('feed.notifications.targetStory')
+					: t('feed.notifications.targetPost');
 				const count = notifItem.actors.length;
-				if (count <= 1) {
-					return `${firstName} a aimé ${target}.`;
-				}
+				if (count <= 1) return t('feed.notifications.likeOne', { first, target });
 				if (count === 2) {
-					const secondName = names[1] || 'une autre personne';
-					return `${firstName} et ${secondName} ont aimé ${target}.`;
+					return t('feed.notifications.likeTwo', {
+						first,
+						second: names[1] || anotherPerson,
+						target
+					});
 				}
-				const othersCount = count - 1;
-				return `${firstName} et ${othersCount} autres personnes ont aimé ${target}.`;
+				return t('feed.notifications.likeMany', { first, count: count - 1, target });
 			}
 
 			case 'comment': {
 				const uniqueCommentersCount = notifItem.actors.length;
 				if (uniqueCommentersCount <= 1) {
 					if (notifItem.totalCount <= 1) {
-						return `${firstName} a commenté : "${notifItem.content || ''}"`;
+						return t('feed.notifications.commentOne', { first, content: notifItem.content || '' });
 					}
-					return `${firstName} a laissé plusieurs commentaires sur votre publication.`;
+					return t('feed.notifications.commentMultiple', { first });
 				}
 				if (uniqueCommentersCount === 2) {
-					const secondName = names[1] || 'une autre personne';
-					return `${firstName} et ${secondName} ont commenté votre publication.`;
+					return t('feed.notifications.commentTwo', {
+						first,
+						second: names[1] || anotherPerson
+					});
 				}
-				const othersCount = uniqueCommentersCount - 1;
-				return `${firstName} et ${othersCount} autres personnes ont commenté votre publication.`;
+				return t('feed.notifications.commentMany', {
+					first,
+					count: uniqueCommentersCount - 1
+				});
 			}
 
 			case 'follow': {
 				if (notifItem.actionState === 'pending') {
 					return notifItem.content
-						? `${firstName} ${notifItem.content}`
-						: `${firstName} a demandé à vous suivre.`;
+						? `${first} ${notifItem.content}`
+						: t('feed.notifications.followPending', { first });
 				}
 				const count = notifItem.actors.length;
 				if (count <= 1) {
 					return notifItem.content
-						? `${firstName} ${notifItem.content}`
-						: `${firstName} a commencé à vous suivre.`;
+						? `${first} ${notifItem.content}`
+						: t('feed.notifications.followOne', { first });
 				}
 				if (count === 2) {
-					const secondName = names[1] || 'une autre personne';
-					return `${firstName} et ${secondName} ont commencé à vous suivre.`;
+					return t('feed.notifications.followTwo', {
+						first,
+						second: names[1] || anotherPerson
+					});
 				}
-				const othersCount = count - 1;
-				return `${firstName} et ${othersCount} autres personnes ont commencé à vous suivre.`;
+				return t('feed.notifications.followMany', { first, count: count - 1 });
 			}
 
 			case 'mention': {
 				if (notifItem.totalCount === 1) {
-					return `${firstName} vous a mentionné dans ${notifItem.content || 'une publication'}.`;
+					return t('feed.notifications.mentionOne', {
+						first,
+						content: notifItem.content || t('feed.notifications.mentionDefaultTarget')
+					});
 				}
-				return `${firstName} et d’autres personnes vous ont mentionné.`;
+				return t('feed.notifications.mentionMany', { first });
 			}
 
 			case 'system':
-				return notifItem.content || 'Notification système.';
+				return notifItem.content || t('feed.notifications.systemDefault');
 
 			default:
-				return 'Nouvelle notification.';
+				return t('feed.notifications.genericDefault');
 		}
 	}
 </script>
@@ -208,20 +221,20 @@
 					class="btn-accept"
 					onclick={(e) => onRequest?.(e, item.singleNotif, 'accept')}
 				>
-					Accepter
+					{t('feed.notifications.accept')}
 				</button>
 				<button
 					type="button"
 					class="btn-refuse"
 					onclick={(e) => onRequest?.(e, item.singleNotif, 'refuse')}
 				>
-					Refuser
+					{t('feed.notifications.refuse')}
 				</button>
 			</div>
 		{:else if item.actionState === 'accepted'}
-			<span class="status-feedback accepted">Demande acceptée</span>
+			<span class="status-feedback accepted">{t('feed.notifications.accepted')}</span>
 		{:else if item.actionState === 'refused'}
-			<span class="status-feedback refused">Demande refusée</span>
+			<span class="status-feedback refused">{t('feed.notifications.refused')}</span>
 		{/if}
 
 		<FormattedDate date={item.createdAt} class="time" />

@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		/** Indique si la modale est visible */
@@ -26,8 +27,8 @@
 
 	let modalTitle = $derived(
 		targetStatus === 'private'
-			? "Basculer l'instance en mode Privé"
-			: "Basculer l'instance en mode Public"
+			? t('admin.privacy.confirmPrivateTitle')
+			: t('admin.privacy.confirmPublicTitle')
 	);
 </script>
 
@@ -35,34 +36,22 @@
 	<div class="confirm-body">
 		{#if targetStatus === 'private'}
 			<p class="warning-text">
-				Attention : En mode privé, seuls les utilisateurs connectés auront accès à l'instance. Les
-				visiteurs anonymes seront automatiquement redirigés vers la page de connexion.
+				{t('admin.privacy.confirmPrivateWarning')}
 			</p>
 			<ul class="impact-list">
-				<li>Les publications marquées comme publiques ne seront plus accessibles sur le web.</li>
-				<li>
-					Un badge informatif sera affiché sur les publications publiques existantes sans altérer la
-					base de données.
-				</li>
-				<li>
-					L'option de publication publique sera retirée de l'éditeur de post pour les nouveaux
-					contenus.
-				</li>
-				<li>
-					Une notification système sera diffusée à l'ensemble des utilisateurs pour les en informer.
-				</li>
+				<li>{t('admin.privacy.confirmPrivateItem1')}</li>
+				<li>{t('admin.privacy.confirmPrivateItem2')}</li>
+				<li>{t('admin.privacy.confirmPrivateItem3')}</li>
+				<li>{t('admin.privacy.confirmPrivateItem4')}</li>
 			</ul>
 		{:else}
 			<p class="info-text">
-				En mode public, les publications créées avec la visibilité publique redeviendront
-				accessibles aux visiteurs non connectés.
+				{t('admin.privacy.confirmPublicInfo')}
 			</p>
 			<ul class="impact-list">
-				<li>L'accès au flux public et aux profils sera de nouveau ouvert aux visiteurs.</li>
-				<li>L'option de publication publique sera réactivée dans l'éditeur de post.</li>
-				<li>
-					Une notification système sera diffusée à l'ensemble des utilisateurs pour les en informer.
-				</li>
+				<li>{t('admin.privacy.confirmPublicItem1')}</li>
+				<li>{t('admin.privacy.confirmPublicItem2')}</li>
+				<li>{t('admin.privacy.confirmPublicItem3')}</li>
 			</ul>
 		{/if}
 	</div>
@@ -74,7 +63,7 @@
 			onclick={onCancel}
 			disabled={loading}
 		>
-			Annuler
+			{t('admin.privacy.confirmCancel')}
 		</button>
 		<button
 			type="button"
@@ -83,10 +72,10 @@
 			disabled={loading}
 		>
 			{loading
-				? 'Enregistrement en cours...'
+				? t('admin.privacy.confirmSaving')
 				: targetStatus === 'private'
-					? 'Confirmer le passage en privé'
-					: 'Confirmer le passage en public'}
+					? t('admin.privacy.confirmPrivateBtn')
+					: t('admin.privacy.confirmPublicBtn')}
 		</button>
 	{/snippet}
 </Modal>

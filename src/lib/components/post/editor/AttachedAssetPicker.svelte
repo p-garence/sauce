@@ -12,6 +12,7 @@
 
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import AssetPackPickerModal from '#lib/components/post/editor/AssetPackPickerModal.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type { EmojiItem, EmojiSet, IconSet } from '#lib/types/index.ts';
 
 	interface Props {
@@ -79,16 +80,20 @@
 			<div class="attached-header">
 				<div class="attached-badge">
 					<Icon name={attachedIconSet ? 'status.palette' : 'status.tag'} size={15} />
-					<span>{attachedIconSet ? "Pack d'icônes joint" : "Pack d'emojis joint"}</span>
+					<span>
+						{attachedIconSet
+							? t('publish.assetPicker.attachedIconsBadge')
+							: t('publish.assetPicker.attachedEmojisBadge')}
+					</span>
 				</div>
 				<button
 					type="button"
 					class="btn-detach"
 					onclick={removeAttachedAsset}
-					title="Retirer ce pack de la publication"
+					title={t('publish.assetPicker.detachTitle')}
 				>
 					<Icon name="action.close" size={14} />
-					<span>Retirer</span>
+					<span>{t('publish.assetPicker.detach')}</span>
 				</button>
 			</div>
 
@@ -126,7 +131,7 @@
 					<Icon name="status.palette" size={16} />
 					<Icon name="status.tag" size={16} />
 				</span>
-				<span>Joindre un pack d'icônes ou d'emojis</span>
+				<span>{t('publish.assetPicker.attachButton')}</span>
 			</button>
 		</div>
 	{/if}

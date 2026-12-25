@@ -9,6 +9,8 @@
 -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { t } from '#lib/i18n/index.ts';
+	import { formatBytes } from '#lib/utils/format.ts';
 	import type { InstanceFederationSettings } from '#lib/types/index.ts';
 	import type { FederationMediaCacheStats } from '#lib/types/index.ts';
 
@@ -24,39 +26,33 @@
 	let busyAction = $state<string | null>(null);
 
 	let mediaQuotaMb = $derived(Math.round(cacheConfig.mediaCacheMaxBytes / (1024 * 1024)));
-
-	function formatBytes(bytes: number): string {
-		if (bytes <= 0) return '0 Mo';
-		const mb = bytes / (1024 * 1024);
-		if (mb >= 1024) return `${(mb / 1024).toFixed(2)} Go`;
-		return `${mb.toFixed(1)} Mo`;
-	}
 </script>
 
 <section class="fed-card">
 	<div class="card-header">
 		<div>
-			<h2>Stratégie de cache, performances & quota médias</h2>
+			<h2>{t('admin.federation.cache.title')}</h2>
 			<p class="subtitle">
-				Ajustez à chaud le mode de cache (RAM vs PostgreSQL), les TTLs et l'espace disque réservé
-				aux médias distants.
+				{t('admin.federation.cache.subtitle')}
 			</p>
 		</div>
 		<span class="strategy-pill">
-			{cacheConfig.feedCacheStrategy === 'db' ? 'Cache BDD (PostgreSQL)' : 'Cache Mémoire (RAM)'}
+			{cacheConfig.feedCacheStrategy === 'db'
+				? t('admin.federation.cache.pillDb')
+				: t('admin.federation.cache.pillMemory')}
 		</span>
 	</div>
 
 	<!-- Jauge quota disque médias fédérés -->
 	<div class="quota-box">
 		<div class="quota-head">
-			<strong>Cache disque médias inter-instances</strong>
+			<strong>{t('admin.federation.cache.quotaTitle')}</strong>
 			<span class="quota-numbers">
 				{#if mediaCacheStats.maxBytes === 0}
-					Désactivé (proxy streaming pur)
+					{t('admin.federation.cache.quotaDisabled')}
 				{:else}
 					{formatBytes(mediaCacheStats.totalBytes)} / {formatBytes(mediaCacheStats.maxBytes)}
-					({mediaCacheStats.fileCount} fichier{mediaCacheStats.fileCount > 1 ? 's' : ''})
+					({t('admin.federation.cache.fileCount', { count: mediaCacheStats.fileCount })})
 				{/if}
 			</span>
 		</div>
@@ -84,15 +80,15 @@
 	>
 		<div class="form-grid">
 			<label class="field">
-				<span>Stratégie cache du flux « Instances amies »</span>
+				<span>{t('admin.federation.cache.strategyLabel')}</span>
 				<select name="feedCacheStrategy" value={cacheConfig.feedCacheStrategy}>
-					<option value="memory">Mémoire RAM (rapide, volatile)</option>
-					<option value="db">Base de données PostgreSQL (persistant)</option>
+					<option value="memory">{t('admin.federation.cache.strategyMemory')}</option>
+					<option value="db">{t('admin.federation.cache.strategyDb')}</option>
 				</select>
 			</label>
 
 			<label class="field">
-				<span>TTL du cache flux (secondes)</span>
+				<span>{t('admin.federation.cache.feedTtlLabel')}</span>
 				<input
 					type="number"
 					name="feedCacheTtlSeconds"
@@ -105,7 +101,7 @@
 			</label>
 
 			<label class="field">
-				<span>Synchro annuaire profils (minutes)</span>
+				<span>{t('admin.federation.cache.dirSyncLabel')}</span>
 				<input
 					type="number"
 					name="directorySyncIntervalMinutes"
@@ -117,7 +113,7 @@
 			</label>
 
 			<label class="field">
-				<span>Timeout requête distante (ms)</span>
+				<span>{t('admin.federation.cache.timeoutLabel')}</span>
 				<input
 					type="number"
 					name="remoteFetchTimeoutMs"
@@ -130,7 +126,7 @@
 			</label>
 
 			<label class="field">
-				<span>Quota disque cache médias (Mo · 0 = désactivé)</span>
+				<span>{t('admin.federation.cache.mediaQuotaLabel')}</span>
 				<input
 					type="number"
 					name="mediaCacheMaxMb"
@@ -143,7 +139,7 @@
 			</label>
 
 			<label class="field">
-				<span>Rétention cache médias (heures)</span>
+				<span>{t('admin.federation.cache.mediaTtlLabel')}</span>
 				<input
 					type="number"
 					name="mediaCacheTtlHours"
@@ -157,7 +153,7 @@
 
 		<div class="form-footer">
 			<button type="submit" class="btn-primary" disabled={saving || busyAction !== null}>
-				{saving ? 'Enregistrement…' : 'Enregistrer les réglages de cache'}
+				{saving ? t('admin.federation.cache.saving') : t('admin.federation.cache.saveButton')}
 			</button>
 		</div>
 	</form>
@@ -179,7 +175,9 @@
 				class="btn-secondary"
 				disabled={!federationActive || saving || busyAction !== null}
 			>
-				{busyAction === 'sync' ? 'Synchronisation…' : 'Synchroniser les annuaires maintenant'}
+				{busyAction === 'sync'
+					? t('admin.federation.cache.syncing')
+					: t('admin.federation.cache.syncButton')}
 			</button>
 		</form>
 
@@ -195,7 +193,9 @@
 			})}
 		>
 			<button type="submit" class="btn-danger-outline" disabled={saving || busyAction !== null}>
-				{busyAction === 'purge' ? 'Purge…' : 'Vider les caches (flux + médias)'}
+				{busyAction === 'purge'
+					? t('admin.federation.cache.purging')
+					: t('admin.federation.cache.purgeButton')}
 			</button>
 		</form>
 	</div>

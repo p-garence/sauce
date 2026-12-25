@@ -6,6 +6,7 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import AdminStorageTab from '#lib/components/admin/AdminStorageTab.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
 		data: PageData;
@@ -18,10 +19,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Stockage et médias</h1>
+			<h1 class="page-title">{t('admin.storage.pageTitle')}</h1>
 			<p class="page-desc">
-				Surveillez l'occupation disque globale, gérez le plafond de stockage et purgez les médias
-				orphelins.
+				{t('admin.storage.pageDesc')}
 			</p>
 		</div>
 	</header>

@@ -3,6 +3,8 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserMediaPostItem } from '#lib/types/index.ts';
 
 	/**
@@ -23,12 +25,7 @@
 	let postsLimit = $state(4);
 
 	function formatDate(d: Date | string): string {
-		const date = new Date(d);
-		return date.toLocaleDateString('fr-FR', {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
+		return formatFullDate(d);
 	}
 
 	const sortedPosts = $derived.by(() => {
@@ -59,26 +56,27 @@
     - Proposer la suppression ciblée et le lien vers l'édition
 -->
 
-<SettingsCard title="Publications" description="Consultez la taille et gérez les publications">
+<SettingsCard title={t('settings.media.postsTitle')} description={t('settings.media.postsDesc')}>
 	<div class="posts-controls">
 		<span class="posts-count">
-			<strong>{sortedPosts.length}</strong> publication(s) avec médias
+			<strong>{sortedPosts.length}</strong>
+			{t('settings.media.postsCountSuffix')}
 		</span>
 
 		<div class="sort-selector">
-			<label for="media-sort">Trier par :</label>
+			<label for="media-sort">{t('settings.media.sortByLabel')}</label>
 			<select id="media-sort" bind:value={sortBy}>
-				<option value="size_desc">Plus lourd d'abord</option>
-				<option value="size_asc">Plus léger d'abord</option>
-				<option value="date_desc">Plus récent d'abord</option>
-				<option value="date_asc">Plus ancien d'abord</option>
+				<option value="size_desc">{t('settings.media.sortSizeDesc')}</option>
+				<option value="size_asc">{t('settings.media.sortSizeAsc')}</option>
+				<option value="date_desc">{t('settings.media.sortDateDesc')}</option>
+				<option value="date_asc">{t('settings.media.sortDateAsc')}</option>
 			</select>
 		</div>
 	</div>
 
 	{#if sortedPosts.length === 0}
 		<div class="empty-state">
-			<p>Aucune publication avec des médias pour le moment.</p>
+			<p>{t('settings.media.postsEmpty')}</p>
 		</div>
 	{:else}
 		<div class="media-posts-list">
@@ -88,10 +86,14 @@
 						{#if post.thumbnail}
 							{#if post.postType === 'video' || post.thumbnail.endsWith('.mp4')}
 								<div class="video-thumbnail">
-									<span class="video-badge">▶ Vidéo</span>
+									<span class="video-badge">{t('settings.media.videoBadge')}</span>
 								</div>
 							{:else}
-								<img src={post.thumbnail} alt="Aperçu publication" class="post-thumb-img" />
+								<img
+									src={post.thumbnail}
+									alt={t('settings.media.postPreviewAlt')}
+									class="post-thumb-img"
+								/>
 							{/if}
 						{:else}
 							<div class="no-thumb">
@@ -105,14 +107,16 @@
 							{#if post.content}
 								{post.content.length > 90 ? post.content.slice(0, 90) + '...' : post.content}
 							{:else}
-								<em class="no-text">Publication sans texte</em>
+								<em class="no-text">{t('settings.media.postNoText')}</em>
 							{/if}
 						</p>
 
 						<div class="post-meta">
 							<span class="meta-date">{formatDate(post.createdAt)}</span>
 							<span class="meta-dot">•</span>
-							<span class="meta-count">{post.mediaCount} média(s)</span>
+							<span class="meta-count">
+								{t('settings.media.postMediaCount', { count: post.mediaCount })}
+							</span>
 							<span class="meta-dot">•</span>
 							<span class="meta-size">{formatBytes(post.totalSizeBytes)}</span>
 						</div>
@@ -122,9 +126,9 @@
 						<a
 							href={resolve(`modifier_post/${post.id}`)}
 							class="btn-action btn-edit"
-							title="Modifier le post"
+							title={t('settings.media.editPostTitle')}
 						>
-							Modifier
+							{t('settings.media.editButton')}
 						</a>
 
 						<button
@@ -132,12 +136,12 @@
 							class="btn-action btn-delete"
 							disabled={deletingId === post.id}
 							onclick={() => onDelete(post.id)}
-							title="Supprimer définitivement"
+							title={t('settings.media.deletePermanentTitle')}
 						>
 							{#if deletingId === post.id}
 								...
 							{:else}
-								Supprimer
+								{t('settings.media.deleteButton')}
 							{/if}
 						</button>
 					</div>
@@ -148,16 +152,13 @@
 		{#if sortedPosts.length > postsLimit}
 			<div class="pagination-footer">
 				<button type="button" class="btn-show-more" onclick={() => (postsLimit += 4)}>
-					Afficher plus ({sortedPosts.length - postsLimit} restant{sortedPosts.length - postsLimit >
-					1
-						? 's'
-						: ''})
+					{t('settings.media.showMore', { count: sortedPosts.length - postsLimit })}
 				</button>
 			</div>
 		{:else if postsLimit > 4 && sortedPosts.length > 4}
 			<div class="pagination-footer">
 				<button type="button" class="btn-show-less" onclick={() => (postsLimit = 4)}>
-					Réduire
+					{t('settings.media.showLess')}
 				</button>
 			</div>
 		{/if}

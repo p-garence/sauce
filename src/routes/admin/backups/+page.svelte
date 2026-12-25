@@ -13,6 +13,7 @@
 	import BackupWebdavModal from '#lib/components/admin/backups/BackupWebdavModal.svelte';
 	import BackupImportCard from '#lib/components/admin/backups/BackupImportCard.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
+	import { t } from '#lib/i18n/index.ts';
 	import type {
 		BackupConfigItem,
 		RestoreStatusState
@@ -71,8 +72,7 @@
 								if (statusData.restore.status === 'success') {
 									importFeedback = {
 										success: true,
-										message:
-											'Restauration terminée avec succès ! Redirection vers la page de connexion...'
+										message: t('admin.backups.restoreSuccess')
 									};
 									isRestoring = false;
 									setTimeout(() => {
@@ -82,7 +82,9 @@
 									if (statusData.restore.error) {
 										importFeedback = {
 											success: false,
-											message: `Erreur lors de la restauration : ${statusData.restore.error}`
+											message: t('admin.backups.restoreError', {
+												error: statusData.restore.error
+											})
 										};
 									}
 									isRestoring = false;
@@ -154,10 +156,9 @@
 <div class="admin-page">
 	<header class="page-header">
 		<div>
-			<h1 class="page-title">Sauvegardes et restauration</h1>
+			<h1 class="page-title">{t('admin.backups.pageTitle')}</h1>
 			<p class="page-desc">
-				Exportez vos données, restaurez depuis une sauvegarde, ou gérez vos destinations
-				automatiques chiffrées.
+				{t('admin.backups.pageDesc')}
 			</p>
 		</div>
 	</header>
@@ -171,26 +172,29 @@
 	<!-- MÉTRIQUES VOLUME -->
 	<div class="metrics-grid">
 		<div class="metric-card">
-			<span class="metric-label">Base de données PostgreSQL</span>
+			<span class="metric-label">{t('admin.backups.metricDb')}</span>
 			<div class="metric-value">{formatBytes(data.dbSizeBytes)}</div>
-			<span class="metric-desc">Tables, relations et métadonnées</span>
+			<span class="metric-desc">{t('admin.backups.metricDbDesc')}</span>
 		</div>
 
 		<div class="metric-card">
-			<span class="metric-label">Volume des médias</span>
+			<span class="metric-label">{t('admin.backups.metricMedia')}</span>
 			<div class="metric-value">{formatBytes(data.serverStorage.totalAppBytes ?? 0)}</div>
 			<span class="metric-desc">
-				{data.serverStorage.uploadsCount ?? 0} fichiers • {formatBytes(
-					data.serverStorage.freeDiskBytes ?? 0
-				)} libres
+				{t('admin.backups.metricMediaDesc', {
+					count: data.serverStorage.uploadsCount ?? 0,
+					free: formatBytes(data.serverStorage.freeDiskBytes ?? 0)
+				})}
 			</span>
 		</div>
 
 		<div class="metric-card">
-			<span class="metric-label">Destinations configurées</span>
+			<span class="metric-label">{t('admin.backups.metricDestinations')}</span>
 			<div class="metric-value">{data.configs.length}</div>
 			<span class="metric-desc">
-				{data.configs.filter((c) => c.enabled).length} actives pour synchronisation automatique
+				{t('admin.backups.metricDestinationsDesc', {
+					count: data.configs.filter((c) => c.enabled).length
+				})}
 			</span>
 		</div>
 	</div>
@@ -220,7 +224,7 @@
 		onRestoreSuccess={() => {
 			importFeedback = {
 				success: true,
-				message: 'Restauration terminée avec succès ! Redirection vers la page de connexion...'
+				message: t('admin.backups.restoreSuccess')
 			};
 			if (restoreStatus) restoreStatus.status = 'success';
 			setTimeout(() => {

@@ -11,6 +11,7 @@
 	import PostGrid from '#lib/components/post/PostGrid.svelte';
 	import SortSelect from '#lib/components/ui/SortSelect.svelte';
 	import SearchInput from '#lib/components/ui/SearchInput.svelte';
+	import { t } from '#lib/i18n/index.ts';
 
 	let { id = 'default_posts' }: { id?: string } = $props();
 
@@ -92,7 +93,7 @@
 			bind:value={query}
 			oninput={handleInput}
 			onclear={handleInput}
-			placeholder="Rechercher des posts, mots-clés..."
+			placeholder={t('feed.search.postsPlaceholder')}
 			{isLoading}
 		/>
 
@@ -100,9 +101,9 @@
 			bind:value={sortMode}
 			onChange={handleSortChange}
 			options={[
-				{ value: 'chrono', label: 'Plus récents' },
-				{ value: 'popular_week', label: 'Top de la semaine' },
-				{ value: 'popular', label: 'Plus populaires' }
+				{ value: 'chrono', label: t('feed.search.sortRecent') },
+				{ value: 'popular_week', label: t('feed.search.sortPopularWeek') },
+				{ value: 'popular', label: t('feed.search.sortPopular') }
 			]}
 		/>
 	</div>

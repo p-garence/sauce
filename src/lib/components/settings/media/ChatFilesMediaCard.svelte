@@ -3,6 +3,8 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserMediaMessageItem } from '#lib/types/index.ts';
 
 	/**
@@ -24,12 +26,7 @@
 	let chatFilesLimit = $state(4);
 
 	function formatDate(d: Date | string): string {
-		const date = new Date(d);
-		return date.toLocaleDateString('fr-FR', {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
+		return formatFullDate(d);
 	}
 
 	const filteredChatFiles = $derived.by(() => {
@@ -65,8 +62,8 @@
 -->
 
 <SettingsCard
-	title="Fichiers de messagerie"
-	description="Consultez et gérez vos photos, vidéos et documents partagés dans vos conversations."
+	title={t('settings.media.chatFilesTitle')}
+	description={t('settings.media.chatFilesDesc')}
 >
 	<div class="posts-controls">
 		<div class="stories-tabs">
@@ -75,7 +72,7 @@
 				class={['filter-chip', { active: chatFileFilter === 'all' }]}
 				onclick={() => (chatFileFilter = 'all')}
 			>
-				Tous ({chatFiles.length})
+				{t('settings.media.chatTabAll', { count: chatFiles.length })}
 			</button>
 
 			<button
@@ -83,53 +80,57 @@
 				class={['filter-chip', { active: chatFileFilter === 'image' }]}
 				onclick={() => (chatFileFilter = 'image')}
 			>
-				<Icon name="media.image" size={13} /> Photos ({chatFiles.filter(
-					(m) => m.mediaType === 'image'
-				).length})
+				<Icon name="media.image" size={13} />
+				{t('settings.media.chatTabPhotos', {
+					count: chatFiles.filter((m) => m.mediaType === 'image').length
+				})}
 			</button>
 			<button
 				type="button"
 				class={['filter-chip', { active: chatFileFilter === 'video' }]}
 				onclick={() => (chatFileFilter = 'video')}
 			>
-				<Icon name="media.video" size={13} /> Vidéos ({chatFiles.filter(
-					(m) => m.mediaType === 'video'
-				).length})
+				<Icon name="media.video" size={13} />
+				{t('settings.media.chatTabVideos', {
+					count: chatFiles.filter((m) => m.mediaType === 'video').length
+				})}
 			</button>
 			<button
 				type="button"
 				class={['filter-chip', { active: chatFileFilter === 'file' }]}
 				onclick={() => (chatFileFilter = 'file')}
 			>
-				<Icon name="action.attachment" size={13} /> Fichiers ({chatFiles.filter(
-					(m) => m.mediaType === 'file'
-				).length})
+				<Icon name="action.attachment" size={13} />
+				{t('settings.media.chatTabFiles', {
+					count: chatFiles.filter((m) => m.mediaType === 'file').length
+				})}
 			</button>
 			<button
 				type="button"
 				class={['filter-chip', { active: chatFileFilter === 'audio' }]}
 				onclick={() => (chatFileFilter = 'audio')}
 			>
-				<Icon name="action.mic" size={13} /> Vocaux ({chatFiles.filter(
-					(m) => m.mediaType === 'audio'
-				).length})
+				<Icon name="action.mic" size={13} />
+				{t('settings.media.chatTabAudio', {
+					count: chatFiles.filter((m) => m.mediaType === 'audio').length
+				})}
 			</button>
 		</div>
 
 		<div class="sort-selector">
-			<label for="chat-file-sort">Trier par :</label>
+			<label for="chat-file-sort">{t('settings.media.sortByLabel')}</label>
 			<select id="chat-file-sort" bind:value={chatFileSortBy}>
-				<option value="date_desc">Plus récent d'abord</option>
-				<option value="date_asc">Plus ancien d'abord</option>
-				<option value="size_desc">Plus lourd d'abord</option>
-				<option value="size_asc">Plus léger d'abord</option>
+				<option value="date_desc">{t('settings.media.sortDateDesc')}</option>
+				<option value="date_asc">{t('settings.media.sortDateAsc')}</option>
+				<option value="size_desc">{t('settings.media.sortSizeDesc')}</option>
+				<option value="size_asc">{t('settings.media.sortSizeAsc')}</option>
 			</select>
 		</div>
 	</div>
 
 	{#if filteredChatFiles.length === 0}
 		<div class="empty-state">
-			<p>Aucun fichier envoyé dans vos conversations.</p>
+			<p>{t('settings.media.chatFilesEmpty')}</p>
 		</div>
 	{:else}
 		<div class="media-chat-files-list">
@@ -137,7 +138,11 @@
 				<div class="media-chat-item">
 					<div class="chat-item-thumb">
 						{#if file.mediaType === 'image'}
-							<img src={file.mediaUrl} alt={file.mediaName || 'Photo'} loading="lazy" />
+							<img
+								src={file.mediaUrl}
+								alt={file.mediaName || t('settings.media.photoFallback')}
+								loading="lazy"
+							/>
 						{:else if file.mediaType === 'video'}
 							<video src={file.mediaUrl} preload="metadata" muted></video>
 							<span class="thumb-badge">▶</span>
@@ -154,13 +159,18 @@
 
 					<div class="chat-item-info">
 						<div class="chat-item-top">
-							<span class="chat-item-name" title={file.mediaName || 'Fichier'}>
-								{file.mediaName || 'Fichier'}
+							<span
+								class="chat-item-name"
+								title={file.mediaName || t('settings.media.fileFallback')}
+							>
+								{file.mediaName || t('settings.media.fileFallback')}
 							</span>
 							<span class="chat-item-size">{formatBytes(file.totalSizeBytes)}</span>
 						</div>
 						<div class="chat-item-sub">
-							<span class="chat-item-conv">Discussion : <strong>{file.chatTitle}</strong></span>
+							<span class="chat-item-conv">
+								{t('settings.media.chatConversationPrefix')} <strong>{file.chatTitle}</strong>
+							</span>
 							<span class="chat-item-date">{formatDate(file.createdAt)}</span>
 						</div>
 						{#if file.content}
@@ -175,28 +185,28 @@
 							rel="noopener noreferrer external"
 							download={file.mediaName || undefined}
 							class="btn-chat-action btn-chat-view"
-							title="Télécharger / Visualiser"
+							title={t('settings.media.chatDownloadTitle')}
 						>
 							<Icon name="action.attachment" size={15} />
 						</a>
 						<a
 							href={resolve(`chat/${file.chatId}`)}
 							class="btn-chat-action btn-chat-goto"
-							title="Aller à la discussion"
+							title={t('settings.media.chatGoToTitle')}
 						>
-							Discussion ↗
+							{t('settings.media.chatGoToButton')}
 						</a>
 						<button
 							type="button"
 							class="btn-chat-action btn-chat-delete"
 							disabled={deletingMessageId === file.id}
 							onclick={() => onDeleteChatFile(file.id)}
-							title="Supprimer définitivement"
+							title={t('settings.media.deletePermanentTitle')}
 						>
 							{#if deletingMessageId === file.id}
 								...
 							{:else}
-								Supprimer
+								{t('settings.media.deleteButton')}
 							{/if}
 						</button>
 					</div>
@@ -207,17 +217,13 @@
 		{#if filteredChatFiles.length > chatFilesLimit}
 			<div class="pagination-footer">
 				<button type="button" class="btn-show-more" onclick={() => (chatFilesLimit += 4)}>
-					Afficher plus ({filteredChatFiles.length - chatFilesLimit} restant{filteredChatFiles.length -
-						chatFilesLimit >
-					1
-						? 's'
-						: ''})
+					{t('settings.media.showMore', { count: filteredChatFiles.length - chatFilesLimit })}
 				</button>
 			</div>
 		{:else if chatFilesLimit > 4 && filteredChatFiles.length > 4}
 			<div class="pagination-footer">
 				<button type="button" class="btn-show-less" onclick={() => (chatFilesLimit = 4)}>
-					Réduire
+					{t('settings.media.showLess')}
 				</button>
 			</div>
 		{/if}

@@ -14,6 +14,8 @@
 	import { page } from '$app/state';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { formatBytes } from '#lib/utils/format.ts';
+	import { formatFullDate } from '#lib/dates.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import type { UserMediaStoryItem } from '#lib/types/index.ts';
 	import type { PostVisibility, UserGroup } from '#lib/types/index.ts';
 
@@ -58,29 +60,26 @@
 	let storyEditError = $state('');
 
 	function formatDate(d: Date | string): string {
-		const date = new Date(d);
-		return date.toLocaleDateString('fr-FR', {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
+		return formatFullDate(d);
 	}
 
 	function getStoryExpirationText(expiresAt: Date | string): string {
 		const d = new Date(expiresAt);
 		if (d.getFullYear() >= 3000) {
-			return "N'expire pas";
+			return t('settings.media.storyModalNeverExpires');
 		}
 		const diffMs = d.getTime() - Date.now();
 		if (diffMs <= 0) {
-			return 'Expirée';
+			return t('settings.media.storyModalExpired');
 		}
 		const hours = Math.round(diffMs / (1000 * 3600));
 		if (hours <= 1) {
 			const mins = Math.max(1, Math.round(diffMs / 60000));
-			return `Expire dans ${mins < 60 ? `${mins} minute${mins > 1 ? 's' : ''}` : '1 heure'}`;
+			return mins < 60
+				? t('settings.media.storyModalExpiresInMinutes', { count: mins })
+				: t('settings.media.storyModalExpiresInOneHour');
 		}
-		return `Expire dans ${hours} heures`;
+		return t('settings.media.storyModalExpiresInHours', { count: hours });
 	}
 
 	async function handleSaveStoryModal() {
@@ -123,11 +122,11 @@
 				});
 				onClose();
 			} else {
-				storyEditError = data.message || 'Erreur lors de la modification';
+				storyEditError = data.message || t('settings.media.storyModalErrorSave');
 			}
 		} catch (e) {
 			console.error('Erreur mise à jour story:', e);
-			storyEditError = 'Erreur réseau';
+			storyEditError = t('settings.media.storyModalErrorNetwork');
 		} finally {
 			isSavingStory = false;
 		}
@@ -145,13 +144,13 @@
 >
 	<div class="story-edit-card" role="dialog" aria-modal="true" tabindex="-1">
 		<header class="story-edit-header">
-			<h3 class="story-edit-title">Modifier la story</h3>
+			<h3 class="story-edit-title">{t('settings.media.storyModalTitle')}</h3>
 			<button
 				type="button"
 				class="btn-close-modal"
 				onclick={onClose}
 				disabled={isSavingStory}
-				aria-label="Fermer"
+				aria-label={t('settings.media.storyModalCloseAria')}
 			>
 				<Icon name="action.close" size={18} />
 			</button>
@@ -163,20 +162,29 @@
 					<video src={story.mediaUrl} class="mini-thumb" preload="metadata" muted playsinline
 					></video>
 				{:else}
-					<img src={story.mediaUrl} alt="Aperçu" class="mini-thumb" />
+					<img
+						src={story.mediaUrl}
+						alt={t('settings.media.storyModalPreviewAlt')}
+						class="mini-thumb"
+					/>
 				{/if}
 				<div class="mini-summary-details">
 					<span class="mini-summary-caption">
-						{story.caption || 'Story sans légende'}
+						{story.caption || t('settings.media.storyNoCaption')}
 					</span>
 					<span class="mini-summary-date">
-						Publiée le {formatDate(story.createdAt)} • {formatBytes(story.totalSizeBytes)}
+						{t('settings.media.storyModalPublishedOn', {
+							date: formatDate(story.createdAt),
+							size: formatBytes(story.totalSizeBytes)
+						})}
 					</span>
 				</div>
 			</div>
 
 			<div class="edit-field">
-				<label for="modal-story-visibility" class="field-label">Visibilité</label>
+				<label for="modal-story-visibility" class="field-label">
+					{t('settings.media.storyModalVisLabel')}
+				</label>
 				<select
 					id="modal-story-visibility"
 					class="field-select"
@@ -189,47 +197,51 @@
 					}}
 				>
 					{#if isPublicInstance}
-						<option value="public">Publique (Tout le monde)</option>
+						<option value="public">{t('settings.media.storyModalVisPublic')}</option>
 					{:else if story.visibility === 'public'}
-						<option value="public" disabled>Publique (restreinte par l'instance)</option>
+						<option value="public" disabled>
+							{t('settings.media.storyModalVisPublicRestricted')}
+						</option>
 					{/if}
-					<option value="network">Instance (Membres de l'instance)</option>
-					<option value="followers">Abonné(e)s uniquement</option>
-					<option value="private">Moi uniquement (Privé)</option>
+					<option value="network">{t('settings.media.storyModalVisNetwork')}</option>
+					<option value="followers">{t('settings.media.storyModalVisFollowers')}</option>
+					<option value="private">{t('settings.media.storyModalVisPrivate')}</option>
 					{#if userGroups.length > 0}
-						<optgroup label="Groupes d'utilisateurs">
+						<optgroup label={t('settings.media.storyModalGroupsOptgroup')}>
 							{#each userGroups as group (group.id)}
 								<option value="group:{group.id}">
-									Groupe : {group.name}
+									{t('settings.media.storyModalGroupOption', { name: group.name })}
 								</option>
 							{/each}
 						</optgroup>
 					{:else}
-						<optgroup label="Groupes d'utilisateurs">
+						<optgroup label={t('settings.media.storyModalGroupsOptgroup')}>
 							<option value="__create_group__">
-								Vous n'avez pas de groupes (Créer un groupe...)
+								{t('settings.media.storyModalNoGroupsOption')}
 							</option>
 						</optgroup>
 					{/if}
 				</select>
 				<p class="field-help">
 					{#if editStoryVisComposite.startsWith('group:')}
-						Visible uniquement par les membres du groupe sélectionné.
+						{t('settings.media.storyModalHelpGroup')}
 					{:else if editStoryVisComposite === 'public'}
-						Accessible à tout le monde (y compris hors instance et fédération).
+						{t('settings.media.storyModalHelpPublic')}
 					{:else if editStoryVisComposite === 'network'}
-						Visible par les membres connectés de votre instance.
+						{t('settings.media.storyModalHelpNetwork')}
 					{:else if editStoryVisComposite === 'followers'}
-						Visible uniquement par vos abonnés.
+						{t('settings.media.storyModalHelpFollowers')}
 					{:else}
-						Visible uniquement par vous-même.
+						{t('settings.media.storyModalHelpPrivate')}
 					{/if}
 				</p>
 			</div>
 
 			<div class="edit-field">
 				<div class="expiration-status-box">
-					<span class="expiration-status-label">État d'expiration :</span>
+					<span class="expiration-status-label">
+						{t('settings.media.storyModalExpirationState')}
+					</span>
 					<strong class="expiration-status-value">
 						<Icon name="status.time" size={14} />
 						{getStoryExpirationText(story.expiresAt)}
@@ -238,23 +250,27 @@
 			</div>
 
 			<div class="edit-field">
-				<label for="modal-story-duration" class="field-label">Faire expirer dans :</label>
+				<label for="modal-story-duration" class="field-label">
+					{t('settings.media.storyModalExpireInLabel')}
+				</label>
 				<select
 					id="modal-story-duration"
 					class="field-select"
 					bind:value={editStoryDuration}
 					disabled={isSavingStory}
 				>
-					<option value="keep">Ne pas changer</option>
-					<option value="24h">24 heures</option>
-					<option value="48h">48 heures</option>
-					<option value="custom">Personnalisé (heures)</option>
-					<option value="never">N'expire pas</option>
+					<option value="keep">{t('settings.media.storyModalDurationKeep')}</option>
+					<option value="24h">{t('settings.media.storyModalDuration24h')}</option>
+					<option value="48h">{t('settings.media.storyModalDuration48h')}</option>
+					<option value="custom">{t('settings.media.storyModalDurationCustom')}</option>
+					<option value="never">{t('settings.media.storyModalDurationNever')}</option>
 				</select>
 
 				{#if editStoryDuration === 'custom'}
 					<div class="custom-hours-row">
-						<label for="modal-story-custom-hours" class="field-sublabel">Durée en heures :</label>
+						<label for="modal-story-custom-hours" class="field-sublabel">
+							{t('settings.media.storyModalCustomHoursLabel')}
+						</label>
 						<div class="custom-hours-inputs">
 							<input
 								id="modal-story-custom-hours"
@@ -266,11 +282,9 @@
 								class="custom-hours-field"
 							/>
 							<span class="custom-hours-hint">
-								({Math.max(1, Math.round(editStoryCustomHours / 24))} jour{Math.round(
-									editStoryCustomHours / 24
-								) > 1
-									? 's'
-									: ''})
+								{t('settings.media.storyModalCustomDays', {
+									count: Math.max(1, Math.round(editStoryCustomHours / 24))
+								})}
 							</span>
 						</div>
 					</div>
@@ -286,12 +300,12 @@
 						disabled={isSavingStory}
 					/>
 					<div class="edit-toggle-text">
-						<span class="edit-toggle-title">Conserver dans les archives</span>
+						<span class="edit-toggle-title">{t('settings.media.storyModalKeepArchivedTitle')}</span>
 						<span class="edit-toggle-desc">
 							{#if editStoryIsArchived}
-								La story sera conservée dans vos archives.
+								{t('settings.media.storyModalKeepArchivedDescOn')}
 							{:else}
-								La story sera définitivement supprimée après son expiration.
+								{t('settings.media.storyModalKeepArchivedDescOff')}
 							{/if}
 						</span>
 					</div>
@@ -307,7 +321,7 @@
 
 		<footer class="story-edit-footer">
 			<button type="button" class="btn-modal-cancel" onclick={onClose} disabled={isSavingStory}>
-				Annuler
+				{t('settings.media.storyModalCancel')}
 			</button>
 			<button
 				type="button"
@@ -316,9 +330,9 @@
 				disabled={isSavingStory}
 			>
 				{#if isSavingStory}
-					Enregistrement...
+					{t('settings.media.storyModalSaving')}
 				{:else}
-					Enregistrer
+					{t('settings.media.storyModalSave')}
 				{/if}
 			</button>
 		</footer>

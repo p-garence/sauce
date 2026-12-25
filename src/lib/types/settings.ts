@@ -118,6 +118,7 @@ export interface InstanceGeneralSettings {
 	instanceDescription: string;
 	instanceIconUrl?: string | null;
 	instanceRules?: string;
+	defaultLocale?: string;
 	maintenanceMode: boolean;
 }
 

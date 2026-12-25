@@ -16,6 +16,8 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import { isBlockedBidirectional } from '#lib/server/permissions/index.ts';
 import { getOrCreateDirectChat } from '#lib/server/chat/conversations.ts';
 import { sendPushNotification } from '#lib/server/push.ts';
+import { getInstanceSettings } from '#lib/server/instance/instanceSettings.ts';
+import { resolveRecipientLocale, tServer } from '#lib/server/i18nContext.ts';
 import {
 	ensureRemoteUser,
 	getLocalActorCard,
@@ -235,7 +237,7 @@ async function handleIncomingDirectMessage(
 			eq(userTable.isRemote, false),
 			eq(userTable.isBanned, false)
 		),
-		columns: { id: true, username: true, notificationSettings: true }
+		columns: { id: true, username: true, notificationSettings: true, locale: true }
 	});
 	if (!localRecipient || !localRecipient.username) {
 		throw new Error('Destinataire introuvable.');
@@ -317,20 +319,25 @@ async function handleIncomingDirectMessage(
 	if (!recipientPart?.isMuted) {
 		const notifSettings = localRecipient.notificationSettings;
 		if (notifSettings?.all !== false && notifSettings?.message !== false) {
+			const instanceSettings = await getInstanceSettings().catch(() => null);
+			const locale = resolveRecipientLocale(
+				localRecipient.locale,
+				instanceSettings?.generalSettings?.defaultLocale
+			);
 			const senderDisplayName = remoteSender.name || `@${remoteSender.username}`;
 			const basePreview =
 				content ||
 				(mediaType === 'image'
-					? 'Photo'
+					? tServer(locale, 'server.push.chatPhoto')
 					: mediaType === 'video'
-						? 'Vidéo'
+						? tServer(locale, 'server.push.chatVideo')
 						: mediaType === 'audio'
-							? 'Message vocal'
+							? tServer(locale, 'server.push.chatAudio')
 							: mediaName
-								? `Fichier : ${mediaName}`
-								: 'Pièce jointe');
+								? tServer(locale, 'server.push.chatFile', { name: mediaName })
+								: tServer(locale, 'server.push.chatAttachment'));
 			const preview = isEncrypted
-				? 'Nouveau message chiffré'
+				? tServer(locale, 'server.push.chatEncrypted')
 				: basePreview.length > 100
 					? `${basePreview.slice(0, 97)}...`
 					: basePreview;

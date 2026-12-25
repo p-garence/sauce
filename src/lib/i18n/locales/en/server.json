@@ -1,0 +1,72 @@
+{
+	"errors": {
+		"invalidLocale": "Unsupported language.",
+		"tooManyAttempts": "Too many attempts. Please try again in a few minutes.",
+		"inviteKeyRequired": "An invitation key is required.",
+		"inviteKeyInvalid": "Invalid or already used invitation key.",
+		"usernameTooShort": "Username must be at least 3 characters long.",
+		"usernameInvalidChars": "Username can only contain letters, numbers, dots, hyphens, and underscores.",
+		"emailInvalid": "Please enter a valid email address.",
+		"passwordTooShort": "Password must be at least 8 characters long.",
+		"emailAlreadyUsed": "This email is already used by another account.",
+		"usernameAlreadyTaken": "This username is already taken.",
+		"accountCreationError": "Error creating account.",
+		"accountCreationFailed": "Unable to create account.",
+		"setupAlreadyCompleted": "Initial setup has already been completed.",
+		"invalidAvatarUrl": "Invalid avatar URL."
+	},
+	"defaults": {
+		"closeFriends": "Close friends",
+		"chronological": "Chronological"
+	},
+	"email": {
+		"resetPassword": {
+			"subject": "Reset your password",
+			"title": "Password reset",
+			"appName": "Social Network",
+			"greetingNamed": "Hello {name},",
+			"greetingGeneric": "Hello,",
+			"textIntro": "A password reset request was made for your account on {appName}.",
+			"textLinkIntro": "To choose a new password, open the link below in your browser:",
+			"textExpiry": "This link is strictly confidential and remains valid for 15 minutes.",
+			"textIgnore": "If you did not request this, you can safely ignore this email. Your current password will not be changed.",
+			"htmlIntro": "A password reset request was made for your account. Click the button below to set a new password:",
+			"htmlCta": "Reset my password",
+			"htmlExpiryPrefix": "This link expires in",
+			"htmlExpiryBold": "15 minutes",
+			"htmlExpirySuffix": "and can only be used once.",
+			"htmlFallback": "If the button does not display properly, you can copy and paste this link into your browser:",
+			"htmlIgnore": "If you did not request this, you can safely ignore this message. Your current password remains unchanged."
+		}
+	},
+	"push": {
+		"someone": "Someone",
+		"defaultTitle": "New notification",
+		"likeStoryTitle": "{actor} liked your story",
+		"likePostTitle": "{actor} liked your post",
+		"likeDefaultBody": "Liked your post.",
+		"commentTitle": "{actor} commented",
+		"commentDefaultBody": "New comment on your post.",
+		"followPendingTitle": "Follow request from {actor}",
+		"followTitle": "{actor} started following you",
+		"followPendingBody": "requested to follow you.",
+		"followBody": "{actor} is now following you.",
+		"mentionTitle": "{actor} mentioned you",
+		"mentionDefaultBody": "{actor} mentioned you.",
+		"messageTitle": "Message from {actor}",
+		"messageDefaultBody": "New message received.",
+		"systemTitle": "The server",
+		"systemDefaultBody": "New system notification.",
+		"chatNewMessage": "New message",
+		"chatEncrypted": "New encrypted message",
+		"chatPhoto": "Photo",
+		"chatVideo": "Video",
+		"chatAudio": "Voice message",
+		"chatFile": "File: {name}",
+		"chatAttachment": "Attachment",
+		"chatGroupFallback": "Group",
+		"testTitle": "🔔 Test notification",
+		"testBody": "Push notifications are working great on your device! 🎉",
+		"testSuccess": "Test notification sent!"
+	}
+}
