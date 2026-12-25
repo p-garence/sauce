@@ -20,10 +20,23 @@
 						(t === 'system' &&
 							window.matchMedia &&
 							window.matchMedia('(prefers-color-scheme: dark)').matches);
+					var root = document.documentElement;
+					var m = document.querySelector('meta[name="theme-color"]');
 					if (dark) {
-						document.documentElement.dataset.theme = 'dark';
-						var m = document.querySelector('meta[name="theme-color"]');
+						root.dataset.theme = 'dark';
 						if (m) m.setAttribute('content', '#0b1220');
+					}
+					var rawVars = localStorage.getItem('sauce_theme_vars');
+					if (rawVars) {
+						var parsed = JSON.parse(rawVars);
+						if (parsed && parsed.vars) {
+							for (var k in parsed.vars) {
+								if (k.indexOf('--') === 0) root.style.setProperty(k, parsed.vars[k]);
+							}
+						}
+						if (parsed && parsed.themeColor && m) {
+							m.setAttribute('content', parsed.themeColor);
+						}
 					}
 				} catch (e) {}
 			})();

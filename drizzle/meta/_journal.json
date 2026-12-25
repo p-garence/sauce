@@ -239,6 +239,13 @@
       "when": 1798217621706,
       "tag": "0033_sloppy_sabretooth",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798220855888,
+      "tag": "0034_military_makkari",
+      "breakpoints": true
     }
   ]
 }

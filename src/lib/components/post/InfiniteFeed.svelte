@@ -15,7 +15,7 @@
 		onLoadMore,
 		isRefreshing = false,
 		onRefresh = undefined,
-		endMessage = 'Vous êtes à jour ! 🎉'
+		endMessage = 'Vous êtes à jour !'
 	}: {
 		posts: PostData[];
 		hasMore?: boolean;

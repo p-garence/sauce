@@ -65,6 +65,10 @@ export const user = pgTable('user', {
 		.notNull(),
 	doubleTap: boolean('double_tap').default(false).notNull(),
 	theme: text('theme').default('system').notNull(),
+	themeColors: jsonb('theme_colors')
+		.$type<{ accent?: string | null; bg?: string | null }>()
+		.default({})
+		.notNull(),
 	invitedById: text('invited_by_id'),
 	activeFeedId: uuid('active_feed_id'),
 	favoriteEmojiIds: jsonb('favorite_emoji_ids').$type<string[]>().default([]).notNull(),

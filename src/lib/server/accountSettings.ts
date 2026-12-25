@@ -260,6 +260,68 @@ export async function updateUserTheme(
 	return { ok: true, theme };
 }
 
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
+const VALID_BG_PRESETS = new Set(['slate', 'neutral', 'sand', 'sage', 'lavender']);
+
+function sanitizeThemeColorValue(
+	raw: string | null | undefined,
+	presetOnly = false
+): string | null | undefined {
+	if (raw === undefined) return undefined;
+	const trimmed = (raw ?? '').trim().toLowerCase();
+	if (!trimmed || trimmed === 'default') return null;
+	if (presetOnly) {
+		return VALID_BG_PRESETS.has(trimmed) ? trimmed : undefined;
+	}
+	if (HEX_COLOR_RE.test(trimmed)) return trimmed;
+	return undefined;
+}
+
+/**
+ * Met à jour les couleurs personnalisées du thème (`accent` hex #RRGGBB, `bg` ambiance prédéfinie).
+ */
+export async function updateUserThemeColors(
+	userId: string,
+	input: { accent?: string | null; bg?: string | null }
+): Promise<ServiceResult<{ themeColors: { accent: string | null; bg: string | null } }>> {
+	const accent = sanitizeThemeColorValue(input.accent, false);
+	const bg = sanitizeThemeColorValue(input.bg, true);
+
+	if (
+		input.accent !== undefined &&
+		input.accent !== null &&
+		input.accent !== '' &&
+		accent === undefined
+	) {
+		return {
+			ok: false,
+			status: 400,
+			message: "Couleur d'accent invalide (format #RRGGBB attendu)."
+		};
+	}
+	if (input.bg !== undefined && input.bg !== null && input.bg !== '' && bg === undefined) {
+		return { ok: false, status: 400, message: 'Couleur de fond invalide.' };
+	}
+
+	const [currentUser] = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(eq(user.id, userId))
+		.limit(1);
+
+	if (!currentUser) {
+		return { ok: false, status: 404, message: 'Utilisateur introuvable.' };
+	}
+
+	const themeColors = {
+		accent: accent ?? null,
+		bg: bg ?? null
+	};
+
+	await db.update(user).set({ themeColors }).where(eq(user.id, userId));
+	return { ok: true, themeColors };
+}
+
 /**
  * Met à jour les réglages de confidentialité du profil et propage les changements fédérés
  * (mise à jour d'acteur et révocation des commentaires externes en cas de passage en privé).

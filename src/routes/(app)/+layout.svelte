@@ -41,10 +41,15 @@
 	});
 
 	$effect(() => {
-		const serverTheme = (data.sessionUser as { theme?: string } | null)?.theme;
-		if (serverTheme) {
+		const sessionUser = data.sessionUser as {
+			theme?: string;
+			themeColors?: { accent?: string | null; bg?: string | null } | null;
+		} | null;
+		if (sessionUser) {
+			const serverTheme = sessionUser.theme;
+			const serverColors = sessionUser.themeColors;
 			untrack(() => {
-				themeStore.syncFromAccount(serverTheme);
+				themeStore.syncFromAccount(serverTheme, serverColors);
 			});
 		}
 	});

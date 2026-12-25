@@ -35,6 +35,7 @@ import {
 	updateUserNotificationToggles,
 	updateUserPrivacyToggles,
 	updateUserTheme,
+	updateUserThemeColors,
 	updateUserUsername
 } from '#lib/server/accountSettings.ts';
 import type { ConsentLevel, PostVisibility } from '#lib/types/index.ts';
@@ -243,6 +244,17 @@ export const actions: Actions = {
 		const res = await updateUserTheme(session.user.id, data.get('theme')?.toString());
 		if (!res.ok) return fail(res.status, { message: res.message });
 		return { success: true, theme: res.theme };
+	},
+
+	updateThemeColors: async ({ request }) => {
+		const session = await requireSession(request);
+		const data = await request.formData();
+		const res = await updateUserThemeColors(session.user.id, {
+			accent: data.get('accent')?.toString() ?? null,
+			bg: data.get('bg')?.toString() ?? null
+		});
+		if (!res.ok) return fail(res.status, { message: res.message });
+		return { success: true, themeColors: res.themeColors };
 	},
 
 	updatePrivacyToggles: async ({ request }) => {
