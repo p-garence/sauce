@@ -13,6 +13,7 @@
 		value = $bindable(''),
 		placeholder = '',
 		align = 'left',
+		ariaLabel = undefined,
 		class: customClass = '',
 		style: customStyle = '',
 		onkeydown = undefined,
@@ -21,6 +22,7 @@
 		value?: string;
 		placeholder?: string;
 		align?: 'left' | 'center' | 'right';
+		ariaLabel?: string;
 		class?: string;
 		style?: string;
 		onkeydown?: (e: KeyboardEvent) => void;
@@ -310,6 +312,7 @@
 	role="textbox"
 	tabindex="0"
 	aria-multiline="true"
+	aria-label={ariaLabel || placeholder || 'Zone de texte'}
 	data-placeholder={placeholder}
 	style="text-align: {align}; {customStyle}"
 	oninput={handleInput}

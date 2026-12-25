@@ -1,21 +1,34 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import SettingsGeneral from '#lib/components/settings/SettingsGeneral.svelte';
-	import SettingsReferral from '#lib/components/settings/SettingsReferral.svelte';
-	import SettingsFeeds from '#lib/components/settings/SettingsFeeds.svelte';
-	import SettingsAlgorithms from '#lib/components/settings/SettingsAlgorithms.svelte';
-	import SettingsPrivacy from '#lib/components/settings/SettingsPrivacy.svelte';
-	import SettingsNotifications from '#lib/components/settings/SettingsNotifications.svelte';
-	import SettingsMedia from '#lib/components/settings/SettingsMedia.svelte';
-	import SettingsIcons from '#lib/components/settings/SettingsIcons.svelte';
-	import SettingsEmojis from '#lib/components/settings/SettingsEmojis.svelte';
-	import SettingsInstance from '#lib/components/settings/SettingsInstance.svelte';
 	import TopNav from '#lib/components/navigation/TopNav.svelte';
-	import SettingsGroups from '#lib/components/settings/SettingsGroups.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { IconId, UserFeed } from '#lib/types/index.ts';
 	import { page } from '$app/state';
 	import '#lib/styles/settings.css';
+
+	const tabLoaders = {
+		privacy: () => import('#lib/components/settings/SettingsPrivacy.svelte'),
+		feeds: () => import('#lib/components/settings/SettingsFeeds.svelte'),
+		algorithms: () => import('#lib/components/settings/SettingsAlgorithms.svelte'),
+		referral: () => import('#lib/components/settings/SettingsReferral.svelte'),
+		notifications: () => import('#lib/components/settings/SettingsNotifications.svelte'),
+		media: () => import('#lib/components/settings/SettingsMedia.svelte'),
+		groups: () => import('#lib/components/settings/SettingsGroups.svelte'),
+		icons: () => import('#lib/components/settings/SettingsIcons.svelte'),
+		emojis: () => import('#lib/components/settings/SettingsEmojis.svelte'),
+		instance: () => import('#lib/components/settings/SettingsInstance.svelte')
+	} as const;
+
+	const tabPromiseCache: Partial<Record<keyof typeof tabLoaders, Promise<unknown>>> = {};
+	function loadTab<K extends keyof typeof tabLoaders>(key: K): ReturnType<(typeof tabLoaders)[K]> {
+		let cached = tabPromiseCache[key];
+		if (!cached) {
+			cached = tabLoaders[key]();
+			tabPromiseCache[key] = cached;
+		}
+		return cached as ReturnType<(typeof tabLoaders)[K]>;
+	}
 
 	let { data, form } = $props();
 	let activeTab = $state(page.url.searchParams.get('tab') || 'general');
@@ -129,51 +142,71 @@
 			{#if activeTab === 'general'}
 				<SettingsGeneral user={data.user} {form} />
 			{:else if activeTab === 'privacy'}
-				<SettingsPrivacy
-					user={data.user}
-					groups={data.userGroups}
-					blockedUsers={data.blockedUsers}
-					revokedExternalCommentsCount={data.revokedExternalCommentsCount}
-					{form}
-				/>
+				{#await loadTab('privacy') then { default: SettingsPrivacy }}
+					<SettingsPrivacy
+						user={data.user}
+						groups={data.userGroups}
+						blockedUsers={data.blockedUsers}
+						revokedExternalCommentsCount={data.revokedExternalCommentsCount}
+						{form}
+					/>
+				{/await}
 			{:else if activeTab === 'feeds'}
-				<SettingsFeeds
-					feeds={data.feeds as UserFeed[]}
-					groups={data.userGroups}
-					trendingTags={data.trendingTags}
-					storeAlgorithms={data.storeAlgorithms}
-					{form}
-				/>
+				{#await loadTab('feeds') then { default: SettingsFeeds }}
+					<SettingsFeeds
+						feeds={data.feeds as UserFeed[]}
+						groups={data.userGroups}
+						trendingTags={data.trendingTags}
+						storeAlgorithms={data.storeAlgorithms}
+						{form}
+					/>
+				{/await}
 			{:else if activeTab === 'algorithms' && hasStoreAlgorithms}
-				<SettingsAlgorithms
-					consentLevel={data.user.consentLevel}
-					storeAlgorithms={data.storeAlgorithms}
-					feeds={data.feeds as UserFeed[]}
-					{form}
-				/>
+				{#await loadTab('algorithms') then { default: SettingsAlgorithms }}
+					<SettingsAlgorithms
+						consentLevel={data.user.consentLevel}
+						storeAlgorithms={data.storeAlgorithms}
+						feeds={data.feeds as UserFeed[]}
+						{form}
+					/>
+				{/await}
 			{:else if activeTab === 'referral'}
-				<SettingsReferral maxInvites={data.user.maxInvites} keys={data.keys} {form} />
+				{#await loadTab('referral') then { default: SettingsReferral }}
+					<SettingsReferral maxInvites={data.user.maxInvites} keys={data.keys} {form} />
+				{/await}
 			{:else if activeTab === 'notifications'}
-				<SettingsNotifications user={data.user} />
+				{#await loadTab('notifications') then { default: SettingsNotifications }}
+					<SettingsNotifications user={data.user} />
+				{/await}
 			{:else if activeTab === 'media'}
-				<SettingsMedia
-					mediaUsage={data.mediaUsage}
-					currentUser={data.user}
-					userGroups={data.userGroups}
-				/>
+				{#await loadTab('media') then { default: SettingsMedia }}
+					<SettingsMedia
+						mediaUsage={data.mediaUsage}
+						currentUser={data.user}
+						userGroups={data.userGroups}
+					/>
+				{/await}
 			{:else if activeTab === 'groups'}
-				<SettingsGroups groups={data.userGroups} />
+				{#await loadTab('groups') then { default: SettingsGroups }}
+					<SettingsGroups groups={data.userGroups} />
+				{/await}
 			{:else if activeTab === 'icons'}
-				<SettingsIcons />
+				{#await loadTab('icons') then { default: SettingsIcons }}
+					<SettingsIcons />
+				{/await}
 			{:else if activeTab === 'emojis'}
-				<SettingsEmojis />
+				{#await loadTab('emojis') then { default: SettingsEmojis }}
+					<SettingsEmojis />
+				{/await}
 			{:else if activeTab === 'instance'}
-				<SettingsInstance
-					instanceSettings={data.instanceSettings}
-					instanceOverview={data.instanceOverview}
-					movedToHandle={data.user.movedToHandle}
-					authorizedMoveFromHandle={data.user.authorizedMoveFromHandle}
-				/>
+				{#await loadTab('instance') then { default: SettingsInstance }}
+					<SettingsInstance
+						instanceSettings={data.instanceSettings}
+						instanceOverview={data.instanceOverview}
+						movedToHandle={data.user.movedToHandle}
+						authorizedMoveFromHandle={data.user.authorizedMoveFromHandle}
+					/>
+				{/await}
 			{/if}
 		</main>
 	{/key}

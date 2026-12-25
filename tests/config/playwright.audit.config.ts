@@ -3,7 +3,10 @@ import dotenv from 'dotenv';
 import path from 'path';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
-const TEST_DATABASE_URL = (process.env.DATABASE_URL || '').replace('/social', '/social_test');
+const TEST_DATABASE_URL = (process.env.DATABASE_URL || '').replace(
+	/\/[^/?]+(\?.*)?$/,
+	'/social_test$1'
+);
 
 export default defineConfig({
 	testDir: '../audit',
@@ -18,13 +21,17 @@ export default defineConfig({
 	},
 
 	webServer: {
-		command: 'npm run build && npm run preview',
+		command: 'npm run build && npx vite preview --port 4173 --strictPort --bypass-lock',
+		cwd: process.cwd(),
 		port: 4173,
 		timeout: 120 * 1000,
 		reuseExistingServer: !process.env.CI,
 		stdout: 'ignore',
 		stderr: 'pipe',
-		env: { DATABASE_URL: TEST_DATABASE_URL }
+		env: {
+			DATABASE_URL: TEST_DATABASE_URL,
+			ORIGIN: 'http://localhost:4173'
+		}
 	},
 
 	projects: [

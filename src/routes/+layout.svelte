@@ -2,8 +2,16 @@
 	import { afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import '../app.css';
-	import MediaEditorModal from '#lib/components/media-editor/MediaEditorModal.svelte';
+	import { mediaEditor } from '#lib/client/mediaEditorState.svelte.ts';
 	import { getInstanceIconUrls } from '#lib/utils/instanceIcon.ts';
+
+	let mediaEditorModalPromise: Promise<
+		typeof import('#lib/components/media-editor/MediaEditorModal.svelte')
+	> | null = null;
+	function loadMediaEditorModal() {
+		return (mediaEditorModalPromise ??=
+			import('#lib/components/media-editor/MediaEditorModal.svelte'));
+	}
 	let { data, children } = $props();
 
 	let instanceName = $derived(
@@ -16,7 +24,7 @@
 	onMount(() => {
 		sessionStorage.setItem('app_navigated', 'false');
 		if ('serviceWorker' in navigator) {
-			navigator.serviceWorker.register('/service-worker.js').catch((err) => {
+			navigator.serviceWorker.register('/service-worker.js', { type: 'module' }).catch((err) => {
 				console.error('[SW] Erreur enregistrement:', err);
 			});
 		}
@@ -38,5 +46,9 @@
 	<link rel="apple-touch-icon" href={iconUrls.appleTouchIconHref} />
 </svelte:head>
 
-<MediaEditorModal />
+{#if mediaEditor.currentFile}
+	{#await loadMediaEditorModal() then { default: MediaEditorModal }}
+		<MediaEditorModal />
+	{/await}
+{/if}
 {@render children()}

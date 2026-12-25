@@ -49,9 +49,26 @@
 	import CarouselThumbnailsBar from '#lib/components/post/editor/CarouselThumbnailsBar.svelte';
 	import PostTagsEditor from '#lib/components/post/editor/PostTagsEditor.svelte';
 	import DraftToolbar from '#lib/components/post/editor/DraftToolbar.svelte';
-	import DraftsModal from '#lib/components/post/editor/DraftsModal.svelte';
-	import VideoCropModal from '#lib/components/post/editor/VideoCropModal.svelte';
-	import StoryCreator from '#lib/components/stories/StoryCreator.svelte';
+
+	let draftsModalPromise: Promise<
+		typeof import('#lib/components/post/editor/DraftsModal.svelte')
+	> | null = null;
+	let videoCropModalPromise: Promise<
+		typeof import('#lib/components/post/editor/VideoCropModal.svelte')
+	> | null = null;
+	let storyCreatorPromise: Promise<
+		typeof import('#lib/components/stories/StoryCreator.svelte')
+	> | null = null;
+
+	function loadDraftsModal() {
+		return (draftsModalPromise ??= import('#lib/components/post/editor/DraftsModal.svelte'));
+	}
+	function loadVideoCropModal() {
+		return (videoCropModalPromise ??= import('#lib/components/post/editor/VideoCropModal.svelte'));
+	}
+	function loadStoryCreator() {
+		return (storyCreatorPromise ??= import('#lib/components/stories/StoryCreator.svelte'));
+	}
 
 	interface Props {
 		form?: { message?: string };
@@ -446,7 +463,9 @@
 	{/if}
 
 	{#if publishMode === 'story'}
-		<StoryCreator />
+		{#await loadStoryCreator() then { default: StoryCreator }}
+			<StoryCreator />
+		{/await}
 	{:else}
 		<form
 			method="POST"
@@ -655,27 +674,35 @@
 	{/if}
 </div>
 
-<DraftsModal
-	open={isDraftModalOpen}
-	{drafts}
-	activeDraftId={publishComposer.activeDraftId}
-	hasCurrentContent={publishComposer.hasContent}
-	isLoadingList={isLoadingDrafts}
-	isBusy={isDraftActionBusy || isSavingDraft}
-	onClose={() => (isDraftModalOpen = false)}
-	onSelectDraft={handleSelectDraft}
-	onDeleteDraft={handleDeleteDraft}
-/>
+{#if isDraftModalOpen}
+	{#await loadDraftsModal() then { default: DraftsModal }}
+		<DraftsModal
+			open={isDraftModalOpen}
+			{drafts}
+			activeDraftId={publishComposer.activeDraftId}
+			hasCurrentContent={publishComposer.hasContent}
+			isLoadingList={isLoadingDrafts}
+			isBusy={isDraftActionBusy || isSavingDraft}
+			onClose={() => (isDraftModalOpen = false)}
+			onSelectDraft={handleSelectDraft}
+			onDeleteDraft={handleDeleteDraft}
+		/>
+	{/await}
+{/if}
 
-<VideoCropModal
-	open={postEditor.videoCropIndex !== null && postEditor.videoCropItem?.type === 'video'}
-	videoUrl={postEditor.videoCropItem?.url || ''}
-	initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
-	initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
-	initialMuted={Boolean(postEditor.videoCropItem?.videoMuted)}
-	onCancel={postEditor.closeVideoCrop}
-	onApply={postEditor.handleApplyVideoEdit}
-/>
+{#if postEditor.videoCropIndex !== null && postEditor.videoCropItem?.type === 'video'}
+	{#await loadVideoCropModal() then { default: VideoCropModal }}
+		<VideoCropModal
+			open={true}
+			videoUrl={postEditor.videoCropItem?.url || ''}
+			initialCrop={postEditor.videoCropItem?.videoCrop ?? null}
+			initialTrim={postEditor.videoCropItem?.videoTrim ?? null}
+			initialMuted={Boolean(postEditor.videoCropItem?.videoMuted)}
+			onCancel={postEditor.closeVideoCrop}
+			onApply={postEditor.handleApplyVideoEdit}
+		/>
+	{/await}
+{/if}
 
 {#if pendingRemoveIndex !== null}
 	{const itemToRemove = $derived(publishComposer.items[pendingRemoveIndex])}

@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { StoryBundle, StoryItem } from '#lib/types/index.ts';
-	import StoryViewerModal from './StoryViewerModal.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import StoryAvatar from '#lib/components/stories/StoryAvatar.svelte';
 	import { splitUserHandle } from '#lib/utils/handle.ts';
+
+	let storyViewerModalPromise: Promise<typeof import('./StoryViewerModal.svelte')> | null = null;
+	function loadStoryViewerModal() {
+		return (storyViewerModalPromise ??= import('./StoryViewerModal.svelte'));
+	}
 
 	interface Props {
 		currentUserId?: string;
@@ -211,17 +215,21 @@
 </div>
 
 <!-- Visionneuse plein écran -->
-<StoryViewerModal
-	{bundles}
-	initialAuthorIndex={activeAuthorIndex}
-	{currentUserId}
-	isOpen={isViewerOpen}
-	onClose={() => (isViewerOpen = false)}
-	onStoryViewed={handleStoryViewed}
-	onStoryDeleted={handleStoryDeleted}
-	onStoryLiked={handleStoryLiked}
-	onStoryUpdated={handleStoryUpdated}
-/>
+{#if isViewerOpen}
+	{#await loadStoryViewerModal() then { default: StoryViewerModal }}
+		<StoryViewerModal
+			{bundles}
+			initialAuthorIndex={activeAuthorIndex}
+			{currentUserId}
+			isOpen={isViewerOpen}
+			onClose={() => (isViewerOpen = false)}
+			onStoryViewed={handleStoryViewed}
+			onStoryDeleted={handleStoryDeleted}
+			onStoryLiked={handleStoryLiked}
+			onStoryUpdated={handleStoryUpdated}
+		/>
+	{/await}
+{/if}
 
 <style>
 	.stories-bar-container {
@@ -266,10 +274,10 @@
 	/* Badge "+" pour l'utilisateur */
 	.badge-add {
 		position: absolute;
-		bottom: 1px;
-		right: 1px;
-		width: 20px;
-		height: 20px;
+		bottom: -1px;
+		right: -1px;
+		width: 24px;
+		height: 24px;
 		border-radius: 50%;
 		background: var(--primary, #0ea5e9);
 		color: #fff;

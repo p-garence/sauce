@@ -13,11 +13,12 @@ class EmojiStoreState {
 	missingKeys = $state<Record<string, boolean>>({});
 	private pendingNames = new Set<string>();
 	private resolveTimeout: ReturnType<typeof setTimeout> | null = null;
+	private hasLoadedActive = false;
 
-	constructor() {
-		if (browser) {
-			this.loadActiveEmojis();
-		}
+	async ensureLoaded() {
+		if (!browser || this.hasLoadedActive) return;
+		this.hasLoadedActive = true;
+		await this.loadActiveEmojis();
 	}
 
 	async loadActiveEmojis() {

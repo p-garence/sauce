@@ -180,7 +180,12 @@
 	<section class="comment-section" transition:slide={{ duration: 300 }}>
 		<div class="comment-filters">
 			<span class="filter-label">Trier par :</span>
-			<select bind:value={sortBy} onchange={() => loadComments(true)} class="sort-select">
+			<select
+				bind:value={sortBy}
+				onchange={() => loadComments(true)}
+				class="sort-select"
+				aria-label="Trier les commentaires"
+			>
 				<option value="newest">Plus récents</option>
 				<option value="top">Plus pertinents</option>
 				<option value="oldest">Plus anciens</option>

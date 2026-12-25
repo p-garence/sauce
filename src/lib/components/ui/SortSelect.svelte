@@ -7,11 +7,13 @@
 	let {
 		value = $bindable(),
 		options = [],
-		onChange = undefined
+		onChange = undefined,
+		ariaLabel = 'Trier les publications'
 	}: {
 		value?: string;
 		options?: { value: string; label: string }[];
 		onChange?: () => void;
+		ariaLabel?: string;
 	} = $props();
 
 	function handleNativeChange(e: Event) {
@@ -22,7 +24,7 @@
 </script>
 
 <!-- On utilise {value} au lieu de bind:value pour contrôler manuellement l'ordre -->
-<select class="sort-select" {value} onchange={handleNativeChange}>
+<select class="sort-select" {value} onchange={handleNativeChange} aria-label={ariaLabel}>
 	{#each options as opt (opt)}
 		<option value={opt.value}>{opt.label}</option>
 	{/each}

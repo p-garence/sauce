@@ -8,6 +8,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import GlobalToastContainer from '#lib/components/ui/GlobalToastContainer.svelte';
 	import { iconTheme } from '#lib/client/iconTheme.svelte.ts';
+	import { emojiStore } from '#lib/client/emojiStore.svelte.ts';
 	let { data, children } = $props();
 
 	$effect(() => {
@@ -33,6 +34,7 @@
 		if (userId) {
 			untrack(() => {
 				globalStream.init(userId);
+				void emojiStore.ensureLoaded();
 			});
 		}
 	});

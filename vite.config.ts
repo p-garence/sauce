@@ -20,14 +20,14 @@ const plugins: PluginOption[] = [
 
 if (process.env.ANALYZE === 'true') {
 	const { visualizer } = await import('rollup-plugin-visualizer');
-	plugins.push(
-		visualizer({
-			filename: 'reports/bundle-stats.html',
-			open: false,
-			gzipSize: true,
-			brotliSize: true
-		}) as unknown as PluginOption
-	);
+	const viz = visualizer({
+		filename: 'reports/bundle-stats.html',
+		open: false,
+		gzipSize: true,
+		brotliSize: true
+	}) as unknown as { applyToEnvironment?: (env: { name: string }) => boolean };
+	viz.applyToEnvironment = (env: { name: string }) => env.name === 'client';
+	plugins.push(viz as PluginOption);
 }
 
 export default defineConfig({

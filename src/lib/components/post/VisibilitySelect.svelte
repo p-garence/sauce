@@ -107,7 +107,13 @@
 	<span class="visibility-icon" aria-hidden="true">
 		<Icon name="status.visibility" size={15} />
 	</span>
-	<select bind:value onchange={handleChange} disabled={isLoading} class="visibility-select">
+	<select
+		bind:value
+		onchange={handleChange}
+		disabled={isLoading}
+		class="visibility-select"
+		aria-label="Visibilité de la publication"
+	>
 		{#if isPublicInstance}
 			<option value="public">Publique</option>
 		{:else if postId && initialVisibility === 'public'}
