@@ -16,8 +16,14 @@ const publicKey = PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '';
 const privateKey = VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '';
 const subject = VAPID_SUBJECT || process.env.VAPID_SUBJECT || 'mailto:admin@sauce-et-ail.local';
 
+let vapidReady = false;
 if (publicKey && privateKey) {
-	webpush.setVapidDetails(subject, publicKey, privateKey);
+	try {
+		webpush.setVapidDetails(subject, publicKey, privateKey);
+		vapidReady = true;
+	} catch (err) {
+		console.error('[WebPush] Configuration VAPID invalide, push désactivé :', err);
+	}
 }
 
 export type PushNotificationPayload = {
@@ -37,7 +43,7 @@ export async function sendPushNotification(
 	userId: string,
 	payload: PushNotificationPayload
 ): Promise<void> {
-	if (!publicKey || !privateKey) {
+	if (!vapidReady) {
 		console.warn('[WebPush] Clés VAPID non configurées, push ignoré.');
 		return;
 	}

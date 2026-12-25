@@ -129,9 +129,7 @@
 	}
 </script>
 
-<SettingsCard
-	title="Comportement de l'app"
->
+<SettingsCard title="Comportement de l'app">
 	<SettingsToggle
 		title="Activer la double touche pour aimer"
 		description="Appuyez deux fois rapidement sur une publication pour l'aimer."

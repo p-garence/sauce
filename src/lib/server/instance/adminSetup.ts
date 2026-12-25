@@ -42,9 +42,7 @@ export interface AdminSetupEnvironmentStatus {
  * Inspecte les variables d'environnement pour afficher l'état VAPID, SMTP et Reco managé dans `/admin-setup`.
  */
 export function getAdminSetupEnvironmentStatus(): AdminSetupEnvironmentStatus {
-	const hasVapidPublic = Boolean(
-		(PUBLIC_VAPID_KEY || PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '').trim()
-	);
+	const hasVapidPublic = Boolean((PUBLIC_VAPID_KEY || process.env.PUBLIC_VAPID_KEY || '').trim());
 	const hasVapidPrivate = Boolean(
 		(VAPID_PRIVATE_KEY || process.env.VAPID_PRIVATE_KEY || '').trim()
 	);
@@ -71,7 +69,7 @@ export function getAdminSetupEnvironmentStatus(): AdminSetupEnvironmentStatus {
 export async function fetchVitrineDirectory(
 	localDomain: string
 ): Promise<DirectoryNetworkCandidate[]> {
-	const rawVitrineUrl = (PUBLIC_VITRINE_URL || PUBLIC_VITRINE_URL || '').trim();
+	const rawVitrineUrl = (PUBLIC_VITRINE_URL || '').trim();
 
 	if (!rawVitrineUrl) return [];
 
