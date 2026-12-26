@@ -24,6 +24,7 @@
 	import { generateId } from './types';
 	import { renderAndExportCanvas } from './canvas-export';
 	import { computeCropDimensions } from './editor-math';
+	import { ensureEditorFontsLoaded } from './editorFonts';
 	import TextEditOverlay from './TextEditOverlay.svelte';
 	import TextToolbar from './TextToolbar.svelte';
 	import ImageToolbar from './ImageToolbar.svelte';
@@ -35,6 +36,12 @@
 
 	let file = $derived(mediaEditor.currentFile);
 	let ratio = $derived(mediaEditor.ratio);
+
+	$effect(() => {
+		if (file) {
+			void ensureEditorFontsLoaded();
+		}
+	});
 
 	let objectUrl = $state('');
 	let isVideo = $derived(file ? file.type.startsWith('video') : false);

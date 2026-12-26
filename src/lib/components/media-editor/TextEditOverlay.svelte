@@ -17,6 +17,7 @@
 	import RichTextInput from '#lib/components/ui/RichTextInput.svelte';
 	import type { EmojiItem, EmojiSet } from '#lib/types/index.ts';
 	import type { TextItem } from './types';
+	import { ensureEditorFontsLoaded } from './editorFonts';
 	import TextStyleControls from './TextStyleControls.svelte';
 	import { t } from '#lib/i18n/index.ts';
 
@@ -114,6 +115,7 @@
 
 	onMount(() => {
 		loadEmojis();
+		void ensureEditorFontsLoaded();
 	});
 
 	function insertEmoji(emoji: EmojiItem) {

@@ -1,3 +1,4 @@
+import { waitForTextFonts } from './editorFonts';
 import type { TextItem, DrawingStroke, ImageOverlayItem } from './types';
 import { emojiStore } from '#lib/client/stores/emojiStore.svelte.ts';
 
@@ -260,6 +261,8 @@ export async function renderAndExportCanvas(options: CanvasRenderOptions): Promi
 			}
 		}
 	}
+
+	await waitForTextFonts(texts);
 
 	for (const item of texts) {
 		if (!item.text.trim()) continue;

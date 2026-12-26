@@ -1,7 +1,7 @@
 {
 	"name": "social-front2",
 	"private": true,
-	"version": "0.0.25",
+	"version": "0.0.26",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -26,6 +26,13 @@
 		"audit:lighthouse": "playwright test --config=tests/config/playwright.audit.config.ts"
 	},
 	"dependencies": {
+		"@fontsource/anton": "^6.0.0",
+		"@fontsource/bangers": "^6.0.0",
+		"@fontsource/caveat": "^6.0.0",
+		"@fontsource/fredoka": "^6.0.0",
+		"@fontsource/pacifico": "^6.0.0",
+		"@fontsource/playfair-display": "^6.0.0",
+		"@fontsource/space-mono": "^6.0.0",
 		"@lucide/svelte": "^1.55.0",
 		"@types/nodemailer": "^8.0.2",
 		"auth": "^1.6.23",

@@ -33,30 +33,47 @@ export const EDITOR_FONTS: EditorFont[] = [
 		weight: '700'
 	},
 	{
-		id: 'elegant',
-		label: 'Élégant',
-		family: 'ui-serif, Georgia, "Times New Roman", Times, serif',
+		id: 'poster',
+		label: 'Affiche',
+		family: '"Anton", Impact, "Arial Black", sans-serif',
+		weight: '400'
+	},
+	{
+		id: 'handwritten',
+		label: 'Attaché',
+		family: '"Caveat", "Brush Script MT", cursive',
 		weight: '700'
 	},
 	{
-		id: 'impact',
-		label: 'Impact',
-		family: 'Impact, "Arial Black", Haettenschweiler, sans-serif',
-		weight: '900'
+		id: 'brush',
+		label: 'Pinceau',
+		family: '"Pacifico", "Brush Script MT", cursive',
+		weight: '400'
 	},
 	{
-		id: 'script',
-		label: 'Script',
-		family: '"Caveat", "Brush Script MT", "Comic Sans MS", cursive',
+		id: 'editorial',
+		label: 'Éditorial',
+		family: '"Playfair Display", Georgia, "Times New Roman", serif',
+		weight: '700'
+	},
+	{
+		id: 'rounded',
+		label: 'Rond',
+		family: '"Fredoka", ui-rounded, "Hiragino Maru Gothic ProN", sans-serif',
 		weight: '600'
 	},
 	{
-		id: 'mono',
-		label: 'Mono',
-		family: 'ui-monospace, "SF Mono", "Courier New", Courier, monospace',
-		weight: '700'
+		id: 'comic',
+		label: 'BD',
+		family: '"Bangers", Impact, fantasy',
+		weight: '400'
 	},
-	{ id: 'classic', label: 'Classique', family: 'Arial, Helvetica, sans-serif', weight: '600' }
+	{
+		id: 'mono',
+		label: 'Machine',
+		family: '"Space Mono", ui-monospace, "SF Mono", "Courier New", monospace',
+		weight: '700'
+	}
 ];
 
 export const EDITOR_COLORS: string[] = [

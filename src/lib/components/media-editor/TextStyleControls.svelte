@@ -196,7 +196,8 @@
 		background: rgba(255, 255, 255, 0.15);
 		border: 1px solid rgba(255, 255, 255, 0.25);
 		color: #ffffff;
-		font-size: 0.85rem;
+		font-size: 0.95rem;
+		line-height: 1.25;
 		white-space: nowrap;
 		cursor: pointer;
 		transition: all 0.15s ease;
