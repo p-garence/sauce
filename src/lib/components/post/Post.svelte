@@ -340,6 +340,7 @@
 		margin: 0 auto;
 		display: flex;
 		flex-direction: column;
+		scroll-margin-top: 64px;
 	}
 	.post-content {
 		padding: 0 16px 12px;

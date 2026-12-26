@@ -565,7 +565,7 @@
 							: t('publish.videoCrop.muteOnPublishTitle')}
 						aria-label={isMuted ? t('publish.slide.unmuteAria') : t('publish.slide.muteAria')}
 					>
-						<Icon name="status.mute" size={16} />
+						<Icon name="media.mute" size={16} />
 						<span class="mute-state">
 							{isMuted ? t('publish.videoCrop.mutedLabel') : t('publish.videoCrop.soundLabel')}
 						</span>

@@ -21,10 +21,10 @@
 		"requestStandard": "Wants to send you a message",
 		"accept": "Accept",
 		"rejectAria": "Decline",
-		"previewAudio": "🎤 Voice message",
-		"previewImage": "📷 Photo",
-		"previewVideo": "🎥 Video",
-		"previewFile": "📎 File"
+		"previewAudio": "Voice message",
+		"previewImage": "Photo",
+		"previewVideo": "Video",
+		"previewFile": "File"
 	},
 	"create": {
 		"title": "New conversation",

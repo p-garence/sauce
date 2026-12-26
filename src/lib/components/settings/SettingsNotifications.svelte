@@ -6,6 +6,7 @@
 <script lang="ts">
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsToggle from '#lib/components/settings/ui/SettingsToggle.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import { enhance } from '$app/forms';
 	import { onMount } from 'svelte';
 	import type { User } from '#lib/types/index.ts';
@@ -136,7 +137,7 @@
 
 	{#if iosNeedsInstall}
 		<div class="ios-install-box">
-			<span class="ios-icon">📲</span>
+			<span class="ios-icon"><Icon name="nav.notifications" size={22} /></span>
 			<div class="ios-content">
 				<strong>{t('settings.notifications.iosInstallTitle')}</strong>
 				<p>

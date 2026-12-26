@@ -6,6 +6,7 @@
 import { browser } from '$app/env';
 import type { AssetPackSummary } from '#lib/assets/types.ts';
 import type { IconId, IconPack } from '#lib/icons/types.ts';
+import { normalizeCustomIconsMap } from '#lib/icons/catalog.ts';
 
 class IconThemeState {
 	pack = $state<IconPack>('lucide');
@@ -39,7 +40,7 @@ class IconThemeState {
 				const savedCustom =
 					localStorage.getItem('custom_icons_data') || localStorage.getItem('custom_icons_draft');
 				if (savedCustom) {
-					this.customIcons = JSON.parse(savedCustom);
+					this.customIcons = normalizeCustomIconsMap(JSON.parse(savedCustom));
 				}
 			} catch (e) {
 				console.error('Error loading custom icons', e);
@@ -104,7 +105,7 @@ class IconThemeState {
 		if (set) {
 			this.activeIconSetId = set.id;
 			this.activeIconSetName = set.name;
-			this.customIcons = set.icons || {};
+			this.customIcons = normalizeCustomIconsMap(set.icons);
 			this.fallback = (set.fallback as 'lucide' | 'original') || 'lucide';
 			this.setPack('sauce');
 			if (browser) {

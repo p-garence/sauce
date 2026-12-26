@@ -5,7 +5,8 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 	import { page } from '$app/state';
-	import type { IconId } from '#lib/icons/types.ts';
+	import type { IconCategory, IconId, IconTier } from '#lib/icons/types.ts';
+	import { ICON_CATALOG } from '#lib/icons/catalog.ts';
 	import type { AssetPackSummary, IconPackPayload } from '#lib/assets/types.ts';
 	import type { IconSet } from '#lib/types/index.ts';
 	import {
@@ -32,52 +33,18 @@
 	interface IconEntry {
 		id: IconId;
 		label: string;
+		category: IconCategory;
+		tier: IconTier;
 	}
 
-	const icons = $derived<IconEntry[]>([
-		// 1. Navigation
-		{ id: 'nav.feed', label: t('settings.icons.names.navFeed') },
-		{ id: 'nav.publish', label: t('settings.icons.names.navPublish') },
-		{ id: 'nav.chat', label: t('settings.icons.names.navChat') },
-		{ id: 'nav.explore', label: t('settings.icons.names.navExplore') },
-		{ id: 'nav.notifications', label: t('settings.icons.names.navNotifications') },
-		{ id: 'nav.settings', label: t('settings.icons.names.navSettings') },
-
-		// 2. Actions
-		{ id: 'action.like', label: t('settings.icons.names.actionLike') },
-		{ id: 'action.like_outline', label: t('settings.icons.names.actionLikeOutline') },
-		{ id: 'action.comment', label: t('settings.icons.names.actionComment') },
-		{ id: 'action.menu', label: t('settings.icons.names.actionMenu') },
-		{ id: 'action.edit', label: t('settings.icons.names.actionEdit') },
-		{ id: 'action.delete', label: t('settings.icons.names.actionDelete') },
-		{ id: 'action.close', label: t('settings.icons.names.actionClose') },
-		{ id: 'action.back', label: t('settings.icons.names.actionBack') },
-		{ id: 'action.search', label: t('settings.icons.names.actionSearch') },
-		{ id: 'action.add', label: t('settings.icons.names.actionAdd') },
-		{ id: 'action.check', label: t('settings.icons.names.actionCheck') },
-		{ id: 'action.copy_link', label: t('settings.icons.names.actionCopyLink') },
-		{ id: 'action.message', label: t('settings.icons.names.actionMessage') },
-		{ id: 'action.up', label: t('settings.icons.names.actionUp') },
-		{ id: 'action.mic', label: t('settings.icons.names.actionMic') },
-
-		// 3. Médias
-		{ id: 'media.camera', label: t('settings.icons.names.mediaCamera') },
-		{ id: 'media.image', label: t('settings.icons.names.mediaImage') },
-		{ id: 'media.video', label: t('settings.icons.names.mediaVideo') },
-		{ id: 'media.carousel', label: t('settings.icons.names.mediaCarousel') },
-		{ id: 'media.text', label: t('settings.icons.names.mediaText') },
-		{ id: 'media.prev', label: t('settings.icons.names.mediaPrev') },
-		{ id: 'media.next', label: t('settings.icons.names.mediaNext') },
-
-		// 4. Statuts
-		{ id: 'status.mute', label: t('settings.icons.names.statusMute') },
-		{ id: 'status.visibility', label: t('settings.icons.names.statusVisibility') },
-		{ id: 'status.lock', label: t('settings.icons.names.statusLock') },
-		{ id: 'status.tag', label: t('settings.icons.names.statusTag') },
-		{ id: 'status.palette', label: t('settings.icons.names.statusPalette') },
-		{ id: 'status.users', label: t('settings.icons.names.statusUsers') },
-		{ id: 'status.time', label: t('settings.icons.names.statusTime') }
-	]);
+	const icons = $derived<IconEntry[]>(
+		ICON_CATALOG.map((entry) => ({
+			id: entry.id,
+			label: t(entry.labelKey),
+			category: entry.category,
+			tier: entry.tier
+		}))
+	);
 
 	let activeModalIcon = $state<IconEntry | null>(null);
 

@@ -1,3 +1,7 @@
+export type IconCategory = 'navigation' | 'actions' | 'media' | 'status';
+
+export type IconTier = 'essential' | 'advanced';
+
 export type IconId =
 	// 1. Navigation principale
 	| 'nav.feed'
@@ -15,19 +19,18 @@ export type IconId =
 	| 'action.edit'
 	| 'action.delete'
 	| 'action.close'
-	| 'action.back'
 	| 'action.search'
 	| 'action.add'
 	| 'action.check'
 	| 'action.copy_link'
-	| 'action.message'
+	| 'action.emoji'
 	| 'action.up'
 	| 'action.download'
 	| 'action.attachment'
 	| 'action.mic'
 	| 'action.external'
 
-	// 3. Médias & Création
+	// 3. Médias & Lecteur
 	| 'media.camera'
 	| 'media.image'
 	| 'media.video'
@@ -35,16 +38,21 @@ export type IconId =
 	| 'media.text'
 	| 'media.prev'
 	| 'media.next'
+	| 'media.play'
+	| 'media.pause'
+	| 'media.volume'
+	| 'media.mute'
 
 	// 4. Statuts & Relations
-	| 'status.mute'
 	| 'status.visibility'
+	| 'status.visibility_off'
 	| 'status.lock'
 	| 'status.tag'
 	| 'status.palette'
 	| 'status.users'
 	| 'status.time'
 	| 'status.server'
+	| 'status.ban'
 	| 'source.rss';
 
 export type IconPack = 'original' | 'lucide' | 'sauce';

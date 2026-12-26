@@ -198,8 +198,8 @@
 	}
 
 	.attached-card.icon-theme {
-		background: #faf5ff;
-		border-color: #e9d5ff;
+		background: var(--accent-soft);
+		border-color: var(--accent-border);
 	}
 
 	.attached-card.emoji-theme {
@@ -226,8 +226,8 @@
 	}
 
 	.attached-card.icon-theme .attached-badge {
-		background: #f3e8ff;
-		color: #7e22ce;
+		background: var(--accent-soft);
+		color: var(--accent-text);
 	}
 
 	.attached-card.emoji-theme .attached-badge {

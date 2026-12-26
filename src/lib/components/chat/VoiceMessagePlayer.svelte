@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { t } from '#lib/i18n/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 
 	interface Props {
 		src: string;
@@ -157,14 +158,9 @@
 		title={isPlaying ? t('chat.media.pauseTitle') : t('chat.media.playTitle')}
 	>
 		{#if isPlaying}
-			<svg viewBox="0 0 24 24" class="play-icon" fill="currentColor">
-				<rect x="6" y="4" width="4" height="16" rx="1"></rect>
-				<rect x="14" y="4" width="4" height="16" rx="1"></rect>
-			</svg>
+			<Icon name="media.pause" size={18} />
 		{:else}
-			<svg viewBox="0 0 24 24" class="play-icon play-triangle" fill="currentColor">
-				<polygon points="5 3 19 12 5 21 5 3"></polygon>
-			</svg>
+			<Icon name="media.play" size={18} />
 		{/if}
 	</button>
 
@@ -242,15 +238,6 @@
 
 	.btn-play-pause:active {
 		transform: scale(0.95);
-	}
-
-	.play-icon {
-		width: 18px;
-		height: 18px;
-	}
-
-	.play-triangle {
-		margin-left: 2px;
 	}
 
 	.voice-content {

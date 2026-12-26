@@ -143,15 +143,15 @@
 
 :where(.admin-main) .btn-primary,
 :where(.admin-main) .admin-btn-primary {
-	background: var(--text-primary);
-	color: var(--bg-surface);
-	border-color: var(--text-primary);
+	background: var(--accent);
+	color: var(--text-on-accent);
+	border-color: var(--accent);
 }
 
 :where(.admin-main) .btn-primary:hover:not(:disabled),
 :where(.admin-main) .admin-btn-primary:hover:not(:disabled) {
-	background: var(--text-heading);
-	border-color: var(--text-heading);
+	background: var(--accent-hover);
+	border-color: var(--accent-hover);
 }
 
 :where(.admin-main) .btn-secondary,

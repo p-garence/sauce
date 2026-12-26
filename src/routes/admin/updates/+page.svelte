@@ -719,14 +719,14 @@
 		border-radius: var(--radius-md);
 		background: var(--info-soft);
 		border: 1px solid var(--info-border);
-		color: #1e3a8a;
+		color: var(--accent-text);
 	}
 
 	.spinner {
 		width: 22px;
 		height: 22px;
 		border: 3px solid var(--info-border);
-		border-top-color: #1d4ed8;
+		border-top-color: var(--accent);
 		border-radius: 50%;
 		animation: ui-spin 0.9s linear infinite;
 		flex-shrink: 0;

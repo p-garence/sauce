@@ -65,8 +65,8 @@
 		"chatFile": "File: {name}",
 		"chatAttachment": "Attachment",
 		"chatGroupFallback": "Group",
-		"testTitle": "🔔 Test notification",
-		"testBody": "Push notifications are working great on your device! 🎉",
+		"testTitle": "Test notification",
+		"testBody": "Push notifications are working great on your device!",
 		"testSuccess": "Test notification sent!"
 	}
 }

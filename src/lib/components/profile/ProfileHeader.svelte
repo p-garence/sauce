@@ -214,7 +214,7 @@
 		<div class="profile-links">
 			{#if profile.contactEmail}
 				<div class="link-item">
-					<span class="icon"><Icon name="action.message" size={16} /></span>
+					<span class="icon"><Icon name="nav.chat" size={16} /></span>
 					<a href="mailto:{profile.contactEmail}">{profile.contactEmail}</a>
 				</div>
 			{/if}

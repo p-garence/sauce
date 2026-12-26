@@ -183,7 +183,7 @@
 		<input type="hidden" name="mute" value={isMuted ? 'false' : 'true'} />
 		<button type="submit" class="mute-btn-row">
 			<div class="mute-icon-box">
-				<Icon name={isMuted ? 'status.mute' : 'nav.notifications'} size={20} />
+				<Icon name={isMuted ? 'media.mute' : 'nav.notifications'} size={20} />
 			</div>
 			<div class="mute-text-box">
 				<span class="mute-label">

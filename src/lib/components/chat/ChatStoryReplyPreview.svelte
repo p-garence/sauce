@@ -6,6 +6,7 @@
 	 */
 
 	import type { StoryReplyData } from '#lib/stories.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import { t } from '#lib/i18n/index.ts';
 
 	interface Props {
@@ -33,7 +34,9 @@
 	</div>
 	<div class="story-preview-details">
 		<span class="story-preview-title">
-			📷 Story {story.authorUsername ? `@${story.authorUsername}` : ''}
+			<Icon name="media.camera" size={13} /> Story {story.authorUsername
+				? `@${story.authorUsername}`
+				: ''}
 		</span>
 		{#if story.caption}
 			<span class="story-preview-caption">{story.caption}</span>

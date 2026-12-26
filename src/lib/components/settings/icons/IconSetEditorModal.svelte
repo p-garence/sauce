@@ -12,13 +12,16 @@
 	import { untrack } from 'svelte';
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import type { IconId } from '#lib/icons/types.ts';
+	import type { IconCategory, IconId, IconTier } from '#lib/icons/types.ts';
+	import { ICON_CATEGORIES } from '#lib/icons/catalog.ts';
 	import { iconTheme } from '#lib/client/stores/iconTheme.svelte.ts';
 	import { t } from '#lib/i18n/index.ts';
 
 	interface IconEntry {
 		id: IconId;
 		label: string;
+		category: IconCategory;
+		tier: IconTier;
 	}
 
 	/**
@@ -59,6 +62,20 @@
 	let isSaving = $state(false);
 	let saveErrorMessage = $state<string | null>(null);
 	let saveSuccessMessage = $state<string | null>(null);
+	let showAdvancedDrawer = $state(false);
+
+	let essentialByCategory = $derived(
+		ICON_CATEGORIES.map((cat) => ({
+			id: cat.id,
+			label: t(cat.labelKey),
+			items: icons.filter((i) => i.tier === 'essential' && i.category === cat.id)
+		})).filter((g) => g.items.length > 0)
+	);
+
+	let advancedIcons = $derived(icons.filter((i) => i.tier === 'advanced'));
+	let customizedAdvancedCount = $derived(
+		advancedIcons.filter((i) => Boolean(iconTheme.getCustomIcon(i.id))).length
+	);
 
 	$effect(() => {
 		setName = initialName;
@@ -103,22 +120,70 @@
 		<p class="mosaic-hint">
 			{t('settings.icons.editorMosaicHint')}
 		</p>
-		<div class="mosaic-grid">
-			{#each icons as item (item.id)}
-				{const hasCustom = $derived(Boolean(iconTheme.getCustomIcon(item.id)))}
-				<button
-					type="button"
-					class={['mosaic-tile', { 'has-custom': hasCustom }]}
-					onclick={() => onSelectIcon(item)}
-					title={t('settings.icons.editorTileTitle', { label: item.label })}
-				>
-					<Icon name={item.id} size={24} />
-					{#if hasCustom}
-						<span class="custom-dot" title={t('settings.icons.editorCustomizedTitle')}></span>
-					{/if}
-				</button>
+
+		<div class="categories-stack">
+			{#each essentialByCategory as group (group.id)}
+				<div class="icon-category-block">
+					<h4 class="category-title">{group.label}</h4>
+					<div class="mosaic-grid">
+						{#each group.items as item (item.id)}
+							{const hasCustom = $derived(Boolean(iconTheme.getCustomIcon(item.id)))}
+							<button
+								type="button"
+								class={['mosaic-tile', { 'has-custom': hasCustom }]}
+								onclick={() => onSelectIcon(item)}
+								title={t('settings.icons.editorTileTitle', { label: item.label })}
+							>
+								<Icon name={item.id} size={22} />
+								<span class="tile-label">{item.label}</span>
+								{#if hasCustom}
+									<span class="custom-dot" title={t('settings.icons.editorCustomizedTitle')}></span>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				</div>
 			{/each}
 		</div>
+
+		{#if advancedIcons.length > 0}
+			<div class="advanced-drawer">
+				<button
+					type="button"
+					class="advanced-toggle-btn"
+					aria-expanded={showAdvancedDrawer}
+					onclick={() => (showAdvancedDrawer = !showAdvancedDrawer)}
+				>
+					<span>
+						{t('settings.icons.editorAdvancedToggle', { count: advancedIcons.length })}
+						{#if customizedAdvancedCount > 0}
+							<span class="advanced-badge">{customizedAdvancedCount}</span>
+						{/if}
+					</span>
+					<span class="drawer-chevron">{showAdvancedDrawer ? '▴' : '▾'}</span>
+				</button>
+
+				{#if showAdvancedDrawer}
+					<div class="mosaic-grid advanced-grid">
+						{#each advancedIcons as item (item.id)}
+							{const hasCustom = $derived(Boolean(iconTheme.getCustomIcon(item.id)))}
+							<button
+								type="button"
+								class={['mosaic-tile', { 'has-custom': hasCustom }]}
+								onclick={() => onSelectIcon(item)}
+								title={t('settings.icons.editorTileTitle', { label: item.label })}
+							>
+								<Icon name={item.id} size={22} />
+								<span class="tile-label">{item.label}</span>
+								{#if hasCustom}
+									<span class="custom-dot" title={t('settings.icons.editorCustomizedTitle')}></span>
+								{/if}
+							</button>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
 
 		{#if hasModifiedCustomIcons || editingSetId || saveSuccessMessage}
 			<div class="save-set-box">
@@ -191,26 +256,107 @@
 		line-height: 1.4;
 	}
 
+	.categories-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		margin-bottom: 16px;
+	}
+
+	.icon-category-block {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.category-title {
+		margin: 0;
+		font-size: 0.78rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--text-muted);
+	}
+
 	.mosaic-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
 		gap: 8px;
-		margin-bottom: 20px;
 	}
 
 	.mosaic-tile {
-		aspect-ratio: 1;
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
 		border-radius: var(--radius-lg);
 		display: flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
+		gap: 6px;
 		cursor: pointer;
 		position: relative;
 		transition: all 0.15s ease;
 		color: var(--text-heading);
-		padding: 0;
+		padding: 10px 6px 8px;
+		min-height: 70px;
+	}
+
+	.tile-label {
+		font-size: 0.7rem;
+		line-height: 1.15;
+		text-align: center;
+		color: var(--text-secondary);
+		word-break: break-word;
+		max-width: 100%;
+	}
+
+	.advanced-drawer {
+		border: 1px solid var(--border-default);
+		border-radius: var(--radius-md);
+		background: var(--bg-page);
+		margin-bottom: 20px;
+		overflow: hidden;
+	}
+
+	.advanced-toggle-btn {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 10px 14px;
+		background: transparent;
+		border: none;
+		color: var(--text-primary);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.advanced-toggle-btn:hover {
+		background: var(--bg-subtle);
+	}
+
+	.advanced-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin-left: 6px;
+		padding: 1px 6px;
+		border-radius: var(--radius-full);
+		background: var(--success-soft);
+		color: var(--success-text);
+		font-size: 0.72rem;
+		font-weight: 700;
+	}
+
+	.drawer-chevron {
+		color: var(--text-muted);
+		font-size: 0.85rem;
+	}
+
+	.advanced-grid {
+		padding: 12px;
+		border-top: 1px solid var(--border-subtle);
 	}
 
 	.mosaic-tile:hover {

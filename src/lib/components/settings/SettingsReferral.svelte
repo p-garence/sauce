@@ -12,6 +12,7 @@
 	import SettingsCard from '#lib/components/settings/ui/SettingsCard.svelte';
 	import SettingsButton from '#lib/components/settings/ui/SettingsButton.svelte';
 	import { t } from '#lib/i18n/index.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { InviteKey, FormResult } from '#lib/types/index.ts';
 
 	let {
@@ -89,35 +90,10 @@
 					<span class="key-code">{k.key}</span>
 					<span class={['copy-badge', { copied: copiedKeyId === k.id }]}>
 						{#if copiedKeyId === k.id}
-							<svg
-								viewBox="0 0 24 24"
-								width="14"
-								height="14"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2.5"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<polyline points="20 6 9 17 4 12"></polyline>
-							</svg>
+							<Icon name="action.check" size={14} />
 							<span>{t('settings.referral.copied')}</span>
 						{:else}
-							<svg
-								viewBox="0 0 24 24"
-								width="14"
-								height="14"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-								<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-							</svg>
+							<Icon name="action.copy_link" size={14} />
 							<span>{t('settings.referral.copy')}</span>
 						{/if}
 					</span>

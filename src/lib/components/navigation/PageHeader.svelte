@@ -42,7 +42,7 @@
 <header class="page-header">
 	{#if back_location}
 		<button class="back-btn" onclick={goBack} aria-label="Retour">
-			<span class="icon"><Icon name="action.back" size={20} /></span>
+			<span class="icon"><Icon name="media.prev" size={20} /></span>
 		</button>
 	{:else}
 		<!-- Div vide pour conserver l'équilibre de la Grid (auto 1fr auto) -->

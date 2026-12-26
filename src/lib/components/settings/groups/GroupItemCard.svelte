@@ -37,7 +37,7 @@
 		{ id: 'action.like', label: t('settings.groups.iconHeart') },
 		{ id: 'status.lock', label: t('settings.groups.iconPrivate') },
 		{ id: 'status.visibility', label: t('settings.groups.iconEye') },
-		{ id: 'action.message', label: t('settings.groups.iconMessage') },
+		{ id: 'nav.chat', label: t('settings.groups.iconMessage') },
 		{ id: 'status.tag', label: t('settings.groups.iconTag') },
 		{ id: 'status.palette', label: t('settings.groups.iconPalette') },
 		{ id: 'media.camera', label: t('settings.groups.iconPhoto') },

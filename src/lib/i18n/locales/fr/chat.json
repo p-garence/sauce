@@ -21,10 +21,10 @@
 		"requestStandard": "Souhaite vous envoyer un message",
 		"accept": "Accepter",
 		"rejectAria": "Refuser",
-		"previewAudio": "🎤 Message vocal",
-		"previewImage": "📷 Photo",
-		"previewVideo": "🎥 Vidéo",
-		"previewFile": "📎 Fichier"
+		"previewAudio": "Message vocal",
+		"previewImage": "Photo",
+		"previewVideo": "Vidéo",
+		"previewFile": "Fichier"
 	},
 	"create": {
 		"title": "Nouvelle discussion",

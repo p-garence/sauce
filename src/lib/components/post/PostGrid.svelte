@@ -27,6 +27,11 @@
 
 	let failedPosters = $state<Record<string, boolean>>({});
 
+	function withFirstFrameFragment(url: string | undefined): string {
+		if (!url) return '';
+		return url.includes('#') ? url : `${url}#t=0.001`;
+	}
+
 	// Construction propre et native de l'URL
 	function getPostUrl(postId: string) {
 		if (!username) {
@@ -102,7 +107,12 @@
 									onerror={() => (failedPosters[post.id] = true)}
 								/>
 							{:else}
-								<video src={firstMedia.content} muted playsinline preload="metadata"></video>
+								<video
+									src={withFirstFrameFragment(firstMedia.content)}
+									muted
+									playsinline
+									preload="metadata"
+								></video>
 							{/if}
 						{:else if firstMedia.type === 'image' || (!firstMedia.type && firstMedia.content)}
 							<img
@@ -173,7 +183,7 @@
 	}
 	.grid-item {
 		aspect-ratio: 1 / 1;
-		background: #f8f8f8;
+		background: var(--bg-subtle);
 		position: relative;
 		overflow: hidden;
 		display: block;
@@ -192,10 +202,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 8px;
+		padding: 10px;
 		text-align: center;
 		font-size: 0.8rem;
-		background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+		background: var(--bg-subtle);
+		color: var(--text-primary);
+		border: 1px solid var(--border-subtle);
+		box-sizing: border-box;
 	}
 	.grid-text-preview p {
 		margin: 0;

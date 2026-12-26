@@ -72,7 +72,7 @@
 				{/if}
 				{#if contact.isMuted}
 					<span class="mute-badge" title={t('chat.inbox.mutedBadgeTitle')}>
-						<Icon name="status.mute" size={14} />
+						<Icon name="media.mute" size={14} />
 					</span>
 				{/if}
 			</div>

@@ -156,17 +156,10 @@ export async function sendChatMessage(
 				if (!chatInfo.isEncrypted) {
 					let preview = content;
 					if (!preview && media) {
-						if (media.type === 'image') preview = `📷 ${tServer(locale, 'server.push.chatPhoto')}`;
-						else if (media.type === 'video')
-							preview = `🎥 ${tServer(locale, 'server.push.chatVideo')}`;
-						else if (media.type === 'audio')
-							preview = `🎤 ${tServer(locale, 'server.push.chatAudio')}`;
-						else preview = `📎 ${tServer(locale, 'server.push.chatFile', { name: media.name })}`;
-					} else if (preview && media) {
-						if (media.type === 'image') preview = `📷 ${preview}`;
-						else if (media.type === 'video') preview = `🎥 ${preview}`;
-						else if (media.type === 'audio') preview = `🎤 ${preview}`;
-						else preview = `📎 ${preview}`;
+						if (media.type === 'image') preview = tServer(locale, 'server.push.chatPhoto');
+						else if (media.type === 'video') preview = tServer(locale, 'server.push.chatVideo');
+						else if (media.type === 'audio') preview = tServer(locale, 'server.push.chatAudio');
+						else preview = tServer(locale, 'server.push.chatFile', { name: media.name });
 					}
 					finalPreview = preview.length > 100 ? preview.slice(0, 97) + '...' : preview;
 				}

@@ -4,6 +4,7 @@
   @description Conteneur de défilement infini paginé par curseur pour les listes de publications.
 -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Feed from './Feed.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { t } from '#lib/i18n/index.ts';
@@ -28,6 +29,39 @@
 	} = $props();
 
 	let showFabUp = $state(false);
+
+	onMount(() => {
+		const hash = window.location.hash;
+		if (!hash || !hash.startsWith('#post-')) return;
+		const targetId = hash.slice(1);
+
+		let userScrolled = false;
+		const markUserScroll = () => {
+			userScrolled = true;
+		};
+		window.addEventListener('wheel', markUserScroll, { passive: true, once: true });
+		window.addEventListener('touchstart', markUserScroll, { passive: true, once: true });
+
+		const alignTarget = () => {
+			if (userScrolled) return;
+			const el = document.getElementById(targetId);
+			if (el) {
+				el.scrollIntoView({ block: 'start', behavior: 'instant' });
+			}
+		};
+
+		// Recale après le premier rendu et après la mise en page des médias au-dessus
+		requestAnimationFrame(alignTarget);
+		const t1 = setTimeout(alignTarget, 150);
+		const t2 = setTimeout(alignTarget, 450);
+
+		return () => {
+			clearTimeout(t1);
+			clearTimeout(t2);
+			window.removeEventListener('wheel', markUserScroll);
+			window.removeEventListener('touchstart', markUserScroll);
+		};
+	});
 
 	$effect(() => {
 		const handleScroll = () => {
@@ -137,9 +171,9 @@
 		right: 20px;
 		width: 48px;
 		height: 48px;
-		background-color: var(--bg-inverted);
-		color: var(--text-on-inverted);
-		border: none;
+		background-color: var(--bg-surface);
+		color: var(--text-primary);
+		border: 1px solid var(--border-strong);
 		border-radius: 50%;
 		font-size: 1.2rem;
 		cursor: pointer;
@@ -148,7 +182,12 @@
 		align-items: center;
 		justify-content: center;
 		z-index: 90;
-		transition: transform 0.2s;
+		transition:
+			transform 0.2s,
+			background-color 0.2s;
+	}
+	.fab-up:hover {
+		background-color: var(--bg-subtle);
 	}
 	.fab-up:active {
 		transform: scale(0.9);

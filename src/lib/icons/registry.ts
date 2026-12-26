@@ -19,7 +19,6 @@ import {
 	Plus,
 	Check,
 	Link,
-	Mail,
 	ArrowUp,
 	Download,
 	Camera,
@@ -27,18 +26,24 @@ import {
 	Video,
 	Layers,
 	Type,
+	Volume2,
 	VolumeX,
+	Play,
+	Pause,
 	Eye,
+	EyeOff,
 	Lock,
 	Tag,
 	Palette,
 	Users,
 	Clock,
 	Server,
+	Ban,
 	Paperclip,
 	Mic,
 	Rss,
-	ExternalLink
+	ExternalLink,
+	Smile
 } from '@lucide/svelte';
 
 /**
@@ -61,19 +66,18 @@ export const ORIGINAL_ICONS: Record<IconId, string> = {
 	'action.edit': '✏️',
 	'action.delete': '🗑️',
 	'action.close': '✕',
-	'action.back': '←',
 	'action.search': '🔍',
 	'action.add': '➕',
 	'action.check': '✓',
 	'action.copy_link': '🔗',
-	'action.message': '✉️',
+	'action.emoji': '😊',
 	'action.up': '⬆️',
 	'action.download': '⬇️',
 	'action.attachment': '📎',
 	'action.mic': '🎤',
 	'action.external': '↗️',
 
-	// 3. Médias & Création
+	// 3. Médias & Lecteur
 	'media.camera': '📷',
 	'media.image': '🖼️',
 	'media.video': '🎥',
@@ -81,16 +85,21 @@ export const ORIGINAL_ICONS: Record<IconId, string> = {
 	'media.text': '🔤',
 	'media.prev': '‹',
 	'media.next': '›',
+	'media.play': '▶️',
+	'media.pause': '⏸️',
+	'media.volume': '🔊',
+	'media.mute': '🔇',
 
 	// 4. Statuts & Relations
-	'status.mute': '🔇',
 	'status.visibility': '👁️',
+	'status.visibility_off': '🙈',
 	'status.lock': '🔒',
 	'status.tag': '🏷️',
 	'status.palette': '🎨',
 	'status.users': '👥',
 	'status.time': '⏳',
 	'status.server': '🖥️',
+	'status.ban': '⛔',
 	'source.rss': '📡'
 };
 
@@ -115,19 +124,18 @@ export const LUCIDE_ICONS: Record<IconId, Component<any>> = {
 	'action.edit': Pencil,
 	'action.delete': Trash,
 	'action.close': X,
-	'action.back': ChevronLeft,
 	'action.search': Search,
 	'action.add': Plus,
 	'action.check': Check,
 	'action.copy_link': Link,
-	'action.message': Mail,
+	'action.emoji': Smile,
 	'action.up': ArrowUp,
 	'action.download': Download,
 	'action.attachment': Paperclip,
 	'action.mic': Mic,
 	'action.external': ExternalLink,
 
-	// 3. Médias & Création
+	// 3. Médias & Lecteur
 	'media.camera': Camera,
 	'media.image': Image,
 	'media.video': Video,
@@ -135,16 +143,21 @@ export const LUCIDE_ICONS: Record<IconId, Component<any>> = {
 	'media.text': Type,
 	'media.prev': ChevronLeft,
 	'media.next': ChevronRight,
+	'media.play': Play,
+	'media.pause': Pause,
+	'media.volume': Volume2,
+	'media.mute': VolumeX,
 
 	// 4. Statuts & Relations
-	'status.mute': VolumeX,
 	'status.visibility': Eye,
+	'status.visibility_off': EyeOff,
 	'status.lock': Lock,
 	'status.tag': Tag,
 	'status.palette': Palette,
 	'status.users': Users,
 	'status.time': Clock,
 	'status.server': Server,
+	'status.ban': Ban,
 	'source.rss': Rss
 };
 

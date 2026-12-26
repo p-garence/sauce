@@ -1,120 +1,75 @@
 <!--
   @component AdminPermissionsPage
   @domain admin/permissions
-  @description Page de gestion des permissions, rôles et privilèges d'accès de l'instance.
+  @description Page de gestion de l'équipe d'administration et matrice simplifiée des droits d'accès.
 -->
 <script lang="ts">
-	import type { PageData } from './$types';
+	import { enhance } from '$app/forms';
+	import type { ActionData, PageData } from './$types';
+	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import Alert from '#lib/components/ui/Alert.svelte';
 	import { t } from '#lib/i18n/index.ts';
+	import { isOwner } from '#lib/permissions/roles.ts';
 
 	interface Props {
 		data: PageData;
+		form: ActionData;
 	}
 
-	let { data }: Props = $props();
+	let { data, form }: Props = $props();
+
+	let userIsOwner = $derived(isOwner(data.sessionUser?.role));
+	let memberQuery = $state('');
+	let selectedMemberId = $state('');
+	let busyUserId = $state<string | null>(null);
+	let isPromoting = $state(false);
+
+	let filteredEligibleMembers = $derived.by(() => {
+		const q = memberQuery.trim().toLowerCase();
+		if (!q) return data.eligibleMembers;
+		return data.eligibleMembers.filter(
+			(m) =>
+				(m.username && m.username.toLowerCase().includes(q)) ||
+				(m.name && m.name.toLowerCase().includes(q)) ||
+				m.email.toLowerCase().includes(q)
+		);
+	});
 
 	const permissionsMatrix = $derived([
 		{
 			id: 'moderation',
-			category: t('admin.permissions.catModeration'),
-			permissions: [
-				{
-					id: 'deletePosts',
-					name: t('admin.permissions.permDeletePosts'),
-					owner: true,
-					admin: true,
-					user: false
-				},
-				{
-					id: 'deleteStories',
-					name: t('admin.permissions.permDeleteStories'),
-					owner: true,
-					admin: true,
-					user: false
-				},
-				{
-					id: 'banMembers',
-					name: t('admin.permissions.permBanMembers'),
-					owner: true,
-					admin: true,
-					user: false
-				},
-				{
-					id: 'systemPost',
-					name: t('admin.permissions.permSystemPost'),
-					owner: true,
-					admin: true,
-					user: false
-				}
-			]
+			label: t('admin.permissions.rowModeration'),
+			detail: t('admin.permissions.rowModerationDetail'),
+			owner: true,
+			admin: true
 		},
 		{
-			id: 'management',
-			category: t('admin.permissions.catManagement'),
-			permissions: [
-				{
-					id: 'generalAndDefaults',
-					name: t('admin.permissions.permGeneralAndDefaults'),
-					owner: true,
-					admin: true,
-					user: false
-				},
-				{
-					id: 'federationAndAlgo',
-					name: t('admin.permissions.permFederationAndAlgo'),
-					owner: true,
-					admin: true,
-					user: false
-				},
-				{
-					id: 'appearanceAndStorage',
-					name: t('admin.permissions.permAppearanceAndStorage'),
-					owner: true,
-					admin: true,
-					user: false
-				},
-				{
-					id: 'memberQuotas',
-					name: t('admin.permissions.permMemberQuotas'),
-					owner: true,
-					admin: true,
-					user: false
-				}
-			]
+			id: 'config',
+			label: t('admin.permissions.rowConfig'),
+			detail: t('admin.permissions.rowConfigDetail'),
+			owner: true,
+			admin: true
+		},
+		{
+			id: 'network',
+			label: t('admin.permissions.rowNetwork'),
+			detail: t('admin.permissions.rowNetworkDetail'),
+			owner: true,
+			admin: true
+		},
+		{
+			id: 'admins',
+			label: t('admin.permissions.rowManageAdmins'),
+			detail: t('admin.permissions.rowManageAdminsDetail'),
+			owner: true,
+			admin: false
 		},
 		{
 			id: 'critical',
-			category: t('admin.permissions.catCritical'),
-			permissions: [
-				{
-					id: 'manageAdmins',
-					name: t('admin.permissions.permManageAdmins'),
-					owner: true,
-					admin: false,
-					user: false
-				},
-				{
-					id: 'privacyAndLimits',
-					name: t('admin.permissions.permPrivacyAndLimits'),
-					owner: true,
-					admin: false,
-					user: false
-				},
-				{
-					id: 'backups',
-					name: t('admin.permissions.permBackups'),
-					owner: true,
-					admin: false,
-					user: false
-				},
-				{
-					id: 'updatesAndActions',
-					name: t('admin.permissions.permUpdatesAndActions'),
-					owner: true,
-					admin: false,
-					user: false
-				}
-			]
+			label: t('admin.permissions.rowCritical'),
+			detail: t('admin.permissions.rowCriticalDetail'),
+			owner: true,
+			admin: false
 		}
 	]);
 </script>
@@ -123,50 +78,152 @@
 	<header class="page-header">
 		<div>
 			<h1 class="page-title">{t('admin.permissions.pageTitle')}</h1>
-			<p class="page-desc">
-				{t('admin.permissions.pageDesc')}
-			</p>
+			<p class="page-desc">{t('admin.permissions.pageDesc')}</p>
 		</div>
 	</header>
 
-	<!-- RÉPARTITION DES RÔLES -->
-	<div class="roles-summary-grid">
-		<div class="role-card">
-			<div class="role-badge owner">{t('admin.permissions.roleOwner')}</div>
-			<div class="role-count">
-				{t('admin.permissions.accountCount', { count: data.roleDistribution.owner })}
-			</div>
-			<p class="role-desc">
-				{t('admin.permissions.roleOwnerDesc')}
-			</p>
-		</div>
-
-		<div class="role-card">
-			<div class="role-badge admin">{t('admin.permissions.roleAdmin')}</div>
-			<div class="role-count">
-				{t('admin.permissions.accountCount', { count: data.roleDistribution.admin })}
-			</div>
-			<p class="role-desc">
-				{t('admin.permissions.roleAdminDesc')}
-			</p>
-		</div>
-
-		<div class="role-card">
-			<div class="role-badge user">{t('admin.permissions.roleUser')}</div>
-			<div class="role-count">
-				{t('admin.permissions.accountCount', { count: data.roleDistribution.user })}
-			</div>
-			<p class="role-desc">
-				{t('admin.permissions.roleUserDesc')}
-			</p>
-		</div>
+	<!-- COMPTEURS COMPACTS -->
+	<div class="summary-bar">
+		<span class="summary-pill">
+			<span class="dot owner"></span>
+			{t('admin.permissions.summaryOwner', { count: data.roleDistribution.owner })}
+		</span>
+		<span class="summary-pill">
+			<span class="dot admin"></span>
+			{t('admin.permissions.summaryAdmin', { count: data.roleDistribution.admin })}
+		</span>
+		<span class="summary-pill">
+			<span class="dot user"></span>
+			{t('admin.permissions.summaryMember', { count: data.roleDistribution.user })}
+		</span>
 	</div>
 
-	<!-- MATRICE DES DROITS -->
-	<div class="matrix-card">
-		<div class="matrix-header">
+	{#if form?.message}
+		<Alert variant={form.success ? 'success' : 'error'}>
+			{form.message}
+		</Alert>
+	{/if}
+
+	<!-- ÉQUIPE D'ADMINISTRATION -->
+	<section class="panel-card">
+		<div class="panel-header">
+			<h2>{t('admin.permissions.teamTitle')}</h2>
+			{#if !userIsOwner}
+				<span class="info-tag">{t('admin.permissions.ownerOnlyTag')}</span>
+			{/if}
+		</div>
+
+		{#if userIsOwner}
+			<form
+				method="POST"
+				action="?/promoteAdmin"
+				class="add-admin-form"
+				{@attach enhance(() => {
+					isPromoting = true;
+					return async ({ update, result }) => {
+						await update();
+						if (result.type === 'success') {
+							selectedMemberId = '';
+							memberQuery = '';
+						}
+						isPromoting = false;
+					};
+				})}
+			>
+				<input
+					type="search"
+					class="search-input"
+					placeholder={t('admin.permissions.searchMemberPlaceholder')}
+					bind:value={memberQuery}
+				/>
+				<select
+					name="userId"
+					class="member-select"
+					bind:value={selectedMemberId}
+					disabled={filteredEligibleMembers.length === 0 || isPromoting}
+					required
+				>
+					<option value="" disabled>
+						{filteredEligibleMembers.length === 0
+							? t('admin.permissions.noEligibleMembers')
+							: t('admin.permissions.selectMemberPlaceholder')}
+					</option>
+					{#each filteredEligibleMembers as member (member.id)}
+						<option value={member.id}>
+							@{member.username || member.email} ({member.name || member.email})
+						</option>
+					{/each}
+				</select>
+				<button type="submit" class="btn-primary" disabled={!selectedMemberId || isPromoting}>
+					{isPromoting ? t('admin.permissions.addingAdmin') : t('admin.permissions.addAdminButton')}
+				</button>
+			</form>
+		{/if}
+
+		<div class="staff-list">
+			{#each data.staffUsers as staff (staff.id)}
+				<div class="staff-row">
+					<div class="staff-identity">
+						<Avatar
+							src={staff.image}
+							name={staff.name}
+							username={staff.username}
+							alt={staff.username || 'Admin'}
+							size="36px"
+						/>
+						<div class="staff-meta">
+							<div class="staff-name-line">
+								<strong>{staff.name || staff.username}</strong>
+								{#if staff.username}
+									<span class="staff-handle">@{staff.username}</span>
+								{/if}
+								<span class={['role-badge', staff.role === 'owner' ? 'owner' : 'admin']}>
+									{staff.role === 'owner'
+										? t('admin.permissions.roleOwner')
+										: t('admin.permissions.roleAdmin')}
+								</span>
+							</div>
+							<span class="staff-email">{staff.email}</span>
+						</div>
+					</div>
+
+					{#if userIsOwner && staff.role === 'admin'}
+						<form
+							method="POST"
+							action="?/revokeAdmin"
+							{@attach enhance(({ cancel }) => {
+								if (
+									!confirm(
+										t('admin.users.confirmRevokeAdmin', {
+											user: staff.username || staff.name || staff.email
+										})
+									)
+								) {
+									cancel();
+									return;
+								}
+								busyUserId = staff.id;
+								return async ({ update }) => {
+									await update();
+									busyUserId = null;
+								};
+							})}
+						>
+							<input type="hidden" name="userId" value={staff.id} />
+							<button type="submit" class="btn-revoke" disabled={busyUserId === staff.id}>
+								{t('admin.permissions.revokeButton')}
+							</button>
+						</form>
+					{/if}
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	<!-- MATRICE SIMPLIFIÉE DES DROITS -->
+	<section class="panel-card">
+		<div class="panel-header">
 			<h2>{t('admin.permissions.matrixTitle')}</h2>
-			<span class="info-tag">{t('admin.permissions.readOnlyTag')}</span>
 		</div>
 
 		<div class="table-container">
@@ -176,77 +233,189 @@
 						<th>{t('admin.permissions.colCapability')}</th>
 						<th class="col-center">{t('admin.permissions.colOwner')}</th>
 						<th class="col-center">{t('admin.permissions.colAdmin')}</th>
-						<th class="col-center">{t('admin.permissions.colMember')}</th>
 					</tr>
 				</thead>
 				<tbody>
-					{#each permissionsMatrix as section (section.id)}
-						<tr class="section-row">
-							<td colspan="4">{section.category}</td>
+					{#each permissionsMatrix as perm (perm.id)}
+						<tr>
+							<td>
+								<div class="perm-label">{perm.label}</div>
+								<div class="perm-detail">{perm.detail}</div>
+							</td>
+							<td class="col-center">
+								<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
+							</td>
+							<td class="col-center">
+								{#if perm.admin}
+									<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
+								{:else}
+									<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
+								{/if}
+							</td>
 						</tr>
-						{#each section.permissions as perm (perm.id)}
-							<tr>
-								<td class="perm-name">{perm.name}</td>
-								<td class="col-center">
-									{#if perm.owner}
-										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
-									{:else}
-										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
-									{/if}
-								</td>
-								<td class="col-center">
-									{#if perm.admin}
-										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
-									{:else}
-										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
-									{/if}
-								</td>
-								<td class="col-center">
-									{#if perm.user}
-										<span class="check-allowed" title={t('admin.permissions.allowedTitle')}>✓</span>
-									{:else}
-										<span class="check-denied" title={t('admin.permissions.deniedTitle')}>—</span>
-									{/if}
-								</td>
-							</tr>
-						{/each}
 					{/each}
 				</tbody>
 			</table>
 		</div>
-	</div>
+	</section>
 </div>
 
 <style>
 	.admin-page {
-		gap: 24px;
+		gap: 20px;
+		max-width: 900px;
 	}
 
-	/* RÔLES */
-	.roles-summary-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-		gap: 16px;
+	.summary-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
 
-	.role-card {
+	.summary-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 12px;
+		border-radius: var(--radius-full);
+		background: var(--bg-surface);
+		border: 1px solid var(--border-default);
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+	}
+	.dot.owner {
+		background: var(--danger);
+	}
+	.dot.admin {
+		background: var(--accent);
+	}
+	.dot.user {
+		background: var(--text-faint);
+	}
+
+	.panel-card {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
 		border-radius: 10px;
 		padding: 20px;
 		display: flex;
 		flex-direction: column;
+		gap: 16px;
+	}
+
+	.panel-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+
+	.panel-header h2 {
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.info-tag {
+		font-size: 0.75rem;
+		font-weight: 600;
+		background: var(--bg-subtle);
+		color: var(--text-muted);
+		padding: 4px 10px;
+		border-radius: var(--radius-full);
+	}
+
+	.add-admin-form {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+		padding: 12px;
+		background: var(--bg-page);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+	}
+
+	.search-input,
+	.member-select {
+		padding: 8px 10px;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-sm);
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		font-size: 0.88rem;
+	}
+
+	.search-input {
+		flex: 1 1 160px;
+	}
+
+	.member-select {
+		flex: 2 1 220px;
+	}
+
+	.staff-list {
+		display: flex;
+		flex-direction: column;
 		gap: 8px;
 	}
 
+	.staff-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 12px;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		background: var(--bg-page);
+		flex-wrap: wrap;
+	}
+
+	.staff-identity {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+	}
+
+	.staff-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.staff-name-line {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+		font-size: 0.92rem;
+		color: var(--text-primary);
+	}
+
+	.staff-handle,
+	.staff-email {
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
 	.role-badge {
-		font-size: 0.75rem;
+		font-size: 0.72rem;
 		font-weight: 700;
 		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		padding: 3px 8px;
+		letter-spacing: 0.04em;
+		padding: 2px 8px;
 		border-radius: var(--radius-xs);
-		align-self: flex-start;
 	}
 	.role-badge.owner {
 		background: var(--danger-soft);
@@ -256,57 +425,25 @@
 		background: var(--info-soft);
 		color: var(--accent-text);
 	}
-	.role-badge.user {
-		background: var(--bg-subtle);
-		color: var(--text-secondary);
-	}
 
-	.role-count {
-		font-size: 1.4rem;
-		font-weight: 700;
-		color: var(--text-primary);
-	}
-
-	.role-desc {
-		margin: 0;
-		font-size: 0.85rem;
-		color: var(--text-muted);
-		line-height: 1.4;
-	}
-
-	/* MATRICE */
-	.matrix-card {
-		background: var(--bg-surface);
-		border: 1px solid var(--border-default);
-		border-radius: 10px;
-		padding: 24px;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.matrix-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 12px;
-	}
-
-	.matrix-header h2 {
-		margin: 0;
-		font-size: 1.15rem;
-		font-weight: 600;
-		color: var(--text-primary);
-	}
-
-	.info-tag {
-		font-size: 0.75rem;
-		font-weight: 600;
-		background: var(--bg-subtle);
-		color: var(--text-secondary);
-		padding: 4px 10px;
+	.btn-revoke {
+		padding: 6px 12px;
 		border-radius: var(--radius-sm);
+		border: 1px solid var(--danger-border);
+		background: var(--bg-surface);
+		color: var(--danger-hover);
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.btn-revoke:hover:not(:disabled) {
+		background: var(--danger-soft);
+	}
+
+	.btn-revoke:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 
 	.table-container {
@@ -316,51 +453,59 @@
 	.permissions-table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.88rem;
 		text-align: left;
+		font-size: 0.88rem;
 	}
 
 	.permissions-table th {
-		padding: 10px 14px;
-		font-weight: 600;
-		color: var(--text-secondary);
+		padding: 10px 12px;
 		border-bottom: 2px solid var(--border-default);
-		background: var(--bg-page);
+		color: var(--text-muted);
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
 	}
 
 	.permissions-table td {
-		padding: 12px 14px;
+		padding: 12px;
 		border-bottom: 1px solid var(--border-subtle);
+		vertical-align: middle;
 	}
 
-	.section-row td {
-		background: var(--bg-page);
-		font-weight: 700;
+	.permissions-table tr:last-child td {
+		border-bottom: none;
+	}
+
+	.perm-label {
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.perm-detail {
 		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
 		color: var(--text-muted);
-		padding: 10px 14px;
+		margin-top: 2px;
 	}
 
 	.col-center {
 		text-align: center;
-		width: 120px;
-	}
-
-	.perm-name {
-		color: var(--text-heading);
-		font-weight: 500;
+		width: 110px;
 	}
 
 	.check-allowed {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--success-soft);
 		color: var(--success-text);
-		font-weight: bold;
-		font-size: 1.1rem;
+		font-weight: 700;
 	}
 
 	.check-denied {
-		color: #cbd5e1;
-		font-weight: bold;
+		color: var(--border-strong);
+		font-weight: 600;
 	}
 </style>

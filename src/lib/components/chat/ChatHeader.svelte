@@ -78,7 +78,7 @@
 		aria-label={t('chat.room.backAria')}
 		onclick={handleBackClick}
 	>
-		<span class="icon"><Icon name="action.back" size={20} /></span>
+		<span class="icon"><Icon name="media.prev" size={20} /></span>
 	</a>
 
 	<a href={resolve(`chat/${chatId}/infos`)} class="chat-user-info">
@@ -93,7 +93,7 @@
 				{/if}
 				{#if isMuted}
 					<span class="mute-header-badge" title={t('chat.inbox.mutedBadgeTitle')}>
-						<Icon name="status.mute" size={14} />
+						<Icon name="media.mute" size={14} />
 					</span>
 				{/if}
 			</div>
